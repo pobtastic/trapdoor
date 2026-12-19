@@ -67,6 +67,10 @@ D $7297 Final bytes of the secondary display buffer after the menu-music source.
 c $72A0 Game Start Alias
 @ $72A0 label=Alias_GameStart
 D $72A0 Jump to #R$AAB3.
+E $72A0 View the equivalent code in;
+. #LIST
+. { #FLUNKY$6D60 }
+. LIST#
   $72A0,$03 Jump to #R$AAB3 to restart the game.
 
 g $72A3 Copy Length: Entity State Data
@@ -138,7 +142,7 @@ D $72B3 Cross-cutting event bits for trap door and task state.
 . { #N$03 | Object has been offered to the trap (Bad Tempered Thing path) }
 . { #N$04 | Task-two / upstairs event latch }
 . { #N$05 | Reserved / unused in the observed call sites }
-. { #N$06 | Special put-down / room-transition event }
+. { #N$06 | An entity is being pushed into the open trap door }
 . { #N$07 | Task entity script is active }
 . TABLE#
 B $72B3,$01
@@ -189,8 +193,8 @@ D $72B6 Flags for the task-three (boiled slimies / feeding) state machine.
 . TABLE#
 N $72B6 Bit #N$00 (MobileHeater) gates #R$DC08 ("Mobile Heater") / #R$DC18
 . ("The Stove's No Help", #R$D921); no SET/RES site found.
-N $72B6 Bit #N$01 (Slimies) gates #R$DBC4 ("Slimies"); set by #R$F110 on
-. put-down of type #N$09; tested by #R$D901.
+N $72B6 Bit #N$01 (Slimies) gates #R$DBC4 ("Slimies"); set by #R$F110 on pick-up
+. of type #N$09; tested by #R$D901.
 N $72B6 Bit #N$02 (SlimyLoose) gates #R$DBCD ("Slimy Loose !"); set by
 . #R$B401 / #R$C6FC; cleared by #R$C63B; if set, #R$D907 skips the line.
 N $72B6 Bit #N$04 (BoilEmUp) gates #R$DC2C ("Boil'Em Up !") / #R$DC3B
@@ -243,7 +247,7 @@ D $72BA Animation and interaction bits for the trap door itself.
 . { =h Bit | =h Meaning }
 . { #N$01 | Weight-chain layout swap pending }
 . { #N$02 | Drutt is mid trap door animation }
-. { #N$03 | Trap door is open for Berk's put-down check }
+. { #N$03 | Stops Berk from pulling the lever at #R$B990 }
 . TABLE#
 B $72BA,$01
 
@@ -393,8 +397,8 @@ B $72DF,$09,$03
 
 g $72E8 Saved Room Index
 @ $72E8 label=SavedRoomIndex
-D $72E8 Room index remembered by #R$ED36 while Berk opens a door behind him.
-. Also used by #R$AFC5 as the exclusive end address when measuring the
+D $72E8 Room index of the container that Berk is emptying, remembered by
+. #R$ED36. Also used by #R$AFC5 as the exclusive end address when measuring the
 . #R$72AE…#R$72DF(#N$72E7) game-state backup length into #R$72A5.
 B $72E8,$01
 
@@ -416,21 +420,23 @@ g $72EB Message Colour
 D $72EB Attribute used when printing messages.
 B $72EB,$01
 
-g $72EC Door Interaction Delay
-@ $72EC label=DoorInteractionDelay
-D $72EC Short countdown used by #R$ECDB. Set to #N$01–#N$02 at #R$ED9B after a
-. room change; while non-zero #R$ED19 decrements it and skips the rest of that
-. interaction pass.
+g $72EC Container Emptying Delay
+@ $72EC label=ContainerEmptyingDelay
+D $72EC Short countdown used by #R$ECDB while Berk empties a container. Set to
+. #N$01–#N$02 at #R$ED9B after something falls out; while non-zero, #R$ED19
+. decrements it and nothing else falls out.
 B $72EC,$01
 
-g $72ED Camera Y Coordinate
-@ $72ED label=CameraYCoordinate
-D $72ED Camera Y coordinate.
+g $72ED Held Entity Width
+@ $72ED label=HeldEntityWidth
+D $72ED Width in characters of the last entity picked up. Written by #R$F0E3 and
+. used to position the held entity, and by #R$E954 to choose a graphic layout.
 B $72ED,$01
 
-g $72EE Camera X Coordinate
-@ $72EE label=CameraXCoordinate
-D $72EE Camera X coordinate.
+g $72EE Held Entity Height
+@ $72EE label=HeldEntityHeight
+D $72EE Height in characters of the last entity picked up. Written by #R$F0E3
+. and used by #R$F13E to rest the entity on the floor when it is put down.
 B $72EE,$01
 
 u $72EF
@@ -569,6 +575,10 @@ D $730B Base addresses for graphic sets #N$00–#N$06. #R$E9EF indexes this tabl
 . { #N$05 | #R$8661 | #N$65 | Trap door / scenery variants }
 . { #N$06 | #R$8989 | #N$3C | Extra tiles }
 . TABLE#
+E $730B View the equivalent code in;
+. #LIST
+. { #FLUNKY$E546 }
+. LIST#
 W $730B,$02 Graphics set #N$00: placeholder (never selected by #N$F4; base
 . #N($0000,$04,$04)).
 W $730D,$02 Graphics set #N$01: room scenery / props; see #R$7C51.
@@ -585,6 +595,10 @@ D $7319 Entry n holds n with its eight bits in reverse order, so bit #N$07
 . passes each of a tile's eight bitmap bytes through it when the tile's
 . attribute bit #N$07 is set, which draws the tile mirrored left to right, so
 . one copy of the graphics serves both facing directions.
+E $7319 View the equivalent code in;
+. #LIST
+. { #FLUNKY$E562 }
+. LIST#
   $7319,$0100,b8
 
 b $7419 Graphics: Set #N$03
@@ -731,26 +745,24 @@ L $8B69,$0E,$40,$02
 
 b $8EE9 State Data: Boney
 @ $8EE9 label=StateData_Boney
-D $8EE9 Boney's entity state record (#N($000E,$04,$04) bytes). This is the
-. first slot of the complex entity table walked from #R$8EE9 and backed up to
-. #R$FA0E by #R$AFA9. Field names match #R$8B69: flags byte 1 at #R$F2EA
-. (#REGix+#N($01)), flags byte 2 at #R$B1BE (#REGix+#N($02)), flags byte 3
-. at #R$B440 (#REGix+#N($03)), room and position at #R$E6E4, #R$E71D,
-. #R$F2FA, #R$F301 and #R$F30F, direction and state at #R$B344 and #R$B617,
-. layout at #REGix+#N$0A (see #R$D82F and #R$DA04 which restore #R$9C9E),
-. and extra state at #R$B3A9, #R$CB1E and #R$CB44. Flags byte 3 at
-. #REGix+#N$03 for Berk and most movers holds: bit #N$00 is script locked
-. (ignore input, also set while facing or moving up), bit #N$01 is facing
-. left when set and facing right when reset, bit #N$02 is the mid
-. interaction or push latch, bit #N$03 is set at #R$B609, #R$B760, #R$B872
-. and #R$B922 and reset at #R$B47E, #R$F052 and #R$F0A7, bit #N$04 is the
-. carrying flag (set at #R$F0F2, reset at #R$F13E, tested by the Jump If
-. Carrying script command at #R$EF79), bit #N$05 is set at random at
-. #R$D522, tested at #R$D4AF and reset at #R$D4BD, bit #N$06 is the can
-. fall or gravity latch, and bit #N$07 is the rising or special vertical
-. state latch. Direction and state at #REGix+#N$09 uses #N$01 to face left,
-. #N$02 to face right, #N$04 to face down, and #N$08 to face up (see
-. #R$EF5B through #R$EF70).
+D $8EE9 Boney's entity state record (#N($000E,$04,$04) bytes). This is the first
+. slot of the complex entity table walked from #R$8EE9 and backed up to #R$FA0E
+. by #R$AFA9. Field names match #R$8B69: flags byte 1 at #R$F2EA
+. (#REGix+#N($01)), flags byte 2 at #R$B1BE (#REGix+#N($02)), flags byte 3 at
+. #R$B440 (#REGix+#N($03)), room and position at #R$E6E4, #R$E71D, #R$F2FA,
+. #R$F301 and #R$F30F, direction and state at #R$B344 and #R$B617, layout at
+. #REGix+#N$0A (see #R$D82F and #R$DA04 which restore #R$9C9E), and extra state
+. at #R$B3A9, #R$CB1E and #R$CB44. Flags byte 3 at #REGix+#N$03 for Berk and
+. most movers holds: bit #N$00 is script locked (ignore input until the script
+. clears it), bit #N$01 is set while facing away, into the screen, bit #N$02 is
+. the mid interaction or push latch, bit #N$03 is set at #R$B609, #R$B760,
+. #R$B872 and #R$B922 and reset at #R$B47E, #R$F052 and #R$F0A7, bit #N$04 is
+. the carrying flag (set at #R$F0F2, reset at #R$F13E, tested by the Jump If
+. Carrying script command at #R$EF79), bit #N$05 is set at random at #R$D522,
+. tested at #R$D4AF and reset at #R$D4BD, bit #N$06 is the can fall or gravity
+. latch, and bit #N$07 is the rising or special vertical state latch. Direction
+. and state at #REGix+#N$09 uses #N$01 to face right, #N$02 to face left, #N$04
+. to face down, and #N$08 to face up (see #R$EF5B through #R$EF70).
 N $8EE9 Boney (type #N($01), room #N($01), layout #R$9C9E).
   $8EE9,$01 Type: #N(#PEEK(#PC)).
   $8EEA,$01 Flags byte 1: #N(#PEEK(#PC)).
@@ -900,7 +912,7 @@ b $9208 Graphic Layout: Berk
 @ $9208 label=GraphicLayout_Berk
 D $9208 Berk's graphic layouts for walking right, plus the facing-out waving
 . frames at #R$9245, #R$9251, #R$925D and #R$9269 (readers #R$BB13 through
-. #R$BB49) and the lower-body parts from #R$9288 through #R$9457. The put-down
+. #R$BB49) and the lower-body parts from #R$9288 through #R$9457. The turning
 . script at #R$B9A9 loads #R$9208 and #R$9214. Walk-right faces also use
 . #R$9226 from #R$BA77.
 N $9208 Berk walking right.
@@ -1453,7 +1465,7 @@ B $9457,$01 Load the stored coordinates and return.
 
 b $9458 Graphic Layout: Berk Walking Left
 @ $9458 label=GraphicLayout_BerkWalkingLeft
-D $9458 Berk's left-facing graphic layouts. The put-down script at #R$B9C9
+D $9458 Berk's left-facing graphic layouts. The turning script at #R$B9C9
 . loads #R$9458 and #R$9461. Walk-left faces also use #R$9470 from #R$BA83.
 N $9458 Stepping left, left foot out.
 N $9458 #UDGTABLE { #LAYOUT$58,$94(layout-9458) } UDGTABLE#
@@ -1930,7 +1942,7 @@ B $963A,$01 Load the stored coordinates and return.
 
 b $963B Graphic Layout: Berk Facing Out
 @ $963B label=GraphicLayout_BerkFacingOut
-D $963B Berk facing out of the screen. The put-down script at #R$BA23 loads
+D $963B Berk facing out of the screen. The pick-up script at #R$BA23 loads
 . #R$963B. Idle and held poses continue at #R$9647. Facing into the screen
 . continues at #R$985A.
 N $963B Arms outstretched, animated.
@@ -2422,8 +2434,8 @@ B $9859,$01 Load the stored coordinates and return.
 
 b $985A Graphic Layout: Berk Facing In
 @ $985A label=GraphicLayout_BerkFacingIn
-D $985A Berk facing into the screen (back view). Put-down scripts load #R$985A
-. from #R$B9EF, #R$BA0B, #R$BA47 and #R$BA61.
+D $985A Berk facing into the screen (back view). Pick-up and
+. put-down scripts load #R$985A from #R$B9EF, #R$BA0B, #R$BA47 and #R$BA61.
 N $985A Arms out to the sides.
 N $985A #UDGTABLE { #LAYOUT$5A,$98(layout-985a) } UDGTABLE#
 B $985A,$03 Process the nested layout at
@@ -3232,8 +3244,8 @@ B $9B66,$01 Load the stored coordinates and return.
 
 b $9B67 Graphic Layout: Berk In Action
 @ $9B67 label=GraphicLayout_BerkInAction
-D $9B67 Berk action poses. Put-down scripts load #R$9B67 from #R$BA25 through
-. #R$BA29.
+D $9B67 Berk action poses. The pick-up script loads #R$9B67 from #R$BA25
+. through #R$BA29.
 N $9B67 Facing out of screen, bending down.
 N $9B67 #UDGTABLE { #LAYOUT$67,$9B(layout-9b67) } UDGTABLE#
 B $9B67,$02 Set the graphic set to #GRAPHICSET(#PEEK(#PC+$01)).
@@ -3327,7 +3339,7 @@ B $9BBD,$03 Draw tile #N(#PEEK(#PC)) with
 . #COLOUR(#PEEK(#PC+$01)) (#N(#PEEK(#PC+$01))) and move
 . #TILESTEP(#PEEK(#PC+$02),#PEEK(#PC+$01)).
 B $9BC0,$01 Load the stored coordinates and return.
-N $9BC1 Back-view put-down.
+N $9BC1 Back view, picking up or putting down.
 N $9BC1 #UDGTABLE { #LAYOUT$C1,$9B(layout-9bc1) } UDGTABLE#
 B $9BC1,$03 Move the cursor by
 . #IF(#PEEK(#PC+$02)<$80)(#N(#PEEK(#PC+$02)),-#N($0100-#PEEK(#PC+$02)))
@@ -7429,6 +7441,10 @@ c $AAB3 Game Start
 @ $AAB3 label=GameStart
 D $AAB3 Relocate the menu-music code, show the main menu, set up a new game,
 . then enter the main loop.
+E $AAB3 View the equivalent code in;
+. #LIST
+. { #FLUNKY$882B }
+. LIST#
   $AAB3,$01 Disable interrupts.
   $AAB4,$03 Point #REGhl at #R$6F04.
   $AAB7,$03 #REGde=#R$FC6C.
@@ -7457,13 +7473,13 @@ N $AADA Tick the current Thing Upstairs task entities (tasks two–four) plus th
   $AAE0,$03 Call #R$CAA7 to update task-four entities.
   $AAE3,$03 Call #R$BC12 to update the Thing Upstairs entity.
   $AAE6,$03 Call #R$CF37 to update miscellaneous entities.
-N $AAE9 Advance timed events, Drutt, falling/rising physics and Bad Tempered
-. Thing dialogue.
+N $AAE9 Advance timed events, Drutt, falling entities and Bad Tempered Thing
+. dialogue.
   $AAE9,$03 Call #R$ADA1 to update timed events.
   $AAEC,$03 Call #R$B034 to update Drutt.
   $AAEF,$03 Call #R$B258 to process special entity flags.
   $AAF2,$03 Call #R$B1A9 to process falling entities.
-  $AAF5,$03 Call #R$B21E to process rising entities.
+  $AAF5,$03 Call #R$B21E to slide entities into the trap door.
   $AAF8,$03 Call #R$D7D3 to update Bad Tempered Thing dialogue.
   $AAFB,$03 Call #R$AF7F to check task completion.
 N $AAFE Clear, populate and blit the display buffers, then play any queued
@@ -7496,6 +7512,10 @@ N $AB25 Death / end-of-life: print the death line, blit, show ratings, restart.
 c $AB31 Initialise Entity Data
 @ $AB31 label=Initialise_Entity_Data
 D $AB31 Initialise Entity Data walking the entity tables at #R$8B69 / #R$8EE9.
+E $AB31 View the equivalent code in;
+. #LIST
+. { #FLUNKY$8916 }
+. LIST#
   $AB31,$03 Point #REGhl at the entity-state backup buffer (#R$FA0E).
   $AB34,$03 Point #REGde at Boney's complex entity state (#R$8EE9).
   $AB37,$04 Load #REGbc with the entity-state copy length (#R$72A3).
@@ -8213,6 +8233,10 @@ c $AFA9 Backup Entity And Game State
 @ $AFA9 label=Backup_Entity_And_Game_State
 D $AFA9 Backup entity and game state walking the entity tables at #R$8B69 /
 . #R$8EE9.
+E $AFA9 View the equivalent code in;
+. #LIST
+. { #FLUNKY$88DA }
+. LIST#
 N $AFA9 Measure and copy Boney's complex entity state into the backup buffer at
 . #R$FA0E.
   $AFA9,$03 Point #REGhl at State Data: Scenery Entities (#R$90B7).
@@ -8363,15 +8387,14 @@ N $B08B Install the chosen post-catch layout into the weight-chain slot.
 @ $B08B label=Update_Drutt_InstallLayout
   $B08B,$03 Write the chosen layout into the weight-chain layout field
 . (#R$8EF3(#N$9097)).
-N $B08E Step Drutt's chew animation; special type #N$1F gets #R$EA73, else clear
-. the chewed slot.
+N $B08E Step Drutt's chew animation; Berk (type #N$1F) is flung by #R$EA73,
+. anything else has its slot cleared.
 @ $B08E label=Update_Drutt_EatLoop
   $B08E,$03 Call #R$B16E to step Drutt's eat / chew animation.
   $B091,$01 Return if that animation has finished.
   $B092,$03 Load the type of the entity Drutt is chewing.
-  $B095,$04 Is it type #N$1F (inedible / special)? If not, clear the slot at
-. #R$B09D.
-  $B099,$03 Call #R$EA73 to handle the special chew.
+  $B095,$04 Is it Berk (type #N$1F)? If not, clear the slot at #R$B09D.
+  $B099,$03 Call #R$EA73 to fling Berk to a random position.
   $B09C,$01 Return.
 N $B09D Clear the chewed entity type and keep looping the eat animation.
 @ $B09D label=Update_Drutt_ClearChewed
@@ -8458,11 +8481,12 @@ N $B130 #HTML(#AUDIO0(thump.wav)(#INCLUDE(Thump)))
   $B135,$01 Clear #REGa to stop further animation ticks.
   $B136,$03 Clear Drutt's animation counter (#R$72BB).
   $B139,$01 Return.
-N $B13A Failed catch: special-case type #N($1F), clear the mid-animation latch,
-. then consume a tick.
+N $B13A Failed catch: if it was Berk (type #N($1F)), fling him, clear the
+. mid-animation latch, then consume a tick.
 @ $B13A label=Update_Drutt_CatchFailed
-  $B13A,$04 Was the saved type #N$1F? If not, stay mid-animation at #R$B14A.
-  $B13E,$03 Call #R$EA73 for the special failure case.
+  $B13A,$04 Was the saved type Berk (#N$1F)? If not, stay mid-animation at
+. #R$B14A.
+  $B13E,$03 Call #R$EA73 to fling Berk to a random position.
   $B141,$01 Clear #REGa so the saved entity type can be wiped.
   $B142,$03 Clear Drutt's saved entity type (#R$AFDB).
   $B145,$02 Clear the mid-animation latch (bit #N$02 of #R$72BA).
@@ -8592,21 +8616,22 @@ N $B207 Snap the fallen entity into room #N$03 at floor x #N$6D and finish the
   $B21B,$01 Restore #REGbc from the stack.
   $B21C,$02 Jump to #R$B1D7 to finish the falling-entity pass.
 
-c $B21E Process Rising Entities
-@ $B21E label=Process_Rising_Entities
-D $B21E Walk entities marked as rising (lifts / bubblers), nudge their Y fields
-. up and clear the rise latch at the top.
+c $B21E Slide Entities Into Trap Door
+@ $B21E label=Slide_EntitiesIntoTrapDoor
+D $B21E Move an entity that has been pushed over the edge of the open trap door
+. to the right, one character at a time, until it is over the opening. It then
+. falls.
   $B21E,$03 Point #REGhl at the game event flags (#R$72B3).
-  $B221,$03 Is "special put-down / room-transition event" (bit #N$06 of #R$72B3)
-. set? If not, return.
-  $B224,$02 Clear "special put-down / room-transition event" (bit #N$06 of
-. #R$72B3).
+  $B221,$03 Is "an entity is being pushed into the open trap door" (bit #N$06
+. of #R$72B3) set? If not, return.
+  $B224,$02 Clear "an entity is being pushed into the open trap door" (bit
+. #N$06 of #R$72B3).
   $B226,$03 Each entity record is #N($000E,$04,$04) bytes long, then load that
 . length into #REGde.
   $B229,$04 Point #REGix at the simple entity table (#R$8B69).
-N $B22D Scan for rising entities: nudge right while x < #N($6D), else clear the
-. rise latch.
-@ $B22D label=Process_Rising_Entities_Scan
+N $B22D Find an entity that is sliding: move it right while x < #N($6D), else
+. let it fall.
+@ $B22D label=Slide_EntitiesIntoTrapDoor_Scan
   $B22D,$03 Fetch the current entity's type for the type test.
   $B230,$03 Is the current entity's entity type equal to #N$FF? If so, return.
   $B233,$06 Is bit #N$04 of the current entity's flags byte 2 set? If not,
@@ -8615,18 +8640,18 @@ N $B22D Scan for rising entities: nudge right while x < #N($6D), else clear the
   $B23C,$04 Is the current entity's x-coordinate less than #N$6D? If not, jump
 . to #R$B24D.
   $B240,$06 Move this entity one character right.
-  $B246,$02 Set "special put-down / room-transition event" (bit #N$06 of
-. #R$72B3).
+  $B246,$02 Set "an entity is being pushed into the open trap door" (bit #N$06
+. of #R$72B3).
   $B248,$01 Return.
-N $B249 Advance to the next entity in the rising-entity walk.
-@ $B249 label=Process_Rising_Entities_NextEntity
+N $B249 Advance to the next entity.
+@ $B249 label=Slide_EntitiesIntoTrapDoor_NextEntity
   $B249,$02 Advance #REGix to the next entity record.
-  $B24B,$02 Jump to #R$B22D to advance to the next rising entity.
-N $B24D Clear the rising flag, set the risen flag, and raise a room/script
-. event.
-@ $B24D label=Process_Rising_Entities_ClearRiseBits
-  $B24D,$04 Reset bit #N$04 of the current entity's flags byte 2.
-  $B251,$04 Set bit #N$05 of the current entity's flags byte 2.
+  $B24B,$02 Jump to #R$B22D to check the next entity.
+N $B24D The entity is over the opening: swap the sliding flag for the falling
+. flag, and raise a room/script event so that #R$B258 moves it.
+@ $B24D label=Slide_EntitiesIntoTrapDoor_StartFalling
+  $B24D,$04 Clear the sliding flag (bit #N$04 of flags byte 2).
+  $B251,$04 Set the falling flag (bit #N$05 of flags byte 2).
   $B255,$02 Set "room / script event raised" (bit #N$00 of #R$72B3).
   $B257,$01 Return.
 
@@ -8641,13 +8666,13 @@ D $B258 Process Special Entity Flags walking the entity tables at #R$8B69 /
   $B260,$03 Each entity record is #N($000E,$04,$04) bytes long, then load that
 . length into #REGde.
   $B263,$04 Point #REGix at Boney's complex entity state (#R$8EE9).
-N $B267 Scan special-flag entities: raise them while y < #N($28), else
-. deactivate, or try an entity-slot update.
+N $B267 Scan the entities: those falling through the trap door move down while
+. y < #N($28), then are removed. Others may get an entity-slot update.
 @ $B267 label=Process_Special_Entity_Flags_Scan
   $B267,$03 Fetch the current entity's type for the type test.
   $B26A,$03 Is the current entity's entity type equal to #N$32? If so, return.
-  $B26D,$06 Is bit #N$05 of the current entity's flags byte 2 set? If not,
-. jump to #R$B298.
+  $B26D,$06 Is the entity falling through the trap door (bit #N$05 of flags
+. byte 2)? If not, jump to #R$B298.
   $B273,$03 Load #REGa with the current entity's y-coordinate.
   $B276,$04 Is the current entity's y-coordinate less than #N$28? If so, jump to
 . #R$B288.
@@ -8655,9 +8680,9 @@ N $B267 Scan special-flag entities: raise them while y < #N($28), else
   $B27E,$04 Reset bit #N$07 of the current entity's flags byte 1.
   $B282,$04 Reset bit #N$05 of the current entity's flags byte 2.
   $B286,$02 Jump to #R$B2A6 to finish this special-flag entity.
-N $B288 Raise the special-flag entity two characters and keep the room/script
+N $B288 Move the falling entity down two characters and keep the room/script
 . event latched.
-@ $B288 label=Process_Special_Entity_Flags_RaiseY
+@ $B288 label=Process_Special_Entity_Flags_FallThroughTrapDoor
   $B288,$0C Move this entity two characters down.
   $B294,$02 Set "room / script event raised" (bit #N$00 of #R$72B3).
   $B296,$02 Jump to #R$B2A6 to finish this special-flag entity.
@@ -8684,18 +8709,18 @@ R $B2AA IX Address of complex state data for an entity
   $B2B7,$04 Is the current entity's x-extent less than #N$73? If so, jump to
 . #R$B2BD.
   $B2BB,$02 Jump to #R$B2E4 to continue the entity-slot update.
-N $B2BD At column #N($6B), nudge the entity up and right before latching the
-. rise path.
+N $B2BD At column #N($6B), nudge the entity up and right before it falls
+. through the trap door.
 @ $B2BD label=Update_Entity_Slot_AtColumn6B
   $B2BD,$03 Load #REGa with the current entity's x-coordinate.
   $B2C0,$04 Is the current entity's x-coordinate equal to #N$6B? If not, jump to
 . #R$B2D0.
   $B2C4,$06 Move this entity one character up.
   $B2CA,$06 Move this entity one character right.
-N $B2D0 Set the risen flag, raise a room/script event, and maybe poke Bad
+N $B2D0 Set the falling flag, raise a room/script event, and maybe poke Bad
 . Tempered Thing state #N$06.
-@ $B2D0 label=Update_Entity_Slot_SetRiseAndEvent
-  $B2D0,$04 Set bit #N$05 of the current entity's flags byte 2.
+@ $B2D0 label=Update_Entity_Slot_FallThroughTrapDoor
+  $B2D0,$04 Set the falling flag (bit #N$05 of flags byte 2).
   $B2D4,$02 Set "room / script event raised" (bit #N$00 of #R$72B3).
   $B2D6,$03 Fetch the current entity's type for the type test.
   $B2D9,$04 Is the current entity's entity type equal to #N$01? If not, jump to
@@ -8803,14 +8828,16 @@ N $B396 If this slot is type #N($01), set Bad Tempered Thing state #N$03 before
 . #R$B3A2.
   $B39D,$02 Load #REGa with Bad Tempered Thing state #N$03 for #R$72C7.
   $B39F,$03 Set the Bad Tempered Thing state (#R$72C7).
-N $B3A2 Mark the entity slot complete: set risen/extra-state bits and type bit
-. #N$07.
-@ $B3A2 label=Update_Entity_Slot_MarkComplete
+N $B3A2 The entity has landed in a container: hide it by setting bit #N$07 of
+. its type, and remember which container it is in.
+@ $B3A2 label=Update_Entity_Slot_PutInContainer
   $B3A2,$04 Set bit #N$05 of the current entity's flags byte 1.
   $B3A6,$02 Stash #REGiy on the stack.
   $B3A8,$01 Restore #REGbc from the stack.
-  $B3A9,$03 Store #REGc in the current entity's extra state.
-  $B3AC,$03 Store #REGb in the current entity's extra state.
+  $B3A9,$03 Store the low byte of the container's address in the entity's extra
+. state.
+  $B3AC,$03 Store the high byte of the container's address in the entity's
+. extra state.
   $B3AF,$04 Set bit #N$07 of the current entity's entity type.
 N $B3B3 Clear entity-flags bit #N($07), queue the entity-slot sound, and return
 . success.
@@ -8869,7 +8896,7 @@ N $B409 #HTML(#AUDIO0(entity-slot-wait.wav)(#INCLUDE(EntitySlotWait)))
   $B40F,$01 Return.
 N $B410 Land-step: drop the entity one row and raise a room/script event on
 . #R$72B3.
-@ $B410 label=Update_Entity_Slot_RaiseYAndEvent
+@ $B410 label=Update_Entity_Slot_FallOneRow
   $B410,$06 Move this entity one character down.
   $B416,$02 Set "room / script event raised" (bit #N$00 of #R$72B3).
   $B418,$01 Clear #REGa as a false / no-match result.
@@ -8879,6 +8906,10 @@ c $B41A Update Berk Controller
 @ $B41A label=Update_Berk_Controller
 D $B41A Copy room/x/x-extent from the camera-follow entity (#R$909B) into
 . #R$7305/#R$7303/#R$7304, then call #R$B440 with that IX.
+E $B41A View the equivalent code in;
+. #LIST
+. { #FLUNKY$8C47 }
+. LIST#
   $B41A,$04 Point #REGix at the camera-follow entity (#R$909B).
   $B41E,$03 Load #REGa with the current entity's room index.
   $B421,$03 Set Berk's room-index copy (#R$7305).
@@ -8898,17 +8929,20 @@ c $B440 Update Berk: Read Controls
 D $B440 Drive Berk from the control input bitmap at #R$F5F8: walk, turn,
 . fire (pick up / put down / trap door offer) or idle scripts.
 R $B440 IX Address of the camera-follow entity (#R$909B) (loaded by #R$B41A)
+E $B440 View the equivalent code in;
+. #LIST
+. { #FLUNKY$8C47 }
+. LIST#
 N $B440 Script lock and held-entity gate: ignore controls while a script is
 . already running.
   $B440,$07 Is Berk script-locked (bit #N$00 of #REGix+#N$03)? If so,
 . advance the current script at #R$EC2E.
-  $B447,$06 Is Berk carrying / mid put-down (bit #N$04)? If not, read the
-. controls at #R$B45D.
+  $B447,$06 Is Berk carrying anything (bit #N$04)? If not, read the controls at
+. #R$B45D.
   $B44D,$04 Point #REGiy at the held entity (#R$72AC).
-  $B451,$06 Is that held entity still marked "held" (bit #N$03)? If not, read
-. the controls at #R$B45D.
-  $B457,$03 Point #REGhl at Berk's "still holding" interaction script
-. (#R$B9A5(#N$BA31)).
+  $B451,$06 Must that entity be let go (bit #N$03 of its flags byte 2)? If not,
+. read the controls at #R$B45D.
+  $B457,$03 Point #REGhl at Berk's letting-go script (#R$B9A5(#N$BA31)).
   $B45A,$03 Run that script via #R$EC30.
 N $B45D Read the control input bitmap (#R$F5F8) and branch on direction / fire.
 @ $B45D label=Berk_ReadControls_Dispatch
@@ -8923,21 +8957,21 @@ N $B45D Read the control input bitmap (#R$F5F8) and branch on direction / fire.
 . or offer to the trap.
   $B479,$05 Has the secondary action key been pressed? If so, jump to #R$B52E
 . for the alternate fire path.
-N $B47E Handle idle: clear the holding lock and pick a facing script.
+N $B47E Handle idle: clear the holding lock and pick an idle script.
 @ $B47E label=Berk_ReadControls_Idle
   $B47E,$04 Reset bit #N$03 of flags byte 3 (#REGix+#N$03).
-  $B482,$06 Is Berk facing left (bit #N$01)? If not, use the right-facing idle
+  $B482,$06 Is Berk facing away (bit #N$01)? If not, use the forward-facing idle
 . script at #R$B49F.
-  $B488,$0A Test the mid-interaction latch (bit #N$02). Clear that latch. If
-. it was set, still use the right-facing idle script at #R$B49F.
-  $B492,$07 Is Berk's direction byte already "face left" bit #N$03? If not,
+  $B488,$0A Test the mid-interaction latch (bit #N$02). Clear that latch. If it
+. was set, still use the forward-facing idle script at #R$B49F.
+  $B492,$07 Is Berk's direction byte already "face up" bit #N$03? If not,
 . continue the current script at #R$EC2E.
-  $B499,$03 Point #REGhl at Berk's left-facing idle script (#R$B9A5(#N$B9CD)).
+  $B499,$03 Point #REGhl at Berk's back-facing idle script (#R$B9A5(#N$B9CD)).
   $B49C,$03 Run that script via #R$EC30.
-N $B49F Idle facing right: run Berk's right-facing idle script at
-. #R$B9AD via #R$EC30.
-@ $B49F label=Berk_ReadControls_IdleFaceRight
-  $B49F,$03 Point #REGhl at Berk's right-facing idle script (#R$B9AD).
+N $B49F Idle facing forwards: run Berk's forward-facing idle script at #R$B9AD
+. via #R$EC30.
+@ $B49F label=Berk_ReadControls_IdleFaceForwards
+  $B49F,$03 Point #REGhl at Berk's forward-facing idle script (#R$B9AD).
   $B4A2,$03 Run that script via #R$EC30.
 N $B4A5 Handle fire: pick up, put down or offer an item to the trap door.
 @ $B4A5 label=Berk_ReadControls_OfferOrPutDown
@@ -8948,86 +8982,87 @@ N $B4A5 Handle fire: pick up, put down or offer an item to the trap door.
 . handle the offer at #R$B4B8.
   $B4B3,$05 Is he still below the offer band (y-extent < #N$23)? If so, idle at
 . #R$B47E.
-N $B4B8 Facing-left trap offer: test the held entity with #R$F25F, then offer or
-. put down.
+N $B4B8 Facing away: use #R$F25F to check for anything behind the held entity,
+. then put it down or turn round.
 @ $B4B8 label=Berk_ReadControls_OfferOrPutDownOfferTrap
-  $B4B8,$06 Is Berk facing left? If not, try the right-facing offer path at
+  $B4B8,$06 Is Berk facing away? If not, try the forward-facing offer path at
 . #R$B4FF.
   $B4BE,$02 Stash #REGix on the stack.
   $B4C0,$04 Switch #REGix to the held entity (#R$72AC).
-  $B4C4,$03 Call #R$F25F to test whether that entity can be offered to the trap.
+  $B4C4,$03 Call #R$F25F to test for an entity behind the held entity.
   $B4C7,$02 Restore #REGix from the stack.
-  $B4C9,$02 If the offer was rejected, skip ahead to the reject script at
-. #R$B4F3.
-  $B4CB,$04 Is Berk's y-extent exactly the trap mouth (#N$3D)? If not, use the
-. put-down script at #R$B4F9.
+  $B4C9,$02 If there is nothing there, put the held entity down at #R$B4F3.
+  $B4CB,$04 Is the entity found there the dumb waiter (type #N$3D)? If not,
+. turn Berk round at #R$B4F9.
   $B4CF,$03 Fetch the game event flags (#R$72B3).
   $B4D2,$04 Has an object already been offered to the trap (bit #N$03)? If so,
-. just put down at #R$B4F9.
+. turn Berk round at #R$B4F9.
   $B4D6,$02 Mark "object offered to the trap" (set bit #N$03).
   $B4D8,$03 Write the updated game event flags back to #R$72B3.
   $B4DB,$04 Point #REGiy at the held entity (#R$72AC).
   $B4DF,$04 Set that entity's can-fall latch (bit #N$06).
   $B4E3,$04 Remember it as the trap door entity pointer slot (#R$8D89).
   $B4E7,$03 Load the held entity's type.
-  $B4EA,$04 Is it type #N$01 (Berk's own slot)? If not, run the offer script at
-. #R$B4F3.
+  $B4EA,$04 Is it type #N$01? If not, put it down at #R$B4F3.
   $B4EE,$02 Load the Bad Tempered Thing "object offered" state (#N$08).
   $B4F0,$03 Store it at #R$72C7.
-N $B4F3 Run Berk's trap-offer script (#R$B9A5(#N$BA3F)) after accepting or
-. rejecting the offer.
-@ $B4F3 label=Berk_ReadControls_OfferOrPutDownOfferScript
-  $B4F3,$03 Point #REGhl at Berk's trap-offer script (#R$B9A5(#N$BA3F)).
+N $B4F3 Run Berk's facing-away put-down script (#R$B9A5(#N$BA3F)).
+@ $B4F3 label=Berk_ReadControls_OfferOrPutDownPutDown
+  $B4F3,$03 Point #REGhl at Berk's facing-away put-down script
+. (#R$B9A5(#N$BA3F)).
   $B4F6,$03 Run that script via #R$EC30.
-N $B4F9 Put the held item down with Berk's standard put-down script (#R$B9A5).
-@ $B4F9 label=Berk_ReadControls_OfferOrPutDownPutDown
-  $B4F9,$03 Point #REGhl at Berk's standard put-down script (#R$B9A5).
+N $B4F9 There is no space to put it down, so turn Berk to face forwards instead
+. (#R$B9A5).
+@ $B4F9 label=Berk_ReadControls_OfferOrPutDownTurnForwards
+  $B4F9,$03 Point #REGhl at Berk's turn-to-face-forwards script (#R$B9A5).
   $B4FC,$03 Run that script via #R$EC30.
-N $B4FF Right-facing fire path: test a trap offer or fall back to idle / hold.
-@ $B4FF label=Berk_ReadControls_OfferOrPutDownFaceRight
+N $B4FF Forward-facing fire path: let go of the held entity if nothing is in
+. the way.
+@ $B4FF label=Berk_ReadControls_OfferOrPutDownFaceForwards
   $B4FF,$03 Load Berk's y-extent.
   $B502,$02 Stash #REGix on the stack.
   $B504,$04 Switch #REGix to the held entity (#R$72AC).
   $B508,$04 Is Berk on the trap door row (y-extent #N$1B)? If so, handle that
 . offer at #R$B51E.
-  $B50C,$03 Call #R$F2C2 to test a right-facing trap offer.
+  $B50C,$03 Call #R$F2C2 to test for anything overlapping the held entity.
   $B50F,$02 Restore #REGix from the stack.
-  $B511,$02 If the offer was accepted, run the holding script at #R$B518.
-  $B513,$05 Is Berk still below the mid-room band (y-extent < #N$32)? If so,
-. idle at #R$B47E.
-N $B518 Keep holding: run Berk's "still holding" script (#R$B9A5(#N$BA31)).
-@ $B518 label=Berk_ReadControls_OfferOrPutDownHoldScript
-  $B518,$03 Point #REGhl at Berk's "still holding" script (#R$B9A5(#N$BA31)).
+  $B511,$02 If there is nothing in the way, let go of it at #R$B518.
+  $B513,$05 Is the type of the entity in the way less than #N$32? If so, idle
+. at #R$B47E.
+N $B518 Run Berk's letting-go script (#R$B9A5(#N$BA31)).
+@ $B518 label=Berk_ReadControls_OfferOrPutDownLetGo
+  $B518,$03 Point #REGhl at Berk's letting-go script (#R$B9A5(#N$BA31)).
   $B51B,$03 Run that script via #R$EC30.
-N $B51E On the trap door row facing right: validate the offer, then run the
-. trap-row script.
+N $B51E On the trap door row facing forwards: check what is in the way, then
+. drop the held entity into the next room.
 @ $B51E label=Berk_ReadControls_OfferOrPutDownTrapRow
-  $B51E,$03 Call #R$F2C2 to test the trap-row offer.
+  $B51E,$03 Call #R$F2C2 to test for anything overlapping the held entity.
   $B521,$02 Restore #REGix from the stack.
-  $B523,$05 Is Berk's y-extent exactly #N$35? If so, idle at #R$B47E.
-  $B528,$03 Point #REGhl at Berk's trap-row interaction script
+  $B523,$05 Is the entity in the way type #N$35? If so, idle at #R$B47E.
+  $B528,$03 Point #REGhl at Berk's drop-into-the-next-room script
 . (#R$B9A5(#N$BA67)).
   $B52B,$03 Run that script via #R$EC30.
-N $B52E Handle secondary fire: put down when carrying, otherwise idle.
+N $B52E Handle secondary fire: tip up the held entity when carrying, otherwise
+. idle.
 @ $B52E label=Berk_ReadControls_SecondaryFire
   $B52E,$07 Is bit #N$04 of flags byte 3 (#REGix+#N$03) set? If not, idle at
 . #R$B47E.
-  $B535,$06 Is Berk facing left? If not, try the right-facing secondary path at
-. #R$B541.
-  $B53B,$03 Point #REGhl at Berk's standard put-down script (#R$B9A5).
+  $B535,$06 Is Berk facing away? If not, try the forward-facing secondary path
+. at #R$B541.
+  $B53B,$03 Point #REGhl at Berk's turn-to-face-forwards script (#R$B9A5).
   $B53E,$03 Run that script via #R$EC30.
-N $B541 Right-facing secondary fire: validate the held entity with #R$F2C2, then
-. put it down.
-@ $B541 label=Berk_ReadControls_SecondaryFireRight
+N $B541 Forward-facing secondary fire: check nothing is in the way using
+. #R$F2C2, then tip up the held entity.
+@ $B541 label=Berk_ReadControls_SecondaryFireForwards
   $B541,$02 Stash #REGix on the stack.
   $B543,$04 Switch #REGix to the held entity (#R$72AC).
   $B547,$03 Load the held entity's flags byte 2.
   $B54A,$02,b$01 Keep only bits #N$06 and #N$01 (can-fall / facing-left).
   $B54C,$02 If neither bit is set, abandon the secondary action at #R$B55B.
-  $B54E,$03 Call #R$F2C2 to validate the put-down.
-  $B551,$02 If validation failed, abandon at #R$B55B.
+  $B54E,$03 Call #R$F2C2 to test for anything overlapping the held entity.
+  $B551,$02 If something is in the way, abandon at #R$B55B.
   $B553,$02 Restore #REGix from the stack.
-  $B555,$03 Point #REGhl at Berk's alternate put-down script (#R$B9A5(#N$BBA1)).
+  $B555,$03 Point #REGhl at Berk's tipping script (#R$B9A5(#N$BBA1)).
   $B558,$03 Run that script via #R$EC30.
 N $B55B Abort secondary fire and return Berk to idle at #R$B47E.
 @ $B55B label=Berk_ReadControls_SecondaryFireAbort
@@ -9035,16 +9070,16 @@ N $B55B Abort secondary fire and return Berk to idle at #R$B47E.
   $B55D,$03 Idle at #R$B47E.
 N $B560 Handle up / back: turn or walk Berk toward the back of the room.
 @ $B560 label=Berk_ReadControls_Up
-  $B560,$07 Is Berk already facing left? If so, continue the up-walk at #R$B56D.
+  $B560,$07 Is Berk already facing away? If so, continue the up-walk at #R$B56D.
   $B567,$03 Point #REGhl at Berk's turn-to-face-back script (#R$B9A5(#N$B9C5)).
   $B56A,$03 Run that script via #R$EC30.
-N $B56D Walk Berk back/up: probe the row above, clamp the camera, then branch on
-. collision height.
+N $B56D Walk Berk back/up: probe the row above, look for an entity behind him,
+. then branch on collision height.
 @ $B56D label=Berk_ReadControls_UpWalk
   $B56D,$03 Probe one character above Berk's current y.
-  $B570,$03 Call #R$F252 to clamp Camera Position.
-  $B573,$03 Restore Berk's y after the camera clamp probe.
-  $B576,$03 If a hit/borrow was signaled, jump to #R$B617.
+  $B570,$03 Call #R$F252 to look for an entity behind Berk.
+  $B573,$03 Restore Berk's y after the probe.
+  $B576,$03 If nothing was found, jump to #R$B617.
   $B579,$05 Is #REGa less than #N$64? If not, jump to #R$B624.
   $B57E,$05 Is #REGa equal to #N$41? If so, jump to #R$B6EA.
   $B583,$04 Is #REGa less than #N$32? If not, jump to #R$B58C.
@@ -9075,13 +9110,14 @@ N $B58C Up-path interact: offer to the trap, grab scenery, or hand off to
   $B5CD,$03 Point #REGhl at the game event flags (#R$72B3).
   $B5D0,$02 Set "object has been offered to the trap" (bit #N$03 of #R$72B3).
   $B5D2,$02 Jump to #R$B5FE to store Berk's extra state.
-N $B5D4 Room-specific up checks: camera tweak, trap mouth (#N$3D), or special X
-. band (#N$68).
+N $B5D4 Check what is behind the entity being pushed: nothing, the dumb waiter
+. (type #N$3D) or the mossy arch (type #N$68).
 @ $B5D4 label=Berk_ReadControls_UpRoomCheck
-  $B5D4,$05 Call #R$F25B to adjust Camera X? If so, jump to #R$B5FE.
-  $B5D9,$04 Is the current entity's room index equal to #N$3D? If so, jump to
+  $B5D4,$05 Call #R$F25B to test for an entity further back. If there is none,
+. jump to #R$B5FE.
+  $B5D9,$04 Is the entity found type #N$3D (the dumb waiter)? If so, jump to
 . #R$B5FE.
-  $B5DD,$04 Is the current entity's room index equal to #N$68? If not, jump to
+  $B5DD,$04 Is the entity found type #N$68 (the mossy arch)? If not, jump to
 . #R$B5F6.
   $B5E1,$03 Load #REGa with the game event flags (#R$72B3).
   $B5E4,$04 Is bit #N$03 of game event flags set? If so, jump to #R$B5F6.
@@ -9090,32 +9126,32 @@ N $B5D4 Room-specific up checks: camera tweak, trap mouth (#N$3D), or special X
 . #R$B5F6.
   $B5EF,$02 Load #REGa with #N$9D.
   $B5F1,$05 Does #REGa match this entity's x-extent? If not, jump to #R$B5FE.
-N $B5F6 Failed up-path grab: restore Berk's entity pointer and fall into the
-. put-down script.
+N $B5F6 The entity can't be pushed away: restore Berk's entity pointer and
+. idle.
 @ $B5F6 label=Berk_ReadControls_UpRestore
   $B5F6,$02 Restore #REGix from the stack.
-N $B5F8 Run a left-facing idle/put-down fragment (#R$B9A5(#N$B9CD)) when the up
-. grab is rejected.
-@ $B5F8 label=Berk_ReadControls_UpPutDownScript
-  $B5F8,$03 Point #REGhl at a Berk put-down script fragment (#R$B9A5(#N$B9CD)).
+N $B5F8 Run Berk's facing-away idle script (#R$B9A5(#N$B9CD)) when his way is
+. blocked.
+@ $B5F8 label=Berk_ReadControls_UpIdleFacingAway
+  $B5F8,$03 Point #REGhl at Berk's facing-away idle script (#R$B9A5(#N$B9CD)).
   $B5FB,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B5FE Commit the grabbed entity into Berk's held state and launch script
-. #R$BABB.
-@ $B5FE label=Berk_ReadControls_UpGrabEntity
+N $B5FE Link the entity to Berk so that they move together, then launch the
+. push-away script #R$BABB.
+@ $B5FE label=Berk_ReadControls_UpPushEntity
   $B5FE,$02 Stash #REGix on the stack.
   $B600,$03 Restore #REGbc and #REGix from the stack.
   $B603,$03 Store #REGc in the current entity's extra state.
   $B606,$03 Store #REGb in the current entity's extra state.
   $B609,$04 Set bit #N$03 of the current entity's flags byte 3.
   $B60D,$04 Reset bit #N$02 of the current entity's flags byte 3.
-  $B611,$03 Point #REGhl at Berk control/put-down script data (#R$BABB).
+  $B611,$03 Point #REGhl at Berk's push-away script (#R$BABB).
   $B614,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B617 Camera-clamp hit on up: drop/control put-down via #R$BA8F, or keep the
-. current script.
+N $B617 Nothing behind on up: walk away using #R$BA8F, or keep the current
+. script.
 @ $B617 label=Update_Berk_Movement_And_Script_PartA
   $B617,$07 Is bit #N$03 of the current entity's direction / state set? If so,
 . jump to #R$EC2E.
-  $B61E,$03 Point #REGhl at Berk control/put-down script data (#R$BA8F).
+  $B61E,$03 Point #REGhl at Berk's walk-away script (#R$BA8F).
   $B621,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
 N $B624 Up-path collision: let #R$B7F3 decide interact vs the shared down-branch
 . at #R$B7B4.
@@ -9168,27 +9204,23 @@ N $B67C Adopt the collided entity as held and clear any pending trap-offer flag.
   $B686,$04 Reset bit #N$06 of the referenced entity's flags byte 1.
   $B68A,$03 Point #REGhl at the game event flags (#R$72B3).
   $B68D,$02 Clear "object has been offered to the trap" (bit #N$03 of #R$72B3).
-N $B68F Choose a pick-up/put-down script from the collided entity's y-extent vs
-. Berk.
+N $B68F Choose a pick-up script from the collided entity's y-extent vs Berk.
 @ $B68F label=Update_Berk_Movement_And_Script_PartF
   $B68F,$03 Load #REGa with the referenced entity's y-extent.
-  $B692,$05 Does #REGa match this entity's y-coordinate? If so, jump to #R$B6A6.
+  $B692,$05 Is this less than Berk's y-coordinate? If so, jump to #R$B6A6.
   $B697,$03 Does the referenced entity's y-extent equal #REGb? If so, jump to
 . #R$B6A0.
-  $B69A,$03 Point #REGhl at Berk control/put-down script data
-. (#R$BA07).
+  $B69A,$03 Point #REGhl at Berk's middle-height pick-up script (#R$BA07).
   $B69D,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B6A0 Run put-down script #R$B9A5(#N$B9EB) when y-extents match the stepped
-. collision band.
+N $B6A0 Run the low pick-up script #R$B9A5(#N$B9EB) when the entity sits at the
+. bottom of Berk's height.
 @ $B6A0 label=Update_Berk_Movement_And_Script_PartG
-  $B6A0,$03 Point #REGhl at Berk control/put-down script data
-. (#R$B9A5(#N$B9EB)).
+  $B6A0,$03 Point #REGhl at Berk's low pick-up script (#R$B9A5(#N$B9EB)).
   $B6A3,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B6A6 Run put-down script #R$B9A5(#N$B9F9) when the collided entity sits on
-. Berk's own y.
+N $B6A6 Run the high pick-up script #R$B9A5(#N$B9F9) when the entity is
+. higher than Berk.
 @ $B6A6 label=Update_Berk_Movement_And_Script_PartH
-  $B6A6,$03 Point #REGhl at Berk control/put-down script data
-. (#R$B9A5(#N$B9F9)).
+  $B6A6,$03 Point #REGhl at Berk's high pick-up script (#R$B9A5(#N$B9F9)).
   $B6A9,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
 N $B6AC Carrying-flag up path: require a latch-set collidee, with a type-#N$15
 . special case.
@@ -9203,8 +9235,8 @@ N $B6AC Carrying-flag up path: require a latch-set collidee, with a type-#N$15
   $B6C2,$01 Fetch a byte through the pointer in #REGbc.
   $B6C3,$05 Is referenced entity's entity type equal to #N$04? If not, jump to
 . #R$B5F8.
-N $B6C8 Align held-entity y-extent (#R$72E9) and pick script #R$B9A5(#N$BA5B) or
-. #R$B9A5(#N$BA4D).
+N $B6C8 Record the y-extent for the held entity (#R$72E9) and pick put-down
+. script #R$B9A5(#N$BA5B) or #R$B9A5(#N$BA4D).
 @ $B6C8 label=Update_Berk_Movement_And_Script_PartJ
   $B6C8,$09 Call #R$B7F3 to let Berk interact with an entity? If so, jump to
 . #R$B7A3? If not, jump to #R$B7B4.
@@ -9212,52 +9244,51 @@ N $B6C8 Align held-entity y-extent (#R$72E9) and pick script #R$B9A5(#N$BA5B) or
   $B6D4,$03 Load #REGa with the referenced entity's y-coordinate.
   $B6D7,$01 Step referenced entity's y-coordinate back by one.
   $B6D8,$03 Set held-entity y-extent (#R$72E9).
-  $B6DB,$03 Does the referenced entity's y equal #REGc? If so, jump to #R$B6E4.
-  $B6DE,$03 Point #REGhl at Berk control/put-down script data
+  $B6DB,$03 Is this less than Berk's y-coordinate? If so, jump to #R$B6E4.
+  $B6DE,$03 Point #REGhl at Berk's middle-height put-down script
 . (#R$B9A5(#N$BA5B)).
   $B6E1,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B6E4 Run put-down script #R$B9A5(#N$BA4D) once the held entity's y matches
-. Berk.
+N $B6E4 Run the high put-down script #R$B9A5(#N$BA4D) when the surface is
+. higher than the top of Berk.
 @ $B6E4 label=Update_Berk_Movement_And_Script_PartK
-  $B6E4,$03 Point #REGhl at Berk control/put-down script data
-. (#R$B9A5(#N$BA4D)).
+  $B6E4,$03 Point #REGhl at Berk's high put-down script (#R$B9A5(#N$BA4D)).
   $B6E7,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B6EA Flags-#N$41 up interact: hand off to #R$B7F3, then run script
-. #R$B9A5(#N$BB4F).
+N $B6EA Open trap door (type #N$41) behind Berk: hand off to #R$B7F3, then walk
+. into it using #R$B9A5(#N$BB4F).
 @ $B6EA label=Update_Berk_Movement_And_Script_PartL
   $B6EA,$09 Call #R$B7F3 to let Berk interact with an entity? If so, jump to
 . #R$B7A3? If not, jump to #R$B7B4.
-  $B6F3,$03 Point #REGhl at Berk control/put-down script data
+  $B6F3,$03 Point #REGhl at Berk's walk-away-into-trap-door script
 . (#R$B9A5(#N$BB4F)).
   $B6F6,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
 N $B6F9 Handle down / forward: turn or walk Berk toward the front of the room.
 @ $B6F9 label=Berk_ReadControls_Down
-  $B6F9,$07 Is the current entity facing left (bit #N$01 of #REGix+#N$03)?
-. If not, jump to #R$B706.
-  $B700,$03 Point #REGhl at Berk put-down script data (#R$B9A5).
+  $B6F9,$07 Is the current entity facing away (bit #N$01 of #REGix+#N$03)? If
+. not, jump to #R$B706.
+  $B700,$03 Point #REGhl at Berk's turn-to-face-forwards script (#R$B9A5).
   $B703,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B706 Walk Berk forward/down: depth-overlap test, then branch on collidee
-. height and flags.
+N $B706 Walk Berk forward/down: depth-overlap test, then branch on the collided
+. entity's type and flags.
 @ $B706 label=Berk_ReadControls_DownWalk
   $B706,$05 Call #R$F2C7 to test Entity Overlap At Depth? If so, jump to
 . #R$B764.
-  $B70B,$05 Is referenced entity's y-coordinate less than #N$64? If not, jump to
+  $B70B,$05 Is the collided entity's type less than #N$64? If not, jump to
 . #R$B771.
-  $B710,$05 Is referenced entity's y-coordinate equal to #N$41? If so, jump to
-. #R$B7E6.
-  $B715,$05 Is referenced entity's y-coordinate less than #N$32? If not, jump to
+  $B710,$05 Is the collided entity's type equal to #N$41 (the open trap door)?
+. If so, jump to #R$B7E6.
+  $B715,$05 Is the collided entity's type less than #N$32? If not, jump to
 . #R$B47E.
-  $B71A,$05 Is referenced entity's y-coordinate less than #N$1E? If not, jump to
+  $B71A,$05 Is the collided entity's type less than #N$1E? If not, jump to
 . #R$B986.
   $B71F,$07 Is bit #N$04 of flags byte 3 (#REGix+#N$03) set? If so, jump to
 . #R$B47E.
   $B726,$04 Load #REGbc with the last-collided entity pointer (#R$72AA).
   $B72A,$01 Advance the counter/pointer in #REGbc by one.
   $B72B,$01 Fetch a byte through the pointer in #REGbc.
-  $B72C,$05 Is bit #N$04 of referenced entity's y-coordinate set? If so, jump to
-. #R$B7C5.
-  $B731,$05 Is bit #N$03 of referenced entity's y-coordinate set? If not, jump
-. to #R$B47E.
+  $B72C,$05 Is bit #N$04 of the collided entity's flags byte 1 set? If so, jump
+. to #R$B7C5.
+  $B731,$05 Can the collided entity be pushed (bit #N$03 of its flags byte 1)?
+. If not, jump to #R$B47E.
   $B736,$08 Call #R$B7F3 to let Berk interact with an entity? If so, jump to
 . #R$B7A3? If not, jump to #R$B7B4.
   $B73E,$02 Stash #REGix on the stack.
@@ -9267,22 +9298,22 @@ N $B706 Walk Berk forward/down: depth-overlap test, then branch on collidee
 . #R$B750.
   $B74B,$05 Call #R$F2C7 to test Entity Overlap At Depth? If so, jump to
 . #R$B755.
-N $B750 Abort the down-path grab and return Berk to idle at #R$B47E.
+N $B750 The entity can't be pushed forwards: return Berk to idle at #R$B47E.
 @ $B750 label=Berk_ReadControls_DownAbort
   $B750,$02 Restore #REGix from the stack.
   $B752,$03 Jump to #R$B47E to resume Berk's controller.
-N $B755 Mark the collided entity held and fall into the down put-down script.
-@ $B755 label=Berk_ReadControls_DownGrab
+N $B755 Link the entity to Berk so that they move together, then walk forwards.
+@ $B755 label=Berk_ReadControls_DownPushEntity
   $B755,$02 Stash #REGix on the stack.
   $B757,$03 Restore #REGbc and #REGix from the stack.
   $B75A,$03 Store #REGc in the current entity's extra state.
   $B75D,$03 Store #REGb in the current entity's extra state.
   $B760,$04 Set bit #N$03 of the current entity's flags byte 3.
-N $B764 Down put-down: continue the active script, or launch #R$BAA5.
+N $B764 Walk forwards: continue the active script, or launch #R$BAA5.
 @ $B764 label=Berk_ReadControls_DownScript
   $B764,$07 Is bit #N$02 of the current entity's direction / state set? If so,
 . jump to #R$EC2E.
-  $B76B,$03 Point #REGhl at Berk control/put-down script data (#R$BAA5).
+  $B76B,$03 Point #REGhl at Berk's walk-forwards script (#R$BAA5).
   $B76E,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
 N $B771 Deep down-interact: call #R$B7F3, then maybe retarget the camera room
 . origin.
@@ -9290,8 +9321,7 @@ N $B771 Deep down-interact: call #R$B7F3, then maybe retarget the camera room
   $B771,$05 Call #R$B7F3 to let Berk interact with an entity? If not, jump to
 . #R$B7A1.
   $B776,$01 Copy the saved count/flag from #REGc into #REGa.
-  $B777,$04 Is the current entity's room index equal to #N$65? If not, jump to
-. #R$B764.
+  $B777,$04 Is the collided entity type #N$65? If not, jump to #R$B764.
   $B77B,$01 Stash #REGhl on the stack.
   $B77C,$03 Point #REGhl at Berk movement script data (#R$B79C).
   $B77F,$02 Load #REGa with #N$E0.
@@ -9317,25 +9347,25 @@ D $B79C Short script fragment referenced while Berk walks, turns and interacts.
 
 c $B7A1 Berk Read Controls: Down Branches
 @ $B7A1 label=Berk_ReadControls_DownBranch
-D $B7A1 Continue the down-control handler: bit tests, interact calls and
-. put-down script launches.
+D $B7A1 Continue the down-control handler: bit tests, interact calls and script
+. launches.
 N $B7A1 Skip ahead to #R$B7B4 when the carry flag is clear.
   $B7A1,$02 Jump to #R$B7B4 if the previous compare did not take carry.
 N $B7A3 Test direction/state bit #N$01; otherwise continue the active script.
 @ $B7A3 label=Berk_ReadControls_DownBitTest
   $B7A3,$04 Is bit #N$01 of the current entity's direction / state set?.
   $B7A7,$03 If not, jump to #R$EC2E.
-N $B7AA Face-left put-down when the bit test passed.
+N $B7AA Walk left when the bit test passed.
   $B7AA,$04 Set bit #N$02 of the current entity's flags byte 3.
-  $B7AE,$03 Point #REGhl at #R$BA83.
+  $B7AE,$03 Point #REGhl at Berk's walk-left script (#R$BA83).
   $B7B1,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B7B4 Shared down-branch: test direction bit #N$01 again, else run walk-right
-. put-down.
+N $B7B4 Shared down-branch: continue the active script if Berk is already
+. walking right, else start walking right.
 @ $B7B4 label=Berk_ReadControls_DownPartT
   $B7B4,$04 Is bit #N$01 of the current entity's direction / state set?.
   $B7B8,$03 If not, jump to #R$EC2E.
   $B7BB,$04 Set bit #N$02 of the current entity's flags byte 3.
-  $B7BF,$03 Point #REGhl at #R$BA77.
+  $B7BF,$03 Point #REGhl at Berk's walk-right script (#R$BA77).
   $B7C2,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
 N $B7C5 Choose interact vs continue from the referenced entity's y-extent.
 @ $B7C5 label=Berk_ReadControls_DownPartU
@@ -9344,22 +9374,24 @@ N $B7C5 Choose interact vs continue from the referenced entity's y-extent.
   $B7CA,$02 If so, jump to #R$B7D1.
   $B7CC,$02 Is the y-extent less than #N$23?.
   $B7CE,$03 If so, jump to #R$EC2E.
-N $B7D1 Interact, then either abort or copy the collided entity and run a
-. put-down.
+N $B7D1 Interact, then either abort or make the collided entity the held one
+. and pick it up.
 @ $B7D1 label=Berk_ReadControls_DownPartV
   $B7D1,$03 Call #R$B7F3 to let Berk interact with an entity.
   $B7D4,$02 If carry is set, jump to #R$B7A3.
   $B7D6,$02 If not zero, jump to #R$B7B4.
   $B7D8,$04 Load #REGbc with the last-collided entity pointer (#R$72AA).
   $B7DC,$04 Store #REGbc in the current-entity pointer (#R$72AC).
-  $B7E0,$03 Point #REGhl at #R$BA1F.
+  $B7E0,$03 Point #REGhl at Berk's forward-facing pick-up script (#R$BA1F).
   $B7E3,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B7E6 High y-extent interact path leading to the #R$BB5D put-down.
+N $B7E6 Open trap door (type #N$41) in front of Berk: walk into it using
+. #R$BB5D.
 @ $B7E6 label=Berk_ReadControls_DownPartW
   $B7E6,$03 Call #R$B7F3 to let Berk interact with an entity.
   $B7E9,$02 If carry is set, jump to #R$B7A3.
   $B7EB,$02 If not zero, jump to #R$B7B4.
-  $B7ED,$03 Point #REGhl at #R$BB5D.
+  $B7ED,$03 Point #REGhl at Berk's walk-forwards-into-trap-door script
+. (#R$BB5D).
   $B7F0,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
 
 c $B7F3 Berk Interact With Entity
@@ -9379,41 +9411,39 @@ N $B7F3 Handles Berk colliding with doors, the trap door and interactive
   $B807,$04 Does #REGa match this entity's x-coordinate? If not, return.
   $B80B,$04 Reset bit #N$02 of the current entity's flags byte 3.
   $B80F,$01 Return.
-N $B810 Handle left: clear facing-left, then walk or turn Berk left.
+N $B810 Handle left: clear facing-away, then walk or turn Berk left.
 @ $B810 label=Berk_WalkLeft
-  $B810,$04 Clear Berk's facing-left flag (bit #N$01 of #REGix+#N$03) so he
-. faces right-to-left motion.
+  $B810,$04 Clear Berk's facing-away flag (bit #N$01 of #REGix+#N$03).
   $B814,$03 Fetch Berk's room index.
   $B817,$04 Is Berk in room #N$00? If not, continue the left-walk at #R$B823.
   $B81B,$03 Fetch Berk's y-extent.
   $B81E,$05 Is he still on the trap door row (y-extent #N$1B)? If not, continue
 . the current script at #R$EC2E.
-N $B823 Left walk outside room #N$00: test an entity on the right before turning
+N $B823 Left walk outside room #N$00: test an entity on the left before turning
 . or interacting.
-@ $B823 label=Berk_WalkLeft_TestEntityOnRight
-  $B823,$05 Call #R$F32E to test Entity On Right? If not, jump to #R$B835.
-N $B828 Already facing the walk-left way: continue the script or run face-left
-. put-down #R$BA83.
+@ $B823 label=Berk_WalkLeft_TestEntityOnLeft
+  $B823,$05 Call #R$F32E to test for an entity on the left. If there is one,
+. jump to #R$B835.
+N $B828 Nothing to act on at the left: keep walking left, or start #R$BA83.
 @ $B828 label=Berk_WalkLeft_FacingScript
   $B828,$07 Is bit #N$01 of the current entity's direction / state set? If so,
 . jump to #R$EC2E.
-  $B82F,$03 Point #REGhl at Berk control/put-down script data (#R$BA83).
+  $B82F,$03 Point #REGhl at Berk's walk-left script (#R$BA83).
   $B832,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B835 Left interact by height: close the trap door at y-extent #N($40), or
-. take trap scripts at #N$39.
+N $B835 Act on the type of entity on the left: #N($40) is a side of the open
+. trap door, and #N$39 is the trap door lever.
 @ $B835 label=Berk_Interact_With_Entity_Branch
-  $B835,$04 Is the current entity's y-extent equal to #N$39? If so, jump to
+  $B835,$04 Is the collided entity's type equal to #N$39? If so, jump to
 . #R$B8AC.
-  $B839,$04 Is the current entity's y-extent equal to #N$40? If not, jump to
+  $B839,$04 Is the collided entity's type equal to #N$40? If not, jump to
 . #R$B84A.
   $B83D,$07 Is bit #N$01 of the current entity's direction / state set? If not,
 . jump to #R$B47E.
   $B844,$03 Call #R$EDDB to close the trap door.
   $B847,$03 Jump to #R$EC2E to run the next script instruction.
-N $B84A Below mid-room on left: either keep walking/turning or attempt a
-. pick-up.
+N $B84A For any other type on the left: either keep walking or try to push it.
 @ $B84A label=Berk_WalkLeft_BelowBand
-  $B84A,$05 Is the current entity's y-extent less than #N$32? If not, jump to
+  $B84A,$05 Is the collided entity's type less than #N$32? If not, jump to
 . #R$B47E.
   $B84F,$06 Is bit #N$04 of flags byte 3 (#REGix+#N$03) set? If so, jump to
 . #R$B828.
@@ -9426,98 +9456,97 @@ N $B84A Below mid-room on left: either keep walking/turning or attempt a
 . #R$B86C.
   $B865,$07 Is bit #N$01 of the current entity's direction / state set? If so,
 . jump to #R$EC2E.
-N $B86C Try #R$B87C to pick up; on success lock held-state and run script
-. #R$BB01.
-@ $B86C label=Berk_WalkLeft_TryPickUp
-  $B86C,$06 Call #R$B87C to let Berk pick up an entity? If not, jump to #R$B47E.
-  $B872,$04 Set bit #N$03 of the current entity's flags byte 3.
-  $B876,$03 Point #REGhl at Berk control/put-down script data
-. (#R$BB01).
+N $B86C Try #R$B87C to push the entity left; on success run script #R$BB01.
+@ $B86C label=Berk_WalkLeft_TryPush
+  $B86C,$06 Call #R$B87C to let Berk push the entity left. If it cannot move,
+. jump to #R$B47E.
+  $B872,$04 Mark Berk as pushing (bit #N$03 of flags byte 3).
+  $B876,$03 Point #REGhl at Berk's push-left script (#R$BB01).
   $B879,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
 
-c $B87C Berk Pick Up Entity
-@ $B87C label=Berk_Pick_Up_Entity
-D $B87C Berk Pick Up Entity for the player character using complex state at
-. #R$8EE9.
+c $B87C Berk Push Entity Left
+@ $B87C label=Berk_Push_Entity_Left
+D $B87C Try to push the last-collided entity left. Anything in its way is
+. pushed too, if possible. #R$EF8C then moves every entity marked here.
 R $B87C IX Address of complex state data for an entity
+R $B87C O:F Carry flag set if the entity can be pushed
   $B87C,$04 Load #REGbc with the last-collided entity pointer (#R$72AA).
   $B880,$01 Advance the counter/pointer in #REGbc by one.
   $B881,$01 Fetch a byte through the pointer in #REGbc.
-  $B882,$02,b$01 Keep only bit #N$03 of the flag byte in #REGa (mask #N$08).
+  $B882,$02,b$01 Keep only the can-be-pushed flag (bit #N$03) of flags byte 1.
   $B884,$02 If the result was non-zero, jump to #R$B888.
-  $B886,$01 Clear #REGa as a false / no-match result.
+  $B886,$01 Clear carry: the entity cannot be pushed.
   $B887,$01 Return.
-N $B888 Pick-up from the last collision: reject if X is too far left, else test
-. on-left.
-@ $B888 label=Berk_Pick_Up_Entity_FromCollision
+N $B888 Refuse the push at the left-hand edge, else check what is to the left
+. of the entity.
+@ $B888 label=Berk_Push_Entity_Left_TestEdge
   $B888,$02 Stash #REGix on the stack.
   $B88A,$04 Load #REGix with the last-collided entity pointer (#R$72AA).
   $B88E,$03 Load #REGa with the current entity's x-coordinate.
   $B891,$04 Is the current entity's x-coordinate less than #N$49? If not, jump
 . to #R$B898.
-  $B895,$01 Clear #REGa as a no-entity-found result.
-  $B896,$02 Jump to #R$B8A1 to restore #REGix and return with no pick-up.
-N $B898 Confirm the collidee sits on Berk's left before marking the pick-up.
-@ $B898 label=Berk_Pick_Up_Entity_TestOnLeft
-  $B898,$05 Call #R$F32A to test Entity On Left? If not, jump to #R$B8A4.
-N $B89D Mark the picked-up entity's direction/state as held (#N$82).
-@ $B89D label=Berk_Pick_Up_Entity_MarkDirection
+  $B895,$01 Clear carry: the entity cannot be pushed.
+  $B896,$02 Jump to #R$B8A1 to restore #REGix and return without pushing.
+N $B898 Check for another entity on the left of the one being pushed.
+@ $B898 label=Berk_Push_Entity_Left_TestOnLeft
+  $B898,$05 Call #R$F32A to test for an entity on the left. If there is one,
+. jump to #R$B8A4.
+N $B89D Mark the entity as being pushed left (#N$82).
+@ $B89D label=Berk_Push_Entity_Left_MarkDirection
   $B89D,$04 Write #N$82 to the current entity's direction / state.
-N $B8A1 Exit the pick-up attempt, restoring Berk's entity pointer in #REGix.
-@ $B8A1 label=Berk_Pick_Up_Entity_RestoreReturn
+N $B8A1 Finish the attempt, restoring the previous entity pointer in #REGix.
+@ $B8A1 label=Berk_Push_Entity_Left_RestoreReturn
   $B8A1,$02 Restore #REGix from the stack.
   $B8A3,$01 Return.
-N $B8A4 Retry pick-up via #R$B87C after the on-left test failed.
-@ $B8A4 label=Berk_Pick_Up_Entity_RetryCollision
-  $B8A4,$05 Call #R$B87C to let Berk pick up an entity? If so, jump to #R$B89D.
+N $B8A4 Another entity is in the way, so try to push that one left as well.
+@ $B8A4 label=Berk_Push_Entity_Left_PushBlocker
+  $B8A4,$05 Call #R$B87C to push the entity in the way. If it can move, jump to
+. #R$B89D.
   $B8A9,$02 Restore #REGix from the stack.
   $B8AB,$01 Return.
-N $B8AC Trap door height on left: choose open vs closed trap scripts from bit
-. #N$01 of #R$72B3.
-@ $B8AC label=Berk_Pick_Up_Entity_TrapDoorScripts
+N $B8AC Trap door lever on the left: open or close the trap door, depending on
+. bit #N$01 of #R$72B3.
+@ $B8AC label=Berk_WalkLeft_TrapDoorLever
   $B8AC,$07 Is bit #N$04 of flags byte 3 (#REGix+#N$03) set? If so, jump to
 . #R$B47E.
   $B8B3,$03 Point #REGhl at the game event flags (#R$72B3).
   $B8B6,$04 Is "trap door is open / trap door event armed" (bit #N$01 of
 . #R$72B3) set? If so, jump to #R$B8C0.
-  $B8BA,$03 Point #REGhl at Berk control/put-down script data
-. (#R$B9A5(#N$BB33)).
+  $B8BA,$03 Point #REGhl at Berk's open-trap-door script (#R$B9A5(#N$BB33)).
   $B8BD,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B8C0 Trap already open: run the open-trap interaction script
-. (#R$BB41).
-@ $B8C0 label=Berk_Pick_Up_Entity_TrapOpenScript
-  $B8C0,$03 Point #REGhl at Berk control/put-down script data
-. (#R$BB41).
+N $B8C0 Trap door already open: run the script that closes it (#R$BB41).
+@ $B8C0 label=Berk_WalkLeft_CloseTrapDoor
+  $B8C0,$03 Point #REGhl at Berk's close-trap-door script (#R$BB41).
   $B8C3,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B8C6 Handle right: clear facing-left, then walk or turn Berk right.
+N $B8C6 Handle right: clear facing-away, then walk or turn Berk right.
 @ $B8C6 label=Berk_WalkRight
-  $B8C6,$04 Clear Berk's facing-left flag (bit #N$01 of #REGix+#N$03).
+  $B8C6,$04 Clear Berk's facing-away flag (bit #N$01 of #REGix+#N$03).
   $B8CA,$03 Fetch Berk's room index.
   $B8CD,$04 Is Berk in room #N$00? If not, continue the right-walk at #R$B8D9.
   $B8D1,$03 Fetch Berk's y-extent.
   $B8D4,$05 Is he still on the trap door row (y-extent #N$1B)? If not, continue
 . the current script at #R$EC2E.
-N $B8D9 Right walk outside room #N$00: test an entity below before turning or
-. interacting.
-@ $B8D9 label=Berk_WalkRight_TestBelow
-  $B8D9,$05 Call #R$F391 to test Entity Below? If not, jump to #R$B8EB.
-N $B8DE Already facing the walk-right way: continue the script or run face-right
-. put-down #R$BA77.
+N $B8D9 Right walk outside room #N$00: test an entity on the right before
+. turning or interacting.
+@ $B8D9 label=Berk_WalkRight_TestEntityOnRight
+  $B8D9,$05 Call #R$F391 to test for an entity on the right. If there is one,
+. jump to #R$B8EB.
+N $B8DE Nothing to act on at the right: keep walking right, or start #R$BA77.
 @ $B8DE label=Berk_WalkRight_FaceCheck
   $B8DE,$07 Is bit #N$00 of the current entity's direction / state set? If so,
 . jump to #R$EC2E.
-  $B8E5,$03 Point #REGhl at Berk control/put-down script data (#R$BA77).
+  $B8E5,$03 Point #REGhl at Berk's walk-right script (#R$BA77).
   $B8E8,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B8EB Right walk by y-extent: high rows put down, mid rows idle, else try a
-. put-down.
-@ $B8EB label=Berk_WalkRight_ByYExtent
-  $B8EB,$05 Is the current entity's y-extent equal to #N$41? If so, jump to
+N $B8EB Act on the type of entity on the right: the open trap door (#N$41), a
+. lever (#N$38 or #N$3B), or something to push.
+@ $B8EB label=Berk_WalkRight_ByEntityType
+  $B8EB,$05 Is the collided entity's type equal to #N$41? If so, jump to
 . #R$B980.
-  $B8F0,$04 Is the current entity's y-extent equal to #N$38? If so, jump to
+  $B8F0,$04 Is the collided entity's type equal to #N$38? If so, jump to
 . #R$B96C.
-  $B8F4,$05 Is the current entity's y-extent equal to #N$3B? If so, jump to
+  $B8F4,$05 Is the collided entity's type equal to #N$3B? If so, jump to
 . #R$B990.
-  $B8F9,$05 Is the current entity's y-extent less than #N$32? If not, jump to
+  $B8F9,$05 Is the collided entity's type less than #N$32? If not, jump to
 . #R$B47E.
   $B8FE,$07 Is bit #N$04 of flags byte 3 (#REGix+#N$03) set? If so, jump to
 . #R$B8DE.
@@ -9530,121 +9559,123 @@ N $B8EB Right walk by y-extent: high rows put down, mid rows idle, else try a
 . #R$B91C.
   $B915,$07 Is bit #N$00 of the current entity's direction / state set? If so,
 . jump to #R$EC2E.
-N $B91C Try #R$B92C to put down; on success lock held-state and run script
-. #R$BAF1.
-@ $B91C label=Berk_WalkRight_TryPutDown
-  $B91C,$06 Call #R$B92C to let Berk put down an entity? If not, jump to
-. #R$B47E.
-  $B922,$04 Set bit #N$03 of the current entity's flags byte 3.
-  $B926,$03 Point #REGhl at Berk control/put-down script data
-. (#R$BAF1).
+N $B91C Try #R$B92C to push the entity right; on success run script #R$BAF1.
+@ $B91C label=Berk_WalkRight_TryPush
+  $B91C,$06 Call #R$B92C to let Berk push the entity right. If it cannot move,
+. jump to #R$B47E.
+  $B922,$04 Mark Berk as pushing (bit #N$03 of flags byte 3).
+  $B926,$03 Point #REGhl at Berk's push-right script (#R$BAF1).
   $B929,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
 
-c $B92C Berk Put Down Entity
-@ $B92C label=Berk_Put_Down_Entity
-D $B92C Berk Put Down Entity for the player character using complex state at
-. #R$8EE9.
+c $B92C Berk Push Entity Right
+@ $B92C label=Berk_Push_Entity_Right
+D $B92C Try to push the last-collided entity right. Anything in its way is
+. pushed too, if possible. #R$EFB1 then moves every entity marked here.
 R $B92C IX Address of complex state data for an entity
+R $B92C O:F Carry flag set if the entity can be pushed
   $B92C,$04 Load #REGbc with the last-collided entity pointer (#R$72AA).
   $B930,$01 Advance the counter/pointer in #REGbc by one.
   $B931,$01 Fetch a byte through the pointer in #REGbc.
-  $B932,$02,b$01 Keep only bit #N$03 of the flag byte in #REGa (mask #N$08).
+  $B932,$02,b$01 Keep only the can-be-pushed flag (bit #N$03) of flags byte 1.
   $B934,$02 If the result was non-zero, jump to #R$B938.
-  $B936,$01 Clear #REGa as a false / no-match result.
+  $B936,$01 Clear carry: the entity cannot be pushed.
   $B937,$01 Return.
-N $B938 Put-down from the last collision: room-transition special case or
-. above-entity test.
-@ $B938 label=Berk_Put_Down_Entity_FromCollision
+N $B938 Refuse the push at the right-hand edge, else check what is to the right
+. of the entity.
+@ $B938 label=Berk_Push_Entity_Right_TestEdge
   $B938,$02 Stash #REGix on the stack.
   $B93A,$04 Load #REGix with the last-collided entity pointer (#R$72AA).
   $B93E,$03 Load #REGa with the current entity's x-extent.
   $B941,$04 Is the current entity's x-extent less than #N$B4? If not, jump to
 . #R$B962.
-  $B945,$05 Call #R$F38D to test Entity Above? If so, jump to #R$B965.
-  $B94A,$04 Is the current entity's x-extent equal to #N$41? If not, jump to
-. #R$B95D.
-  $B94E,$04 Write #N$03 to the current entity's room index.
-  $B952,$04 Set bit #N$04 of the current entity's flags byte 2.
+  $B945,$05 Call #R$F38D to test for an entity on the right. If there is none,
+. jump to #R$B965.
+  $B94A,$04 Is the entity in the way the open trap door (type #N$41)? If not,
+. jump to #R$B95D.
+  $B94E,$04 Move the entity being pushed to room #N$03.
+  $B952,$04 Set bit #N$04 of its flags byte 2, so that #R$B21E slides it into
+. the trap door.
   $B956,$03 Point #REGhl at the game event flags (#R$72B3).
-  $B959,$02 Set "special put-down / room-transition event" (bit #N$06 of
-. #R$72B3).
-  $B95B,$02 Jump to #R$B965 to finish putting the entity down.
-N $B95D Retry put-down via #R$B92C after the first collision path did not
-. finish.
-@ $B95D label=Berk_Put_Down_Entity_CollisionRetry
-  $B95D,$05 Call #R$B92C to let Berk put down an entity? If so, jump to #R$B965.
-N $B962 Exit the put-down attempt, restoring Berk's entity pointer in #REGix.
-@ $B962 label=Berk_Put_Down_Entity_RestoreReturn
+  $B959,$02 Set "an entity is being pushed into the open trap door" (bit #N$06
+. of #R$72B3).
+  $B95B,$02 Jump to #R$B965 to mark the entity as being pushed right.
+N $B95D Another entity is in the way, so try to push that one right as well.
+@ $B95D label=Berk_Push_Entity_Right_PushBlocker
+  $B95D,$05 Call #R$B92C to push the entity in the way. If it can move, jump to
+. #R$B965.
+N $B962 The entity cannot be pushed: restore the previous entity pointer in
+. #REGix.
+@ $B962 label=Berk_Push_Entity_Right_RestoreReturn
   $B962,$02 Restore #REGix from the stack.
   $B964,$01 Return.
-N $B965 Mark the put-down entity's direction/state as released (#N$81).
-@ $B965 label=Berk_Put_Down_Entity_SetDirection
+N $B965 Mark the entity as being pushed right (#N$81).
+@ $B965 label=Berk_Push_Entity_Right_MarkDirection
   $B965,$04 Write #N$81 to the current entity's direction / state.
   $B969,$02 Restore #REGix from the stack.
   $B96B,$01 Return.
-N $B96C Y-extent #N$38 put-down: run script #R$BB11 when no timed event
-. is pending.
-@ $B96C label=Berk_Put_Down_Entity_AtYExtent38
+N $B96C Dumb waiter lever (type #N$38) on the right: run script #R$BB11 when no
+. timed event is pending.
+@ $B96C label=Berk_WalkRight_DumbWaiterLever
   $B96C,$07 Is bit #N$04 of flags byte 3 (#REGix+#N$03) set? If so, jump to
 . #R$B47E.
   $B973,$03 Load #REGa with the timed event latch (#R$72CE).
   $B976,$04 Is timed event latch zero? If not, jump to #R$B47E.
-  $B97A,$03 Point #REGhl at Berk control/put-down script data
-. (#R$BB11).
+  $B97A,$03 Point #REGhl at Berk's dumb waiter lever script (#R$BB11).
   $B97D,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B980 Y-extent #N$41 put-down: run script #R$B9A5(#N$BB7B).
-@ $B980 label=Berk_Put_Down_Entity_AtYExtent41
-  $B980,$03 Point #REGhl at Berk control/put-down script data
+N $B980 Open trap door (type #N$41) on the right: walk into it using
+. #R$B9A5(#N$BB7B).
+@ $B980 label=Berk_WalkRight_IntoTrapDoor
+  $B980,$03 Point #REGhl at Berk's walk-right-into-trap-door script
 . (#R$B9A5(#N$BB7B)).
   $B983,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $B986 Low-band abort: refill attribute rows and republish Berk's script
-. cursor.
-@ $B986 label=Berk_Put_Down_Entity_PublishScriptPos
-  $B986,$03 Call #R$EA73 to fill Attribute Rows.
+N $B986 Berk has touched a creature (types #N$1E-#N$31): fling him elsewhere
+. and pick up his new script.
+@ $B986 label=Berk_ReadControls_FlingBerk
+  $B986,$03 Call #R$EA73 to move Berk to a random position.
   $B989,$03 Load #REGhl with Berk's script position pointer (#R$72B1).
   $B98C,$03 Store #REGhl in the active script cursor (#R$72CF).
   $B98F,$01 Return.
-N $B990 Trap door y-extent put-down: run #R$BB21 unless carrying or trap flags
-. block it.
-@ $B990 label=Berk_Put_Down_Entity_TrapDoor
+N $B990 Weight chain lever (type #N$3B) on the right: run #R$BB21 unless Berk
+. is carrying something or the trap door flags block it.
+@ $B990 label=Berk_WalkRight_WeightChainLever
   $B990,$07 Is bit #N$04 of flags byte 3 (#REGix+#N$03) set? If so, jump to
 . #R$B47E.
   $B997,$03 Load #REGa with the trap door flags (#R$72BA).
   $B99A,$05 Is bit #N$03 of trap door flags set? If so, jump to #R$B47E.
-  $B99F,$03 Point #REGhl at a Berk put-down script (#R$BB21).
+  $B99F,$03 Point #REGhl at Berk's weight chain lever script (#R$BB21).
   $B9A2,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-b $B9A5 Data: Berk Put-Down Scripts
-@ $B9A5 label=Data_BerkPutDownScripts
-D $B9A5 Script and table data used when Berk puts an entity down (#R$B9A5,
-. #R$BB21).
+b $B9A5 Data: Berk Scripts
+@ $B9A5 label=Data_BerkScripts
+D $B9A5 Berk's scripts: idling, turning, walking, pushing, picking up, putting
+. down, tipping, pulling levers and falling.
 N $B9A5 #UDGTABLE { #SCRIPTANIM$B9A5(script-b9a5) } UDGTABLE#
-W $B9A5,$02 Script opcode #N$08 (move entity up two characters).
-W $B9A7,$02 Script opcode #N$13 (position put-down entity to the right).
+W $B9A5,$02 Script opcode #N$08 (set script lock).
+W $B9A7,$02 Script opcode #N$13 (hold entity on the right).
   $B9A9,$02 Graphic-layout pointer #R$9208.
   $B9AB,$02 Graphic-layout pointer #R$9214.
 W $B9AD,$02 Script opcode #N$0A (reset entity direction flags).
-W $B9AF,$02 Script opcode #N$09 (move entity down two characters).
-W $B9B1,$02 Script opcode #N$07 (move entity right two characters).
+W $B9AF,$02 Script opcode #N$09 (clear script lock).
+W $B9B1,$02 Script opcode #N$07 (clear facing away).
 W $B9B3,$02 Script opcode #N$15 (jump if carrying).
-  $B9B5,$02 Graphic-layout pointer #R$B9BD.
+  $B9B5,$02 Script address #R$B9BD.
   $B9B7,$02 Graphic-layout pointer #R$9647.
 W $B9B9,$02 Script opcode #N$01 (load script address).
-  $B9BB,$02 Graphic-layout pointer #R$B9B7.
-W $B9BD,$02 Script opcode #N$10 (have entity face left after putting down).
-N $B9BF Continuation after the standard put-down preamble.
-@ $B9BF label=BerkPutDownScript_AfterStandard
+  $B9BB,$02 Script address #R$B9B7.
+W $B9BD,$02 Script opcode #N$10 (hold entity in front).
+N $B9BF Stand facing forwards while carrying an entity.
+@ $B9BF label=BerkScript_IdleForwardsCarrying
   $B9BF,$02 Graphic-layout pointer #R$9742.
 W $B9C1,$02 Script opcode #N$01 (load script address).
-  $B9C3,$04 Graphic-layout pointer #R$B9BD; Script opcode #N$08 (move
-. entity up two characters).
-W $B9C7,$02 Script opcode #N$12 (position put-down entity to the left).
+  $B9C3,$04 Script address #R$B9BD; Script opcode #N$08 (set script
+. lock).
+W $B9C7,$02 Script opcode #N$12 (hold entity on the left).
   $B9C9,$02 Graphic-layout pointer #R$9458.
-  $B9CB,$04 Graphic-layout pointer #R$9461; Script opcode #N$09 (move
-. entity down two characters).
-W $B9CF,$02 Script opcode #N$06 (task entity script is active).
+  $B9CB,$04 Graphic-layout pointer #R$9461; Script opcode #N$09 (clear script
+. lock).
+W $B9CF,$02 Script opcode #N$06 (set facing away).
 W $B9D1,$02 Script opcode #N$0A (reset entity direction flags).
 W $B9D3,$02 Script opcode #N$15 (jump if carrying).
-  $B9D5,$02 Graphic-layout pointer #R$BA11.
+  $B9D5,$02 Script address #R$BA11.
   $B9D7,$02 Graphic-layout pointer #R$9869.
   $B9D9,$02 Graphic-layout pointer #R$9869.
   $B9DB,$02 Graphic-layout pointer #R$9869.
@@ -9654,191 +9685,189 @@ W $B9D3,$02 Script opcode #N$15 (jump if carrying).
   $B9E3,$02 Graphic-layout pointer #R$9869.
   $B9E5,$02 Graphic-layout pointer #R$9869.
 W $B9E7,$02 Script opcode #N$01 (load script address).
-  $B9E9,$04 Graphic-layout pointer #R$B9A5; Script opcode #N$0A (reset entity
+  $B9E9,$04 Script address #R$B9A5; Script opcode #N$0A (reset entity
 . direction flags).
-W $B9ED,$02 Script opcode #N$08 (move entity up two characters).
+W $B9ED,$02 Script opcode #N$08 (set script lock).
   $B9EF,$02 Graphic-layout pointer #R$985A.
   $B9F1,$02 Graphic-layout pointer #R$9BC1.
-W $B9F3,$02 Script opcode #N$0F (put down carried entity).
+W $B9F3,$02 Script opcode #N$0F (pick up entity).
 W $B9F5,$02 Script opcode #N$01 (load script address).
-  $B9F7,$04 Graphic-layout pointer #R$BA11; Script opcode #N$0A (reset
+  $B9F7,$04 Script address #R$BA11; Script opcode #N$0A (reset
 . entity direction flags).
-W $B9FB,$02 Script opcode #N$08 (move entity up two characters).
+W $B9FB,$02 Script opcode #N$08 (set script lock).
   $B9FD,$02 Graphic-layout pointer #R$9C06.
   $B9FF,$02 Graphic-layout pointer #R$9C06.
-W $BA01,$02 Script opcode #N$0F (put down carried entity).
+W $BA01,$02 Script opcode #N$0F (pick up entity).
 W $BA03,$02 Script opcode #N$01 (load script address).
-  $BA05,$02 Graphic-layout pointer #R$BA11.
+  $BA05,$02 Script address #R$BA11.
 W $BA07,$02 Script opcode #N$0A (reset entity direction flags).
-W $BA09,$02 Script opcode #N$08 (move entity up two characters).
+W $BA09,$02 Script opcode #N$08 (set script lock).
   $BA0B,$02 Graphic-layout pointer #R$985A.
   $BA0D,$02 Graphic-layout pointer #R$98B4.
-W $BA0F,$02 Script opcode #N$0F (put down carried entity).
-W $BA11,$02 Script opcode #N$11 (face right after put-down).
+W $BA0F,$02 Script opcode #N$0F (pick up entity).
+W $BA11,$02 Script opcode #N$11 (hold entity behind).
   $BA13,$02 Graphic-layout pointer #R$98B4.
   $BA15,$02 Graphic-layout pointer #R$98B4.
   $BA17,$02 Graphic-layout pointer #R$98B4.
   $BA19,$02 Graphic-layout pointer #R$98B4.
 W $BA1B,$02 Script opcode #N$01 (load script address).
-  $BA1D,$02 Graphic-layout pointer #R$B9A5.
-N $BA1F Script used when the down-control interact path loads a put-down.
-@ $BA1F label=BerkPutDownScript_DownInteract
-W $BA1F,$02 Script opcode #N$08 (move entity up two characters).
+  $BA1D,$02 Script address #R$B9A5.
+N $BA1F Pick up an entity while facing forwards.
+@ $BA1F label=BerkScript_PickUpForwards
+W $BA1F,$02 Script opcode #N$08 (set script lock).
 W $BA21,$02 Script opcode #N$0A (reset entity direction flags).
   $BA23,$02 Graphic-layout pointer #R$963B.
   $BA25,$02 Graphic-layout pointer #R$9B67.
   $BA27,$02 Graphic-layout pointer #R$9B67.
   $BA29,$02 Graphic-layout pointer #R$9B67.
-W $BA2B,$02 Script opcode #N$0F (put down carried entity).
+W $BA2B,$02 Script opcode #N$0F (pick up entity).
 W $BA2D,$02 Script opcode #N$01 (load script address).
-  $BA2F,$04 Graphic-layout pointer #R$B9AD; Script opcode #N$08 (move
-. entity up two characters).
-W $BA33,$02 Script opcode #N$10 (have entity face left after putting down).
-N $BA35 Script installed into Berk's script pointer when camera-follow engages.
-@ $BA35 label=BerkPutDownScript_CameraFollow
+  $BA2F,$04 Script address #R$B9AD; Script opcode #N$08 (set script
+. lock).
+W $BA33,$02 Script opcode #N$10 (hold entity in front).
+N $BA35 Let go of the held entity.
+@ $BA35 label=BerkScript_LetGo
   $BA35,$02 Graphic-layout pointer #R$963B.
-W $BA37,$02 Script opcode #N$18 (start loop).
-N $BA39 Body of the camera-follow put-down script.
-@ $BA39 label=BerkPutDownScript_CameraFollowCont
+W $BA37,$02 Script opcode #N$18 (let go of held entity).
+N $BA39 The held entity has gone, so return to idling.
+@ $BA39 label=BerkScript_LetGo_Finish
   $BA39,$02 Graphic-layout pointer #R$963B.
 W $BA3B,$02 Script opcode #N$01 (load script address).
-  $BA3D,$04 Graphic-layout pointer #R$B9AD; Script opcode #N$08 (move
-. entity up two characters).
-W $BA41,$02 Script opcode #N$14 (pick up / restore held entity).
+  $BA3D,$04 Script address #R$B9AD; Script opcode #N$08 (set script
+. lock).
+W $BA41,$02 Script opcode #N$14 (put down held entity).
   $BA43,$02 Graphic-layout pointer #R$9BC1.
   $BA45,$02 Graphic-layout pointer #R$9BC1.
   $BA47,$02 Graphic-layout pointer #R$985A.
 W $BA49,$02 Script opcode #N$01 (load script address).
-  $BA4B,$04 Graphic-layout pointer #R$B9A5(#N$B9CD); Script opcode #N$08 (move
-. entity up two characters).
-W $BA4F,$02 Script opcode #N$11 (face right after put-down).
-W $BA51,$02 Script opcode #N$14 (pick up / restore held entity).
+  $BA4B,$04 Script address #R$B9A5(#N$B9CD); Script opcode #N$08 (set
+. script lock).
+W $BA4F,$02 Script opcode #N$11 (hold entity behind).
+W $BA51,$02 Script opcode #N$14 (put down held entity).
   $BA53,$02 Graphic-layout pointer #R$9C06.
   $BA55,$02 Graphic-layout pointer #R$9C06.
 W $BA57,$02 Script opcode #N$01 (load script address).
-  $BA59,$04 Graphic-layout pointer #R$B9A5; Script opcode #N$08 (move entity up
-. two characters).
-W $BA5D,$02 Script opcode #N$11 (face right after put-down).
-W $BA5F,$02 Script opcode #N$14 (pick up / restore held entity).
+  $BA59,$04 Script address #R$B9A5; Script opcode #N$08 (set script
+. lock).
+W $BA5D,$02 Script opcode #N$11 (hold entity behind).
+W $BA5F,$02 Script opcode #N$14 (put down held entity).
   $BA61,$02 Graphic-layout pointer #R$985A.
 W $BA63,$02 Script opcode #N$01 (load script address).
-  $BA65,$04 Graphic-layout pointer #R$B9A5; Script opcode #N$08 (move entity up
-. two characters).
-W $BA69,$02 Script opcode #N$10 (have entity face left after putting down).
-N $BA6B Script fragment that loops back toward the standard put-down.
-@ $BA6B label=BerkPutDownScript_NearLoop
+  $BA65,$04 Script address #R$B9A5; Script opcode #N$08 (set script
+. lock).
+W $BA69,$02 Script opcode #N$10 (hold entity in front).
+N $BA6B Move the held entity into the next room, then let go of it.
+@ $BA6B label=BerkScript_DropIntoNextRoom
   $BA6B,$02 Graphic-layout pointer #R$963B.
-W $BA6D,$02 Script opcode #N$17 (load script parameter into A).
+W $BA6D,$02 Script opcode #N$17 (move held entity into next room).
   $BA6F,$02 Graphic-layout pointer #R$963B.
-W $BA71,$02 Script opcode #N$18 (start loop).
-N $BA73 Script just before the walk-left facing put-down.
-@ $BA73 label=BerkPutDownScript_BeforeWalkLeft
+W $BA71,$02 Script opcode #N$18 (let go of held entity).
+N $BA73 The held entity has gone, so return to idling.
+@ $BA73 label=BerkScript_DropIntoNextRoom_Finish
 W $BA73,$02 Script opcode #N$01 (load script address).
-  $BA75,$02 Graphic-layout pointer #R$B9AD.
-N $BA77 Put-down script when Berk faces right while walking.
-@ $BA77 label=BerkPutDownScript_WalkRightFace
-W $BA77,$02 Script opcode #N$0C (face left).
-W $BA79,$02 Script opcode #N$13 (position put-down entity to the right).
+  $BA75,$02 Script address #R$B9AD.
+N $BA77 Walk right.
+@ $BA77 label=BerkScript_WalkRight
+W $BA77,$02 Script opcode #N$0C (face right).
+W $BA79,$02 Script opcode #N$13 (hold entity on the right).
   $BA7B,$02 Graphic-layout pointer #R$9226.
-W $BA7D,$02 Script opcode #N$03 (task-two helper busy).
+W $BA7D,$02 Script opcode #N$03 (move right one character).
 W $BA7F,$02 Script opcode #N$01 (load script address).
-  $BA81,$02 Graphic-layout pointer #R$BA7B.
-N $BA83 Put-down script when Berk faces left while walking.
-@ $BA83 label=BerkPutDownScript_WalkLeftFace
-W $BA83,$02 Script opcode #N$0B (face right).
-W $BA85,$02 Script opcode #N$12 (position put-down entity to the left).
+  $BA81,$02 Script address #R$BA7B.
+N $BA83 Walk left.
+@ $BA83 label=BerkScript_WalkLeft
+W $BA83,$02 Script opcode #N$0B (face left).
+W $BA85,$02 Script opcode #N$12 (hold entity on the left).
   $BA87,$02 Graphic-layout pointer #R$9470.
-N $BA89 Script just before the drop / control put-down.
-@ $BA89 label=BerkPutDownScript_BeforeDrop
-W $BA89,$02 Script opcode #N$02 (object has been offered to the trap (Bad
-. Tempered Thing path)).
+N $BA89 Take a step to the left and repeat.
+@ $BA89 label=BerkScript_WalkLeft_Step
+W $BA89,$02 Script opcode #N$02 (move left one character).
 W $BA8B,$02 Script opcode #N$01 (load script address).
-  $BA8D,$02 Graphic-layout pointer #R$BA87.
-N $BA8F Control put-down script used when Berk drops / releases an entity.
-@ $BA8F label=BerkPutDownScript_Drop
+  $BA8D,$02 Script address #R$BA87.
+N $BA8F Walk away, into the screen.
+@ $BA8F label=BerkScript_WalkAway
 W $BA8F,$02 Script opcode #N$0D (face up).
 W $BA91,$02 Script opcode #N$15 (jump if carrying).
-  $BA93,$02 Graphic-layout pointer #R$BACD.
+  $BA93,$02 Script address #R$BACD.
   $BA95,$02 Graphic-layout pointer #R$9878.
-W $BA97,$02 Script opcode #N$04 (reserved / unused in the observed call sites).
+W $BA97,$02 Script opcode #N$04 (move up one character).
   $BA99,$02 Graphic-layout pointer #R$9887.
   $BA9B,$02 Graphic-layout pointer #R$9896.
-W $BA9D,$02 Script opcode #N$04 (reserved / unused in the observed call sites).
+W $BA9D,$02 Script opcode #N$04 (move up one character).
   $BA9F,$02 Graphic-layout pointer #R$98A5.
 W $BAA1,$02 Script opcode #N$01 (load script address).
-  $BAA3,$02 Graphic-layout pointer #R$BA95.
-N $BAA5 Put-down script from the down-control handler.
-@ $BAA5 label=BerkPutDownScript_DownControl
+  $BAA3,$02 Script address #R$BA95.
+N $BAA5 Walk forwards, out of the screen.
+@ $BAA5 label=BerkScript_WalkForwards
 W $BAA5,$02 Script opcode #N$0E (face down).
 W $BAA7,$02 Script opcode #N$15 (jump if carrying).
-  $BAA9,$02 Graphic-layout pointer #R$BADF.
+  $BAA9,$02 Script address #R$BADF.
   $BAAB,$02 Graphic-layout pointer #R$9706.
-W $BAAD,$02 Script opcode #N$05 (task-two room-transition latch).
+W $BAAD,$02 Script opcode #N$05 (move down one character).
   $BAAF,$02 Graphic-layout pointer #R$9715.
   $BAB1,$02 Graphic-layout pointer #R$9724.
-W $BAB3,$02 Script opcode #N$05 (task-two room-transition latch).
+W $BAB3,$02 Script opcode #N$05 (move down one character).
   $BAB5,$02 Graphic-layout pointer #R$9733.
 W $BAB7,$02 Script opcode #N$01 (load script address).
-  $BAB9,$02 Graphic-layout pointer #R$BAAB.
-N $BABB Put-down script when direction/state bit #N$03 is set.
-@ $BABB label=BerkPutDownScript_Bit3Set
-W $BABB,$02 Script opcode #N$08 (move entity up two characters).
+  $BAB9,$02 Script address #R$BAAB.
+N $BABB Push an entity away, into the screen.
+@ $BABB label=BerkScript_PushAway
+W $BABB,$02 Script opcode #N$08 (set script lock).
   $BABD,$02 Graphic-layout pointer #R$98BD.
-W $BABF,$02 Script opcode #N$04 (reserved / unused in the observed call sites).
+W $BABF,$02 Script opcode #N$04 (move up one character).
   $BAC1,$02 Graphic-layout pointer #R$98C6.
   $BAC3,$02 Graphic-layout pointer #R$98CF.
   $BAC5,$02 Graphic-layout pointer #R$98D8.
-W $BAC7,$02 Script opcode #N$09 (move entity down two characters).
+W $BAC7,$02 Script opcode #N$09 (clear script lock).
 W $BAC9,$02 Script opcode #N$01 (load script address).
-  $BACB,$02 Graphic-layout pointer #R$B9A5(#N$B9CD).
-W $BACD,$02 Script opcode #N$11 (face right after put-down).
+  $BACB,$02 Script address #R$B9A5(#N$B9CD).
+W $BACD,$02 Script opcode #N$11 (hold entity behind).
   $BACF,$02 Graphic-layout pointer #R$98BD.
-W $BAD1,$02 Script opcode #N$04 (reserved / unused in the observed call sites).
+W $BAD1,$02 Script opcode #N$04 (move up one character).
   $BAD3,$02 Graphic-layout pointer #R$98C6.
   $BAD5,$02 Graphic-layout pointer #R$98CF.
-W $BAD7,$02 Script opcode #N$04 (reserved / unused in the observed call sites).
+W $BAD7,$02 Script opcode #N$04 (move up one character).
   $BAD9,$02 Graphic-layout pointer #R$98D8.
 W $BADB,$02 Script opcode #N$01 (load script address).
-  $BADD,$02 Graphic-layout pointer #R$BACF.
-W $BADF,$02 Script opcode #N$10 (have entity face left after putting down).
-N $BAE1 Self-looping animation fragment within the put-down scripts.
-@ $BAE1 label=BerkPutDownScript_AnimLoop
+  $BADD,$02 Script address #R$BACF.
+W $BADF,$02 Script opcode #N$10 (hold entity in front).
+N $BAE1 Walk forwards while carrying an entity.
+@ $BAE1 label=BerkScript_WalkForwardsCarrying
   $BAE1,$02 Graphic-layout pointer #R$974E.
-W $BAE3,$02 Script opcode #N$05 (task-two room-transition latch).
+W $BAE3,$02 Script opcode #N$05 (move down one character).
   $BAE5,$02 Graphic-layout pointer #R$975A.
   $BAE7,$02 Graphic-layout pointer #R$9766.
-W $BAE9,$02 Script opcode #N$05 (task-two room-transition latch).
+W $BAE9,$02 Script opcode #N$05 (move down one character).
   $BAEB,$02 Graphic-layout pointer #R$9772.
 W $BAED,$02 Script opcode #N$01 (load script address).
-  $BAEF,$02 Graphic-layout pointer #R$BAE1.
-W $BAF1,$02 Script opcode #N$0C (face left).
-W $BAF3,$02 Script opcode #N$08 (move entity up two characters).
+  $BAEF,$02 Script address #R$BAE1.
+W $BAF1,$02 Script opcode #N$0C (face right).
+W $BAF3,$02 Script opcode #N$08 (set script lock).
   $BAF5,$02 Graphic-layout pointer #R$9220.
-W $BAF7,$02 Script opcode #N$03 (task-two helper busy).
-W $BAF9,$02 Script opcode #N$09 (move entity down two characters).
+W $BAF7,$02 Script opcode #N$03 (move right one character).
+W $BAF9,$02 Script opcode #N$09 (clear script lock).
   $BAFB,$02 Graphic-layout pointer #R$9220.
 W $BAFD,$02 Script opcode #N$01 (load script address).
-  $BAFF,$02 Graphic-layout pointer #R$BAF1.
-W $BB01,$02 Script opcode #N$0B (face right).
-W $BB03,$02 Script opcode #N$08 (move entity up two characters).
+  $BAFF,$02 Script address #R$BAF1.
+W $BB01,$02 Script opcode #N$0B (face left).
+W $BB03,$02 Script opcode #N$08 (set script lock).
   $BB05,$02 Graphic-layout pointer #R$946A.
-W $BB07,$02 Script opcode #N$02 (object has been offered to the trap (Bad
-. Tempered Thing path)).
-W $BB09,$02 Script opcode #N$09 (move entity down two characters).
+W $BB07,$02 Script opcode #N$02 (move left one character).
+W $BB09,$02 Script opcode #N$09 (clear script lock).
   $BB0B,$02 Graphic-layout pointer #R$946A.
 W $BB0D,$02 Script opcode #N$01 (load script address).
-  $BB0F,$02 Graphic-layout pointer #R$BB01.
-W $BB11,$02 Script opcode #N$08 (move entity up two characters).
+  $BB0F,$02 Script address #R$BB01.
+W $BB11,$02 Script opcode #N$08 (set script lock).
   $BB13,$02 Graphic-layout pointer #R$9251.
   $BB15,$02 Graphic-layout pointer #R$9251.
 W $BB17,$02 Script opcode #N$16 (start Drutt script).
   $BB19,$02 Graphic-layout pointer #R$9245.
   $BB1B,$02 Graphic-layout pointer #R$9245.
 W $BB1D,$02 Script opcode #N$01 (load script address).
-  $BB1F,$02 Graphic-layout pointer #R$B9AD.
-N $BB21 Put-down script used at the trap door.
-@ $BB21 label=BerkPutDownScript_TrapDoor
-W $BB21,$02 Script opcode #N$08 (move entity up two characters).
+  $BB1F,$02 Script address #R$B9AD.
+N $BB21 Pull the lever for the weight chain.
+@ $BB21 label=BerkScript_WeightChainLever
+W $BB21,$02 Script opcode #N$08 (set script lock).
   $BB23,$02 Graphic-layout pointer #R$9251.
   $BB25,$02 Graphic-layout pointer #R$9251.
 W $BB27,$02 Script opcode #N$1B (animate trap door).
@@ -9846,92 +9875,92 @@ W $BB27,$02 Script opcode #N$1B (animate trap door).
   $BB2B,$02 Graphic-layout pointer #R$9245.
 W $BB2D,$02 Script opcode #N$1B (animate trap door).
 W $BB2F,$02 Script opcode #N$01 (load script address).
-  $BB31,$04 Graphic-layout pointer #R$B9AD; Script opcode #N$08 (move
-. entity up two characters).
+  $BB31,$04 Script address #R$B9AD; Script opcode #N$08 (set script
+. lock).
   $BB35,$02 Graphic-layout pointer #R$9269.
   $BB37,$02 Graphic-layout pointer #R$9269.
 W $BB39,$02 Script opcode #N$1A (open trap door).
   $BB3B,$02 Graphic-layout pointer #R$925D.
 W $BB3D,$02 Script opcode #N$01 (load script address).
-  $BB3F,$02 Graphic-layout pointer #R$B9AD.
-W $BB41,$02 Script opcode #N$08 (move entity up two characters).
+  $BB3F,$02 Script address #R$B9AD.
+W $BB41,$02 Script opcode #N$08 (set script lock).
   $BB43,$02 Graphic-layout pointer #R$925D.
   $BB45,$02 Graphic-layout pointer #R$925D.
 W $BB47,$02 Script opcode #N$1C (close trap door).
   $BB49,$02 Graphic-layout pointer #R$9269.
 W $BB4B,$02 Script opcode #N$01 (load script address).
-  $BB4D,$04 Graphic-layout pointer #R$B9AD; Script opcode #N$08 (move
-. entity up two characters).
-W $BB51,$02 Script opcode #N$11 (face right after put-down).
+  $BB4D,$04 Script address #R$B9AD; Script opcode #N$08 (set script
+. lock).
+W $BB51,$02 Script opcode #N$11 (hold entity behind).
   $BB53,$02 Graphic-layout pointer #R$9878.
-W $BB55,$02 Script opcode #N$04 (reserved / unused in the observed call sites).
+W $BB55,$02 Script opcode #N$04 (move up one character).
   $BB57,$02 Graphic-layout pointer #R$9887.
 W $BB59,$02 Script opcode #N$01 (load script address).
-  $BB5B,$02 Graphic-layout pointer #R$BB99.
-N $BB5D Put-down script for the high y-extent down-interact path.
-@ $BB5D label=BerkPutDownScript_DownHighY
-W $BB5D,$02 Script opcode #N$08 (move entity up two characters).
+  $BB5B,$02 Script address #R$BB99.
+N $BB5D Walk forwards into the open trap door.
+@ $BB5D label=BerkScript_WalkForwardsIntoTrapDoor
+W $BB5D,$02 Script opcode #N$08 (set script lock).
 W $BB5F,$02 Script opcode #N$0E (face down).
 W $BB61,$02 Script opcode #N$15 (jump if carrying).
-  $BB63,$02 Graphic-layout pointer #R$BB6F.
+  $BB63,$02 Script address #R$BB6F.
   $BB65,$02 Graphic-layout pointer #R$9706.
-W $BB67,$02 Script opcode #N$05 (task-two room-transition latch).
+W $BB67,$02 Script opcode #N$05 (move down one character).
   $BB69,$02 Graphic-layout pointer #R$9715.
 W $BB6B,$02 Script opcode #N$01 (load script address).
-  $BB6D,$02 Graphic-layout pointer #R$BB99.
-W $BB6F,$02 Script opcode #N$10 (have entity face left after putting down).
-N $BB71 Prep fragment ahead of the trap door put-down animation.
-@ $BB71 label=BerkPutDownScript_TrapDoorPrep
+  $BB6D,$02 Script address #R$BB99.
+W $BB6F,$02 Script opcode #N$10 (hold entity in front).
+N $BB71 Walk forwards into the open trap door while carrying an entity.
+@ $BB71 label=BerkScript_WalkForwardsIntoTrapDoor_Carrying
   $BB71,$02 Graphic-layout pointer #R$974E.
-W $BB73,$02 Script opcode #N$05 (task-two room-transition latch).
+W $BB73,$02 Script opcode #N$05 (move down one character).
   $BB75,$02 Graphic-layout pointer #R$975A.
 W $BB77,$02 Script opcode #N$01 (load script address).
-  $BB79,$04 Graphic-layout pointer #R$BB99; Script opcode #N$08 (move
-. entity up two characters).
-W $BB7D,$02 Script opcode #N$0C (face left).
-W $BB7F,$02 Script opcode #N$13 (position put-down entity to the right).
+  $BB79,$04 Script address #R$BB99; Script opcode #N$08 (set script
+. lock).
+W $BB7D,$02 Script opcode #N$0C (face right).
+W $BB7F,$02 Script opcode #N$13 (hold entity on the right).
   $BB81,$02 Graphic-layout pointer #R$9226.
-W $BB83,$02 Script opcode #N$03 (task-two helper busy).
+W $BB83,$02 Script opcode #N$03 (move right one character).
   $BB85,$02 Graphic-layout pointer #R$9226.
-W $BB87,$02 Script opcode #N$03 (task-two helper busy).
+W $BB87,$02 Script opcode #N$03 (move right one character).
   $BB89,$02 Graphic-layout pointer #R$9226.
-W $BB8B,$02 Script opcode #N$03 (task-two helper busy).
+W $BB8B,$02 Script opcode #N$03 (move right one character).
   $BB8D,$02 Graphic-layout pointer #R$9226.
-W $BB8F,$02 Script opcode #N$03 (task-two helper busy).
+W $BB8F,$02 Script opcode #N$03 (move right one character).
   $BB91,$02 Graphic-layout pointer #R$9226.
-W $BB93,$02 Script opcode #N$03 (task-two helper busy).
-W $BB95,$02 Script opcode #N$10 (have entity face left after putting down).
-N $BB97 Trap door put-down animation script.
-@ $BB97 label=BerkPutDownScript_TrapDoorAnim
+W $BB93,$02 Script opcode #N$03 (move right one character).
+W $BB95,$02 Script opcode #N$10 (hold entity in front).
+N $BB97 Fall into the open trap door.
+@ $BB97 label=BerkScript_FallIntoTrapDoor
   $BB97,$02 Graphic-layout pointer #R$9706.
 W $BB99,$02 Script opcode #N$1D (set event flags after interaction).
   $BB9B,$02 Graphic-layout pointer #R$963B.
 W $BB9D,$02 Script opcode #N$01 (load script address).
-  $BB9F,$04 Graphic-layout pointer #R$BB9B; Script opcode #N$08 (move
-. entity up two characters).
-W $BBA3,$02 Script opcode #N$10 (have entity face left after putting down).
-N $BBA5 Trap door put-down frame table / script.
-@ $BBA5 label=BerkPutDownScript_TrapDoorFrames
+  $BB9F,$04 Script address #R$BB9B; Script opcode #N$08 (set script
+. lock).
+W $BBA3,$02 Script opcode #N$10 (hold entity in front).
+N $BBA5 Tip up the held entity, then turn it the right way up again.
+@ $BBA5 label=BerkScript_TipHeldEntity
   $BBA5,$02 Graphic-layout pointer #R$9742.
-  $BBA7,$04 Script opcode #N$1E (berk interact with door ahead); Graphic-layout
+  $BBA7,$04 Script opcode #N$1E (tilt held container); Graphic-layout
 . pointer #R$9742.
-W $BBAB,$02 Script opcode #N$1F (berk interact with door behind).
+W $BBAB,$02 Script opcode #N$1F (empty held container).
   $BBAD,$02 Graphic-layout pointer #R$9742.
   $BBAF,$02 Graphic-layout pointer #R$9742.
   $BBB1,$02 Graphic-layout pointer #R$9742.
-W $BBB3,$02 Script opcode #N$1E (berk interact with door ahead).
+W $BBB3,$02 Script opcode #N$1E (tilt held container).
   $BBB5,$02 Graphic-layout pointer #R$9742.
-W $BBB7,$02 Script opcode #N$20 (berk open door ahead).
-N $BBB9 Release fragment at the end of the put-down sequence.
-@ $BBB9 label=BerkPutDownScript_Release
+W $BBB7,$02 Script opcode #N$20 (turn held container upright).
+N $BBB9 Finished tipping, so return to idling.
+@ $BBB9 label=BerkScript_TipHeldEntity_Finish
 W $BBB9,$02 Script opcode #N$01 (load script address).
-  $BBBB,$04 Graphic-layout pointer #R$B9AD; Script opcode #N$10 (have
-. entity face left after putting down).
-N $BBBF Tail of the release put-down fragment.
-@ $BBBF label=BerkPutDownScript_ReleaseTail
-W $BBBF,$02 Script opcode #N$18 (start loop).
-N $BBC1 Continuation of the release put-down fragment.
-@ $BBC1 label=BerkPutDownScript_ReleaseCont
+  $BBBB,$04 Script address #R$B9AD; Script opcode #N$10 (hold entity in
+. front).
+N $BBBF Let go of the held entity after Berk has been flung by #R$EA73.
+@ $BBBF label=BerkScript_Flung_LetGo
+W $BBBF,$02 Script opcode #N$18 (let go of held entity).
+N $BBC1 Spin Berk round after being flung, then return to idling.
+@ $BBC1 label=BerkScript_Flung_Spin
   $BBC1,$02 Graphic-layout pointer #R$963B.
   $BBC3,$02 Graphic-layout pointer #R$9226.
   $BBC5,$02 Graphic-layout pointer #R$963B.
@@ -9971,7 +10000,7 @@ D $BC00 Continuation of the Thing Upstairs script that starts at
 . #R$BBE0. #R$BCA9 points #REGhl at #R$BC0E and enters
 . #R$EC30; #R$BDBA arms the same script via #R$72D9.
 W $BC00,$02 Graphic-layout pointer #R$BDC3.
-W $BC02,$02 Script opcode #N$35 (fill attribute rows).
+W $BC02,$02 Script opcode #N$35 (fling Berk).
 W $BC04,$02 Graphic-layout pointer #R$BDC3.
 W $BC06,$02 Graphic-layout pointer #R$BDC3.
 W $BC08,$02 Graphic-layout pointer #R$BDC3.
@@ -10022,10 +10051,9 @@ R $BC45 IX Address of complex state data for an entity
   $BC51,$03 Jump to #R$EC2E to run the next script instruction.
 
 c $BC54 Script Routine: (#N$35) Thing Upstairs action
-@ $BC54 label=ScriptRoutine_ThingUpstairsFillAttributes
-D $BC54 Repaint the Thing Upstairs scene's attribute rows before the script
-. continues.
-  $BC54,$03 Call #R$EA73 to fill Attribute Rows.
+@ $BC54 label=ScriptRoutine_ThingUpstairsFlingBerk
+D $BC54 Fling Berk to a random position before the script continues.
+  $BC54,$03 Call #R$EA73 to fling Berk to a random position.
   $BC57,$03 Jump to #R$EC2E to run the next script instruction.
 
 b $BC5A Data: Thing Upstairs Entity Template
@@ -11481,9 +11509,9 @@ N $C404 Clear the seek latch and chase Berk by room: same room compares X; else
   $C40B,$05 Is Berk in the same room as this entity (#REGix+#N$04)? If so, jump
 . to #R$C47E.
   $C410,$02 Jump to #R$C44D if the result underflowed.
-N $C412 Climb toward Berk: at room #N$04 arm Slimy (#R$C542); else rise when bit
-. #N$02 is set, or run the climb script.
-@ $C412 label=ScriptRoutine_TaskThreeSeekBerk_MoveRoomUp
+N $C412 Berk is in a later room: at room #N$04 arm Slimy (#R$C542); else walk
+. forwards when bit #N$02 is set, or run the walk-forwards script.
+@ $C412 label=ScriptRoutine_TaskThreeSeekBerk_WalkForwards
   $C412,$03 Load #REGa with the current entity's room index.
   $C415,$05 Is the current entity's room index equal to #N$04? If so, jump to
 . #R$C542.
@@ -11492,10 +11520,11 @@ N $C412 Climb toward Berk: at room #N$04 arm Slimy (#R$C542); else rise when bit
 . jump to #R$C427.
   $C421,$03 Point #REGhl at task-three table entry #R$C2E9(#N$C330).
   $C424,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $C427 Probe the path above with #R$F2C7 before rising into the next room.
-@ $C427 label=ScriptRoutine_TaskThreeSeekBerk_TestOverlapThenRise
-  $C427,$03 Call #R$F2C7 to test collectible / room collision.
-  $C42A,$02 Jump to #R$C43B if the result did not underflow.
+N $C427 Check what is in front with #R$F2C7 before walking forwards into the
+. next room.
+@ $C427 label=ScriptRoutine_TaskThreeSeekBerk_TestInFrontThenWalk
+  $C427,$03 Call #R$F2C7 to test for an entity in front.
+  $C42A,$02 If there is one, jump to #R$C43B.
 N $C42C Step down a room toward Berk, refresh the heater at #R$C635, and
 . continue the script.
 @ $C42C label=ScriptRoutine_TaskThreeSeekBerk_IncRoomAndHeater
@@ -11503,11 +11532,10 @@ N $C42C Step down a room toward Berk, refresh the heater at #R$C635, and
   $C432,$03 Advance this entity into the next room.
   $C435,$03 Call #R$C635 to update Heater.
   $C438,$03 Jump to #R$EC2E to run the next script instruction.
-N $C43B Blocked rise: treat direction #N$1F as a door hit (#R$C59A), otherwise
-. arm Slimy at #R$C542.
-@ $C43B label=ScriptRoutine_TaskThreeSeekBerk_MaybeArmSlimyFromRise
-  $C43B,$05 Is the current entity's direction / state equal to #N$1F? If so,
-. jump to #R$C59A.
+N $C43B Something is in front: if it is Berk (type #N$1F), fling him (#R$C59A),
+. otherwise arm Slimy at #R$C542.
+@ $C43B label=ScriptRoutine_TaskThreeSeekBerk_BlockedInFront
+  $C43B,$05 Is the entity in front Berk (type #N$1F)? If so, jump to #R$C59A.
   $C440,$03 Jump to #R$C542 to continue this routine.
 
 c $C443 Script Routine: (#N$2D) Task-three entity action
@@ -11518,9 +11546,9 @@ R $C443 IX Address of complex state data for an entity
   $C446,$02 Clear bit #N$04 of the flag byte in #REGa.
   $C448,$03 Set the game event flags (#R$72B3).
   $C44B,$02 Jump to #R$C42C to continue this routine.
-N $C44D Descend toward Berk: at room #N$02 arm Slimy (#R$C542); else fall when
-. bit #N$03 is set, or run the descend script.
-@ $C44D label=ScriptRoutine_TaskThreeSeekBerk_MoveRoomDown
+N $C44D Berk is in an earlier room: at room #N$02 arm Slimy (#R$C542); else
+. walk away when bit #N$03 is set, or run the walk-away script.
+@ $C44D label=ScriptRoutine_TaskThreeSeekBerk_WalkAway
   $C44D,$03 Load #REGa with the current entity's room index.
   $C450,$05 Is the current entity's room index equal to #N$02? If so, jump to
 . #R$C542.
@@ -11529,20 +11557,20 @@ N $C44D Descend toward Berk: at room #N$02 arm Slimy (#R$C542); else fall when
 . jump to #R$C462.
   $C45C,$03 Point #REGhl at task-three table entry #R$C2E9(#N$C33A).
   $C45F,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $C462 Probe with #R$F252, then fall one room toward Berk and refresh the
-. heater.
-@ $C462 label=ScriptRoutine_TaskThreeSeekBerk_TestCameraThenFall
-  $C462,$03 Call #R$F252 to clamp the camera position.
-  $C465,$02 Jump to #R$C476 if the result did not underflow.
+N $C462 Check what is behind with #R$F252, then walk back one room toward Berk
+. and refresh the heater.
+@ $C462 label=ScriptRoutine_TaskThreeSeekBerk_TestBehindThenWalk
+  $C462,$03 Call #R$F252 to look for an entity behind.
+  $C465,$02 If there is one, jump to #R$C476.
   $C467,$06 Move this entity one character up.
   $C46D,$03 Move this entity back one room.
   $C470,$03 Call #R$C635 to update Heater.
   $C473,$03 Jump to #R$EC2E to run the next script instruction.
-N $C476 Blocked fall: treat direction #N$1F as a door hit (#R$C59A), otherwise
-. arm Slimy at #R$C542.
-@ $C476 label=ScriptRoutine_TaskThreeSeekBerk_MaybeArmSlimyFromFall
-  $C476,$05 Is the current entity's direction / state equal to #N$1F? If so,
-. jump to #R$C59A.
+N $C476 Something is behind: if it is Berk (type #N$1F), fling him (#R$C59A),
+. otherwise arm Slimy at #R$C542.
+@ $C476 label=ScriptRoutine_TaskThreeSeekBerk_BlockedBehind
+  $C476,$05 Is the entity behind Berk himself (type #N$1F)? If so, jump to
+. #R$C59A.
   $C47B,$03 Jump to #R$C542 to continue this routine.
 N $C47E Same-room chase: compare Berk's X band (#R$7303/#R$7304) and walk right,
 . left, or stop.
@@ -11586,9 +11614,10 @@ N $C4BA Walk right toward Berk until the right edge (#N$B6), then arm Slimy or
 . jump to #R$C4CD.
   $C4C7,$03 Point #REGhl at task-three table entry #R$C2E9(#N$C31C).
   $C4CA,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $C4CD If the way below is clear (#R$F391), step right and refresh the heater.
-@ $C4CD label=ScriptRoutine_TaskThreeSeekBerk_TestBelowThenIncX
-  $C4CD,$03 Call #R$F391 to test whether an entity is below.
+N $C4CD If the way on the right is clear (#R$F391), step right and refresh the
+. heater.
+@ $C4CD label=ScriptRoutine_TaskThreeSeekBerk_TestRightThenIncX
+  $C4CD,$03 Call #R$F391 to test whether an entity is on the right.
   $C4D0,$02 Jump to #R$C529 if the result did not underflow.
   $C4D2,$06 Move this entity one character right.
   $C4D8,$03 Call #R$C635 to update Heater.
@@ -11623,10 +11652,10 @@ N $C505 Walk left toward Berk until the left edge (#N$49), then arm Slimy or
 . jump to #R$C518.
   $C512,$03 Point #REGhl at task-three table entry #R$C2E9(#N$C326).
   $C515,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $C518 If the way on the right is clear (#R$F32E), step left and refresh the
+N $C518 If the way on the left is clear (#R$F32E), step left and refresh the
 . heater.
-@ $C518 label=ScriptRoutine_TaskThreeSeekBerk_TestRightThenDecX
-  $C518,$03 Call #R$F32E to test whether an entity is on the right.
+@ $C518 label=ScriptRoutine_TaskThreeSeekBerk_TestLeftThenDecX
+  $C518,$03 Call #R$F32E to test whether an entity is on the left.
   $C51B,$02 Jump to #R$C529 if the result did not underflow.
   $C51D,$06 Move this entity one character left.
   $C523,$03 Call #R$C635 to update Heater.
@@ -11701,9 +11730,9 @@ R $C582 IX Address of complex state data for an entity
   $C594,$03 Load #REGa with Berk's X-coordinate copy (#R$7303).
   $C597,$03 Is Berk's X-coordinate copy (#R$7303) at or beyond #REGc? If so,
 . jump to #R$C5A0.
-N $C59A Resolve a door / interaction hit via #R$EA73, then advance the script.
-@ $C59A label=TaskThree_DoorHitThenNextScript
-  $C59A,$03 Call #R$EA73 to handle the door / interaction hit.
+N $C59A Fling Berk using #R$EA73, then advance the script.
+@ $C59A label=TaskThree_FlingBerkThenNextScript
+  $C59A,$03 Call #R$EA73 to fling Berk to a random position.
   $C59D,$03 Jump to #R$EC2E to run the next script instruction.
 N $C5A0 Right-window miss: only continue if the cauldron (#R$9063) overlaps
 . the stored X window.
@@ -13052,8 +13081,7 @@ N $CC8B #HTML(#AUDIO0(thump.wav)(#INCLUDE(Thump)))
   $CC98,$01 Advance Berk's room-index copy by one.
   $CC99,$06 Is Berk in the same room as this entity (#REGix+#N$04)? If not, jump
 . to #R$EC2E.
-N $CC9F Same-room Berk overlap: if X bands intersect, treat it as a door /
-. interaction hit via #R$EA73.
+N $CC9F Same-room Berk overlap: if X bands intersect, fling Berk using #R$EA73.
 @ $CC9F label=ScriptRoutine_TaskFourBerkOverlap_TestBerkOverlap
   $CC9F,$03 Load #REGa with Berk's X-extent copy (#R$7304).
   $CCA2,$06 Is Berk's X-extent copy left of this entity's x (#REGix+#N$07)? If
@@ -13063,7 +13091,7 @@ N $CC9F Same-room Berk overlap: if X bands intersect, treat it as a door /
   $CCAC,$03 Load #REGa with the current entity's x-extent.
   $CCAF,$04 Is this entity's x-extent left of Berk's X-coordinate copy
 . (#R$7303)? If so, no overlap, jump to #R$EC2E.
-  $CCB3,$03 Call #R$EA73 to handle the door / interaction hit.
+  $CCB3,$03 Call #R$EA73 to fling Berk to a random position.
 N $CCB6 Advance to the next script instruction after the Berk-overlap hit.
 @ $CCB6 label=ScriptRoutine_TaskFourBerkOverlap_NextScript
   $CCB6,$03 Jump to #R$EC2E to run the next script instruction.
@@ -13973,10 +14001,10 @@ R $D153 IX Address of complex state data for an entity
   $D164,$03 Load #REGa with the current entity's room index.
   $D167,$05 Is the current entity's room index equal to #N$01? If so, jump to
 . #R$EC2E.
-  $D16C,$03 Call #R$F25F to adjust the camera Y coordinate.
+  $D16C,$03 Call #R$F25F to look for an entity behind.
   $D16F,$03 If #R$F25F cleared carry, jump to #R$EC2E to run the next script
 . instruction.
-  $D172,$03 Call #R$F25B to adjust the camera X coordinate.
+  $D172,$03 Call #R$F25B to look for an entity further back.
   $D175,$02 Jump to #R$D17C if the result underflowed.
   $D177,$05 Is the current entity's room index equal to #N$1F? If so, jump to
 . #R$EC2E.
@@ -14008,22 +14036,23 @@ N $D1A2 Complete an upward room transition: advance the vat into the next room.
   $D1A6,$03 Advance this entity into the next room.
   $D1A9,$03 Jump to #R$EC2E to run the next script instruction.
 
-c $D1AC Script Routine: (#N$40) Vat shift right when clear above
-@ $D1AC label=ScriptRoutine_VatIncXIfClearAbove
-D $D1AC Probe above with #R$F38D. On a clear miss (carry set) jump to #R$D1B5 to
-. shift the vat right, then drop Y at #R$D1CC. On a hit, if the distance in
-. #REGa is still under #N$32 continue into that same nudge; otherwise jump
-. straight to #R$D1CC to drop Y only.
+c $D1AC Script Routine: (#N$40) Vat shift right when clear on right
+@ $D1AC label=ScriptRoutine_VatIncXIfClearRight
+D $D1AC Probe the right with #R$F38D. On a clear miss (carry set) jump to
+. #R$D1B5 to shift the vat right, then drop Y at #R$D1CC. On a hit, if the
+. distance in #REGa is still under #N$32 continue into that same nudge;
+. otherwise jump straight to #R$D1CC to drop Y only.
 R $D1AC IX Address of complex state data for an entity
-N $D1AC Probe above; carry set = miss (path clear).
-  $D1AC,$03 Call #R$F38D to test whether a solid entity sits above this vat.
-  $D1AF,$02 Was the space above clear (carry set)? If so, jump to #R$D1B5 to
-. shift right.
+N $D1AC Probe the right; carry set = miss (path clear).
+  $D1AC,$03 Call #R$F38D to test whether a solid entity sits on the right of
+. this vat.
+  $D1AF,$02 Was the space on the right clear (carry set)? If so, jump to #R$D1B5
+. to shift right.
   $D1B1,$04 On a hit: is the distance in #REGa still under #N$32? If not, jump
 . to #R$D1CC to drop Y only (skip the nudge).
 N $D1B5 Shift right (reached by jump on miss, or when A<#N$32 on a hit), then
 . drop Y.
-@ $D1B5 label=ScriptRoutine_VatIncXIfClearAbove_IncX
+@ $D1B5 label=ScriptRoutine_VatIncXIfClearRight_IncX
   $D1B5,$06 Move the vat one character right.
   $D1BB,$02 Jump to #R$D1CC to decrease y / y-extent.
 
@@ -14047,16 +14076,16 @@ R $D1CC IX Address of complex state data for an entity
   $D1D2,$03 Jump to #R$EC2E to run the next script instruction.
 
 c $D1D5 Script Routine: (#N$42) Vat action
-@ $D1D5 label=ScriptRoutine_VatIncXIfClearAboveThenRise
-D $D1D5 Slide the vat right when the space above is clear, then raise it.
+@ $D1D5 label=ScriptRoutine_VatIncXIfClearRightThenRise
+D $D1D5 Slide the vat right when the space on the right is clear, then raise it.
 R $D1D5 IX Address of complex state data for an entity
-  $D1D5,$03 Call #R$F38D to test whether a solid entity sits above.
-  $D1D8,$02 Is the space above clear (carry set)? If so, jump to #R$D1DE to
-. shift right.
+  $D1D5,$03 Call #R$F38D to test whether a solid entity sits on the right.
+  $D1D8,$02 Is the space on the right clear (carry set)? If so, jump to #R$D1DE
+. to shift right.
   $D1DA,$04 Is #REGa less than #N$32? If not, jump to #R$D1F5.
-N $D1DE Shift the vat one character right when the space above is clear (or
-. close), then rise.
-@ $D1DE label=ScriptRoutine_VatIncXIfClearAboveThenRise_IncX
+N $D1DE Shift the vat one character right when the space on the right is clear
+. (or close), then rise.
+@ $D1DE label=ScriptRoutine_VatIncXIfClearRightThenRise_IncX
   $D1DE,$06 Move this entity one character right.
   $D1E4,$02 Jump to #R$D1F5 to increase y / y-extent.
 
@@ -14858,18 +14887,18 @@ R $D5F4 IX Address of complex state data for an entity
   $D5FE,$03 Jump to #R$EC2E to run the next script instruction.
 
 c $D601 Script Routine: (#N$38) Collectible action
-@ $D601 label=ScriptRoutine_CollectibleIncXIfClearAbove
-D $D601 Slide the collectible right when the cell above is clear.
+@ $D601 label=ScriptRoutine_CollectibleIncXIfClearRight
+D $D601 Slide the collectible right when the cell to the right is clear.
 R $D601 IX Address of complex state data for an entity
-  $D601,$03 Call #R$F38D to test whether a solid entity sits above.
-  $D604,$02 Is the space above clear (carry set)? If so, jump to #R$D614.
+  $D601,$03 Call #R$F38D to test whether a solid entity sits on the right.
+  $D604,$02 Is the space on the right clear (carry set)? If so, jump to #R$D614.
   $D606,$04 Is #REGa less than #N$32? If so, jump to #R$D614.
   $D60A,$04 Set bit #N$00 of the current entity's direction / state.
   $D60E,$03 Point #REGhl at the dialogue/message table (#R$D234(#N$D3D6)).
   $D611,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
-N $D614 Nudge the collectible one character right when the space above is clear
-. (or close).
-@ $D614 label=ScriptRoutine_CollectibleIncXIfClearAbove_IncX
+N $D614 Nudge the collectible one character right when the space on the right is
+. clear (or close).
+@ $D614 label=ScriptRoutine_CollectibleIncXIfClearRight_IncX
   $D614,$06 Move this entity one character right.
   $D61A,$03 Jump to #R$EC2E to run the next script instruction.
 
@@ -14896,7 +14925,7 @@ R $D639 IX Address of complex state data for an entity
   $D639,$03 Load #REGa with the current entity's room index.
   $D63C,$04 Is the current entity's room index equal to #N$01? If so, jump to
 . #R$D645.
-  $D640,$03 Call #R$F25B to adjust the camera X coordinate.
+  $D640,$03 Call #R$F25B to look for an entity further back.
   $D643,$02 Jump to #R$D64F if the result underflowed.
 N $D645 Blocked leaving downward: set direction bit #N$03 and run the stop
 . script at #R$D234(#N$D3D6).
@@ -16920,6 +16949,10 @@ c $E6DB Populate Display Buffer For Visible Entities
 @ $E6DB label=PopulateDisplayBuffer_VisibleEntities
 D $E6DB Walk the simple entity table at #R$8B69 and process graphic layout data
 . for each visible entity into the current display buffer.
+E $E6DB View the equivalent code in;
+. #LIST
+. { #FLUNKY$9836 }
+. LIST#
 N $E6DB Walk rooms #N$00–#N$05 and draw every on-camera entity into the current
 . display buffer.
   $E6DB,$02 Clear the room-pass index in #REGc to #N$00.
@@ -17004,7 +17037,7 @@ R $E73F IX Current position in graphic layout data
 R $E73F HL Drawing coordinates (#REGh = x, #REGl = y)
 E $E73F View the equivalent code in;
 . #LIST
-. { #FLUNKY$98A3 }
+. { #FLUNKY$989A }
 . LIST#
 N $E73F Ordinary tile: if it sits inside the #N$20×#N$14 window, plot it into
 . the display buffer.
@@ -17128,6 +17161,10 @@ D $E7D5 One word per graphic layout opcode from #N$EE to #N$FF.
 . #FOR$00,$11(n,{ #N($EE+n) |
 . #LET(addr=$E7D5+n*$02)#R(#PEEK({addr})+#PEEK({addr}+$01)*$0100) }).
 . TABLE#
+E $E7D5 View the equivalent code in;
+. #LIST
+. { #FLUNKY$995F }
+. LIST#
   $E7D5,$02 Address of the handler for graphic-layout opcode
 . #N(#EVAL($EE+(#PC-$E7D5)/$02)).
 L $E7D5,$02,$12
@@ -17166,7 +17203,7 @@ D $E819 Choose one of the following graphic-layout addresses at random and
 . continue drawing from it.
 E $E819 View the equivalent code in;
 . #LIST
-. { #FLUNKY$9B8F }
+. { #FLUNKY$9A5A }
 . LIST#
   $E819,$03 Fetch the random-maximum parameter from the layout byte at #REGix.
   $E81C,$02 Advance #REGix past the graphic-layout operand byte.
@@ -17436,13 +17473,17 @@ E $E954 View the equivalent code in;
 . #LIST
 . { #FLUNKY$9BA0 }
 . LIST#
-  $E954,$03 Load #REGa with the camera Y coordinate (#R$72ED).
+  $E954,$03 Load #REGa with the held entity width (#R$72ED).
   $E957,$02 Jump to #R$E94B to continue this routine.
 
 c $E959 Graphic Layout Routine: (#N$FC) Conditional Jump Or Skip
 @ $E959 label=GraphicLayoutRoutine_ConditionalJumpOrSkip
 D $E959 Conditionally jump in the layout, or skip the following address when the
 . test fails.
+E $E959 View the equivalent code in;
+. #LIST
+. { #FLUNKY$9A4A }
+. LIST#
   $E959,$03 Point #REGbc at the camera-follow entity (#R$909B).
   $E95C,$02 Advance #REGbc past the first two bytes of the camera-follow entity.
   $E95E,$01 Load #REGa from the byte at #REGbc.
@@ -17453,6 +17494,10 @@ b $E967 Table: Display Buffer Row Offsets
 @ $E967 label=Table_DisplayBufferRowOffsets
 D $E967 Word offsets into the #N$0780-byte display buffer for each character
 . row. Used by #R$E73F.
+E $E967 View the equivalent code in;
+. #LIST
+. { #FLUNKY$9475 }
+. LIST#
   $E967,$2A,$02
 
 c $E991 Blit Display Buffer To Screen
@@ -17460,6 +17505,10 @@ c $E991 Blit Display Buffer To Screen
 D $E991 Compare the primary and secondary display buffers and blit changed tiles
 . to the Spectrum screen. Tiles with attribute bit #N$07 set are horizontally
 . mirrored via #R$7319 (see #R$EA23).
+E $E991 View the equivalent code in;
+. #LIST
+. { #FLUNKY$94A5 }
+. LIST#
 N $E991 Choose which display buffer is "live" versus "previous" from #R$72EA.
   $E991,$04 Point #REGix at the attribute file (#N$5800 (attribute buffer)).
   $E995,$03 Point #REGhl at Primary Display Buffer (#R$63A0).
@@ -17536,6 +17585,10 @@ c $E9EF Blit Display Buffer Row
 D $E9EF Blit one display-buffer tile to the screen. The graphic-set index
 . selects a base from #R$730B; the tile index × #N$08 is added to that base
 . Attribute bit #N$07 selects the mirrored blit at #R$EA23 (via #R$7319).
+E $E9EF View the equivalent code in;
+. #LIST
+. { #FLUNKY$950C }
+. LIST#
 N $E9EF Write the attribute and resolve the graphic-set tile address.
   $E9EF,$05 Force bright on the attribute in #REGa and write it through #REGix.
   $E9F4,$04 Keep the tile index in #REGhl (high byte cleared).
@@ -17571,6 +17624,10 @@ c $EA3C Clear Both Display Buffers
 @ $EA3C label=Clear_BothDisplayBuffers
 D $EA3C Zero-fill #N$0F00 bytes from Primary Display Buffer (#R$63A0), covering
 . both the primary and secondary buffers.
+E $EA3C View the equivalent code in;
+. #LIST
+. { #FLUNKY$9366 }
+. LIST#
   $EA3C,$03 Point #REGhl at Primary Display Buffer (#R$63A0).
   $EA3F,$03 Load #REGbc with #N$0F00.
   $EA42,$02 Jump to #R$EA4A to fill with #N$00.
@@ -17578,6 +17635,10 @@ D $EA3C Zero-fill #N$0F00 bytes from Primary Display Buffer (#R$63A0), covering
 c $EA44 Clear Display Buffer
 @ $EA44 label=Clear_DisplayBuffer
 D $EA44 Clear the current display buffer.
+E $EA44 View the equivalent code in;
+. #LIST
+. { #FLUNKY$9374 }
+. LIST#
   $EA44,$03 Load #REGhl with the current display-buffer pointer (#R$72F5).
   $EA47,$03 Load #REGbc with #N$077F.
 N $EA4A Shared zero-fill used to clear one or both display buffers.
@@ -17758,6 +17819,10 @@ c $EB20 Print Score Digits
 @ $EB20 label=Print_ScoreDigits
 D $EB20 Print the score in #REGhl as four digits via #R$EB41, suppressing
 . leading zeros until a non-zero digit (or the units) using #R$EB1F.
+E $EB20 View the equivalent code in;
+. #LIST
+. { #FLUNKY$92CE }
+. LIST#
   $EB20,$01 Clear #REGa to #N$00.
   $EB21,$02 Jump to #R$EB25 to continue the loop.
   $EB23,$02 Load #REGa with #N$01.
@@ -17780,6 +17845,10 @@ c $EB41 Print Digit
 @ $EB41 label=Print_Digit
 D $EB41 Divide #REGhl by #REGde, print the quotient digit through #REGix, and
 . leave the remainder in #REGhl. Uses #R$EB1F to suppress leading zeros.
+E $EB41 View the equivalent code in;
+. #LIST
+. { #FLUNKY$92CE }
+. LIST#
   $EB41,$01 Is #REGa zero?.
   $EB42,$02 Load #REGb with #N$FF.
 N $EB44 Count how many times #REGde fits into #REGhl (digit quotient).
@@ -17851,33 +17920,33 @@ D $EB8C One word per script opcode from #N$00 to #N$50. Used by #R$EC2E.
 . { #N$03 | #R$EFB1 | Move right one character }
 . { #N$04 | #R$F014 | Move up one character }
 . { #N$05 | #R$F069 | Move down one character }
-. { #N$06 | #R$F0C7 | Move left two characters }
-. { #N$07 | #R$F0CE | Move right two characters }
-. { #N$08 | #R$F0DC | Move up two characters }
-. { #N$09 | #R$F0D5 | Move down two characters }
+. { #N$06 | #R$F0C7 | Set facing away }
+. { #N$07 | #R$F0CE | Clear facing away }
+. { #N$08 | #R$F0DC | Set script lock }
+. { #N$09 | #R$F0D5 | Clear script lock }
 . { #N$0A | #R$EF54 | Reset direction flags }
-. { #N$0B | #R$EF5B | Face right }
-. { #N$0C | #R$EF62 | Face left }
+. { #N$0B | #R$EF5B | Face left }
+. { #N$0C | #R$EF62 | Face right }
 . { #N$0D | #R$EF69 | Face up }
 . { #N$0E | #R$EF70 | Face down }
-. { #N$0F | #R$F0E3 | Put down carried entity }
-. { #N$10 | #R$F166 | Face left after put-down }
-. { #N$11 | #R$F173 | Face right after put-down }
-. { #N$12 | #R$F1A1 | Position put-down entity left }
-. { #N$13 | #R$F1B7 | Position put-down entity right }
-. { #N$14 | #R$F13E | Pick up / restore held entity }
+. { #N$0F | #R$F0E3 | Pick up entity }
+. { #N$10 | #R$F166 | Hold entity in front }
+. { #N$11 | #R$F173 | Hold entity behind }
+. { #N$12 | #R$F1A1 | Hold entity on the left }
+. { #N$13 | #R$F1B7 | Hold entity on the right }
+. { #N$14 | #R$F13E | Put down held entity }
 . { #N$15 | #R$EF77 | Jump if carrying }
 . { #N$16 | #R$F1DF | Start Drutt script }
-. { #N$17 | #R$EF12 | Load script parameter into A }
-. { #N$18 | #R$EF32 | Start loop }
+. { #N$17 | #R$EF12 | Move held entity into next room }
+. { #N$18 | #R$EF32 | Let go of held entity }
 . { #N$19 | #R$F24F | Continue to next instruction }
 . { #N$1A | #R$EDD5 | Open trap door }
 . { #N$1B | #R$AFDC | Animate trap door }
 . { #N$1C | #R$EDCF | Close trap door }
 . { #N$1D | #R$EF28 | Set event flags after interaction }
-. { #N$1E | #R$EC72 | Berk interact with door ahead }
-. { #N$1F | #R$ECDB | Berk interact with door behind }
-. { #N$20 | #R$ECB0 | Berk open door ahead }
+. { #N$1E | #R$EC72 | Tilt held container }
+. { #N$1F | #R$ECDB | Empty held container }
+. { #N$20 | #R$ECB0 | Turn held container upright }
 . { #N$21 | #R$EC53 | Start counted script loop }
 . { #N$22 | #R$EC61 | End script loop }
 . { #N$23 | Unused | Unused }
@@ -17945,9 +18014,7 @@ R $EC2E IX Address of complex state data for an entity
 R $EC2E O:HL Current position in script data
 E $EC2E View the equivalent code in;
 . #LIST
-. { #R$EC2E: #FLUNKY$9CCE }
-. { #R$EC30: #FLUNKY$9CD0 }
-. { #R$EC43: #FLUNKY$9CE3 }
+. { #FLUNKY$9CCE }
 . LIST#
   $EC2E,$02 Advance #REGhl to the next script instruction.
 N $EC30 If the high byte of the word at #REGhl is non-zero, store that word as
@@ -17983,6 +18050,10 @@ N $EC43 Dispatch the script opcode in the low byte at #REGhl via #R$EB8C.
 c $EC53 Script Routine: (#N$21) Start script loop with count
 @ $EC53 label=ScriptRoutine_StartScriptLoop
 D $EC53 Start a counted script loop for the current entity.
+E $EC53 View the equivalent code in;
+. #LIST
+. { #FLUNKY$9E61 }
+. LIST#
   $EC53,$02 Advance #REGhl past the current script instruction.
   $EC55,$01 Fetch the next script byte.
   $EC56,$03 Set the script loop counter (#R$7301).
@@ -17993,6 +18064,10 @@ D $EC53 Start a counted script loop for the current entity.
 c $EC61 Script Routine: (#N$22) End script loop
 @ $EC61 label=ScriptRoutine_EndScriptLoop
 D $EC61 End the current script loop and resume after it.
+E $EC61 View the equivalent code in;
+. #LIST
+. { #FLUNKY$9E6D }
+. LIST#
   $EC61,$03 Load #REGa with the script loop counter (#R$7301).
   $EC64,$01 Decrease #REGa by one.
   $EC65,$03 Set the script loop counter (#R$7301).
@@ -18001,143 +18076,141 @@ D $EC61 End the current script loop and resume after it.
   $EC6C,$03 Load #REGhl with the script loop restart pointer (#R$72FD).
   $EC6F,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
 
-c $EC72 Script Routine: (#N$1E) Have Berk interact with a door in front of him
-@ $EC72 label=ScriptRoutine_BerkDoorInFront
-D $EC72 Let Berk interact with the door directly in front of him.
-  $EC72,$04 Load #REGbc with the current-entity pointer (#R$72AC).
-  $EC76,$01 Load #REGa from the byte at #REGbc.
-  $EC77,$04 Is #REGa equal to #N$05? If so, jump to #R$EC92.
-  $EC7B,$04 Is #REGa equal to #N$08? If so, jump to #R$EC9C.
-  $EC7F,$04 Is #REGa equal to #N$10? If so, jump to #R$ECA6.
-  $EC83,$05 Is #REGa equal to #N$03? If not, jump to #R$EC2E.
+c $EC72 Script Routine: (#N$1E) Tilt held container
+@ $EC72 label=ScriptRoutine_TiltContainer
+D $EC72 Show the container that Berk is holding tilted over, with its rim
+. facing out of the screen. Does nothing if he is holding anything else.
+  $EC72,$04 Load #REGbc with the held entity pointer (#R$72AC).
+  $EC76,$01 Fetch the held entity's type.
+  $EC77,$04 Is it the yellow cup (type #N$05)? If so, jump to #R$EC92.
+  $EC7B,$04 Is it the worm can (type #N$08)? If so, jump to #R$EC9C.
+  $EC7F,$04 Is it the seed box (type #N$10)? If so, jump to #R$ECA6.
+  $EC83,$05 Is it the basket (type #N$03)? If not, jump to #R$EC2E.
   $EC88,$03 Point #REGbc at basket rim layout #R$9D2D.
-N $EC8B Install basket rim layout #R$9D2D into slot #R$8EF3(#N$9051) (type
-. #N$03 basket ahead).
-@ $EC8B label=Script_DoorInteract_Scan
-  $EC8B,$04 Store #REGbc in #R$8EF3(#N$9051).
+N $EC8B Store the basket's layout.
+@ $EC8B label=Script_Container_StoreBasketLayout
+  $EC8B,$04 Store #REGbc as the basket's layout (#R$8EF3(#N$9051)).
   $EC8F,$03 Jump to #R$EC2E to run the next script instruction.
-N $EC92 Select yellow cup rim layout #R$9D7E for the type-#N$05 entity ahead.
-@ $EC92 label=Script_DoorAhead_Hit
+N $EC92 Tilt the yellow cup using layout #R$9D7E.
+@ $EC92 label=ScriptRoutine_TiltContainer_YellowCup
   $EC92,$03 Point #REGbc at yellow cup rim layout #R$9D7E.
-N $EC95 Install the chosen yellow cup layout into slot #R$8EF3(#N$9043).
-@ $EC95 label=Script_DoorInteract_StoreDoorSlot
-  $EC95,$04 Store #REGbc in #R$8EF3(#N$9043).
+N $EC95 Store the yellow cup's layout.
+@ $EC95 label=Script_Container_StoreYellowCupLayout
+  $EC95,$04 Store #REGbc as the yellow cup's layout (#R$8EF3(#N$9043)).
   $EC99,$03 Jump to #R$EC2E to run the next script instruction.
-N $EC9C Select yellow cup rim layout #R$9D7E for the type-#N$08 entity ahead.
-@ $EC9C label=Script_DoorAhead_YellowCupRim
+N $EC9C Tilt the worm can, which shares the yellow cup's rim layout #R$9D7E.
+@ $EC9C label=ScriptRoutine_TiltContainer_WormCan
   $EC9C,$03 Point #REGbc at yellow cup rim layout #R$9D7E.
-N $EC9F Install the chosen layout into slot #R$8EF3(#N$9035).
-@ $EC9F label=Script_DoorInteract_Found
-  $EC9F,$04 Store #REGbc in #R$8EF3(#N$9035).
+N $EC9F Store the worm can's layout.
+@ $EC9F label=Script_Container_StoreWormCanLayout
+  $EC9F,$04 Store #REGbc as the worm can's layout (#R$8EF3(#N$9035)).
   $ECA3,$03 Jump to #R$EC2E to run the next script instruction.
-N $ECA6 Select layout #R$A14E for the type-#N$10 seed box ahead.
-@ $ECA6 label=Script_DoorAhead_TaskProp
-  $ECA6,$03 Load #REGbc with #R$A14E.
-N $ECA9 Install the chosen seed-box layout into slot #R$8EF3(#N$9027).
-@ $ECA9 label=Script_DoorInteract_StoreAltDoorSlot
-  $ECA9,$04 Store #REGbc in #R$8EF3(#N$9027).
+N $ECA6 Tilt the seed box using layout #R$A14E.
+@ $ECA6 label=ScriptRoutine_TiltContainer_SeedBox
+  $ECA6,$03 Point #REGbc at the tilted seed box layout #R$A14E.
+N $ECA9 Store the seed box's layout.
+@ $ECA9 label=Script_Container_StoreSeedBoxLayout
+  $ECA9,$04 Store #REGbc as the seed box's layout (#R$8EF3(#N$9027)).
   $ECAD,$03 Jump to #R$EC2E to run the next script instruction.
 
-c $ECB0 Script Routine: (#N$20) Have Berk open a door in front of him
-@ $ECB0 label=ScriptRoutine_BerkOpenDoorInFront
-D $ECB0 Let Berk open the door directly in front of him.
-  $ECB0,$04 Load #REGiy with the current-entity pointer (#R$72AC).
-  $ECB4,$04 Write #N$02 to the referenced entity's flags byte 2.
-  $ECB8,$03 Load #REGa with the referenced entity's entity type.
-  $ECBB,$04 Is #REGa equal to #N$05? If so, jump to #R$ECCC.
-  $ECBF,$04 Is #REGa equal to #N$03? If so, jump to #R$ECD1.
-  $ECC3,$04 Is #REGa equal to #N$10? If so, jump to #R$ECD6.
-  $ECC7,$03 Point #REGbc at entity-type-#N$08 layout #R$9DA2.
-  $ECCA,$02 Jump to #R$EC9F to script Door Interact Found.
-N $ECCC Open the type-#N$05 yellow cup using layout #R$9D69, then store via
-. #R$EC95.
-@ $ECCC label=Script_OpenDoor_Hit
+c $ECB0 Script Routine: (#N$20) Turn held container upright
+@ $ECB0 label=ScriptRoutine_TurnContainerUpright
+D $ECB0 Show the container that Berk is holding the right way up again.
+  $ECB0,$04 Load #REGiy with the held entity pointer (#R$72AC).
+  $ECB4,$04 Write #N$02 to the held entity's flags byte 2.
+  $ECB8,$03 Load #REGa with the held entity's type.
+  $ECBB,$04 Is it the yellow cup (type #N$05)? If so, jump to #R$ECCC.
+  $ECBF,$04 Is it the basket (type #N$03)? If so, jump to #R$ECD1.
+  $ECC3,$04 Is it the seed box (type #N$10)? If so, jump to #R$ECD6.
+  $ECC7,$03 Otherwise, point #REGbc at the worm can layout #R$9DA2.
+  $ECCA,$02 Jump to #R$EC9F to store the worm can's layout.
+N $ECCC Turn the yellow cup upright using layout #R$9D69.
+@ $ECCC label=ScriptRoutine_TurnContainerUpright_YellowCup
   $ECCC,$03 Point #REGbc at yellow cup layout #R$9D69.
-  $ECCF,$02 Jump to #R$EC95 to script Door Interact Next.
-N $ECD1 Open the type-#N$03 basket using layout #R$9D0F, then store via
-. #R$EC8B.
-@ $ECD1 label=Script_OpenDoor_Basket
+  $ECCF,$02 Jump to #R$EC95 to store the yellow cup's layout.
+N $ECD1 Turn the basket upright using layout #R$9D0F.
+@ $ECD1 label=ScriptRoutine_TurnContainerUpright_Basket
   $ECD1,$03 Point #REGbc at basket layout #R$9D0F.
-  $ECD4,$02 Jump to #R$EC8B to continue scanning.
-N $ECD6 Open the type-#N$10 prop using layout #R$A13F, then store via #R$ECA9.
-@ $ECD6 label=Script_OpenDoor_TaskProp
-  $ECD6,$03 Point #REGbc at task-prop layout #R$A13F.
-  $ECD9,$02 Jump to #R$ECA9 to finish this handler.
+  $ECD4,$02 Jump to #R$EC8B to store the basket's layout.
+N $ECD6 Turn the seed box upright using layout #R$A13F.
+@ $ECD6 label=ScriptRoutine_TurnContainerUpright_SeedBox
+  $ECD6,$03 Point #REGbc at seed box layout #R$A13F.
+  $ECD9,$02 Jump to #R$ECA9 to store the seed box's layout.
 
-c $ECDB Script Routine: (#N$1F) Have Berk interact with a door behind him
-@ $ECDB label=ScriptRoutine_BerkDoorBehind
-D $ECDB Let Berk interact with the door directly behind him.
+c $ECDB Script Routine: (#N$1F) Empty held container
+@ $ECDB label=ScriptRoutine_EmptyContainer
+D $ECDB Turn the container that Berk is holding upside down and let its
+. contents fall out, one entity at a time. The script repeats from
+. #R$B9A5(#N$BBA9) until nothing is left inside.
 R $ECDB IX Address of complex state data for an entity
-  $ECDB,$04 Load #REGiy with the current-entity pointer (#R$72AC).
-  $ECDF,$03 Load #REGa with the referenced entity's entity type.
-  $ECE2,$04 Is #REGa equal to #N$05? If so, jump to #R$ECFC.
-  $ECE6,$04 Is #REGa equal to #N$08? If so, jump to #R$ED05.
-  $ECEA,$04 Is #REGa equal to #N$10? If so, jump to #R$ED0E.
-  $ECEE,$05 Is #REGa equal to #N$03? If not, jump to #R$EC2E.
+  $ECDB,$04 Load #REGiy with the held entity pointer (#R$72AC).
+  $ECDF,$03 Load #REGa with the held entity's type.
+  $ECE2,$04 Is it the yellow cup (type #N$05)? If so, jump to #R$ECFC.
+  $ECE6,$04 Is it the worm can (type #N$08)? If so, jump to #R$ED05.
+  $ECEA,$04 Is it the seed box (type #N$10)? If so, jump to #R$ED0E.
+  $ECEE,$05 Is it the basket (type #N$03)? If not, jump to #R$EC2E.
   $ECF3,$03 Point #REGbc at basket upside-down layout #R$9D4B.
-  $ECF6,$04 Store #REGbc in #R$8EF3(#N$9051).
-  $ECFA,$02 Jump to #R$ED15 to continue this routine.
-N $ECFC Install yellow cup upside-down layout #R$9D8D into slot
-. #R$8EF3(#N$9043) (type #N$05).
-@ $ECFC label=Script_DoorBehind_Scan
+  $ECF6,$04 Store #REGbc as the basket's layout (#R$8EF3(#N$9051)).
+  $ECFA,$02 Jump to #R$ED15 to empty the container.
+N $ECFC Turn the yellow cup upside down using layout #R$9D8D.
+@ $ECFC label=ScriptRoutine_EmptyContainer_YellowCup
   $ECFC,$03 Point #REGbc at yellow cup upside-down layout #R$9D8D.
-  $ECFF,$04 Store #REGbc in #R$8EF3(#N$9043).
-  $ED03,$02 Jump to #R$ED15 to continue this routine.
-N $ED05 Install worm-can layout #R$9DA2 into slot #R$8EF3(#N$9035) (type
-. #N$08).
-@ $ED05 label=Script_DoorBehind_Type08
+  $ECFF,$04 Store #REGbc as the yellow cup's layout (#R$8EF3(#N$9043)).
+  $ED03,$02 Jump to #R$ED15 to empty the container.
+N $ED05 Show the worm can using layout #R$9DA2, which is also its upright
+. layout.
+@ $ED05 label=ScriptRoutine_EmptyContainer_WormCan
   $ED05,$03 Point #REGbc at the worm-can layout (#R$9DA2).
-  $ED08,$04 Store #REGbc in #R$8EF3(#N$9035).
-  $ED0C,$02 Jump to #R$ED15 to continue this routine.
-N $ED0E Install seed-box layout #R$A15B into slot #R$8EF3(#N$9027)
-. (type #N$10).
-@ $ED0E label=Script_DoorBehind_TaskProp
-  $ED0E,$03 Load #REGbc with #R$A15B.
-  $ED11,$04 Store #REGbc in #R$8EF3(#N$9027).
-N $ED15 Mark the interactable entity facing-behind (#N$40) and honour the
-. interaction delay in #R$72EC.
-@ $ED15 label=Script_DoorBehind_FaceAndDelay
-  $ED15,$04 Write #N$40 to the referenced entity's flags byte 2.
-  $ED19,$03 Load #REGa with the door interaction delay (#R$72EC).
-  $ED1C,$03 Is the door interaction delay (#R$72EC) zero? If so, jump to
-. #R$ED26.
+  $ED08,$04 Store #REGbc as the worm can's layout (#R$8EF3(#N$9035)).
+  $ED0C,$02 Jump to #R$ED15 to empty the container.
+N $ED0E Turn the seed box upside down using layout #R$A15B.
+@ $ED0E label=ScriptRoutine_EmptyContainer_SeedBox
+  $ED0E,$03 Point #REGbc at the upside-down seed box layout #R$A15B.
+  $ED11,$04 Store #REGbc as the seed box's layout (#R$8EF3(#N$9027)).
+N $ED15 Wait for the delay in #R$72EC to run out before anything else falls
+. out.
+@ $ED15 label=ScriptRoutine_EmptyContainer_Delay
+  $ED15,$04 Write #N$40 to the held entity's flags byte 2.
+  $ED19,$03 Load #REGa with the container emptying delay (#R$72EC).
+  $ED1C,$03 Is the container emptying delay zero? If so, jump to #R$ED26.
   $ED1F,$01 Decrease #REGa by one.
-  $ED20,$03 Set the door interaction delay (#R$72EC).
-  $ED23,$03 Jump to #R$EDBD to continue this routine.
-N $ED26 Snapshot Berk's position/room and scan complex entities for a matching
-. type-#N$32 hitch.
-@ $ED26 label=Script_DoorBehind_SnapshotScan
+  $ED20,$03 Update the container emptying delay (#R$72EC).
+  $ED23,$03 Jump to #R$EDBD to resume the script.
+N $ED26 Note the container's position and room, then look for something inside
+. it.
+@ $ED26 label=ScriptRoutine_EmptyContainer_FindContents
   $ED26,$03 Stash #REGhl and #REGix on the stack.
-  $ED29,$04 Load #REGix with the current-entity pointer (#R$72AC).
-  $ED2D,$03 Load #REGc with the current entity's x-coordinate.
-  $ED30,$03 Load #REGb with the current entity's y-coordinate.
-  $ED33,$03 Load #REGa with the current entity's room index.
+  $ED29,$04 Load #REGix with the held entity pointer (#R$72AC).
+  $ED2D,$03 Load #REGc with the container's x-coordinate.
+  $ED30,$03 Load #REGb with the container's y-coordinate.
+  $ED33,$03 Load #REGa with the container's room index.
   $ED36,$03 Set saved room index (#R$72E8).
-  $ED39,$03 Load #REGhl with the current-entity pointer (#R$72AC).
+  $ED39,$03 Load #REGhl with the address of the container (#R$72AC), to
+. identify its contents.
   $ED3C,$04 Point #REGiy at Boney's complex entity state (#R$8EE9).
   $ED40,$03 Load #REGde with #N($000E,$04,$04).
-N $ED43 Walk complex entities looking for type #N$32; abort the behind-door move
-. if found.
-@ $ED43 label=Script_DoorBehind_WalkEntities
+N $ED43 Check each complex entity. Type #N$32 marks the end of the table, which
+. means that the container is empty.
+@ $ED43 label=ScriptRoutine_EmptyContainer_ScanEntities
   $ED43,$03 Load #REGa with the referenced entity's entity type.
   $ED46,$04 Is #REGa equal to #N$32? If not, jump to #R$ED50.
   $ED4A,$03 Restore #REGix and #REGhl from the stack.
   $ED4D,$03 Jump to #R$EC2E to run the next script instruction.
-N $ED50 Skip inactive (bit #N$07) entities while matching Berk's saved
-. coordinates.
-@ $ED50 label=Script_DoorBehind_SkipInactive
+N $ED50 Only inactive entities (bit #N$07 of the type) can be inside a
+. container.
+@ $ED50 label=ScriptRoutine_EmptyContainer_TestInactive
   $ED50,$04 Is bit #N$07 of #REGa set? If so, jump to #R$ED58.
 N $ED54 Advance to the next complex entity and keep scanning.
-@ $ED54 label=Script_DoorBehind_NextEntity
+@ $ED54 label=ScriptRoutine_EmptyContainer_NextEntity
   $ED54,$02 #REGiy+=#REGde.
-  $ED56,$02 Jump to #R$ED43 to continue this routine.
-N $ED58 On a coordinate match, reactivate the hitch, copy Berk's position, and
-. reseed #R$72EC.
-@ $ED58 label=Script_DoorBehind_HitchMatch
-  $ED58,$01 Copy #REGl into #REGa.
+  $ED56,$02 Jump to #R$ED43 to check the next entity.
+N $ED58 Is this entity inside this container? Its extra state holds the
+. container's address. If so, bring it back at the container's position.
+@ $ED58 label=ScriptRoutine_EmptyContainer_TestContents
+  $ED58,$01 Load #REGa with the low byte of the container's address.
   $ED59,$05 Does #REGa match the referenced entity's extra state? If not, jump
 . to #R$ED54.
-  $ED5E,$01 Copy #REGh into #REGa.
+  $ED5E,$01 Load #REGa with the high byte of the container's address.
   $ED5F,$05 Does #REGa match the referenced entity's extra state? If not, jump
 . to #R$ED54.
   $ED64,$04 Reset bit #N$07 of the referenced entity's entity type.
@@ -18153,34 +18226,34 @@ N $ED58 On a coordinate match, reactivate the hitch, copy Berk's position, and
   $ED83,$03 Store #REGb in the referenced entity's y-coordinate.
   $ED86,$01 #REGa+=#REGb.
   $ED87,$03 Set the referenced entity's y-extent.
-  $ED8A,$03 Load #REGa with the current entity's room index.
+  $ED8A,$03 Load #REGa with the container's room index.
   $ED8D,$04 Is #REGa equal to #N$01? If not, jump to #R$ED92.
-  $ED91,$01 Step the door's room index on by one.
-N $ED92 Write the hitch's new room, arm bit #N$00 of #R$72B3, and clear the
-. type-#N$0B/#N$08 special case.
-@ $ED92 label=Script_DoorBehind_WriteHitchRoom
+  $ED91,$01 Use room #N$02 instead.
+N $ED92 Set the room of the entity that fell out, restart the delay, and keep
+. the worm can count up to date.
+@ $ED92 label=ScriptRoutine_EmptyContainer_SetRoom
   $ED92,$03 Set the referenced entity's room index.
   $ED95,$02 Load #REGa with #N$02.
   $ED97,$03 Call #R$EAE5 to pick a pseudo-random value.
-  $ED9A,$01 Turn the random roll into a #N$01–#N$02 door delay.
-  $ED9B,$03 Set the door interaction delay (#R$72EC).
+  $ED9A,$01 Turn the random number into a delay of #N$01–#N$02.
+  $ED9B,$03 Set the container emptying delay (#R$72EC).
   $ED9E,$03 Point #REGhl at the game event flags (#R$72B3).
-  $EDA1,$02 Set bit #N$00 of the byte at #REGhl.
-  $EDA3,$03 Load #REGa with the referenced entity's entity type.
+  $EDA1,$02 Set "room / script event raised" (bit #N$00 of #R$72B3).
+  $EDA3,$03 Load #REGa with the type of the entity that fell out.
   $EDA6,$04 Is #REGa equal to #N$0B? If not, jump to #R$EDBA.
-  $EDAA,$03 Fetch the current entity's type for the type test.
-  $EDAD,$04 Is #REGa equal to #N$08? If not, jump to #R$EDBA.
+  $EDAA,$03 Load #REGa with the container's type.
+  $EDAD,$04 Is it the worm can (type #N$08)? If not, jump to #R$EDBA.
   $EDB1,$03 Point #REGhl at the collision scratch byte (#R$72BD).
   $EDB4,$01 Decrease the byte at #REGhl by one.
   $EDB5,$03 Point #REGhl at task-one / collision flags (#R$72B8).
   $EDB8,$02 Clear bit #N$06 of the byte at #REGhl.
-N $EDBA Finish the behind-door hitch update and fall through to resume
-. scripting.
-@ $EDBA label=Script_DoorBehind_Finish
+N $EDBA Finished with the entity that fell out.
+@ $EDBA label=ScriptRoutine_EmptyContainer_Finish
   $EDBA,$03 Restore #REGix and #REGhl from the stack.
-N $EDBD Resume scripting at #R$B9A5(#N$BBA9) via #R$EC30.
-@ $EDBD label=Script_DoorBehind_ResumeScript
-  $EDBD,$03 Load #REGhl with #R$B9A5(#N$BBA9).
+N $EDBD Resume the script at #R$B9A5(#N$BBA9), so that this routine runs again.
+@ $EDBD label=ScriptRoutine_EmptyContainer_Repeat
+  $EDBD,$03 Point #REGhl at the emptying step of Berk's tipping script
+. (#R$B9A5(#N$BBA9)).
   $EDC0,$03 Jump to #R$EC30 to execute the script instruction at #REGhl.
 
 b $EDC3 Data: Entity Type Bytes
@@ -18385,13 +18458,12 @@ N $EF0E Signal that the trap door should open (set bit #N$02 of #R$72B3, carry
   $EF10,$01 Signal success.
   $EF11,$01 Return.
 
-c $EF12 Script Routine: (#N$17) Move held entity up one room row
-@ $EF12 label=ScriptRoutine_MoveHeldUpOneRoom
-D $EF12 Via #R$72AC: decrease the held entity's y and y-extent by #N($02), then
-. increment its room index, and continue at #R$EC2E.
-  $EF12,$04 Load #REGiy with the current-entity pointer (#R$72AC).
-  $EF16,$0C Move the referenced entity two characters up.
-  $EF22,$03 Increment the referenced entity's room index.
+c $EF12 Script Routine: (#N$17) Move held entity into next room
+@ $EF12 label=ScriptRoutine_MoveHeldIntoNextRoom
+D $EF12 Move the held entity into the next room, two characters further up.
+  $EF12,$04 Load #REGiy with the held entity pointer (#R$72AC).
+  $EF16,$0C Move the held entity two characters up.
+  $EF22,$03 Increment the held entity's room index.
   $EF25,$03 Jump to #R$EC2E to run the next script instruction.
 
 c $EF28 Script: Set Entity Latch
@@ -18404,17 +18476,19 @@ R $EF28 IX Address of complex state data for an entity
   $EF2C,$06 Is bit #N$04 of flags byte 3 (#REGix+#N$03) set? If not, jump to
 . #R$EF49.
 
-c $EF32 Script Routine: (#N$18) Start loop
-@ $EF32 label=ScriptRoutine_StartLoop
-D $EF32 Start a simple script loop for the current entity.
+c $EF32 Script Routine: (#N$18) Let go of held entity
+@ $EF32 label=ScriptRoutine_LetGo
+D $EF32 Make the entity let go of whatever it is holding, which is then left to
+. fall.
 R $EF32 IX Address of complex state data for an entity
-  $EF32,$04 Reset bit #N$04 of the current entity's flags byte 3.
-  $EF36,$04 Load #REGiy with the current-entity pointer (#R$72AC).
-  $EF3A,$04 Reset bit #N$05 of the referenced entity's flags byte 1.
-  $EF3E,$03 Load #REGa with the referenced entity's entity type.
-  $EF41,$04 Is the referenced entity's entity type zero? If so, jump to #R$EC2E
-. to run the next script instruction.
-  $EF45,$04 Set bit #N$07 of the referenced entity's flags byte 1.
+  $EF32,$04 Clear the carrying flag (bit #N$04 of flags byte 3).
+  $EF36,$04 Load #REGiy with the held entity pointer (#R$72AC).
+  $EF3A,$04 Reset bit #N$05 of the held entity's flags byte 1.
+  $EF3E,$03 Load #REGa with the held entity's type.
+  $EF41,$04 Has the held entity been removed (type #N$00)? If so, jump to
+. #R$EC2E to run the next script instruction.
+  $EF45,$04 Set bit #N$07 of the held entity's flags byte 1, so that #R$B258
+. processes it.
 N $EF49 Raise bit #N$00 of the game event flags at #R$72B3, then continue the
 . script.
 @ $EF49 label=Script_Shared_SetEventBit
@@ -18427,20 +18501,32 @@ c $EF54 Script Routine: (#N$0A) Reset entity direction flags
 @ $EF54 label=ScriptRoutine_ResetDirectionFlags
 D $EF54 Clear the entity's facing / direction flags.
 R $EF54 IX Address of complex state data for an entity
+E $EF54 View the equivalent code in;
+. #LIST
+. { #FLUNKY$9DFD }
+. LIST#
   $EF54,$04 Write #N$00 to the current entity's direction / state.
   $EF58,$03 Jump to #R$EC2E to run the next script instruction.
 
-c $EF5B Script Routine: (#N$0B) Set entity facing right
-@ $EF5B label=ScriptRoutine_FaceRight
-D $EF5B Face the entity right for the next script beats.
+c $EF5B Script Routine: (#N$0B) Set entity facing left
+@ $EF5B label=ScriptRoutine_FaceLeft
+D $EF5B Face the entity left for the next script beats.
 R $EF5B IX Address of complex state data for an entity
+E $EF5B View the equivalent code in;
+. #LIST
+. { #FLUNKY$9E05 }
+. LIST#
   $EF5B,$04 Write #N$02 to the current entity's direction / state.
   $EF5F,$03 Jump to #R$EC2E to run the next script instruction.
 
-c $EF62 Script Routine: (#N$0C) Set entity facing left
-@ $EF62 label=ScriptRoutine_FaceLeft
-D $EF62 Face the entity left for the next script beats.
+c $EF62 Script Routine: (#N$0C) Set entity facing right
+@ $EF62 label=ScriptRoutine_FaceRight
+D $EF62 Face the entity right for the next script beats.
 R $EF62 IX Address of complex state data for an entity
+E $EF62 View the equivalent code in;
+. #LIST
+. { #FLUNKY$9E01 }
+. LIST#
   $EF62,$04 Write #N$01 to the current entity's direction / state.
   $EF66,$03 Jump to #R$EC2E to run the next script instruction.
 
@@ -18448,6 +18534,10 @@ c $EF69 Script Routine: (#N$0D) Set entity facing up
 @ $EF69 label=ScriptRoutine_FaceUp
 D $EF69 Face the entity up for the next script beats.
 R $EF69 IX Address of complex state data for an entity
+E $EF69 View the equivalent code in;
+. #LIST
+. { #FLUNKY$9E0D }
+. LIST#
   $EF69,$04 Write #N$08 to the current entity's direction / state.
   $EF6D,$03 Jump to #R$EC2E to run the next script instruction.
 
@@ -18455,6 +18545,10 @@ c $EF70 Script Routine: (#N$0E) Set entity facing down
 @ $EF70 label=ScriptRoutine_FaceDown
 D $EF70 Face the entity down for the next script beats.
 R $EF70 IX Address of complex state data for an entity
+E $EF70 View the equivalent code in;
+. #LIST
+. { #FLUNKY$9E09 }
+. LIST#
   $EF70,$04 Write #N$04 to the current entity's direction / state.
   $EF74,$03 Jump to #R$EC2E to run the next script instruction.
 
@@ -18500,19 +18594,19 @@ E $EF8C View the equivalent code in;
   $EF98,$04 Load #REGiy with the current-entity pointer (#R$72AC).
   $EF9C,$06 Move the referenced entity one character left.
   $EFA2,$03 Jump to #R$EC2E to run the next script instruction.
-N $EFA5 If the entity is locked to a linked partner (bit #N$03), scan collisions
-. with code #N$82.
-@ $EFA5 label=Script_MoveLeft_TestBit3
+N $EFA5 If the entity is pushing something (bit #N$03), move everything marked
+. as being pushed left (#N$82).
+@ $EFA5 label=Script_MoveLeft_TestPushing
   $EFA5,$07 Is bit #N$03 of flags byte 3 (#REGix+#N$03) set? If not, jump to
 . #R$EC2E.
   $EFAC,$02 Load #REGa with #N$82.
-  $EFAE,$02 Jump to #R$EFD3 to continue this routine.
+  $EFAE,$02 Jump to #R$EFD3 to move the entities being pushed.
   $EFB0,$01 No operation.
 
-b $EFB0 Script Push Direction Flag
-@ $EFB0 label=Flag_ScriptPushDirection
-D $EFB0 Direction / state scratch byte for script push helpers. Written by
-. #R$EFD3 and read by #R$EFED.
+b $EFB0 Push Direction
+@ $EFB0 label=PushDirection
+D $EFB0 Direction of the current push: #N$81 for right, or #N$82 for left.
+. Written by #R$EFD3 and read by #R$EFED.
   $EFB0,$01
 
 c $EFB1 Script Routine: (#N$03) Move entity right one character
@@ -18529,51 +18623,55 @@ E $EFB1 View the equivalent code in;
   $EFBD,$04 Load #REGiy with the current-entity pointer (#R$72AC).
   $EFC1,$06 Move the referenced entity one character right.
   $EFC7,$03 Jump to #R$EC2E to run the next script instruction.
-N $EFCA If the entity is locked to a linked partner (bit #N$03), scan collisions
-. with code #N$81.
-@ $EFCA label=Script_MoveRight_TestBit3
+N $EFCA If the entity is pushing something (bit #N$03), move everything marked
+. as being pushed right (#N$81).
+@ $EFCA label=Script_MoveRight_TestPushing
   $EFCA,$07 Is bit #N$03 of flags byte 3 (#REGix+#N$03) set? If not, jump to
 . #R$EC2E.
   $EFD1,$02 Load #REGa with #N$81.
-N $EFD3 Remember the push direction in #R$EFB0 and walk complex entities for a
-. type-#N$32 hitch.
-@ $EFD3 label=Script_MoveHorizontal_ScanCollisions
-  $EFD3,$03 Set #R$EFB0.
+N $EFD3 Remember the push direction in #R$EFB0, then move every entity that was
+. marked with it by #R$B87C or #R$B92C.
+@ $EFD3 label=Script_MovePushedEntities
+  $EFD3,$03 Store the push direction at #R$EFB0.
   $EFD6,$03 Stash #REGix and #REGde on the stack.
   $EFD9,$03 Load #REGde with #N($000E,$04,$04).
   $EFDC,$04 Point #REGix at Boney's complex entity state (#R$8EE9).
-N $EFE0 Scan complex entities; stop when type #N$32 is reached.
-@ $EFE0 label=Script_PushHitch_ScanSceneryBlock
+N $EFE0 Check each complex entity. Type #N$32 marks the end of the table.
+@ $EFE0 label=Script_MovePushedEntities_Loop
   $EFE0,$03 Fetch the current entity's type for the type test.
   $EFE3,$04 Is #REGa equal to #N$32? If not, jump to #R$EFED.
   $EFE7,$03 Restore #REGde and #REGix from the stack.
   $EFEA,$03 Jump to #R$EC2E to run the next script instruction.
-N $EFED On a matching push-direction hitch, shove it left or right and play the
-. movement click.
-@ $EFED label=Script_PushHitch_Shove
-  $EFED,$03 Load #REGa from #R$EFB0.
+N $EFED If this entity is being pushed in the current direction, clear its mark
+. and move it one character.
+@ $EFED label=Script_MovePushedEntities_TestMarked
+  $EFED,$03 Load #REGa with the push direction (#R$EFB0).
   $EFF0,$05 Does #REGa match this entity's direction/state? If not, jump to
 . #R$F010.
   $EFF5,$04 Write #N$00 to the current entity's direction / state.
   $EFF9,$04 Is #REGa equal to #N$82? If so, jump to #R$F005.
   $EFFD,$06 Move this entity one character right.
-  $F003,$02 Jump to #R$F00B to continue this routine.
-N $F005 Shove the hitch one character left (push-left path).
-@ $F005 label=Script_PushHitch_ShoveLeft
+  $F003,$02 Jump to #R$F00B to play the movement sound.
+N $F005 Move the pushed entity left.
+@ $F005 label=Script_MovePushedEntities_Left
   $F005,$06 Move this entity one character left.
 N $F00B #HTML(#AUDIO0(movement.wav)(#INCLUDE(Movement)))
-@ $F00B label=Script_PushHitch_Click
+@ $F00B label=Script_MovePushedEntities_Sound
   $F00B,$02 Load #REGa with #N$10.
   $F00D,$03 Call #R$F8F9 to queue a sound effect.
-N $F010 Advance to the next complex entity in the horizontal-push scan.
-@ $F010 label=Script_PushHitch_NextEntity
+N $F010 Advance to the next complex entity.
+@ $F010 label=Script_MovePushedEntities_NextEntity
   $F010,$02 #REGix+=#REGde.
-  $F012,$02 Jump to #R$EFE0 to continue this routine.
+  $F012,$02 Jump to #R$EFE0 to check the next entity.
 
 c $F014 Script Routine: (#N$04) Move entity up one character
 @ $F014 label=ScriptRoutine_MoveUp
 D $F014 Shift the current entity one character up.
 R $F014 IX Address of complex state data for an entity
+E $F014 View the equivalent code in;
+. #LIST
+. { #FLUNKY$9F1D }
+. LIST#
   $F014,$03 Load #REGa with the current entity's y-extent.
   $F017,$04 Is #REGa equal to #N$1B? If not, jump to #R$F021.
   $F01B,$03 Point #REGhl at Berk's left-facing idle script (#R$B9A5(#N$B9CD)).
@@ -18615,6 +18713,10 @@ c $F069 Script Routine: (#N$05) Move entity down one character
 @ $F069 label=ScriptRoutine_MoveDown
 D $F069 Shift the current entity one character down.
 R $F069 IX Address of complex state data for an entity
+E $F069 View the equivalent code in;
+. #LIST
+. { #FLUNKY$9EEC }
+. LIST#
   $F069,$03 Load #REGa with the current entity's room index.
   $F06C,$04 Is #REGa equal to #N$04? If not, jump to #R$F076.
   $F070,$03 Point #REGhl at Berk's right-facing idle script (#R$B9AD).
@@ -18657,48 +18759,70 @@ N $F0BF #HTML(#AUDIO0(movement.wav)(#INCLUDE(Movement)))
   $F0C1,$03 Call #R$F8F9 to queue a sound effect.
   $F0C4,$03 Jump to #R$EC2E to run the next script instruction.
 
-c $F0C7 Script Routine: (#N$06) Move entity left two characters
-@ $F0C7 label=ScriptRoutine_MoveLeftTwo
-D $F0C7 Shift the current entity two characters left.
+c $F0C7 Script Routine: (#N$06) Set entity facing away
+@ $F0C7 label=ScriptRoutine_SetFacingAway
+D $F0C7 Show that the entity is facing away, into the screen (bit #N$01 of flags
+. byte 3).
 R $F0C7 IX Address of complex state data for an entity
+E $F0C7 View the equivalent code in;
+. #LIST
+. { #FLUNKY$9E2A }
+. LIST#
   $F0C7,$04 Set bit #N$01 of the current entity's flags byte 3.
   $F0CB,$03 Jump to #R$EC2E to run the next script instruction.
 
-c $F0CE Script Routine: (#N$07) Move entity right two characters
-@ $F0CE label=ScriptRoutine_MoveRightTwo
-D $F0CE Shift the current entity two characters right.
+c $F0CE Script Routine: (#N$07) Clear entity facing away
+@ $F0CE label=ScriptRoutine_ClearFacingAway
+D $F0CE Show that the entity is no longer facing away (bit #N$01 of flags byte
+. 3).
 R $F0CE IX Address of complex state data for an entity
+E $F0CE View the equivalent code in;
+. #LIST
+. { #FLUNKY$9E31 }
+. LIST#
   $F0CE,$04 Reset bit #N$01 of the current entity's flags byte 3.
   $F0D2,$03 Jump to #R$EC2E to run the next script instruction.
 
-c $F0D5 Script Routine: (#N$09) Move entity down two characters
-@ $F0D5 label=ScriptRoutine_MoveDownTwo
-D $F0D5 Shift the current entity two characters down.
+c $F0D5 Script Routine: (#N$09) Clear entity script lock
+@ $F0D5 label=ScriptRoutine_ClearScriptLock
+D $F0D5 Let the entity make decisions again (bit #N$00 of flags byte 3).
 R $F0D5 IX Address of complex state data for an entity
+E $F0D5 View the equivalent code in;
+. #LIST
+. { #FLUNKY$9E38 }
+. LIST#
   $F0D5,$04 Reset bit #N$00 of the current entity's flags byte 3.
   $F0D9,$03 Jump to #R$EC2E to run the next script instruction.
 
-c $F0DC Script Routine: (#N$08) Move entity up two characters
-@ $F0DC label=ScriptRoutine_MoveUpTwo
-D $F0DC Shift the current entity two characters up.
+c $F0DC Script Routine: (#N$08) Set entity script lock
+@ $F0DC label=ScriptRoutine_SetScriptLock
+D $F0DC Lock the entity to its script, so that it runs on without making any new
+. decisions (bit #N$00 of flags byte 3).
 R $F0DC IX Address of complex state data for an entity
+E $F0DC View the equivalent code in;
+. #LIST
+. { #FLUNKY$9E4A }
+. LIST#
   $F0DC,$04 Set bit #N$00 of the current entity's flags byte 3.
   $F0E0,$03 Jump to #R$EC2E to run the next script instruction.
 
-c $F0E3 Script Routine: (#N$0F) Have entity put down carried entity
-@ $F0E3 label=ScriptRoutine_PutDownCarried
-D $F0E3 Make the entity put down whatever it is carrying.
+c $F0E3 Script Routine: (#N$0F) Have entity pick up an entity
+@ $F0E3 label=ScriptRoutine_PickUp
+D $F0E3 Make the entity pick up the one that it is touching.
 R $F0E3 IX Address of complex state data for an entity
-  $F0E3,$03 Call #R$F0F2 to script Put Down Set Carrying Flag.
+E $F0E3 View the equivalent code in;
+. #LIST
+. { #FLUNKY$9D30 }
+. LIST#
+  $F0E3,$03 Call #R$F0F2 to take hold of the entity.
   $F0E6,$03 Jump to #R$EC2E to run the next script instruction.
-N $F0E9 Place the held entity using Berk's Y as the put-down baseline.
-@ $F0E9 label=ScriptRoutine_PutDownCarried_PlaceHeldFromBerk
+N $F0E9 Place an entity that is already held, using Berk's Y as the baseline.
+@ $F0E9 label=ScriptRoutine_PickUp_PlaceHeldFromBerk
   $F0E9,$03 Load #REGc with the current entity's y-coordinate.
   $F0EC,$04 Load #REGiy with the current-entity pointer (#R$72AC).
   $F0F0,$02 Jump to #R$F11C to continue this routine.
-N $F0F2 Set bit #N$04 of flags byte 3 and prepare the held entity for
-. put-down.
-@ $F0F2 label=Script_PutDown_SetCarryingFlag
+N $F0F2 Show that the entity is carrying something (bit #N$04 of flags byte 3).
+@ $F0F2 label=ScriptRoutine_PickUp_SetCarryingFlag
   $F0F2,$04 Set bit #N$04 of the current entity's flags byte 3.
   $F0F6,$03 Load #REGc with the current entity's y-coordinate.
   $F0F9,$04 Load #REGiy with the current-entity pointer (#R$72AC).
@@ -18708,18 +18832,19 @@ N $F0F2 Set bit #N$04 of flags byte 3 and prepare the held entity for
   $F105,$03 Set the Bad Tempered Thing state (#R$72C7).
 N $F108 Reactivate the held entity; if it is type #N($09), set Slimies in
 . #R$72B6.
-@ $F108 label=Script_PutDown_Apply
+@ $F108 label=ScriptRoutine_PickUp_ActivateHeld
   $F108,$04 Reset bit #N$07 of the referenced entity's entity type.
   $F10C,$04 Is #REGa equal to #N$09? If not, jump to #R$F118.
   $F110,$03 Load #REGa with the task-three flags (#R$72B6).
-  $F113,$02 Set Slimies (bit #N$01 of #REGa. put-down of type #N$09).
+  $F113,$02 Set Slimies (bit #N$01 of #REGa), because a type #N$09 was picked
+. up.
   $F115,$03 Set the task-three flags (#R$72B6).
-N $F118 Set bit #N$05 on the held entity before writing its grounded Y.
-@ $F118 label=ScriptRoutine_PutDownCarried_SetHeldBit5
+N $F118 Set bit #N$05 on the held entity, so that the overlap tests ignore it.
+@ $F118 label=ScriptRoutine_PickUp_SetHeldBit5
   $F118,$04 Set bit #N$05 of the referenced entity's flags byte 1.
-N $F11C Save held width/height into #R$72ED/#R$72EE and park the entity at the
-. put-down Y.
-@ $F11C label=ScriptRoutine_PutDownCarried_SaveSizeAndPlaceY
+N $F11C Save held width/height into #R$72ED/#R$72EE and place the entity at the
+. carrying height.
+@ $F11C label=ScriptRoutine_PickUp_SaveSizeAndPlaceY
   $F11C,$03 Load #REGa with the referenced entity's x-extent.
   $F11F,$03 Subtract the referenced entity's x-coordinate from #REGa.
   $F122,$03 Store the held entity's width (x-extent − x) in #R$72ED.
@@ -18736,20 +18861,24 @@ N $F11C Save held width/height into #R$72ED/#R$72EE and park the entity at the
   $F13A,$03 Set the referenced entity's y-extent.
   $F13D,$01 Return.
 
-c $F13E Script Routine: (#N$14) Have entity pick up / restore held entity state
-@ $F13E label=ScriptRoutine_PickUpHeld
-D $F13E Make the entity pick up / restore the held-entity state.
+c $F13E Script Routine: (#N$14) Have entity put down held entity
+@ $F13E label=ScriptRoutine_PutDown
+D $F13E Make the entity put down whatever it is holding.
 R $F13E IX Address of complex state data for an entity
+E $F13E View the equivalent code in;
+. #LIST
+. { #FLUNKY$9DB2 }
+. LIST#
   $F13E,$04 Reset bit #N$04 of the current entity's flags byte 3.
   $F142,$03 Load #REGa with the saved held-entity height from #R$72EE.
-  $F145,$01 Keep the camera origin X in #REGc.
+  $F145,$01 Keep the held height in #REGc.
   $F146,$03 Load #REGa with the held-entity y-extent (#R$72E9).
   $F149,$03 Is the held-entity y-extent (#R$72E9) zero? If not, jump to #R$F150.
   $F14C,$03 Load #REGa with the current entity's y-extent.
   $F14F,$01 Decrease #REGa by one.
-N $F150 Snap the held entity back under Berk using height #R$72EE and clear bit
+N $F150 Rest the held entity on the floor using height #R$72EE and clear bit
 . #N$05.
-@ $F150 label=ScriptRoutine_PickUpHeld_ApplyHeldY
+@ $F150 label=ScriptRoutine_PutDown_ApplyHeldY
   $F150,$04 Load #REGiy with the current-entity pointer (#R$72AC).
   $F154,$04 Reset bit #N$05 of the referenced entity's flags byte 1.
   $F158,$03 Set the referenced entity's y-extent.
@@ -18759,30 +18888,39 @@ N $F150 Snap the held entity back under Berk using height #R$72EE and clear bit
   $F160,$03 Set the held-entity y-extent (#R$72E9).
   $F163,$03 Jump to #R$EC2E to run the next script instruction.
 
-c $F166 Script Routine: (#N$10) Have entity face left after putting down
-@ $F166 label=ScriptRoutine_FaceLeftAfterPutDown
-D $F166 After a put-down, face the entity left.
+c $F166 Script Routine: (#N$10) Position held entity in front
+@ $F166 label=ScriptRoutine_HoldInFront
+D $F166 Place the held entity in front of its carrier.
 R $F166 IX Address of complex state data for an entity
+E $F166 View the equivalent code in;
+. #LIST
+. { #FLUNKY$A051 }
+. LIST#
   $F166,$07 Is bit #N$04 of flags byte 3 (#REGix+#N$03) set? If not, jump to
 . #R$EC2E.
-  $F16D,$03 Call #R$F183 to script Face After Put Down Apply.
-  $F170,$01 Step the facing / put-down index on by one.
-  $F171,$02 Jump to #R$F17D to script Routine 10 Apply Facing.
+  $F16D,$03 Call #R$F183 to centre the held entity on Berk.
+  $F170,$01 Use the next room on, which is one step closer.
+  $F171,$02 Jump to #R$F17D to write the room.
 
-c $F173 Script Routine: (#N$11) Have entity face right after putting down
-@ $F173 label=ScriptRoutine_FaceRightAfterPutDown
-D $F173 After a put-down, face the entity right.
+c $F173 Script Routine: (#N$11) Position held entity behind
+@ $F173 label=ScriptRoutine_HoldBehind
+D $F173 Place the held entity behind its carrier, for when the carrier faces
+. away.
 R $F173 IX Address of complex state data for an entity
+E $F173 View the equivalent code in;
+. #LIST
+. { #FLUNKY$A04B }
+. LIST#
   $F173,$07 Is bit #N$04 of flags byte 3 (#REGix+#N$03) set? If not, jump to
 . #R$EC2E.
-  $F17A,$03 Call #R$F183 to script Face After Put Down Apply.
-N $F17D Write the held entity's room after facing, then continue the script.
-@ $F17D label=ScriptRoutine_FaceLeftAfterPutDown_ApplyFacing
+  $F17A,$03 Call #R$F183 to centre the held entity on Berk.
+N $F17D Write the held entity's room, then continue the script.
+@ $F17D label=ScriptRoutine_HoldBehind_WriteRoom
   $F17D,$03 Set the referenced entity's room index.
   $F180,$03 Jump to #R$EC2E to run the next script instruction.
 N $F183 Aim the held entity's X at Berk's #R$7303 using the saved width in
 . #R$72ED.
-@ $F183 label=Script_FaceAfterPutDown_Apply
+@ $F183 label=ScriptRoutine_HoldBehind_CentreOnBerk
   $F183,$04 Load #REGiy with the current-entity pointer (#R$72AC).
   $F187,$03 Load #REGa with the saved held-entity width from #R$72ED.
   $F18A,$02 Load #REGe with #N$01.
@@ -18790,9 +18928,8 @@ N $F183 Aim the held entity's X at Berk's #R$7303 using the saved width in
   $F18D,$02 Shift #REGa right logical.
   $F18F,$02 Jump to #R$F192 to continue if the comparison did not match.
   $F191,$01 Advance the low byte of the pointer/offset in #REGde.
-N $F192 Write the held entity's X and X-extent beside Berk after put-down
-. facing.
-@ $F192 label=ScriptRoutine_FaceRightAfterPutDown_WriteHeldX
+N $F192 Write the held entity's X and X-extent.
+@ $F192 label=ScriptRoutine_HoldBehind_WriteHeldX
   $F192,$03 Load #REGa with Berk's X-coordinate copy (#R$7303).
   $F195,$01 Add #REGe to #REGa.
   $F196,$03 Set the referenced entity's x-coordinate.
@@ -18801,26 +18938,34 @@ N $F192 Write the held entity's X and X-extent beside Berk after put-down
   $F19D,$03 Load #REGa with the current entity's room index.
   $F1A0,$01 Return.
 
-c $F1A1 Script Routine: (#N$12) Position put-down entity to the left
-@ $F1A1 label=ScriptRoutine_PlacePutDownLeft
-D $F1A1 Place the put-down entity to the carrier's left.
+c $F1A1 Script Routine: (#N$12) Position held entity to the left
+@ $F1A1 label=ScriptRoutine_HoldOnLeft
+D $F1A1 Place the held entity to the carrier's left.
 R $F1A1 IX Address of complex state data for an entity
+E $F1A1 View the equivalent code in;
+. #LIST
+. { #FLUNKY$A057 }
+. LIST#
   $F1A1,$07 Is bit #N$04 of flags byte 3 (#REGix+#N$03) set? If not, jump to
 . #R$EC2E.
   $F1A8,$03 Load #REGa with the saved held-entity width from #R$72ED.
   $F1AB,$01 Copy #REGa into #REGd as a saved coordinate / value.
-  $F1AC,$01 Step the put-down placement index on by one.
+  $F1AC,$01 Round the width up before it is halved.
   $F1AD,$02 Shift #REGa right logical.
   $F1AF,$01 Copy #REGa into #REGe as a saved coordinate / value.
   $F1B0,$01 Clear #REGa to #N$00.
   $F1B1,$01 Subtract #REGe from #REGa.
   $F1B2,$03 Add the entity byte at offset #N$07 to #REGa.
-  $F1B5,$02 Jump to #R$F1CB to script Routine 12 Write Put Down.
+  $F1B5,$02 Jump to #R$F1CB to write the position.
 
-c $F1B7 Script Routine: (#N$13) Position put-down entity to the right
-@ $F1B7 label=ScriptRoutine_PlacePutDownRight
-D $F1B7 Place the put-down entity to the carrier's right.
+c $F1B7 Script Routine: (#N$13) Position held entity to the right
+@ $F1B7 label=ScriptRoutine_HoldOnRight
+D $F1B7 Place the held entity to the carrier's right.
 R $F1B7 IX Address of complex state data for an entity
+E $F1B7 View the equivalent code in;
+. #LIST
+. { #FLUNKY$A05D }
+. LIST#
   $F1B7,$07 Is bit #N$04 of flags byte 3 (#REGix+#N$03) set? If not, jump to
 . #R$EC2E.
   $F1BE,$03 Load #REGa with the saved held-entity width from #R$72ED.
@@ -18830,9 +18975,8 @@ R $F1B7 IX Address of complex state data for an entity
   $F1C5,$02 Load #REGa with #N$04.
   $F1C7,$01 Subtract #REGe from #REGa.
   $F1C8,$03 Add the entity byte at offset #N$07 to #REGa.
-N $F1CB Write the put-down entity's X, X-extent and room, then continue the
-. script.
-@ $F1CB label=ScriptRoutine_PlacePutDownLeft_WritePutDown
+N $F1CB Write the held entity's X, X-extent and room, then continue the script.
+@ $F1CB label=ScriptRoutine_HoldOnRight_WriteHeld
   $F1CB,$04 Load #REGiy with the current-entity pointer (#R$72AC).
   $F1CF,$03 Set the referenced entity's x-coordinate.
   $F1D2,$01 Add #REGd into #REGa while building a 16-bit entity/screen address.
@@ -18924,47 +19068,63 @@ D $F24F No-op handler: advance the script pointer and execute the next
   $F24F,$03 Jump to #R$EC2E to run the next script instruction.
 
 
-c $F252 Clamp Camera Position
-@ $F252 label=Clamp_CameraPosition
-D $F252 Clamp the camera position.
+c $F252 Test Entity Behind
+@ $F252 label=Test_EntityBehind
+D $F252 Find an entity whose bounds overlap #REGix in the same room and which
+. can be used from in front (bit #N$01 of flags byte 1). The tables are searched
+. backwards from the task-three helper at #R$90A9. On a hit, store it at
+. #R$72AA, clear carry and return its type in #REGa; on a miss, set carry.
+R $F252 IX Address of complex state data for the subject entity
   $F252,$02 Load #REGc with #N$00.
   $F254,$02 Stash #REGhl and #REGde on the stack.
   $F256,$03 Point #REGhl at the task-three helper entity (#R$90A9).
   $F259,$02 Jump to #R$F266 to continue scanning.
 
-c $F25B Adjust Camera X
-@ $F25B label=Adjust_CameraX
-D $F25B Adjust the camera x-coordinate.
+c $F25B Test Entity Behind At Depth
+@ $F25B label=Test_EntityBehind_AtDepth
+D $F25B As #R$F25F, but match entities whose room is one less than that of
+. #REGix (one step further back).
+R $F25B IX Address of complex state data for the subject entity
+E $F25B View the equivalent code in;
+. #LIST
+. { #FLUNKY$96F2 }
+. LIST#
   $F25B,$02 Load #REGc with #N$01.
-  $F25D,$02 Jump to #R$F261 to adjust Camera Common.
+  $F25D,$02 Jump to #R$F261 to scan the entities.
 
-c $F25F Adjust Camera Y
-@ $F25F label=Adjust_CameraY
-D $F25F Adjust the camera y-coordinate.
+c $F25F Test Entity Behind (Skip Berk)
+@ $F25F label=Test_EntityBehind_SkipBerk
+D $F25F As #R$F252, but start the search from the weight-chain at #R$908D, so
+. that Berk and the task-three helper are left out.
+R $F25F IX Address of complex state data for the subject entity
+E $F25F View the equivalent code in;
+. #LIST
+. { #FLUNKY$96F2 }
+. LIST#
   $F25F,$02 Load #REGc with #N$00.
-N $F261 Shared camera adjust: scan entities backward from the weight-chain
-. slot.
-@ $F261 label=Adjust_Camera_Common
+N $F261 Scan entities backward from the weight-chain slot.
+@ $F261 label=Test_EntityBehind_FromWeightChain
   $F261,$02 Stash #REGhl and #REGde on the stack.
   $F263,$03 Point #REGhl at the weight-chain entity (#R$908D).
-N $F266 Walk entity records with stride $FFF2 looking for a camera blocker.
-@ $F266 label=Adjust_Camera_ScanEntities
+N $F266 Walk entity records with stride $FFF2 looking for an overlap with
+. #REGix.
+@ $F266 label=Test_EntityBehind_Scan
   $F266,$03 Load #REGde with $FFF2.
 N $F269 Stop with carry set when the entity-table terminator (#N$FF) is reached.
-@ $F269 label=Adjust_Camera_ScanLoop
+@ $F269 label=Test_EntityBehind_ScanSlot
   $F269,$01 Fetch this entity's type.
   $F26A,$04 Is #REGa equal to #N$FF? If not, jump to #R$F272.
   $F26E,$02 Restore #REGde and #REGhl from the stack.
-  $F270,$01 Signal success.
+  $F270,$01 Signal a miss.
   $F271,$01 Return.
-N $F272 Test whether this solid, same-room entity overlaps the camera subject.
-@ $F272 label=Adjust_Camera_CheckEntity
+N $F272 Test whether this usable, same-room entity overlaps the subject.
+@ $F272 label=Test_EntityBehind_CheckSlot
   $F272,$01 Re-fetch this entity's type.
   $F273,$03 Is the next script byte zero? If so, jump to #R$F2BA.
   $F276,$04 Is bit #N$07 of #REGa set? If so, jump to #R$F2BA.
   $F27A,$05 Does #REGa match this entity's type? If so, jump to #R$F2BA.
   $F27F,$01 Stash #REGhl on the stack.
-  $F280,$01 Advance the camera-table pointer in #REGhl by one byte.
+  $F280,$01 Advance the entity pointer in #REGhl by one byte.
   $F281,$01 Fetch this entity's flags byte.
   $F282,$02,b$01 Keep only bit #N$01 of those flags.
   $F284,$02 If it was clear, skip this entity at #R$F2B9.
@@ -18973,17 +19133,17 @@ N $F272 Test whether this solid, same-room entity overlaps the camera subject.
   $F28D,$01 Fetch this entity's room.
   $F28E,$01 #REGa+=#REGc.
   $F28F,$05 Does #REGa match this entity's room? If not, jump to #R$F2B9.
-  $F294,$01 Advance the camera-table pointer in #REGhl by one byte.
+  $F294,$01 Advance the entity pointer in #REGhl by one byte.
   $F295,$03 Load #REGa with the current entity's y-extent.
   $F298,$03 Is #REGa less than the byte at #REGhl? If so, jump to #R$F2B9.
-  $F29B,$01 Advance the camera-table pointer in #REGhl by one byte.
+  $F29B,$01 Advance the entity pointer in #REGhl by one byte.
   $F29C,$01 Fetch the next script byte.
   $F29D,$05 Is #REGa less than this entity's y-coordinate? If so, jump to
 . #R$F2B9.
-  $F2A2,$01 Advance the camera-table pointer in #REGhl by one byte.
+  $F2A2,$01 Advance the entity pointer in #REGhl by one byte.
   $F2A3,$03 Load #REGa with the current entity's x-extent.
   $F2A6,$03 Is #REGa less than the byte at #REGhl? If so, jump to #R$F2B9.
-  $F2A9,$01 Advance the camera-table pointer in #REGhl by one byte.
+  $F2A9,$01 Advance the entity pointer in #REGhl by one byte.
   $F2AA,$01 Fetch the next script byte.
   $F2AB,$05 Is #REGa less than this entity's x-coordinate? If so, jump to
 . #R$F2B9.
@@ -18993,11 +19153,11 @@ N $F272 Test whether this solid, same-room entity overlaps the camera subject.
   $F2B5,$01 Fetch the next script byte.
   $F2B6,$02 Restore #REGde and #REGhl from the stack.
   $F2B8,$01 Return.
-N $F2B9 Skip a non-blocking camera entity and keep scanning.
-@ $F2B9 label=Adjust_Camera_SkipEntity
+N $F2B9 Skip an entity that does not match and keep scanning.
+@ $F2B9 label=Test_EntityBehind_Reject
   $F2B9,$01 Restore #REGhl from the stack.
-N $F2BA Step to the previous entity record and continue the camera scan.
-@ $F2BA label=Adjust_Camera_NextEntity
+N $F2BA Step to the previous entity record and continue the scan.
+@ $F2BA label=Test_EntityBehind_PreviousSlot
   $F2BA,$01 #REGhl+=#REGde.
   $F2BB,$02 Jump to #R$F269 to continue the loop.
 
@@ -19017,6 +19177,10 @@ D $F2C2 Find a simple entity at #R$8B69 whose bounds overlap #REGix, ignoring
 . entities with bit #N$05 set. Used for trap offers, put-downs and falls. On a
 . hit, clear carry and store the entity at #R$72AA; on a miss, set carry.
 R $F2C2 IX Address of complex state data for the subject entity
+E $F2C2 View the equivalent code in;
+. #LIST
+. { #FLUNKY$968A }
+. LIST#
   $F2C2,$03 Load #REGbc with #N($0000,$04,$04) (reject bit #N($05), then same
 . room).
   $F2C5,$02 Jump to #R$F2CA to scan with the standard mask.
@@ -19098,32 +19262,34 @@ D $F32A Find a solid simple entity immediately to the left of #REGix (for a
 . leftward step). On a hit, store it at #R$72AA and clear carry; on a miss, set
 . carry.
 R $F32A IX Address of complex state data for the subject entity
-  $F32A,$02 Load #REGc with #N$00 (same-room / left bias).
+E $F32A View the equivalent code in;
+. #LIST
+. { #FLUNKY$9610 }
+. LIST#
+  $F32A,$02 Load #REGc with #N$00 (same room).
   $F32C,$02 Jump to #R$F330 to scan for a solid entity on the left.
 
-c $F32E Test Entity On Right
-@ $F32E label=Test_EntityOnRight
-D $F32E Find a solid simple entity immediately to the right of #REGix (for a
-. rightward step). On a hit, store it at #R$72AA and clear carry; on a miss, set
-. carry.
+c $F32E Test Entity On Left At Depth
+@ $F32E label=Test_EntityOnLeft_AtDepth
+D $F32E As #R$F32A, but match entities whose room is one more than that of
+. #REGix (one step closer).
 R $F32E IX Address of complex state data for the subject entity
-  $F32E,$02 Load #REGc with #N$01 (room−#N$01 / right bias).
-N $F330 Walk #R$8B69 for a solid (bit #N$02) entity abutting #REGix
-. horizontally.
-@ $F330 label=Test_EntityHorizontal_Scan
+  $F32E,$02 Load #REGc with #N$01 (room−#N$01).
+N $F330 Walk #R$8B69 for a solid (bit #N$02) entity abutting the left of #REGix.
+@ $F330 label=Test_EntityOnLeft_Scan
   $F330,$02 Stash #REGhl and #REGde on the stack.
   $F332,$03 Each entity record is #N($000E,$04,$04) bytes, then load that into
 . #REGde.
   $F335,$03 Point #REGhl at the simple entity table (#R$8B69).
-N $F338 Next simple-entity slot for the horizontal abut test (or miss on #N$FF).
-@ $F338 label=Test_EntityHorizontal_ScanSlot
+N $F338 Next simple-entity slot for the left abut test (or miss on #N$FF).
+@ $F338 label=Test_EntityOnLeft_ScanSlot
   $F338,$05 Fetch this entity's type. Is it the table terminator (#N$FF)? If
 . not, test the slot at #R$F341.
   $F33D,$02 Restore #REGde and #REGhl from the stack.
   $F33F,$01 Signal a miss.
   $F340,$01 Return.
 N $F341 Require a solid (bit #N$02) neighbour; skip room check for type #N$33.
-@ $F341 label=Test_EntityHorizontal_CheckSlot
+@ $F341 label=Test_EntityOnLeft_CheckSlot
   $F341,$04 Re-fetch the type. Is the slot empty? If so, skip to #R$F38A.
   $F345,$04 Is the high bit set (inactive)? If so, skip to #R$F38A.
   $F349,$05 Is it the same type as the subject? If so, skip to #R$F38A.
@@ -19141,7 +19307,7 @@ N $F341 Require a solid (bit #N$02) neighbour; skip room check for type #N$33.
   $F362,$07 Fetch the entity's room. Subtract the caller's room bias in #REGc.
 . Does it match the subject's room? If not, reject at #R$F389.
 N $F369 Confirm vertical overlap and X-extent abutment with the subject.
-@ $F369 label=Test_EntityHorizontal_CheckBounds
+@ $F369 label=Test_EntityOnLeft_CheckBounds
   $F369,$01 Advance onto the entity's y-coordinate.
   $F36A,$06 Does the subject's y-extent (#REGix+#N$06) reach this candidate y?
 . If not, reject at #R$F389.
@@ -19151,53 +19317,57 @@ N $F369 Confirm vertical overlap and X-extent abutment with the subject.
   $F377,$02 Advance #REGhl past the x-coordinate onto the entity's x-extent.
   $F379,$03 Fetch the subject's x (#REGix+#N$07).
   $F37C,$01 Step it left by one.
-  $F37D,$03 Does it equal this entity's x-extent (abutting on the left/right)?
-. If not, jump to #R$F389.
-N $F380 Horizontal neighbour hits: store the entity at #R$72AA and return its
-. type.
+  $F37D,$03 Does it equal this entity's x-extent (abutting on the left)? If not,
+. jump to #R$F389.
+N $F380 Left neighbour hits: store the entity at #R$72AA and return its type.
   $F380,$01 Restore #REGhl from the stack.
   $F381,$03 Store it at #R$72AA.
   $F384,$01 Clear carry.
   $F385,$01 Fetch the entity's type into #REGa.
   $F386,$02 Restore #REGde and #REGhl from the stack.
   $F388,$01 Return.
-N $F389 Reject this horizontal neighbour and continue the simple-entity walk.
-@ $F389 label=Test_EntityHorizontal_Reject
+N $F389 Reject this left neighbour and continue the simple-entity walk.
+@ $F389 label=Test_EntityOnLeft_Reject
   $F389,$01 Restore #REGhl from the stack.
-N $F38A Advance to the next simple-entity record in the horizontal scan.
-@ $F38A label=Test_EntityHorizontal_AdvanceSlot
+N $F38A Advance to the next simple-entity record in the left scan.
+@ $F38A label=Test_EntityOnLeft_AdvanceSlot
   $F38A,$01 Advance #REGhl by one entity record.
-  $F38B,$02 Jump to #R$F338 to test the next horizontal neighbour.
+  $F38B,$02 Jump to #R$F338 to test the next left neighbour.
 
-c $F38D Test Entity Above
-@ $F38D label=Test_EntityAbove
-D $F38D Find a solid simple entity immediately above #REGix (for an upward
-. step). On a hit, store it at #R$72AA and clear carry; on a miss, set carry.
+c $F38D Test Entity On Right
+@ $F38D label=Test_EntityOnRight
+D $F38D Find a solid simple entity immediately to the right of #REGix (for a
+. rightward step). On a hit, store it at #R$72AA and clear carry; on a miss, set
+. carry.
 R $F38D IX Address of complex state data for the subject entity
-  $F38D,$02 Load #REGc with #N$00 (same-room / up bias).
-  $F38F,$02 Jump to #R$F393 to scan for a solid entity above.
+E $F38D View the equivalent code in;
+. #LIST
+. { #FLUNKY$9597 }
+. LIST#
+  $F38D,$02 Load #REGc with #N$00 (same room).
+  $F38F,$02 Jump to #R$F393 to scan for a solid entity on the right.
 
-c $F391 Test Entity Below
-@ $F391 label=Test_EntityBelow
-D $F391 Find a solid simple entity immediately below #REGix (for a downward
-. step). On a hit, store it at #R$72AA and clear carry; on a miss, set carry.
+c $F391 Test Entity On Right At Depth
+@ $F391 label=Test_EntityOnRight_AtDepth
+D $F391 As #R$F38D, but match entities whose room is one more than that of
+. #REGix (one step closer).
 R $F391 IX Address of complex state data for the subject entity
-  $F391,$02 Load #REGc with #N$01 (room−#N$01 / down bias).
-N $F393 Walk #R$8B69 for a solid entity abutting #REGix vertically.
-@ $F393 label=Test_EntityVertical_Scan
+  $F391,$02 Load #REGc with #N$01 (room−#N$01).
+N $F393 Walk #R$8B69 for a solid entity abutting the right of #REGix.
+@ $F393 label=Test_EntityOnRight_Scan
   $F393,$02 Stash #REGhl and #REGde on the stack.
   $F395,$03 Each entity record is #N($000E,$04,$04) bytes, then load that into
 . #REGde.
   $F398,$03 Point #REGhl at the simple entity table (#R$8B69).
-N $F39B Next simple-entity slot for the vertical abut test (or miss on #N$FF).
-@ $F39B label=Test_EntityVertical_ScanSlot
+N $F39B Next simple-entity slot for the right abut test (or miss on #N$FF).
+@ $F39B label=Test_EntityOnRight_ScanSlot
   $F39B,$05 Fetch this entity's type. Is it the table terminator (#N$FF)? If
 . not, test the slot at #R$F3A4.
   $F3A0,$02 Restore #REGde and #REGhl from the stack.
   $F3A2,$01 Signal a miss.
   $F3A3,$01 Return.
 N $F3A4 Require a solid (bit #N$02) neighbour; skip room check for type #N$33.
-@ $F3A4 label=Test_EntityVertical_CheckSlot
+@ $F3A4 label=Test_EntityOnRight_CheckSlot
   $F3A4,$04 Re-fetch the type. Is the slot empty? If so, skip to #R$F3EC.
   $F3A8,$04 Is the high bit set (inactive)? If so, skip to #R$F3EC.
   $F3AC,$05 Is it the same type as the subject? If so, skip to #R$F3EC.
@@ -19214,8 +19384,8 @@ N $F3A4 Require a solid (bit #N$02) neighbour; skip room check for type #N$33.
   $F3C3,$02 If so, take the bounds check at #R$F3CC.
   $F3C5,$07 Fetch the entity's room. Subtract the caller's room bias in #REGc.
 . Does it match the subject's room? If not, reject at #R$F3EB.
-N $F3CC Confirm horizontal overlap and Y abutment with the subject.
-@ $F3CC label=Test_EntityVertical_CheckBounds
+N $F3CC Confirm vertical overlap and X abutment with the subject.
+@ $F3CC label=Test_EntityOnRight_CheckBounds
   $F3CC,$01 Advance onto the entity's y-coordinate.
   $F3CD,$06 Does the subject's y-extent (#REGix+#N$06) reach this candidate y?
 . If not, reject at #R$F3EB.
@@ -19224,23 +19394,22 @@ N $F3CC Confirm horizontal overlap and Y abutment with the subject.
 . If not, reject at #R$F3EB.
   $F3DA,$01 Advance onto the entity's x-coordinate.
   $F3DB,$07 Fetch the subject's x-extent (#REGix+#N$08). Step it right by one.
-. Does it equal this entity's x (abutting above/below)? If not, reject at
+. Does it equal this entity's x (abutting on the right)? If not, reject at
 . #R$F3EB.
-N $F3E2 Vertical neighbour hits: store the entity at #R$72AA and return its
-. type.
+N $F3E2 Right neighbour hits: store the entity at #R$72AA and return its type.
   $F3E2,$01 Restore #REGhl from the stack.
   $F3E3,$03 Store it at #R$72AA.
   $F3E6,$01 Clear carry.
   $F3E7,$01 Fetch the entity's type into #REGa.
   $F3E8,$02 Restore #REGde and #REGhl from the stack.
   $F3EA,$01 Return.
-N $F3EB Reject this vertical neighbour and continue the simple-entity walk.
-@ $F3EB label=Test_EntityVertical_Reject
+N $F3EB Reject this right neighbour and continue the simple-entity walk.
+@ $F3EB label=Test_EntityOnRight_Reject
   $F3EB,$01 Restore #REGhl from the stack.
-N $F3EC Advance to the next simple-entity record in the vertical scan.
-@ $F3EC label=Test_EntityVertical_AdvanceSlot
+N $F3EC Advance to the next simple-entity record in the right scan.
+@ $F3EC label=Test_EntityOnRight_AdvanceSlot
   $F3EC,$01 Advance #REGhl by one entity record.
-  $F3ED,$02 Jump to #R$F39B to test the next vertical neighbour.
+  $F3ED,$02 Jump to #R$F39B to test the next right neighbour.
 
 c $F3EF Display And Handle Main Menu
 @ $F3EF label=MainMenu
@@ -19582,6 +19751,10 @@ b $F5FB Table: Control Key Codes
 @ $F5FB label=Table_ControlKeyCodes
 D $F5FB Default key codes for bits #N$00–#N$06 of #R$F5F8
 . (#CHR$58, #CHR$5A, #CHR$41, #CHR$51, #CHR$43, #CHR$54, #CHR$48).
+E $F5FB View the equivalent code in;
+. #LIST
+. { #FLUNKY$D9B6 }
+. LIST#
   $F5FB,$07
 
 g $F602 Flag: Kempston Joystick Enabled
@@ -19595,6 +19768,10 @@ c $F603 Read Player Controls
 D $F603 Sample Kempston (#N$1F) or the keyboard table at #R$F5FB into the
 . control input bitmap. Pause (#CHR$48 / bit #N$06) waits for the key
 . to be released and pressed again before returning.
+E $F603 View the equivalent code in;
+. #LIST
+. { #FLUNKY$DA24 }
+. LIST#
 N $F603 Clear the bitmap, then try Kempston if enabled.
   $F603,$04 Clear #REGa, then clear the control input bitmap.
   $F607,$06 Fetch the Kempston-enabled flag. Is Kempston selected? If not, read
@@ -19640,6 +19817,10 @@ c $F640 Read Keyboard Controls
 @ $F640 label=Read_KeyboardControls
 D $F640 Scan the keyboard half-rows via #R$F67E and return the matching ASCII
 . key code in #REGa, or #N$00 if nothing is pressed.
+E $F640 View the equivalent code in;
+. #LIST
+. { #FLUNKY$D9BB }
+. LIST#
 N $F640 Probe port #N$FEFE first (caps/shift row with bit #N$00 forced).
   $F640,$03 Load #REGbc with keyboard port #N$FEFE.
   $F643,$03 Point #REGhl at #R$F67E.
@@ -19683,12 +19864,20 @@ N $F67C Return the ASCII code for the pressed bit position from the port map.
 
 b $F67E Table: Keyboard Port Map
 @ $F67E label=Table_KeyboardPortMap
+E $F67E View the equivalent code in;
+. #LIST
+. { #FLUNKY$D9FC }
+. LIST#
   $F67E,$28
 c $F6A6 Update High Score Display
 @ $F6A6 label=Update_HighScoreDisplay
 D $F6A6 Print the current score into the menu score stream at #R$F4F8(#N$F504),
 . and if it beats the high score at #R$72F3 update that too (printed at
 . #R$F4F8(#N$F516)).
+E $F6A6 View the equivalent code in;
+. #LIST
+. { #FLUNKY$92B5 }
+. LIST#
 N $F6A6 Print score; promote it to high score when larger.
   $F6A6,$04 Point #REGix at #R$F4F8(#N$F504).
   $F6AA,$03 Fetch the current score.
@@ -19828,6 +20017,10 @@ D $F8F9 Queue a sound index in #R$7309 for #R$F9AF. If bit #N$07 of #REGa is
 . is never read as a sound parameter because indexes start at #N$01 (so the
 . first block is at #R$F90F).
 R $F8F9 A Sound index (#N$01–#N$14), optionally with bit #N$07 set to force
+E $F8F9 View the equivalent code in;
+. #LIST
+. { #FLUNKY$D899 }
+. LIST#
   $F8F9,$04 Is bit #N$07 set (force-queue)? If not, jump to #R$F901 to queue
 . only when idle.
   $F8FD,$03 Write the sound index to #R$7309.
@@ -19865,6 +20058,10 @@ D $F90F Eight-byte parameter blocks for sounds #N$01–#N$14. #R$F9AF forms
 . { #N$06 | Flags / waveform high byte (bit #N$07 set = square wave only) }
 . { #N$07 | Waveform low byte when bit #N$07 of #N$06 is clear }
 . TABLE#
+E $F90F View the equivalent code in;
+. #LIST
+. { #FLUNKY$D8AE }
+. LIST#
   $F90F,$08 Sound #N$01: score / room-init fanfare (#R$AEF7).
   $F917,$08 Sound #N$02: Berk-action fanfare (#R$AED6).
   $F91F,$08 Sound #N$03.
@@ -19893,6 +20090,10 @@ D $F9AF Play the sound queued at #R$7309 using the parameter block selected
 . from base #R$F8F9(#N$F907) (sound #N$01 starts at #R$F90F), then clear the
 . queue. The base #R$F8F9(#N$F907) is the operand byte of #R$F906(JR NZ) in
 . #R$F8F9; it is never read as a parameter because indexes start at #N$01.
+E $F9AF View the equivalent code in;
+. #LIST
+. { #FLUNKY$D956 }
+. LIST#
 N $F9AF Fetch the pending sound and return if the queue is empty.
   $F9AF,$03 Fetch the pending sound index from #R$7309.
   $F9B2,$02,b$01 Keep only bits #N$00–#N$06 (mask #N$7F).
