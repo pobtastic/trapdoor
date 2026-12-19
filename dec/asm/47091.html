@@ -207,7 +207,7 @@ Handles Berk colliding with doors, the trap door and interactive scenery.
 This entry point is used by the routine at <a href="46144.html">Update_Berk_ReadControls</a>.
 </div>
 <div class="paragraph">
-Handle left: clear facing-left, then walk or turn Berk left.
+Handle left: clear facing-away, then walk or turn Berk left.
 </div>
 </div>
 </td>
@@ -216,7 +216,7 @@ Handle left: clear facing-left, then walk or turn Berk left.
 <td class="asm-label">Berk_WalkLeft</td>
 <td class="address-2"><span id="47120"></span>47120</td>
 <td class="instruction">RES 1,(IX+3)</td>
-<td class="comment-1" rowspan="1">Clear Berk's facing-left flag (bit 1 of <span class="register">IX</span>+3) so he faces right-to-left motion.</td>
+<td class="comment-1" rowspan="1">Clear Berk's facing-away flag (bit 1 of <span class="register">IX</span>+3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -228,12 +228,12 @@ Handle left: clear facing-left, then walk or turn Berk left.
 <td class="asm-label"></td>
 <td class="address-1"><span id="47127"></span>47127</td>
 <td class="instruction">CP 0</td>
-<td class="comment-1" rowspan="2">Is Berk in room 0? If not, continue the left-walk at <a href="47091.html#47139">Berk_WalkLeft_TestEntityOnRight</a>.</td>
+<td class="comment-1" rowspan="2">Is Berk in room 0? If not, continue the left-walk at <a href="47091.html#47139">Berk_WalkLeft_TestEntityOnLeft</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47129"></span>47129</td>
-<td class="instruction">JR NZ,<a href="47091.html#47139">Berk_WalkLeft_TestEntityOnRight</a></td>
+<td class="instruction">JR NZ,<a href="47091.html#47139">Berk_WalkLeft_TestEntityOnLeft</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -257,16 +257,16 @@ Handle left: clear facing-left, then walk or turn Berk left.
 <span id="47139"></span>
 <div class="comments">
 <div class="paragraph">
-Left walk outside room 0: test an entity on the right before turning or interacting.
+Left walk outside room 0: test an entity on the left before turning or interacting.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_WalkLeft_TestEntityOnRight</td>
+<td class="asm-label">Berk_WalkLeft_TestEntityOnLeft</td>
 <td class="address-2"><span id="47139"></span>47139</td>
-<td class="instruction">CALL <a href="62254.html">Test_EntityOnRight</a></td>
-<td class="comment-1" rowspan="2">Call <a href="62254.html">Test_EntityOnRight</a> to test Entity On Right? If not, jump to <a href="47091.html#47157">Berk_Interact_With_Entity_Branch</a>.</td>
+<td class="instruction">CALL <a href="62254.html">Test_EntityOnLeft_AtDepth</a></td>
+<td class="comment-1" rowspan="2">Call <a href="62254.html">Test_EntityOnLeft_AtDepth</a> to test for an entity on the left. If there is one, jump to <a href="47091.html#47157">Berk_Interact_With_Entity_Branch</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -278,7 +278,7 @@ Left walk outside room 0: test an entity on the right before turning or interact
 <span id="47144"></span>
 <div class="comments">
 <div class="paragraph">
-Already facing the walk-left way: continue the script or run face-left put-down <a href="47525.html#47747">BerkPutDownScript_WalkLeftFace</a>.
+Nothing to act on at the left: keep walking left, or start <a href="47525.html#47747">BerkScript_WalkLeft</a>.
 </div>
 </div>
 </td>
@@ -298,7 +298,7 @@ Already facing the walk-left way: continue the script or run face-left put-down 
 <td class="asm-label"></td>
 <td class="address-1"><span id="47151"></span>47151</td>
 <td class="instruction">LD HL,47747</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk control/put-down script data (<a href="47525.html#47747">BerkPutDownScript_WalkLeftFace</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's walk-left script (<a href="47525.html#47747">BerkScript_WalkLeft</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -311,7 +311,7 @@ Already facing the walk-left way: continue the script or run face-left put-down 
 <span id="47157"></span>
 <div class="comments">
 <div class="paragraph">
-Left interact by height: close the trap door at y-extent 64, or take trap scripts at 57.
+Act on the type of entity on the left: 64 is a side of the open trap door, and 57 is the trap door lever.
 </div>
 </div>
 </td>
@@ -320,18 +320,18 @@ Left interact by height: close the trap door at y-extent 64, or take trap script
 <td class="asm-label">Berk_Interact_With_Entity_Branch</td>
 <td class="address-2"><span id="47157"></span>47157</td>
 <td class="instruction">CP 57</td>
-<td class="comment-1" rowspan="2">Is the current entity's y-extent equal to 57? If so, jump to <a href="47228.html#47276">Berk_Pick_Up_Entity_TrapDoorScripts</a>.</td>
+<td class="comment-1" rowspan="2">Is the collided entity's type equal to 57? If so, jump to <a href="47228.html#47276">Berk_WalkLeft_TrapDoorLever</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47159"></span>47159</td>
-<td class="instruction">JR Z,<a href="47228.html#47276">Berk_Pick_Up_Entity_TrapDoorScripts</a></td>
+<td class="instruction">JR Z,<a href="47228.html#47276">Berk_WalkLeft_TrapDoorLever</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47161"></span>47161</td>
 <td class="instruction">CP 64</td>
-<td class="comment-1" rowspan="2">Is the current entity's y-extent equal to 64? If not, jump to <a href="47091.html#47178">Berk_WalkLeft_BelowBand</a>.</td>
+<td class="comment-1" rowspan="2">Is the collided entity's type equal to 64? If not, jump to <a href="47091.html#47178">Berk_WalkLeft_BelowBand</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -366,7 +366,7 @@ Left interact by height: close the trap door at y-extent 64, or take trap script
 <span id="47178"></span>
 <div class="comments">
 <div class="paragraph">
-Below mid-room on left: either keep walking/turning or attempt a pick-up.
+For any other type on the left: either keep walking or try to push it.
 </div>
 </div>
 </td>
@@ -375,7 +375,7 @@ Below mid-room on left: either keep walking/turning or attempt a pick-up.
 <td class="asm-label">Berk_WalkLeft_BelowBand</td>
 <td class="address-2"><span id="47178"></span>47178</td>
 <td class="instruction">CP 50</td>
-<td class="comment-1" rowspan="2">Is the current entity's y-extent less than 50? If not, jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
+<td class="comment-1" rowspan="2">Is the collided entity's type less than 50? If not, jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -427,12 +427,12 @@ Below mid-room on left: either keep walking/turning or attempt a pick-up.
 <td class="asm-label"></td>
 <td class="address-1"><span id="47199"></span>47199</td>
 <td class="instruction">BIT 3,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is bit 3 of flags byte 3 (<span class="register">IX</span>+3) set? If so, jump to <a href="47091.html#47212">Berk_WalkLeft_TryPickUp</a>.</td>
+<td class="comment-1" rowspan="2">Is bit 3 of flags byte 3 (<span class="register">IX</span>+3) set? If so, jump to <a href="47091.html#47212">Berk_WalkLeft_TryPush</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47203"></span>47203</td>
-<td class="instruction">JR NZ,<a href="47091.html#47212">Berk_WalkLeft_TryPickUp</a></td>
+<td class="instruction">JR NZ,<a href="47091.html#47212">Berk_WalkLeft_TryPush</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -450,16 +450,16 @@ Below mid-room on left: either keep walking/turning or attempt a pick-up.
 <span id="47212"></span>
 <div class="comments">
 <div class="paragraph">
-Try <a href="47228.html">Berk_Pick_Up_Entity</a> to pick up; on success lock held-state and run script <a href="47525.html#47873">47873</a>.
+Try <a href="47228.html">Berk_Push_Entity_Left</a> to push the entity left; on success run script <a href="47525.html#47873">47873</a>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_WalkLeft_TryPickUp</td>
+<td class="asm-label">Berk_WalkLeft_TryPush</td>
 <td class="address-2"><span id="47212"></span>47212</td>
-<td class="instruction">CALL <a href="47228.html">Berk_Pick_Up_Entity</a></td>
-<td class="comment-1" rowspan="2">Call <a href="47228.html">Berk_Pick_Up_Entity</a> to let Berk pick up an entity? If not, jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
+<td class="instruction">CALL <a href="47228.html">Berk_Push_Entity_Left</a></td>
+<td class="comment-1" rowspan="2">Call <a href="47228.html">Berk_Push_Entity_Left</a> to let Berk push the entity left. If it cannot move, jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -470,13 +470,13 @@ Try <a href="47228.html">Berk_Pick_Up_Entity</a> to pick up; on success lock hel
 <td class="asm-label"></td>
 <td class="address-1"><span id="47218"></span>47218</td>
 <td class="instruction">SET 3,(IX+3)</td>
-<td class="comment-1" rowspan="1">Set bit 3 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">Mark Berk as pushing (bit 3 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47222"></span>47222</td>
 <td class="instruction">LD HL,47873</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk control/put-down script data (<a href="47525.html#47873">47873</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's push-left script (<a href="47525.html#47873">47873</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>

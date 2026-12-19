@@ -174,7 +174,7 @@ Update Entity Slot walking the entity tables at <a href="35689.html">StateData_S
 <span id="45757"></span>
 <div class="comments">
 <div class="paragraph">
-At column 107, nudge the entity up and right before latching the rise path.
+At column 107, nudge the entity up and right before it falls through the trap door.
 </div>
 </div>
 </td>
@@ -189,12 +189,12 @@ At column 107, nudge the entity up and right before latching the rise path.
 <td class="asm-label"></td>
 <td class="address-1"><span id="45760"></span>45760</td>
 <td class="instruction">CP 107</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate equal to 107? If not, jump to <a href="45738.html#45776">Update_Entity_Slot_SetRiseAndEvent</a>.</td>
+<td class="comment-1" rowspan="2">Is the current entity's x-coordinate equal to 107? If not, jump to <a href="45738.html#45776">Update_Entity_Slot_FallThroughTrapDoor</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45762"></span>45762</td>
-<td class="instruction">JR NZ,<a href="45738.html#45776">Update_Entity_Slot_SetRiseAndEvent</a></td>
+<td class="instruction">JR NZ,<a href="45738.html#45776">Update_Entity_Slot_FallThroughTrapDoor</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -223,16 +223,16 @@ At column 107, nudge the entity up and right before latching the rise path.
 <span id="45776"></span>
 <div class="comments">
 <div class="paragraph">
-Set the risen flag, raise a room/script event, and maybe poke Bad Tempered Thing state 6.
+Set the falling flag, raise a room/script event, and maybe poke Bad Tempered Thing state 6.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Entity_Slot_SetRiseAndEvent</td>
+<td class="asm-label">Update_Entity_Slot_FallThroughTrapDoor</td>
 <td class="address-2"><span id="45776"></span>45776</td>
 <td class="instruction">SET 5,(IX+2)</td>
-<td class="comment-1" rowspan="1">Set bit 5 of the current entity's flags byte 2.</td>
+<td class="comment-1" rowspan="1">Set the falling flag (bit 5 of flags byte 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -606,8 +606,8 @@ Stove path: when type 9 meets type 20, update the stove and mark the slot comple
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45925"></span>45925</td>
-<td class="instruction">JR <a href="45738.html#45986">Update_Entity_Slot_MarkComplete</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="45738.html#45986">Update_Entity_Slot_MarkComplete</a> to mark the entity slot complete.</td>
+<td class="instruction">JR <a href="45738.html#45986">Update_Entity_Slot_PutInContainer</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="45738.html#45986">Update_Entity_Slot_PutInContainer</a> to mark the entity slot complete.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -700,8 +700,8 @@ Type-8/11 collision path: check entity collision then mark the slot complete.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45955"></span>45955</td>
-<td class="instruction">JR <a href="45738.html#45986">Update_Entity_Slot_MarkComplete</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="45738.html#45986">Update_Entity_Slot_MarkComplete</a> to mark the entity slot complete.</td>
+<td class="instruction">JR <a href="45738.html#45986">Update_Entity_Slot_PutInContainer</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="45738.html#45986">Update_Entity_Slot_PutInContainer</a> to mark the entity slot complete.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -750,8 +750,8 @@ Crusher path: type 22 meeting type 14 updates the crusher and completes the slot
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45972"></span>45972</td>
-<td class="instruction">JR <a href="45738.html#45986">Update_Entity_Slot_MarkComplete</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="45738.html#45986">Update_Entity_Slot_MarkComplete</a> to mark the entity slot complete.</td>
+<td class="instruction">JR <a href="45738.html#45986">Update_Entity_Slot_PutInContainer</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="45738.html#45986">Update_Entity_Slot_PutInContainer</a> to mark the entity slot complete.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -773,12 +773,12 @@ If this slot is type 1, set Bad Tempered Thing state 3 before completing.
 <td class="asm-label"></td>
 <td class="address-1"><span id="45977"></span>45977</td>
 <td class="instruction">CP 1</td>
-<td class="comment-1" rowspan="2">Is the current entity's entity type equal to 1? If not, jump to <a href="45738.html#45986">Update_Entity_Slot_MarkComplete</a>.</td>
+<td class="comment-1" rowspan="2">Is the current entity's entity type equal to 1? If not, jump to <a href="45738.html#45986">Update_Entity_Slot_PutInContainer</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45979"></span>45979</td>
-<td class="instruction">JR NZ,<a href="45738.html#45986">Update_Entity_Slot_MarkComplete</a></td>
+<td class="instruction">JR NZ,<a href="45738.html#45986">Update_Entity_Slot_PutInContainer</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -797,13 +797,13 @@ If this slot is type 1, set Bad Tempered Thing state 3 before completing.
 <span id="45986"></span>
 <div class="comments">
 <div class="paragraph">
-Mark the entity slot complete: set risen/extra-state bits and type bit 7.
+The entity has landed in a container: hide it by setting bit 7 of its type, and remember which container it is in.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Entity_Slot_MarkComplete</td>
+<td class="asm-label">Update_Entity_Slot_PutInContainer</td>
 <td class="address-2"><span id="45986"></span>45986</td>
 <td class="instruction">SET 5,(IX+1)</td>
 <td class="comment-1" rowspan="1">Set bit 5 of the current entity's flags byte 1.</td>
@@ -824,13 +824,13 @@ Mark the entity slot complete: set risen/extra-state bits and type bit 7.
 <td class="asm-label"></td>
 <td class="address-1"><span id="45993"></span>45993</td>
 <td class="instruction">LD (IX+12),C</td>
-<td class="comment-1" rowspan="1">Store <span class="register">C</span> in the current entity's extra state.</td>
+<td class="comment-1" rowspan="1">Store the low byte of the container's address in the entity's extra state.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45996"></span>45996</td>
 <td class="instruction">LD (IX+13),B</td>
-<td class="comment-1" rowspan="1">Store <span class="register">B</span> in the current entity's extra state.</td>
+<td class="comment-1" rowspan="1">Store the high byte of the container's address in the entity's extra state.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -922,12 +922,12 @@ Snap the entity to the room-floor y band, restore helper layout when type 6, els
 <td class="asm-label"></td>
 <td class="address-1"><span id="46020"></span>46020</td>
 <td class="instruction">CP (IX+6)</td>
-<td class="comment-1" rowspan="2">Does room+34 match this entity's y-extent? If not, jump to <a href="45738.html#46096">Update_Entity_Slot_RaiseYAndEvent</a>.</td>
+<td class="comment-1" rowspan="2">Does room+34 match this entity's y-extent? If not, jump to <a href="45738.html#46096">Update_Entity_Slot_FallOneRow</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46023"></span>46023</td>
-<td class="instruction">JR NC,<a href="45738.html#46096">Update_Entity_Slot_RaiseYAndEvent</a></td>
+<td class="instruction">JR NC,<a href="45738.html#46096">Update_Entity_Slot_FallOneRow</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1149,7 +1149,7 @@ Land-step: drop the entity one row and raise a room/script event on <a href="293
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Entity_Slot_RaiseYAndEvent</td>
+<td class="asm-label">Update_Entity_Slot_FallOneRow</td>
 <td class="address-2"><span id="46096"></span>46096</td>
 <td class="instruction">INC (IX+5)</td>
 <td class="comment-1" rowspan="2">Move this entity one character down.</td>

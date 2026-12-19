@@ -101,13 +101,13 @@ Next: <a href="BC00.html">BC00</a>
 </td>
 </tr>
 </table>
-<div class="description">B9A5: Data: Berk Put-Down Scripts</div>
+<div class="description">B9A5: Data: Berk Scripts</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Script and table data used when Berk puts an entity down (<a href="B9A5.html">Data_BerkPutDownScripts</a>, <a href="B9A5.html#bb21">BerkPutDownScript_TrapDoor</a>).
+Berk's scripts: idling, turning, walking, pushing, picking up, putting down, tipping, pulling levers and falling.
 </div>
 </div>
 </td>
@@ -127,16 +127,16 @@ Script and table data used when Berk puts an entity down (<a href="B9A5.html">Da
 </td>
 </tr>
 <tr>
-<td class="asm-label">Data_BerkPutDownScripts</td>
+<td class="asm-label">Data_BerkScripts</td>
 <td class="address-1"><span id="b9a5"></span>B9A5</td>
 <td class="instruction">DEFW $0008</td>
-<td class="comment-1" rowspan="1">Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9a7"></span>B9A7</td>
 <td class="instruction">DEFW $0013</td>
-<td class="comment-1" rowspan="1">Script opcode 13 (position put-down entity to the right).</td>
+<td class="comment-1" rowspan="1">Script opcode 13 (hold entity on the right).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -160,13 +160,13 @@ Script and table data used when Berk puts an entity down (<a href="B9A5.html">Da
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9af"></span>B9AF</td>
 <td class="instruction">DEFW $0009</td>
-<td class="comment-1" rowspan="1">Script opcode 09 (move entity down two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 09 (clear script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9b1"></span>B9B1</td>
 <td class="instruction">DEFW $0007</td>
-<td class="comment-1" rowspan="1">Script opcode 07 (move entity right two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 07 (clear facing away).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -178,7 +178,7 @@ Script and table data used when Berk puts an entity down (<a href="B9A5.html">Da
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9b5"></span>B9B5</td>
 <td class="instruction">DEFB $BD,$B9</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#b9bd">B9BD</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#b9bd">B9BD</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -196,26 +196,26 @@ Script and table data used when Berk puts an entity down (<a href="B9A5.html">Da
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9bb"></span>B9BB</td>
 <td class="instruction">DEFB $B7,$B9</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#b9b7">B9B7</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#b9b7">B9B7</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9bd"></span>B9BD</td>
 <td class="instruction">DEFW $0010</td>
-<td class="comment-1" rowspan="1">Script opcode 10 (have entity face left after putting down).</td>
+<td class="comment-1" rowspan="1">Script opcode 10 (hold entity in front).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="b9bf"></span>
 <div class="comments">
 <div class="paragraph">
-Continuation after the standard put-down preamble.
+Stand facing forwards while carrying an entity.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_AfterStandard</td>
+<td class="asm-label">BerkScript_IdleForwardsCarrying</td>
 <td class="address-1"><span id="b9bf"></span>B9BF</td>
 <td class="instruction">DEFB $42,$97</td>
 <td class="comment-1" rowspan="1">Graphic-layout pointer <a href="963B.html#9742">9742</a>.</td>
@@ -230,13 +230,13 @@ Continuation after the standard put-down preamble.
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9c3"></span>B9C3</td>
 <td class="instruction">DEFB $BD,$B9,$08,$00</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#b9bd">B9BD</a>; Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#b9bd">B9BD</a>; Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9c7"></span>B9C7</td>
 <td class="instruction">DEFW $0012</td>
-<td class="comment-1" rowspan="1">Script opcode 12 (position put-down entity to the left).</td>
+<td class="comment-1" rowspan="1">Script opcode 12 (hold entity on the left).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -248,13 +248,13 @@ Continuation after the standard put-down preamble.
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9cb"></span>B9CB</td>
 <td class="instruction">DEFB $61,$94,$09,$00</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="9458.html#9461">9461</a>; Script opcode 09 (move entity down two characters).</td>
+<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="9458.html#9461">9461</a>; Script opcode 09 (clear script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9cf"></span>B9CF</td>
 <td class="instruction">DEFW $0006</td>
-<td class="comment-1" rowspan="1">Script opcode 06 (task entity script is active).</td>
+<td class="comment-1" rowspan="1">Script opcode 06 (set facing away).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -272,7 +272,7 @@ Continuation after the standard put-down preamble.
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9d5"></span>B9D5</td>
 <td class="instruction">DEFB $11,$BA</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#ba11">BA11</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#ba11">BA11</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -332,13 +332,13 @@ Continuation after the standard put-down preamble.
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9e9"></span>B9E9</td>
 <td class="instruction">DEFB $A5,$B9,$0A,$00</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html">Data_BerkPutDownScripts</a>; Script opcode 0A (reset entity direction flags).</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html">Data_BerkScripts</a>; Script opcode 0A (reset entity direction flags).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9ed"></span>B9ED</td>
 <td class="instruction">DEFW $0008</td>
-<td class="comment-1" rowspan="1">Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -356,7 +356,7 @@ Continuation after the standard put-down preamble.
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9f3"></span>B9F3</td>
 <td class="instruction">DEFW $000F</td>
-<td class="comment-1" rowspan="1">Script opcode 0F (put down carried entity).</td>
+<td class="comment-1" rowspan="1">Script opcode 0F (pick up entity).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -368,13 +368,13 @@ Continuation after the standard put-down preamble.
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9f7"></span>B9F7</td>
 <td class="instruction">DEFB $11,$BA,$0A,$00</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#ba11">BA11</a>; Script opcode 0A (reset entity direction flags).</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#ba11">BA11</a>; Script opcode 0A (reset entity direction flags).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b9fb"></span>B9FB</td>
 <td class="instruction">DEFW $0008</td>
-<td class="comment-1" rowspan="1">Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -392,7 +392,7 @@ Continuation after the standard put-down preamble.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba01"></span>BA01</td>
 <td class="instruction">DEFW $000F</td>
-<td class="comment-1" rowspan="1">Script opcode 0F (put down carried entity).</td>
+<td class="comment-1" rowspan="1">Script opcode 0F (pick up entity).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -404,7 +404,7 @@ Continuation after the standard put-down preamble.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba05"></span>BA05</td>
 <td class="instruction">DEFB $11,$BA</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#ba11">BA11</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#ba11">BA11</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -416,7 +416,7 @@ Continuation after the standard put-down preamble.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba09"></span>BA09</td>
 <td class="instruction">DEFW $0008</td>
-<td class="comment-1" rowspan="1">Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -434,13 +434,13 @@ Continuation after the standard put-down preamble.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba0f"></span>BA0F</td>
 <td class="instruction">DEFW $000F</td>
-<td class="comment-1" rowspan="1">Script opcode 0F (put down carried entity).</td>
+<td class="comment-1" rowspan="1">Script opcode 0F (pick up entity).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba11"></span>BA11</td>
 <td class="instruction">DEFW $0011</td>
-<td class="comment-1" rowspan="1">Script opcode 11 (face right after put-down).</td>
+<td class="comment-1" rowspan="1">Script opcode 11 (hold entity behind).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -476,23 +476,23 @@ Continuation after the standard put-down preamble.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba1d"></span>BA1D</td>
 <td class="instruction">DEFB $A5,$B9</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html">Data_BerkPutDownScripts</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html">Data_BerkScripts</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ba1f"></span>
 <div class="comments">
 <div class="paragraph">
-Script used when the down-control interact path loads a put-down.
+Pick up an entity while facing forwards.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_DownInteract</td>
+<td class="asm-label">BerkScript_PickUpForwards</td>
 <td class="address-1"><span id="ba1f"></span>BA1F</td>
 <td class="instruction">DEFW $0008</td>
-<td class="comment-1" rowspan="1">Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -528,7 +528,7 @@ Script used when the down-control interact path loads a put-down.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba2b"></span>BA2B</td>
 <td class="instruction">DEFW $000F</td>
-<td class="comment-1" rowspan="1">Script opcode 0F (put down carried entity).</td>
+<td class="comment-1" rowspan="1">Script opcode 0F (pick up entity).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -540,26 +540,26 @@ Script used when the down-control interact path loads a put-down.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba2f"></span>BA2F</td>
 <td class="instruction">DEFB $AD,$B9,$08,$00</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#b9ad">B9AD</a>; Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#b9ad">B9AD</a>; Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba33"></span>BA33</td>
 <td class="instruction">DEFW $0010</td>
-<td class="comment-1" rowspan="1">Script opcode 10 (have entity face left after putting down).</td>
+<td class="comment-1" rowspan="1">Script opcode 10 (hold entity in front).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ba35"></span>
 <div class="comments">
 <div class="paragraph">
-Script installed into Berk's script pointer when camera-follow engages.
+Let go of the held entity.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_CameraFollow</td>
+<td class="asm-label">BerkScript_LetGo</td>
 <td class="address-1"><span id="ba35"></span>BA35</td>
 <td class="instruction">DEFB $3B,$96</td>
 <td class="comment-1" rowspan="1">Graphic-layout pointer <a href="963B.html">GraphicLayout_BerkFacingOut</a>.</td>
@@ -568,20 +568,20 @@ Script installed into Berk's script pointer when camera-follow engages.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba37"></span>BA37</td>
 <td class="instruction">DEFW $0018</td>
-<td class="comment-1" rowspan="1">Script opcode 18 (start loop).</td>
+<td class="comment-1" rowspan="1">Script opcode 18 (let go of held entity).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ba39"></span>
 <div class="comments">
 <div class="paragraph">
-Body of the camera-follow put-down script.
+The held entity has gone, so return to idling.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_CameraFollowCont</td>
+<td class="asm-label">BerkScript_LetGo_Finish</td>
 <td class="address-1"><span id="ba39"></span>BA39</td>
 <td class="instruction">DEFB $3B,$96</td>
 <td class="comment-1" rowspan="1">Graphic-layout pointer <a href="963B.html">GraphicLayout_BerkFacingOut</a>.</td>
@@ -596,13 +596,13 @@ Body of the camera-follow put-down script.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba3d"></span>BA3D</td>
 <td class="instruction">DEFB $AD,$B9,$08,$00</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#b9ad">B9AD</a>; Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#b9ad">B9AD</a>; Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba41"></span>BA41</td>
 <td class="instruction">DEFW $0014</td>
-<td class="comment-1" rowspan="1">Script opcode 14 (pick up / restore held entity).</td>
+<td class="comment-1" rowspan="1">Script opcode 14 (put down held entity).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -632,19 +632,19 @@ Body of the camera-follow put-down script.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba4b"></span>BA4B</td>
 <td class="instruction">DEFB $CD,$B9,$08,$00</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html">B9CD</a>; Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html">B9CD</a>; Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba4f"></span>BA4F</td>
 <td class="instruction">DEFW $0011</td>
-<td class="comment-1" rowspan="1">Script opcode 11 (face right after put-down).</td>
+<td class="comment-1" rowspan="1">Script opcode 11 (hold entity behind).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba51"></span>BA51</td>
 <td class="instruction">DEFW $0014</td>
-<td class="comment-1" rowspan="1">Script opcode 14 (pick up / restore held entity).</td>
+<td class="comment-1" rowspan="1">Script opcode 14 (put down held entity).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -668,19 +668,19 @@ Body of the camera-follow put-down script.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba59"></span>BA59</td>
 <td class="instruction">DEFB $A5,$B9,$08,$00</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html">Data_BerkPutDownScripts</a>; Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html">Data_BerkScripts</a>; Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba5d"></span>BA5D</td>
 <td class="instruction">DEFW $0011</td>
-<td class="comment-1" rowspan="1">Script opcode 11 (face right after put-down).</td>
+<td class="comment-1" rowspan="1">Script opcode 11 (hold entity behind).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba5f"></span>BA5F</td>
 <td class="instruction">DEFW $0014</td>
-<td class="comment-1" rowspan="1">Script opcode 14 (pick up / restore held entity).</td>
+<td class="comment-1" rowspan="1">Script opcode 14 (put down held entity).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -698,26 +698,26 @@ Body of the camera-follow put-down script.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba65"></span>BA65</td>
 <td class="instruction">DEFB $A5,$B9,$08,$00</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html">Data_BerkPutDownScripts</a>; Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html">Data_BerkScripts</a>; Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba69"></span>BA69</td>
 <td class="instruction">DEFW $0010</td>
-<td class="comment-1" rowspan="1">Script opcode 10 (have entity face left after putting down).</td>
+<td class="comment-1" rowspan="1">Script opcode 10 (hold entity in front).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ba6b"></span>
 <div class="comments">
 <div class="paragraph">
-Script fragment that loops back toward the standard put-down.
+Move the held entity into the next room, then let go of it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_NearLoop</td>
+<td class="asm-label">BerkScript_DropIntoNextRoom</td>
 <td class="address-1"><span id="ba6b"></span>BA6B</td>
 <td class="instruction">DEFB $3B,$96</td>
 <td class="comment-1" rowspan="1">Graphic-layout pointer <a href="963B.html">GraphicLayout_BerkFacingOut</a>.</td>
@@ -726,7 +726,7 @@ Script fragment that loops back toward the standard put-down.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba6d"></span>BA6D</td>
 <td class="instruction">DEFW $0017</td>
-<td class="comment-1" rowspan="1">Script opcode 17 (load script parameter into A).</td>
+<td class="comment-1" rowspan="1">Script opcode 17 (move held entity into next room).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -738,20 +738,20 @@ Script fragment that loops back toward the standard put-down.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba71"></span>BA71</td>
 <td class="instruction">DEFW $0018</td>
-<td class="comment-1" rowspan="1">Script opcode 18 (start loop).</td>
+<td class="comment-1" rowspan="1">Script opcode 18 (let go of held entity).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ba73"></span>
 <div class="comments">
 <div class="paragraph">
-Script just before the walk-left facing put-down.
+The held entity has gone, so return to idling.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_BeforeWalkLeft</td>
+<td class="asm-label">BerkScript_DropIntoNextRoom_Finish</td>
 <td class="address-1"><span id="ba73"></span>BA73</td>
 <td class="instruction">DEFW $0001</td>
 <td class="comment-1" rowspan="1">Script opcode 01 (load script address).</td>
@@ -760,29 +760,29 @@ Script just before the walk-left facing put-down.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba75"></span>BA75</td>
 <td class="instruction">DEFB $AD,$B9</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#b9ad">B9AD</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#b9ad">B9AD</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ba77"></span>
 <div class="comments">
 <div class="paragraph">
-Put-down script when Berk faces right while walking.
+Walk right.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_WalkRightFace</td>
+<td class="asm-label">BerkScript_WalkRight</td>
 <td class="address-1"><span id="ba77"></span>BA77</td>
 <td class="instruction">DEFW $000C</td>
-<td class="comment-1" rowspan="1">Script opcode 0C (face left).</td>
+<td class="comment-1" rowspan="1">Script opcode 0C (face right).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba79"></span>BA79</td>
 <td class="instruction">DEFW $0013</td>
-<td class="comment-1" rowspan="1">Script opcode 13 (position put-down entity to the right).</td>
+<td class="comment-1" rowspan="1">Script opcode 13 (hold entity on the right).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -794,7 +794,7 @@ Put-down script when Berk faces right while walking.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba7d"></span>BA7D</td>
 <td class="instruction">DEFW $0003</td>
-<td class="comment-1" rowspan="1">Script opcode 03 (task-two helper busy).</td>
+<td class="comment-1" rowspan="1">Script opcode 03 (move right one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -806,29 +806,29 @@ Put-down script when Berk faces right while walking.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba81"></span>BA81</td>
 <td class="instruction">DEFB $7B,$BA</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#ba7b">BA7B</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#ba7b">BA7B</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ba83"></span>
 <div class="comments">
 <div class="paragraph">
-Put-down script when Berk faces left while walking.
+Walk left.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_WalkLeftFace</td>
+<td class="asm-label">BerkScript_WalkLeft</td>
 <td class="address-1"><span id="ba83"></span>BA83</td>
 <td class="instruction">DEFW $000B</td>
-<td class="comment-1" rowspan="1">Script opcode 0B (face right).</td>
+<td class="comment-1" rowspan="1">Script opcode 0B (face left).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba85"></span>BA85</td>
 <td class="instruction">DEFW $0012</td>
-<td class="comment-1" rowspan="1">Script opcode 12 (position put-down entity to the left).</td>
+<td class="comment-1" rowspan="1">Script opcode 12 (hold entity on the left).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -841,16 +841,16 @@ Put-down script when Berk faces left while walking.
 <span id="ba89"></span>
 <div class="comments">
 <div class="paragraph">
-Script just before the drop / control put-down.
+Take a step to the left and repeat.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_BeforeDrop</td>
+<td class="asm-label">BerkScript_WalkLeft_Step</td>
 <td class="address-1"><span id="ba89"></span>BA89</td>
 <td class="instruction">DEFW $0002</td>
-<td class="comment-1" rowspan="1">Script opcode 02 (object has been offered to the trap (Bad Tempered Thing path)).</td>
+<td class="comment-1" rowspan="1">Script opcode 02 (move left one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -862,20 +862,20 @@ Script just before the drop / control put-down.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba8d"></span>BA8D</td>
 <td class="instruction">DEFB $87,$BA</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#ba87">BA87</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#ba87">BA87</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ba8f"></span>
 <div class="comments">
 <div class="paragraph">
-Control put-down script used when Berk drops / releases an entity.
+Walk away, into the screen.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_Drop</td>
+<td class="asm-label">BerkScript_WalkAway</td>
 <td class="address-1"><span id="ba8f"></span>BA8F</td>
 <td class="instruction">DEFW $000D</td>
 <td class="comment-1" rowspan="1">Script opcode 0D (face up).</td>
@@ -890,7 +890,7 @@ Control put-down script used when Berk drops / releases an entity.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba93"></span>BA93</td>
 <td class="instruction">DEFB $CD,$BA</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#bacd">BACD</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#bacd">BACD</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -902,7 +902,7 @@ Control put-down script used when Berk drops / releases an entity.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba97"></span>BA97</td>
 <td class="instruction">DEFW $0004</td>
-<td class="comment-1" rowspan="1">Script opcode 04 (reserved / unused in the observed call sites).</td>
+<td class="comment-1" rowspan="1">Script opcode 04 (move up one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -920,7 +920,7 @@ Control put-down script used when Berk drops / releases an entity.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ba9d"></span>BA9D</td>
 <td class="instruction">DEFW $0004</td>
-<td class="comment-1" rowspan="1">Script opcode 04 (reserved / unused in the observed call sites).</td>
+<td class="comment-1" rowspan="1">Script opcode 04 (move up one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -938,20 +938,20 @@ Control put-down script used when Berk drops / releases an entity.
 <td class="asm-label"></td>
 <td class="address-1"><span id="baa3"></span>BAA3</td>
 <td class="instruction">DEFB $95,$BA</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#ba95">BA95</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#ba95">BA95</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="baa5"></span>
 <div class="comments">
 <div class="paragraph">
-Put-down script from the down-control handler.
+Walk forwards, out of the screen.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_DownControl</td>
+<td class="asm-label">BerkScript_WalkForwards</td>
 <td class="address-1"><span id="baa5"></span>BAA5</td>
 <td class="instruction">DEFW $000E</td>
 <td class="comment-1" rowspan="1">Script opcode 0E (face down).</td>
@@ -966,7 +966,7 @@ Put-down script from the down-control handler.
 <td class="asm-label"></td>
 <td class="address-1"><span id="baa9"></span>BAA9</td>
 <td class="instruction">DEFB $DF,$BA</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#badf">BADF</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#badf">BADF</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -978,7 +978,7 @@ Put-down script from the down-control handler.
 <td class="asm-label"></td>
 <td class="address-1"><span id="baad"></span>BAAD</td>
 <td class="instruction">DEFW $0005</td>
-<td class="comment-1" rowspan="1">Script opcode 05 (task-two room-transition latch).</td>
+<td class="comment-1" rowspan="1">Script opcode 05 (move down one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -996,7 +996,7 @@ Put-down script from the down-control handler.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bab3"></span>BAB3</td>
 <td class="instruction">DEFW $0005</td>
-<td class="comment-1" rowspan="1">Script opcode 05 (task-two room-transition latch).</td>
+<td class="comment-1" rowspan="1">Script opcode 05 (move down one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1014,23 +1014,23 @@ Put-down script from the down-control handler.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bab9"></span>BAB9</td>
 <td class="instruction">DEFB $AB,$BA</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#baab">BAAB</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#baab">BAAB</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="babb"></span>
 <div class="comments">
 <div class="paragraph">
-Put-down script when direction/state bit 03 is set.
+Push an entity away, into the screen.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_Bit3Set</td>
+<td class="asm-label">BerkScript_PushAway</td>
 <td class="address-1"><span id="babb"></span>BABB</td>
 <td class="instruction">DEFW $0008</td>
-<td class="comment-1" rowspan="1">Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1042,7 +1042,7 @@ Put-down script when direction/state bit 03 is set.
 <td class="asm-label"></td>
 <td class="address-1"><span id="babf"></span>BABF</td>
 <td class="instruction">DEFW $0004</td>
-<td class="comment-1" rowspan="1">Script opcode 04 (reserved / unused in the observed call sites).</td>
+<td class="comment-1" rowspan="1">Script opcode 04 (move up one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1066,7 +1066,7 @@ Put-down script when direction/state bit 03 is set.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bac7"></span>BAC7</td>
 <td class="instruction">DEFW $0009</td>
-<td class="comment-1" rowspan="1">Script opcode 09 (move entity down two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 09 (clear script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1078,13 +1078,13 @@ Put-down script when direction/state bit 03 is set.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bacb"></span>BACB</td>
 <td class="instruction">DEFB $CD,$B9</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html">B9CD</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html">B9CD</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bacd"></span>BACD</td>
 <td class="instruction">DEFW $0011</td>
-<td class="comment-1" rowspan="1">Script opcode 11 (face right after put-down).</td>
+<td class="comment-1" rowspan="1">Script opcode 11 (hold entity behind).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1096,7 +1096,7 @@ Put-down script when direction/state bit 03 is set.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bad1"></span>BAD1</td>
 <td class="instruction">DEFW $0004</td>
-<td class="comment-1" rowspan="1">Script opcode 04 (reserved / unused in the observed call sites).</td>
+<td class="comment-1" rowspan="1">Script opcode 04 (move up one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1114,7 +1114,7 @@ Put-down script when direction/state bit 03 is set.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bad7"></span>BAD7</td>
 <td class="instruction">DEFW $0004</td>
-<td class="comment-1" rowspan="1">Script opcode 04 (reserved / unused in the observed call sites).</td>
+<td class="comment-1" rowspan="1">Script opcode 04 (move up one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1132,26 +1132,26 @@ Put-down script when direction/state bit 03 is set.
 <td class="asm-label"></td>
 <td class="address-1"><span id="badd"></span>BADD</td>
 <td class="instruction">DEFB $CF,$BA</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#bacf">BACF</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#bacf">BACF</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="badf"></span>BADF</td>
 <td class="instruction">DEFW $0010</td>
-<td class="comment-1" rowspan="1">Script opcode 10 (have entity face left after putting down).</td>
+<td class="comment-1" rowspan="1">Script opcode 10 (hold entity in front).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bae1"></span>
 <div class="comments">
 <div class="paragraph">
-Self-looping animation fragment within the put-down scripts.
+Walk forwards while carrying an entity.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_AnimLoop</td>
+<td class="asm-label">BerkScript_WalkForwardsCarrying</td>
 <td class="address-1"><span id="bae1"></span>BAE1</td>
 <td class="instruction">DEFB $4E,$97</td>
 <td class="comment-1" rowspan="1">Graphic-layout pointer <a href="963B.html#974e">974E</a>.</td>
@@ -1160,7 +1160,7 @@ Self-looping animation fragment within the put-down scripts.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bae3"></span>BAE3</td>
 <td class="instruction">DEFW $0005</td>
-<td class="comment-1" rowspan="1">Script opcode 05 (task-two room-transition latch).</td>
+<td class="comment-1" rowspan="1">Script opcode 05 (move down one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1178,7 +1178,7 @@ Self-looping animation fragment within the put-down scripts.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bae9"></span>BAE9</td>
 <td class="instruction">DEFW $0005</td>
-<td class="comment-1" rowspan="1">Script opcode 05 (task-two room-transition latch).</td>
+<td class="comment-1" rowspan="1">Script opcode 05 (move down one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1196,19 +1196,19 @@ Self-looping animation fragment within the put-down scripts.
 <td class="asm-label"></td>
 <td class="address-1"><span id="baef"></span>BAEF</td>
 <td class="instruction">DEFB $E1,$BA</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#bae1">BerkPutDownScript_AnimLoop</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#bae1">BerkScript_WalkForwardsCarrying</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="baf1"></span>BAF1</td>
 <td class="instruction">DEFW $000C</td>
-<td class="comment-1" rowspan="1">Script opcode 0C (face left).</td>
+<td class="comment-1" rowspan="1">Script opcode 0C (face right).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="baf3"></span>BAF3</td>
 <td class="instruction">DEFW $0008</td>
-<td class="comment-1" rowspan="1">Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1220,13 +1220,13 @@ Self-looping animation fragment within the put-down scripts.
 <td class="asm-label"></td>
 <td class="address-1"><span id="baf7"></span>BAF7</td>
 <td class="instruction">DEFW $0003</td>
-<td class="comment-1" rowspan="1">Script opcode 03 (task-two helper busy).</td>
+<td class="comment-1" rowspan="1">Script opcode 03 (move right one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="baf9"></span>BAF9</td>
 <td class="instruction">DEFW $0009</td>
-<td class="comment-1" rowspan="1">Script opcode 09 (move entity down two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 09 (clear script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1244,19 +1244,19 @@ Self-looping animation fragment within the put-down scripts.
 <td class="asm-label"></td>
 <td class="address-1"><span id="baff"></span>BAFF</td>
 <td class="instruction">DEFB $F1,$BA</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#baf1">BAF1</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#baf1">BAF1</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb01"></span>BB01</td>
 <td class="instruction">DEFW $000B</td>
-<td class="comment-1" rowspan="1">Script opcode 0B (face right).</td>
+<td class="comment-1" rowspan="1">Script opcode 0B (face left).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb03"></span>BB03</td>
 <td class="instruction">DEFW $0008</td>
-<td class="comment-1" rowspan="1">Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1268,13 +1268,13 @@ Self-looping animation fragment within the put-down scripts.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb07"></span>BB07</td>
 <td class="instruction">DEFW $0002</td>
-<td class="comment-1" rowspan="1">Script opcode 02 (object has been offered to the trap (Bad Tempered Thing path)).</td>
+<td class="comment-1" rowspan="1">Script opcode 02 (move left one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb09"></span>BB09</td>
 <td class="instruction">DEFW $0009</td>
-<td class="comment-1" rowspan="1">Script opcode 09 (move entity down two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 09 (clear script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1292,13 +1292,13 @@ Self-looping animation fragment within the put-down scripts.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb0f"></span>BB0F</td>
 <td class="instruction">DEFB $01,$BB</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#bb01">BB01</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#bb01">BB01</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb11"></span>BB11</td>
 <td class="instruction">DEFW $0008</td>
-<td class="comment-1" rowspan="1">Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1340,23 +1340,23 @@ Self-looping animation fragment within the put-down scripts.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb1f"></span>BB1F</td>
 <td class="instruction">DEFB $AD,$B9</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#b9ad">B9AD</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#b9ad">B9AD</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bb21"></span>
 <div class="comments">
 <div class="paragraph">
-Put-down script used at the trap door.
+Pull the lever for the weight chain.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_TrapDoor</td>
+<td class="asm-label">BerkScript_WeightChainLever</td>
 <td class="address-1"><span id="bb21"></span>BB21</td>
 <td class="instruction">DEFW $0008</td>
-<td class="comment-1" rowspan="1">Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1404,7 +1404,7 @@ Put-down script used at the trap door.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb31"></span>BB31</td>
 <td class="instruction">DEFB $AD,$B9,$08,$00</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#b9ad">B9AD</a>; Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#b9ad">B9AD</a>; Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1440,13 +1440,13 @@ Put-down script used at the trap door.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb3f"></span>BB3F</td>
 <td class="instruction">DEFB $AD,$B9</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#b9ad">B9AD</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#b9ad">B9AD</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb41"></span>BB41</td>
 <td class="instruction">DEFW $0008</td>
-<td class="comment-1" rowspan="1">Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1482,13 +1482,13 @@ Put-down script used at the trap door.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb4d"></span>BB4D</td>
 <td class="instruction">DEFB $AD,$B9,$08,$00</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#b9ad">B9AD</a>; Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#b9ad">B9AD</a>; Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb51"></span>BB51</td>
 <td class="instruction">DEFW $0011</td>
-<td class="comment-1" rowspan="1">Script opcode 11 (face right after put-down).</td>
+<td class="comment-1" rowspan="1">Script opcode 11 (hold entity behind).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1500,7 +1500,7 @@ Put-down script used at the trap door.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb55"></span>BB55</td>
 <td class="instruction">DEFW $0004</td>
-<td class="comment-1" rowspan="1">Script opcode 04 (reserved / unused in the observed call sites).</td>
+<td class="comment-1" rowspan="1">Script opcode 04 (move up one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1518,23 +1518,23 @@ Put-down script used at the trap door.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb5b"></span>BB5B</td>
 <td class="instruction">DEFB $99,$BB</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#bb99">BB99</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#bb99">BB99</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bb5d"></span>
 <div class="comments">
 <div class="paragraph">
-Put-down script for the high y-extent down-interact path.
+Walk forwards into the open trap door.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_DownHighY</td>
+<td class="asm-label">BerkScript_WalkForwardsIntoTrapDoor</td>
 <td class="address-1"><span id="bb5d"></span>BB5D</td>
 <td class="instruction">DEFW $0008</td>
-<td class="comment-1" rowspan="1">Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1552,7 +1552,7 @@ Put-down script for the high y-extent down-interact path.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb63"></span>BB63</td>
 <td class="instruction">DEFB $6F,$BB</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#bb6f">BB6F</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#bb6f">BB6F</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1564,7 +1564,7 @@ Put-down script for the high y-extent down-interact path.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb67"></span>BB67</td>
 <td class="instruction">DEFW $0005</td>
-<td class="comment-1" rowspan="1">Script opcode 05 (task-two room-transition latch).</td>
+<td class="comment-1" rowspan="1">Script opcode 05 (move down one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1582,26 +1582,26 @@ Put-down script for the high y-extent down-interact path.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb6d"></span>BB6D</td>
 <td class="instruction">DEFB $99,$BB</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#bb99">BB99</a>.</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#bb99">BB99</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb6f"></span>BB6F</td>
 <td class="instruction">DEFW $0010</td>
-<td class="comment-1" rowspan="1">Script opcode 10 (have entity face left after putting down).</td>
+<td class="comment-1" rowspan="1">Script opcode 10 (hold entity in front).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bb71"></span>
 <div class="comments">
 <div class="paragraph">
-Prep fragment ahead of the trap door put-down animation.
+Walk forwards into the open trap door while carrying an entity.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_TrapDoorPrep</td>
+<td class="asm-label">BerkScript_WalkForwardsIntoTrapDoor_Carrying</td>
 <td class="address-1"><span id="bb71"></span>BB71</td>
 <td class="instruction">DEFB $4E,$97</td>
 <td class="comment-1" rowspan="1">Graphic-layout pointer <a href="963B.html#974e">974E</a>.</td>
@@ -1610,7 +1610,7 @@ Prep fragment ahead of the trap door put-down animation.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb73"></span>BB73</td>
 <td class="instruction">DEFW $0005</td>
-<td class="comment-1" rowspan="1">Script opcode 05 (task-two room-transition latch).</td>
+<td class="comment-1" rowspan="1">Script opcode 05 (move down one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1628,19 +1628,19 @@ Prep fragment ahead of the trap door put-down animation.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb79"></span>BB79</td>
 <td class="instruction">DEFB $99,$BB,$08,$00</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#bb99">BB99</a>; Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#bb99">BB99</a>; Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb7d"></span>BB7D</td>
 <td class="instruction">DEFW $000C</td>
-<td class="comment-1" rowspan="1">Script opcode 0C (face left).</td>
+<td class="comment-1" rowspan="1">Script opcode 0C (face right).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb7f"></span>BB7F</td>
 <td class="instruction">DEFW $0013</td>
-<td class="comment-1" rowspan="1">Script opcode 13 (position put-down entity to the right).</td>
+<td class="comment-1" rowspan="1">Script opcode 13 (hold entity on the right).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1652,7 +1652,7 @@ Prep fragment ahead of the trap door put-down animation.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb83"></span>BB83</td>
 <td class="instruction">DEFW $0003</td>
-<td class="comment-1" rowspan="1">Script opcode 03 (task-two helper busy).</td>
+<td class="comment-1" rowspan="1">Script opcode 03 (move right one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1664,7 +1664,7 @@ Prep fragment ahead of the trap door put-down animation.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb87"></span>BB87</td>
 <td class="instruction">DEFW $0003</td>
-<td class="comment-1" rowspan="1">Script opcode 03 (task-two helper busy).</td>
+<td class="comment-1" rowspan="1">Script opcode 03 (move right one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1676,7 +1676,7 @@ Prep fragment ahead of the trap door put-down animation.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb8b"></span>BB8B</td>
 <td class="instruction">DEFW $0003</td>
-<td class="comment-1" rowspan="1">Script opcode 03 (task-two helper busy).</td>
+<td class="comment-1" rowspan="1">Script opcode 03 (move right one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1688,7 +1688,7 @@ Prep fragment ahead of the trap door put-down animation.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb8f"></span>BB8F</td>
 <td class="instruction">DEFW $0003</td>
-<td class="comment-1" rowspan="1">Script opcode 03 (task-two helper busy).</td>
+<td class="comment-1" rowspan="1">Script opcode 03 (move right one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1700,26 +1700,26 @@ Prep fragment ahead of the trap door put-down animation.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb93"></span>BB93</td>
 <td class="instruction">DEFW $0003</td>
-<td class="comment-1" rowspan="1">Script opcode 03 (task-two helper busy).</td>
+<td class="comment-1" rowspan="1">Script opcode 03 (move right one character).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb95"></span>BB95</td>
 <td class="instruction">DEFW $0010</td>
-<td class="comment-1" rowspan="1">Script opcode 10 (have entity face left after putting down).</td>
+<td class="comment-1" rowspan="1">Script opcode 10 (hold entity in front).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bb97"></span>
 <div class="comments">
 <div class="paragraph">
-Trap door put-down animation script.
+Fall into the open trap door.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_TrapDoorAnim</td>
+<td class="asm-label">BerkScript_FallIntoTrapDoor</td>
 <td class="address-1"><span id="bb97"></span>BB97</td>
 <td class="instruction">DEFB $06,$97</td>
 <td class="comment-1" rowspan="1">Graphic-layout pointer <a href="963B.html#9706">9706</a>.</td>
@@ -1746,26 +1746,26 @@ Trap door put-down animation script.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bb9f"></span>BB9F</td>
 <td class="instruction">DEFB $9B,$BB,$08,$00</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#bb9b">BB9B</a>; Script opcode 08 (move entity up two characters).</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#bb9b">BB9B</a>; Script opcode 08 (set script lock).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bba3"></span>BBA3</td>
 <td class="instruction">DEFW $0010</td>
-<td class="comment-1" rowspan="1">Script opcode 10 (have entity face left after putting down).</td>
+<td class="comment-1" rowspan="1">Script opcode 10 (hold entity in front).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bba5"></span>
 <div class="comments">
 <div class="paragraph">
-Trap door put-down frame table / script.
+Tip up the held entity, then turn it the right way up again.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_TrapDoorFrames</td>
+<td class="asm-label">BerkScript_TipHeldEntity</td>
 <td class="address-1"><span id="bba5"></span>BBA5</td>
 <td class="instruction">DEFB $42,$97</td>
 <td class="comment-1" rowspan="1">Graphic-layout pointer <a href="963B.html#9742">9742</a>.</td>
@@ -1774,13 +1774,13 @@ Trap door put-down frame table / script.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bba7"></span>BBA7</td>
 <td class="instruction">DEFB $1E,$00,$42,$97</td>
-<td class="comment-1" rowspan="1">Script opcode 1E (berk interact with door ahead); Graphic-layout pointer <a href="963B.html#9742">9742</a>.</td>
+<td class="comment-1" rowspan="1">Script opcode 1E (tilt held container); Graphic-layout pointer <a href="963B.html#9742">9742</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bbab"></span>BBAB</td>
 <td class="instruction">DEFW $001F</td>
-<td class="comment-1" rowspan="1">Script opcode 1F (berk interact with door behind).</td>
+<td class="comment-1" rowspan="1">Script opcode 1F (empty held container).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1804,7 +1804,7 @@ Trap door put-down frame table / script.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bbb3"></span>BBB3</td>
 <td class="instruction">DEFW $001E</td>
-<td class="comment-1" rowspan="1">Script opcode 1E (berk interact with door ahead).</td>
+<td class="comment-1" rowspan="1">Script opcode 1E (tilt held container).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1816,20 +1816,20 @@ Trap door put-down frame table / script.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bbb7"></span>BBB7</td>
 <td class="instruction">DEFW $0020</td>
-<td class="comment-1" rowspan="1">Script opcode 20 (berk open door ahead).</td>
+<td class="comment-1" rowspan="1">Script opcode 20 (turn held container upright).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bbb9"></span>
 <div class="comments">
 <div class="paragraph">
-Release fragment at the end of the put-down sequence.
+Finished tipping, so return to idling.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_Release</td>
+<td class="asm-label">BerkScript_TipHeldEntity_Finish</td>
 <td class="address-1"><span id="bbb9"></span>BBB9</td>
 <td class="instruction">DEFW $0001</td>
 <td class="comment-1" rowspan="1">Script opcode 01 (load script address).</td>
@@ -1838,36 +1838,36 @@ Release fragment at the end of the put-down sequence.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bbbb"></span>BBBB</td>
 <td class="instruction">DEFB $AD,$B9,$10,$00</td>
-<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="B9A5.html#b9ad">B9AD</a>; Script opcode 10 (have entity face left after putting down).</td>
+<td class="comment-1" rowspan="1">Script address <a href="B9A5.html#b9ad">B9AD</a>; Script opcode 10 (hold entity in front).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bbbf"></span>
 <div class="comments">
 <div class="paragraph">
-Tail of the release put-down fragment.
+Let go of the held entity after Berk has been flung by <a href="EA73.html">Reposition_CameraFollowEntity</a>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_ReleaseTail</td>
+<td class="asm-label">BerkScript_Flung_LetGo</td>
 <td class="address-1"><span id="bbbf"></span>BBBF</td>
 <td class="instruction">DEFW $0018</td>
-<td class="comment-1" rowspan="1">Script opcode 18 (start loop).</td>
+<td class="comment-1" rowspan="1">Script opcode 18 (let go of held entity).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bbc1"></span>
 <div class="comments">
 <div class="paragraph">
-Continuation of the release put-down fragment.
+Spin Berk round after being flung, then return to idling.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BerkPutDownScript_ReleaseCont</td>
+<td class="asm-label">BerkScript_Flung_Spin</td>
 <td class="address-1"><span id="bbc1"></span>BBC1</td>
 <td class="instruction">DEFB $3B,$96</td>
 <td class="comment-1" rowspan="1">Graphic-layout pointer <a href="963B.html">GraphicLayout_BerkFacingOut</a>.</td>

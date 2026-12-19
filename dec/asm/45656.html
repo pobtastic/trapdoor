@@ -155,7 +155,7 @@ Process Special Entity Flags walking the entity tables at <a href="35689.html">S
 <span id="45671"></span>
 <div class="comments">
 <div class="paragraph">
-Scan special-flag entities: raise them while y &lt; 40, else deactivate, or try an entity-slot update.
+Scan the entities: those falling through the trap door move down while y &lt; 40, then are removed. Others may get an entity-slot update.
 </div>
 </div>
 </td>
@@ -181,7 +181,7 @@ Scan special-flag entities: raise them while y &lt; 40, else deactivate, or try 
 <td class="asm-label"></td>
 <td class="address-1"><span id="45677"></span>45677</td>
 <td class="instruction">BIT 5,(IX+2)</td>
-<td class="comment-1" rowspan="2">Is bit 5 of the current entity's flags byte 2 set? If not, jump to <a href="45656.html#45720">Process_Special_Entity_Flags_TryUpdateSlot</a>.</td>
+<td class="comment-1" rowspan="2">Is the entity falling through the trap door (bit 5 of flags byte 2)? If not, jump to <a href="45656.html#45720">Process_Special_Entity_Flags_TryUpdateSlot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -198,12 +198,12 @@ Scan special-flag entities: raise them while y &lt; 40, else deactivate, or try 
 <td class="asm-label"></td>
 <td class="address-1"><span id="45686"></span>45686</td>
 <td class="instruction">CP 40</td>
-<td class="comment-1" rowspan="2">Is the current entity's y-coordinate less than 40? If so, jump to <a href="45656.html#45704">Process_Special_Entity_Flags_RaiseY</a>.</td>
+<td class="comment-1" rowspan="2">Is the current entity's y-coordinate less than 40? If so, jump to <a href="45656.html#45704">Process_Special_Entity_Flags_FallThroughTrapDoor</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45688"></span>45688</td>
-<td class="instruction">JR C,<a href="45656.html#45704">Process_Special_Entity_Flags_RaiseY</a></td>
+<td class="instruction">JR C,<a href="45656.html#45704">Process_Special_Entity_Flags_FallThroughTrapDoor</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -234,13 +234,13 @@ Scan special-flag entities: raise them while y &lt; 40, else deactivate, or try 
 <span id="45704"></span>
 <div class="comments">
 <div class="paragraph">
-Raise the special-flag entity two characters and keep the room/script event latched.
+Move the falling entity down two characters and keep the room/script event latched.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Process_Special_Entity_Flags_RaiseY</td>
+<td class="asm-label">Process_Special_Entity_Flags_FallThroughTrapDoor</td>
 <td class="address-2"><span id="45704"></span>45704</td>
 <td class="instruction">INC (IX+5)</td>
 <td class="comment-1" rowspan="4">Move this entity two characters down.</td>

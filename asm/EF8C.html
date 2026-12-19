@@ -136,12 +136,12 @@ Shift the current entity one character left.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef92"></span>EF92</td>
 <td class="instruction">BIT 4,(IX+$03)</td>
-<td class="comment-1" rowspan="2">Is bit 04 of flags byte 3 (<span class="register">IX</span>+03) set? If not, jump to <a href="EF8C.html#efa5">Script_MoveLeft_TestBit3</a>.</td>
+<td class="comment-1" rowspan="2">Is bit 04 of flags byte 3 (<span class="register">IX</span>+03) set? If not, jump to <a href="EF8C.html#efa5">Script_MoveLeft_TestPushing</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef96"></span>EF96</td>
-<td class="instruction">JR Z,<a href="EF8C.html#efa5">Script_MoveLeft_TestBit3</a></td>
+<td class="instruction">JR Z,<a href="EF8C.html#efa5">Script_MoveLeft_TestPushing</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -171,13 +171,13 @@ Shift the current entity one character left.
 <span id="efa5"></span>
 <div class="comments">
 <div class="paragraph">
-If the entity is locked to a linked partner (bit 03), scan collisions with code 82.
+If the entity is pushing something (bit 03), move everything marked as being pushed left (82).
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_MoveLeft_TestBit3</td>
+<td class="asm-label">Script_MoveLeft_TestPushing</td>
 <td class="address-2"><span id="efa5"></span>EFA5</td>
 <td class="instruction">BIT 3,(IX+$03)</td>
 <td class="comment-1" rowspan="2">Is bit 03 of flags byte 3 (<span class="register">IX</span>+03) set? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
@@ -196,8 +196,8 @@ If the entity is locked to a linked partner (bit 03), scan collisions with code 
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="efae"></span>EFAE</td>
-<td class="instruction">JR <a href="EFB1.html#efd3">Script_MoveHorizontal_ScanCollisions</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EFB1.html#efd3">Script_MoveHorizontal_ScanCollisions</a> to continue this routine.</td>
+<td class="instruction">JR <a href="EFB1.html#efd3">Script_MovePushedEntities</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EFB1.html#efd3">Script_MovePushedEntities</a> to move the entities being pushed.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">

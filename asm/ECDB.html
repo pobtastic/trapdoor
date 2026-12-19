@@ -101,13 +101,13 @@ Next: <a href="EDC3.html">EDC3</a>
 </td>
 </tr>
 </table>
-<div class="description">ECDB: Script Routine: (1F) Have Berk interact with a door behind him</div>
+<div class="description">ECDB: Script Routine: (1F) Empty held container</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Let Berk interact with the door directly behind him.
+Turn the container that Berk is holding upside down and let its contents fall out, one entity at a time. The script repeats from <a href="B9A5.html">BBA9</a> until nothing is left inside.
 </div>
 </div>
 <table class="input">
@@ -122,55 +122,55 @@ Let Berk interact with the door directly behind him.
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_BerkDoorBehind</td>
+<td class="asm-label">ScriptRoutine_EmptyContainer</td>
 <td class="address-2"><span id="ecdb"></span>ECDB</td>
 <td class="instruction">LD IY,($72AC)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the current-entity pointer (<a href="72AC.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the held entity pointer (<a href="72AC.html">Pointer_CurrentEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ecdf"></span>ECDF</td>
 <td class="instruction">LD A,(IY+$00)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's entity type.</td>
+<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the held entity's type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ece2"></span>ECE2</td>
 <td class="instruction">CP $05</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 05? If so, jump to <a href="ECDB.html#ecfc">Script_DoorBehind_Scan</a>.</td>
+<td class="comment-1" rowspan="2">Is it the yellow cup (type 05)? If so, jump to <a href="ECDB.html#ecfc">ScriptRoutine_EmptyContainer_YellowCup</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ece4"></span>ECE4</td>
-<td class="instruction">JR Z,<a href="ECDB.html#ecfc">Script_DoorBehind_Scan</a></td>
+<td class="instruction">JR Z,<a href="ECDB.html#ecfc">ScriptRoutine_EmptyContainer_YellowCup</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ece6"></span>ECE6</td>
 <td class="instruction">CP $08</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 08? If so, jump to <a href="ECDB.html#ed05">Script_DoorBehind_Type08</a>.</td>
+<td class="comment-1" rowspan="2">Is it the worm can (type 08)? If so, jump to <a href="ECDB.html#ed05">ScriptRoutine_EmptyContainer_WormCan</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ece8"></span>ECE8</td>
-<td class="instruction">JR Z,<a href="ECDB.html#ed05">Script_DoorBehind_Type08</a></td>
+<td class="instruction">JR Z,<a href="ECDB.html#ed05">ScriptRoutine_EmptyContainer_WormCan</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ecea"></span>ECEA</td>
 <td class="instruction">CP $10</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 10? If so, jump to <a href="ECDB.html#ed0e">Script_DoorBehind_TaskProp</a>.</td>
+<td class="comment-1" rowspan="2">Is it the seed box (type 10)? If so, jump to <a href="ECDB.html#ed0e">ScriptRoutine_EmptyContainer_SeedBox</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ecec"></span>ECEC</td>
-<td class="instruction">JR Z,<a href="ECDB.html#ed0e">Script_DoorBehind_TaskProp</a></td>
+<td class="instruction">JR Z,<a href="ECDB.html#ed0e">ScriptRoutine_EmptyContainer_SeedBox</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ecee"></span>ECEE</td>
 <td class="instruction">CP $03</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 03? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Is it the basket (type 03)? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -187,26 +187,26 @@ Let Berk interact with the door directly behind him.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ecf6"></span>ECF6</td>
 <td class="instruction">LD ($9051),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in <a href="8EE9.html#8ef3">9051</a>.</td>
+<td class="comment-1" rowspan="1">Store <span class="register">BC</span> as the basket's layout (<a href="8EE9.html#8ef3">9051</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ecfa"></span>ECFA</td>
-<td class="instruction">JR <a href="ECDB.html#ed15">Script_DoorBehind_FaceAndDelay</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="ECDB.html#ed15">Script_DoorBehind_FaceAndDelay</a> to continue this routine.</td>
+<td class="instruction">JR <a href="ECDB.html#ed15">ScriptRoutine_EmptyContainer_Delay</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="ECDB.html#ed15">ScriptRoutine_EmptyContainer_Delay</a> to empty the container.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ecfc"></span>
 <div class="comments">
 <div class="paragraph">
-Install yellow cup upside-down layout <a href="9D8D.html">GraphicLayout_YellowCupUpsideDown</a> into slot <a href="8EE9.html#8ef3">9043</a> (type 05).
+Turn the yellow cup upside down using layout <a href="9D8D.html">GraphicLayout_YellowCupUpsideDown</a>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorBehind_Scan</td>
+<td class="asm-label">ScriptRoutine_EmptyContainer_YellowCup</td>
 <td class="address-2"><span id="ecfc"></span>ECFC</td>
 <td class="instruction">LD BC,$9D8D</td>
 <td class="comment-1" rowspan="1">Point <span class="register">BC</span> at yellow cup upside-down layout <a href="9D8D.html">GraphicLayout_YellowCupUpsideDown</a>.</td>
@@ -215,26 +215,26 @@ Install yellow cup upside-down layout <a href="9D8D.html">GraphicLayout_YellowCu
 <td class="asm-label"></td>
 <td class="address-1"><span id="ecff"></span>ECFF</td>
 <td class="instruction">LD ($9043),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in <a href="8EE9.html#8ef3">9043</a>.</td>
+<td class="comment-1" rowspan="1">Store <span class="register">BC</span> as the yellow cup's layout (<a href="8EE9.html#8ef3">9043</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed03"></span>ED03</td>
-<td class="instruction">JR <a href="ECDB.html#ed15">Script_DoorBehind_FaceAndDelay</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="ECDB.html#ed15">Script_DoorBehind_FaceAndDelay</a> to continue this routine.</td>
+<td class="instruction">JR <a href="ECDB.html#ed15">ScriptRoutine_EmptyContainer_Delay</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="ECDB.html#ed15">ScriptRoutine_EmptyContainer_Delay</a> to empty the container.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ed05"></span>
 <div class="comments">
 <div class="paragraph">
-Install worm-can layout <a href="9DA2.html">GraphicLayout_WormCan</a> into slot <a href="8EE9.html#8ef3">9035</a> (type 08).
+Show the worm can using layout <a href="9DA2.html">GraphicLayout_WormCan</a>, which is also its upright layout.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorBehind_Type08</td>
+<td class="asm-label">ScriptRoutine_EmptyContainer_WormCan</td>
 <td class="address-2"><span id="ed05"></span>ED05</td>
 <td class="instruction">LD BC,$9DA2</td>
 <td class="comment-1" rowspan="1">Point <span class="register">BC</span> at the worm-can layout (<a href="9DA2.html">GraphicLayout_WormCan</a>).</td>
@@ -243,68 +243,68 @@ Install worm-can layout <a href="9DA2.html">GraphicLayout_WormCan</a> into slot 
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed08"></span>ED08</td>
 <td class="instruction">LD ($9035),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in <a href="8EE9.html#8ef3">9035</a>.</td>
+<td class="comment-1" rowspan="1">Store <span class="register">BC</span> as the worm can's layout (<a href="8EE9.html#8ef3">9035</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed0c"></span>ED0C</td>
-<td class="instruction">JR <a href="ECDB.html#ed15">Script_DoorBehind_FaceAndDelay</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="ECDB.html#ed15">Script_DoorBehind_FaceAndDelay</a> to continue this routine.</td>
+<td class="instruction">JR <a href="ECDB.html#ed15">ScriptRoutine_EmptyContainer_Delay</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="ECDB.html#ed15">ScriptRoutine_EmptyContainer_Delay</a> to empty the container.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ed0e"></span>
 <div class="comments">
 <div class="paragraph">
-Install seed-box layout <a href="A13F.html#a15b">A15B</a> into slot <a href="8EE9.html#8ef3">9027</a> (type 10).
+Turn the seed box upside down using layout <a href="A13F.html#a15b">A15B</a>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorBehind_TaskProp</td>
+<td class="asm-label">ScriptRoutine_EmptyContainer_SeedBox</td>
 <td class="address-2"><span id="ed0e"></span>ED0E</td>
 <td class="instruction">LD BC,$A15B</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with <a href="A13F.html#a15b">A15B</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at the upside-down seed box layout <a href="A13F.html#a15b">A15B</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed11"></span>ED11</td>
 <td class="instruction">LD ($9027),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in <a href="8EE9.html#8ef3">9027</a>.</td>
+<td class="comment-1" rowspan="1">Store <span class="register">BC</span> as the seed box's layout (<a href="8EE9.html#8ef3">9027</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ed15"></span>
 <div class="comments">
 <div class="paragraph">
-Mark the interactable entity facing-behind (40) and honour the interaction delay in <a href="72EC.html">DoorInteractionDelay</a>.
+Wait for the delay in <a href="72EC.html">ContainerEmptyingDelay</a> to run out before anything else falls out.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorBehind_FaceAndDelay</td>
+<td class="asm-label">ScriptRoutine_EmptyContainer_Delay</td>
 <td class="address-2"><span id="ed15"></span>ED15</td>
 <td class="instruction">LD (IY+$02),$40</td>
-<td class="comment-1" rowspan="1">Write 40 to the referenced entity's flags byte 2.</td>
+<td class="comment-1" rowspan="1">Write 40 to the held entity's flags byte 2.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed19"></span>ED19</td>
 <td class="instruction">LD A,($72EC)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the door interaction delay (<a href="72EC.html">DoorInteractionDelay</a>).</td>
+<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the container emptying delay (<a href="72EC.html">ContainerEmptyingDelay</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed1c"></span>ED1C</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the door interaction delay (<a href="72EC.html">DoorInteractionDelay</a>) zero? If so, jump to <a href="ECDB.html#ed26">Script_DoorBehind_SnapshotScan</a>.</td>
+<td class="comment-1" rowspan="2">Is the container emptying delay zero? If so, jump to <a href="ECDB.html#ed26">ScriptRoutine_EmptyContainer_FindContents</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed1d"></span>ED1D</td>
-<td class="instruction">JR Z,<a href="ECDB.html#ed26">Script_DoorBehind_SnapshotScan</a></td>
+<td class="instruction">JR Z,<a href="ECDB.html#ed26">ScriptRoutine_EmptyContainer_FindContents</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -316,26 +316,26 @@ Mark the interactable entity facing-behind (40) and honour the interaction delay
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed20"></span>ED20</td>
 <td class="instruction">LD ($72EC),A</td>
-<td class="comment-1" rowspan="1">Set the door interaction delay (<a href="72EC.html">DoorInteractionDelay</a>).</td>
+<td class="comment-1" rowspan="1">Update the container emptying delay (<a href="72EC.html">ContainerEmptyingDelay</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed23"></span>ED23</td>
-<td class="instruction">JP <a href="ECDB.html#edbd">Script_DoorBehind_ResumeScript</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="ECDB.html#edbd">Script_DoorBehind_ResumeScript</a> to continue this routine.</td>
+<td class="instruction">JP <a href="ECDB.html#edbd">ScriptRoutine_EmptyContainer_Repeat</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="ECDB.html#edbd">ScriptRoutine_EmptyContainer_Repeat</a> to resume the script.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ed26"></span>
 <div class="comments">
 <div class="paragraph">
-Snapshot Berk's position/room and scan complex entities for a matching type-32 hitch.
+Note the container's position and room, then look for something inside it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorBehind_SnapshotScan</td>
+<td class="asm-label">ScriptRoutine_EmptyContainer_FindContents</td>
 <td class="address-2"><span id="ed26"></span>ED26</td>
 <td class="instruction">PUSH HL</td>
 <td class="comment-1" rowspan="2">Stash <span class="register">HL</span> and <span class="register">IX</span> on the stack.</td>
@@ -349,25 +349,25 @@ Snapshot Berk's position/room and scan complex entities for a matching type-32 h
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed29"></span>ED29</td>
 <td class="instruction">LD IX,($72AC)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IX</span> with the current-entity pointer (<a href="72AC.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Load <span class="register">IX</span> with the held entity pointer (<a href="72AC.html">Pointer_CurrentEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed2d"></span>ED2D</td>
 <td class="instruction">LD C,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with the current entity's x-coordinate.</td>
+<td class="comment-1" rowspan="1">Load <span class="register">C</span> with the container's x-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed30"></span>ED30</td>
 <td class="instruction">LD B,(IX+$05)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with the current entity's y-coordinate.</td>
+<td class="comment-1" rowspan="1">Load <span class="register">B</span> with the container's y-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed33"></span>ED33</td>
 <td class="instruction">LD A,(IX+$04)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the container's room index.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -379,7 +379,7 @@ Snapshot Berk's position/room and scan complex entities for a matching type-32 h
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed39"></span>ED39</td>
 <td class="instruction">LD HL,($72AC)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the current-entity pointer (<a href="72AC.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the address of the container (<a href="72AC.html">Pointer_CurrentEntity</a>), to identify its contents.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -398,13 +398,13 @@ Snapshot Berk's position/room and scan complex entities for a matching type-32 h
 <span id="ed43"></span>
 <div class="comments">
 <div class="paragraph">
-Walk complex entities looking for type 32; abort the behind-door move if found.
+Check each complex entity. Type 32 marks the end of the table, which means that the container is empty.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorBehind_WalkEntities</td>
+<td class="asm-label">ScriptRoutine_EmptyContainer_ScanEntities</td>
 <td class="address-2"><span id="ed43"></span>ED43</td>
 <td class="instruction">LD A,(IY+$00)</td>
 <td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's entity type.</td>
@@ -413,12 +413,12 @@ Walk complex entities looking for type 32; abort the behind-door move if found.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed46"></span>ED46</td>
 <td class="instruction">CP $32</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 32? If not, jump to <a href="ECDB.html#ed50">Script_DoorBehind_SkipInactive</a>.</td>
+<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 32? If not, jump to <a href="ECDB.html#ed50">ScriptRoutine_EmptyContainer_TestInactive</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed48"></span>ED48</td>
-<td class="instruction">JR NZ,<a href="ECDB.html#ed50">Script_DoorBehind_SkipInactive</a></td>
+<td class="instruction">JR NZ,<a href="ECDB.html#ed50">ScriptRoutine_EmptyContainer_TestInactive</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -442,21 +442,21 @@ Walk complex entities looking for type 32; abort the behind-door move if found.
 <span id="ed50"></span>
 <div class="comments">
 <div class="paragraph">
-Skip inactive (bit 07) entities while matching Berk's saved coordinates.
+Only inactive entities (bit 07 of the type) can be inside a container.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorBehind_SkipInactive</td>
+<td class="asm-label">ScriptRoutine_EmptyContainer_TestInactive</td>
 <td class="address-2"><span id="ed50"></span>ED50</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is bit 07 of <span class="register">A</span> set? If so, jump to <a href="ECDB.html#ed58">Script_DoorBehind_HitchMatch</a>.</td>
+<td class="comment-1" rowspan="2">Is bit 07 of <span class="register">A</span> set? If so, jump to <a href="ECDB.html#ed58">ScriptRoutine_EmptyContainer_TestContents</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed52"></span>ED52</td>
-<td class="instruction">JR NZ,<a href="ECDB.html#ed58">Script_DoorBehind_HitchMatch</a></td>
+<td class="instruction">JR NZ,<a href="ECDB.html#ed58">ScriptRoutine_EmptyContainer_TestContents</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -469,7 +469,7 @@ Advance to the next complex entity and keep scanning.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorBehind_NextEntity</td>
+<td class="asm-label">ScriptRoutine_EmptyContainer_NextEntity</td>
 <td class="address-2"><span id="ed54"></span>ED54</td>
 <td class="instruction">ADD IY,DE</td>
 <td class="comment-1" rowspan="1"><span class="register">IY</span>+=<span class="register">DE</span>.</td>
@@ -477,52 +477,52 @@ Advance to the next complex entity and keep scanning.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed56"></span>ED56</td>
-<td class="instruction">JR <a href="ECDB.html#ed43">Script_DoorBehind_WalkEntities</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="ECDB.html#ed43">Script_DoorBehind_WalkEntities</a> to continue this routine.</td>
+<td class="instruction">JR <a href="ECDB.html#ed43">ScriptRoutine_EmptyContainer_ScanEntities</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="ECDB.html#ed43">ScriptRoutine_EmptyContainer_ScanEntities</a> to check the next entity.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ed58"></span>
 <div class="comments">
 <div class="paragraph">
-On a coordinate match, reactivate the hitch, copy Berk's position, and reseed <a href="72EC.html">DoorInteractionDelay</a>.
+Is this entity inside this container? Its extra state holds the container's address. If so, bring it back at the container's position.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorBehind_HitchMatch</td>
+<td class="asm-label">ScriptRoutine_EmptyContainer_TestContents</td>
 <td class="address-2"><span id="ed58"></span>ED58</td>
 <td class="instruction">LD A,L</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">L</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the low byte of the container's address.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed59"></span>ED59</td>
 <td class="instruction">CP (IY+$0C)</td>
-<td class="comment-1" rowspan="2">Does <span class="register">A</span> match the referenced entity's extra state? If not, jump to <a href="ECDB.html#ed54">Script_DoorBehind_NextEntity</a>.</td>
+<td class="comment-1" rowspan="2">Does <span class="register">A</span> match the referenced entity's extra state? If not, jump to <a href="ECDB.html#ed54">ScriptRoutine_EmptyContainer_NextEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed5c"></span>ED5C</td>
-<td class="instruction">JR NZ,<a href="ECDB.html#ed54">Script_DoorBehind_NextEntity</a></td>
+<td class="instruction">JR NZ,<a href="ECDB.html#ed54">ScriptRoutine_EmptyContainer_NextEntity</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed5e"></span>ED5E</td>
 <td class="instruction">LD A,H</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">H</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the high byte of the container's address.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed5f"></span>ED5F</td>
 <td class="instruction">CP (IY+$0D)</td>
-<td class="comment-1" rowspan="2">Does <span class="register">A</span> match the referenced entity's extra state? If not, jump to <a href="ECDB.html#ed54">Script_DoorBehind_NextEntity</a>.</td>
+<td class="comment-1" rowspan="2">Does <span class="register">A</span> match the referenced entity's extra state? If not, jump to <a href="ECDB.html#ed54">ScriptRoutine_EmptyContainer_NextEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed62"></span>ED62</td>
-<td class="instruction">JR NZ,<a href="ECDB.html#ed54">Script_DoorBehind_NextEntity</a></td>
+<td class="instruction">JR NZ,<a href="ECDB.html#ed54">ScriptRoutine_EmptyContainer_NextEntity</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -606,37 +606,37 @@ On a coordinate match, reactivate the hitch, copy Berk's position, and reseed <a
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed8a"></span>ED8A</td>
 <td class="instruction">LD A,(IX+$04)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the container's room index.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed8d"></span>ED8D</td>
 <td class="instruction">CP $01</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 01? If not, jump to <a href="ECDB.html#ed92">Script_DoorBehind_WriteHitchRoom</a>.</td>
+<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 01? If not, jump to <a href="ECDB.html#ed92">ScriptRoutine_EmptyContainer_SetRoom</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed8f"></span>ED8F</td>
-<td class="instruction">JR NZ,<a href="ECDB.html#ed92">Script_DoorBehind_WriteHitchRoom</a></td>
+<td class="instruction">JR NZ,<a href="ECDB.html#ed92">ScriptRoutine_EmptyContainer_SetRoom</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed91"></span>ED91</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Step the door's room index on by one.</td>
+<td class="comment-1" rowspan="1">Use room 02 instead.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ed92"></span>
 <div class="comments">
 <div class="paragraph">
-Write the hitch's new room, arm bit 00 of <a href="72B3.html">GameEventFlags</a>, and clear the type-0B/08 special case.
+Set the room of the entity that fell out, restart the delay, and keep the worm can count up to date.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorBehind_WriteHitchRoom</td>
+<td class="asm-label">ScriptRoutine_EmptyContainer_SetRoom</td>
 <td class="address-2"><span id="ed92"></span>ED92</td>
 <td class="instruction">LD (IY+$04),A</td>
 <td class="comment-1" rowspan="1">Set the referenced entity's room index.</td>
@@ -657,13 +657,13 @@ Write the hitch's new room, arm bit 00 of <a href="72B3.html">GameEventFlags</a>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed9a"></span>ED9A</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Turn the random roll into a 01–02 door delay.</td>
+<td class="comment-1" rowspan="1">Turn the random number into a delay of 01–02.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ed9b"></span>ED9B</td>
 <td class="instruction">LD ($72EC),A</td>
-<td class="comment-1" rowspan="1">Set the door interaction delay (<a href="72EC.html">DoorInteractionDelay</a>).</td>
+<td class="comment-1" rowspan="1">Set the container emptying delay (<a href="72EC.html">ContainerEmptyingDelay</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -675,41 +675,41 @@ Write the hitch's new room, arm bit 00 of <a href="72B3.html">GameEventFlags</a>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eda1"></span>EDA1</td>
 <td class="instruction">SET 0,(HL)</td>
-<td class="comment-1" rowspan="1">Set bit 00 of the byte at <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="1">Set "room / script event raised" (bit 00 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eda3"></span>EDA3</td>
 <td class="instruction">LD A,(IY+$00)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's entity type.</td>
+<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the type of the entity that fell out.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eda6"></span>EDA6</td>
 <td class="instruction">CP $0B</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 0B? If not, jump to <a href="ECDB.html#edba">Script_DoorBehind_Finish</a>.</td>
+<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 0B? If not, jump to <a href="ECDB.html#edba">ScriptRoutine_EmptyContainer_Finish</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eda8"></span>EDA8</td>
-<td class="instruction">JR NZ,<a href="ECDB.html#edba">Script_DoorBehind_Finish</a></td>
+<td class="instruction">JR NZ,<a href="ECDB.html#edba">ScriptRoutine_EmptyContainer_Finish</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="edaa"></span>EDAA</td>
 <td class="instruction">LD A,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type for the type test.</td>
+<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the container's type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="edad"></span>EDAD</td>
 <td class="instruction">CP $08</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 08? If not, jump to <a href="ECDB.html#edba">Script_DoorBehind_Finish</a>.</td>
+<td class="comment-1" rowspan="2">Is it the worm can (type 08)? If not, jump to <a href="ECDB.html#edba">ScriptRoutine_EmptyContainer_Finish</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="edaf"></span>EDAF</td>
-<td class="instruction">JR NZ,<a href="ECDB.html#edba">Script_DoorBehind_Finish</a></td>
+<td class="instruction">JR NZ,<a href="ECDB.html#edba">ScriptRoutine_EmptyContainer_Finish</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -740,13 +740,13 @@ Write the hitch's new room, arm bit 00 of <a href="72B3.html">GameEventFlags</a>
 <span id="edba"></span>
 <div class="comments">
 <div class="paragraph">
-Finish the behind-door hitch update and fall through to resume scripting.
+Finished with the entity that fell out.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorBehind_Finish</td>
+<td class="asm-label">ScriptRoutine_EmptyContainer_Finish</td>
 <td class="address-2"><span id="edba"></span>EDBA</td>
 <td class="instruction">POP IX</td>
 <td class="comment-1" rowspan="2">Restore <span class="register">IX</span> and <span class="register">HL</span> from the stack.</td>
@@ -761,16 +761,16 @@ Finish the behind-door hitch update and fall through to resume scripting.
 <span id="edbd"></span>
 <div class="comments">
 <div class="paragraph">
-Resume scripting at <a href="B9A5.html">BBA9</a> via <a href="EC2E.html#ec30">ScriptInstruction</a>.
+Resume the script at <a href="B9A5.html">BBA9</a>, so that this routine runs again.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorBehind_ResumeScript</td>
+<td class="asm-label">ScriptRoutine_EmptyContainer_Repeat</td>
 <td class="address-2"><span id="edbd"></span>EDBD</td>
 <td class="instruction">LD HL,$BBA9</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with <a href="B9A5.html">BBA9</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the emptying step of Berk's tipping script (<a href="B9A5.html">BBA9</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>

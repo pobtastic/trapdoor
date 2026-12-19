@@ -101,13 +101,13 @@ Next: <a href="F13E.html">F13E</a>
 </td>
 </tr>
 </table>
-<div class="description">F0E3: Script Routine: (0F) Have entity put down carried entity</div>
+<div class="description">F0E3: Script Routine: (0F) Have entity pick up an entity</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Make the entity put down whatever it is carrying.
+Make the entity pick up the one that it is touching.
 </div>
 </div>
 <table class="input">
@@ -122,10 +122,10 @@ Make the entity put down whatever it is carrying.
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PutDownCarried</td>
+<td class="asm-label">ScriptRoutine_PickUp</td>
 <td class="address-2"><span id="f0e3"></span>F0E3</td>
-<td class="instruction">CALL <a href="F0E3.html#f0f2">Script_PutDown_SetCarryingFlag</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F0E3.html#f0f2">Script_PutDown_SetCarryingFlag</a> to script Put Down Set Carrying Flag.</td>
+<td class="instruction">CALL <a href="F0E3.html#f0f2">ScriptRoutine_PickUp_SetCarryingFlag</a></td>
+<td class="comment-1" rowspan="1">Call <a href="F0E3.html#f0f2">ScriptRoutine_PickUp_SetCarryingFlag</a> to take hold of the entity.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -141,13 +141,13 @@ Make the entity put down whatever it is carrying.
 This entry point is used by the routine at <a href="B440.html">Update_Berk_ReadControls</a>.
 </div>
 <div class="paragraph">
-Place the held entity using Berk's Y as the put-down baseline.
+Place an entity that is already held, using Berk's Y as the baseline.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PutDownCarried_PlaceHeldFromBerk</td>
+<td class="asm-label">ScriptRoutine_PickUp_PlaceHeldFromBerk</td>
 <td class="address-2"><span id="f0e9"></span>F0E9</td>
 <td class="instruction">LD C,(IX+$05)</td>
 <td class="comment-1" rowspan="1">Load <span class="register">C</span> with the current entity's y-coordinate.</td>
@@ -161,21 +161,21 @@ Place the held entity using Berk's Y as the put-down baseline.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f0f0"></span>F0F0</td>
-<td class="instruction">JR <a href="F0E3.html#f11c">ScriptRoutine_PutDownCarried_SaveSizeAndPlaceY</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="F0E3.html#f11c">ScriptRoutine_PutDownCarried_SaveSizeAndPlaceY</a> to continue this routine.</td>
+<td class="instruction">JR <a href="F0E3.html#f11c">ScriptRoutine_PickUp_SaveSizeAndPlaceY</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="F0E3.html#f11c">ScriptRoutine_PickUp_SaveSizeAndPlaceY</a> to continue this routine.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f0f2"></span>
 <div class="comments">
 <div class="paragraph">
-Set bit 04 of flags byte 3 and prepare the held entity for put-down.
+Show that the entity is carrying something (bit 04 of flags byte 3).
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_PutDown_SetCarryingFlag</td>
+<td class="asm-label">ScriptRoutine_PickUp_SetCarryingFlag</td>
 <td class="address-2"><span id="f0f2"></span>F0F2</td>
 <td class="instruction">SET 4,(IX+$03)</td>
 <td class="comment-1" rowspan="1">Set bit 04 of the current entity's flags byte 3.</td>
@@ -202,12 +202,12 @@ Set bit 04 of flags byte 3 and prepare the held entity for put-down.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f100"></span>F100</td>
 <td class="instruction">CP $01</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 01? If not, jump to <a href="F0E3.html#f108">Script_PutDown_Apply</a>.</td>
+<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 01? If not, jump to <a href="F0E3.html#f108">ScriptRoutine_PickUp_ActivateHeld</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f102"></span>F102</td>
-<td class="instruction">JR NZ,<a href="F0E3.html#f108">Script_PutDown_Apply</a></td>
+<td class="instruction">JR NZ,<a href="F0E3.html#f108">ScriptRoutine_PickUp_ActivateHeld</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -232,7 +232,7 @@ Reactivate the held entity; if it is type 09, set Slimies in <a href="72B6.html"
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_PutDown_Apply</td>
+<td class="asm-label">ScriptRoutine_PickUp_ActivateHeld</td>
 <td class="address-2"><span id="f108"></span>F108</td>
 <td class="instruction">RES 7,(IY+$00)</td>
 <td class="comment-1" rowspan="1">Reset bit 07 of the referenced entity's entity type.</td>
@@ -241,12 +241,12 @@ Reactivate the held entity; if it is type 09, set Slimies in <a href="72B6.html"
 <td class="asm-label"></td>
 <td class="address-1"><span id="f10c"></span>F10C</td>
 <td class="instruction">CP $09</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 09? If not, jump to <a href="F0E3.html#f118">ScriptRoutine_PutDownCarried_SetHeldBit5</a>.</td>
+<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 09? If not, jump to <a href="F0E3.html#f118">ScriptRoutine_PickUp_SetHeldBit5</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f10e"></span>F10E</td>
-<td class="instruction">JR NZ,<a href="F0E3.html#f118">ScriptRoutine_PutDownCarried_SetHeldBit5</a></td>
+<td class="instruction">JR NZ,<a href="F0E3.html#f118">ScriptRoutine_PickUp_SetHeldBit5</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -258,7 +258,7 @@ Reactivate the held entity; if it is type 09, set Slimies in <a href="72B6.html"
 <td class="asm-label"></td>
 <td class="address-1"><span id="f113"></span>F113</td>
 <td class="instruction">SET 1,A</td>
-<td class="comment-1" rowspan="1">Set Slimies (bit 01 of <span class="register">A</span>. put-down of type 09).</td>
+<td class="comment-1" rowspan="1">Set Slimies (bit 01 of <span class="register">A</span>), because a type 09 was picked up.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -271,13 +271,13 @@ Reactivate the held entity; if it is type 09, set Slimies in <a href="72B6.html"
 <span id="f118"></span>
 <div class="comments">
 <div class="paragraph">
-Set bit 05 on the held entity before writing its grounded Y.
+Set bit 05 on the held entity, so that the overlap tests ignore it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PutDownCarried_SetHeldBit5</td>
+<td class="asm-label">ScriptRoutine_PickUp_SetHeldBit5</td>
 <td class="address-2"><span id="f118"></span>F118</td>
 <td class="instruction">SET 5,(IY+$01)</td>
 <td class="comment-1" rowspan="1">Set bit 05 of the referenced entity's flags byte 1.</td>
@@ -287,13 +287,13 @@ Set bit 05 on the held entity before writing its grounded Y.
 <span id="f11c"></span>
 <div class="comments">
 <div class="paragraph">
-Save held width/height into <a href="72ED.html">CameraYCoordinate</a>/<a href="72EE.html">CameraXCoordinate</a> and park the entity at the put-down Y.
+Save held width/height into <a href="72ED.html">HeldEntityWidth</a>/<a href="72EE.html">HeldEntityHeight</a> and place the entity at the carrying height.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PutDownCarried_SaveSizeAndPlaceY</td>
+<td class="asm-label">ScriptRoutine_PickUp_SaveSizeAndPlaceY</td>
 <td class="address-2"><span id="f11c"></span>F11C</td>
 <td class="instruction">LD A,(IY+$08)</td>
 <td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's x-extent.</td>
@@ -308,7 +308,7 @@ Save held width/height into <a href="72ED.html">CameraYCoordinate</a>/<a href="7
 <td class="asm-label"></td>
 <td class="address-1"><span id="f122"></span>F122</td>
 <td class="instruction">LD ($72ED),A</td>
-<td class="comment-1" rowspan="1">Store the held entity's width (x-extent − x) in <a href="72ED.html">CameraYCoordinate</a>.</td>
+<td class="comment-1" rowspan="1">Store the held entity's width (x-extent − x) in <a href="72ED.html">HeldEntityWidth</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -326,7 +326,7 @@ Save held width/height into <a href="72ED.html">CameraYCoordinate</a>/<a href="7
 <td class="asm-label"></td>
 <td class="address-1"><span id="f12b"></span>F12B</td>
 <td class="instruction">LD ($72EE),A</td>
-<td class="comment-1" rowspan="1">Store the held entity's height (y-extent − y) in <a href="72EE.html">CameraXCoordinate</a>.</td>
+<td class="comment-1" rowspan="1">Store the held entity's height (y-extent − y) in <a href="72EE.html">HeldEntityHeight</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -381,6 +381,17 @@ Save held width/height into <a href="72ED.html">CameraYCoordinate</a>/<a href="7
 <td class="address-1"><span id="f13d"></span>F13D</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="comments">
+<div class="paragraph">
+View the equivalent code in; <ul class="">
+<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/9D30.html">Flunky</a></li>
+</ul>
+</div>
+</div>
+</td>
 </tr>
 </table>
 <table class="asm-navigation">

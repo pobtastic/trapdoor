@@ -255,7 +255,7 @@ Cross-cutting event bits for trap door and task state. <table class="default">
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">06</td>
-<td class="centre" colspan="1" rowspan="1">Special put-down / room-transition event</td>
+<td class="centre" colspan="1" rowspan="1">An entity is being pushed into the open trap door</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">07</td>
@@ -493,7 +493,7 @@ Animation and interaction bits for the trap door itself. <table class="default">
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">03</td>
-<td class="centre" colspan="1" rowspan="1">Trap door is open for Berk's put-down check</td>
+<td class="centre" colspan="1" rowspan="1">Stops Berk from pulling the lever at <a href="../asm/B92C.html#b990">Berk_WalkRight_WeightChainLever</a></td>
 </tr>
 </table>
 </div>
@@ -807,7 +807,7 @@ Three 3-byte records used by <a href="../asm/D45B.html">Update_Collectibles</a> 
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72E8.html">Saved Room Index</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Room index remembered by <a href="../asm/ECDB.html#ed36">ED36</a> while Berk opens a door behind him. Also used by <a href="../asm/AFA9.html#afc5">AFC5</a> as the exclusive end address when measuring the <a href="../asm/72AE.html">CurrentTaskIndex</a>…<a href="../asm/72DF.html">72E7</a> game-state backup length into <a href="../asm/72A5.html">CopyLength_GameState</a>.
+Room index of the container that Berk is emptying, remembered by <a href="../asm/ECDB.html#ed36">ED36</a>. Also used by <a href="../asm/AFA9.html#afc5">AFC5</a> as the exclusive end address when measuring the <a href="../asm/72AE.html">CurrentTaskIndex</a>…<a href="../asm/72DF.html">72E7</a> game-state backup length into <a href="../asm/72A5.html">CopyLength_GameState</a>.
 </div>
 </div>
 </td>
@@ -819,7 +819,7 @@ Room index remembered by <a href="../asm/ECDB.html#ed36">ED36</a> while Berk ope
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72E9.html">Held Entity Y-Extent</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Y-extent to restore onto a held entity. Written by <a href="../asm/B440.html#b6d8">B6D8</a> as the collision partner's y−01 during Berk's put-down / pick-up probe; read and cleared by <a href="../asm/F13E.html">ScriptRoutine_PickUpHeld</a> when applying the held entity's new y / y-extent.
+Y-extent to restore onto a held entity. Written by <a href="../asm/B440.html#b6d8">B6D8</a> as the collision partner's y−01 during Berk's put-down / pick-up probe; read and cleared by <a href="../asm/F13E.html">ScriptRoutine_PutDown</a> when applying the held entity's new y / y-extent.
 </div>
 </div>
 </td>
@@ -852,10 +852,10 @@ Attribute used when printing messages.
 <td class="map-g"><span id="72ec"></span><a href="../asm/72EC.html">72EC</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72EC.html">Door Interaction Delay</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72EC.html">Container Emptying Delay</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Short countdown used by <a href="../asm/ECDB.html">ScriptRoutine_BerkDoorBehind</a>. Set to 01–02 at <a href="../asm/ECDB.html#ed9b">ED9B</a> after a room change; while non-zero <a href="../asm/ECDB.html#ed19">ED19</a> decrements it and skips the rest of that interaction pass.
+Short countdown used by <a href="../asm/ECDB.html">ScriptRoutine_EmptyContainer</a> while Berk empties a container. Set to 01–02 at <a href="../asm/ECDB.html#ed9b">ED9B</a> after something falls out; while non-zero, <a href="../asm/ECDB.html#ed19">ED19</a> decrements it and nothing else falls out.
 </div>
 </div>
 </td>
@@ -864,10 +864,10 @@ Short countdown used by <a href="../asm/ECDB.html">ScriptRoutine_BerkDoorBehind<
 <td class="map-g"><span id="72ed"></span><a href="../asm/72ED.html">72ED</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72ED.html">Camera Y Coordinate</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72ED.html">Held Entity Width</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Camera Y coordinate.
+Width in characters of the last entity picked up. Written by <a href="../asm/F0E3.html">ScriptRoutine_PickUp</a> and used to position the held entity, and by <a href="../asm/E954.html">GraphicLayoutRoutine_JumpUsingCarriedWidth</a> to choose a graphic layout.
 </div>
 </div>
 </td>
@@ -876,10 +876,10 @@ Camera Y coordinate.
 <td class="map-g"><span id="72ee"></span><a href="../asm/72EE.html">72EE</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72EE.html">Camera X Coordinate</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72EE.html">Held Entity Height</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Camera X coordinate.
+Height in characters of the last entity picked up. Written by <a href="../asm/F0E3.html">ScriptRoutine_PickUp</a> and used by <a href="../asm/F13E.html">ScriptRoutine_PutDown</a> to rest the entity on the floor when it is put down.
 </div>
 </div>
 </td>

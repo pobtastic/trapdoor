@@ -101,13 +101,13 @@ Next: <a href="F166.html">F166</a>
 </td>
 </tr>
 </table>
-<div class="description">F13E: Script Routine: (14) Have entity pick up / restore held entity state</div>
+<div class="description">F13E: Script Routine: (14) Have entity put down held entity</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Make the entity pick up / restore the held-entity state.
+Make the entity put down whatever it is holding.
 </div>
 </div>
 <table class="input">
@@ -122,7 +122,7 @@ Make the entity pick up / restore the held-entity state.
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PickUpHeld</td>
+<td class="asm-label">ScriptRoutine_PutDown</td>
 <td class="address-2"><span id="f13e"></span>F13E</td>
 <td class="instruction">RES 4,(IX+$03)</td>
 <td class="comment-1" rowspan="1">Reset bit 04 of the current entity's flags byte 3.</td>
@@ -131,13 +131,13 @@ Make the entity pick up / restore the held-entity state.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f142"></span>F142</td>
 <td class="instruction">LD A,($72EE)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the saved held-entity height from <a href="72EE.html">CameraXCoordinate</a>.</td>
+<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the saved held-entity height from <a href="72EE.html">HeldEntityHeight</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f145"></span>F145</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the camera origin X in <span class="register">C</span>.</td>
+<td class="comment-1" rowspan="1">Keep the held height in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -149,12 +149,12 @@ Make the entity pick up / restore the held-entity state.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f149"></span>F149</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the held-entity y-extent (<a href="72E9.html">HeldEntityYExtent</a>) zero? If not, jump to <a href="F13E.html#f150">ScriptRoutine_PickUpHeld_ApplyHeldY</a>.</td>
+<td class="comment-1" rowspan="2">Is the held-entity y-extent (<a href="72E9.html">HeldEntityYExtent</a>) zero? If not, jump to <a href="F13E.html#f150">ScriptRoutine_PutDown_ApplyHeldY</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f14a"></span>F14A</td>
-<td class="instruction">JR NZ,<a href="F13E.html#f150">ScriptRoutine_PickUpHeld_ApplyHeldY</a></td>
+<td class="instruction">JR NZ,<a href="F13E.html#f150">ScriptRoutine_PutDown_ApplyHeldY</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -173,13 +173,13 @@ Make the entity pick up / restore the held-entity state.
 <span id="f150"></span>
 <div class="comments">
 <div class="paragraph">
-Snap the held entity back under Berk using height <a href="72EE.html">CameraXCoordinate</a> and clear bit 05.
+Rest the held entity on the floor using height <a href="72EE.html">HeldEntityHeight</a> and clear bit 05.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PickUpHeld_ApplyHeldY</td>
+<td class="asm-label">ScriptRoutine_PutDown_ApplyHeldY</td>
 <td class="address-2"><span id="f150"></span>F150</td>
 <td class="instruction">LD IY,($72AC)</td>
 <td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the current-entity pointer (<a href="72AC.html">Pointer_CurrentEntity</a>).</td>
@@ -225,6 +225,17 @@ Snap the held entity back under Berk using height <a href="72EE.html">CameraXCoo
 <td class="address-1"><span id="f163"></span>F163</td>
 <td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
 <td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="comments">
+<div class="paragraph">
+View the equivalent code in; <ul class="">
+<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/9DB2.html">Flunky</a></li>
+</ul>
+</div>
+</div>
+</td>
 </tr>
 </table>
 <table class="asm-navigation">

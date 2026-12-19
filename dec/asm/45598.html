@@ -101,7 +101,7 @@ Next: <a href="45656.html">45656</a>
 </td>
 </tr>
 </table>
-<div class="description">45598: Process Rising Entities</div>
+<div class="description">45598: Slide Entities Into Trap Door</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -110,13 +110,13 @@ Next: <a href="45656.html">45656</a>
 Used by the routine at <a href="43699.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Walk entities marked as rising (lifts / bubblers), nudge their Y fields up and clear the rise latch at the top.
+Move an entity that has been pushed over the edge of the open trap door to the right, one character at a time, until it is over the opening. It then falls.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Process_Rising_Entities</td>
+<td class="asm-label">Slide_EntitiesIntoTrapDoor</td>
 <td class="address-2"><span id="45598"></span>45598</td>
 <td class="instruction">LD HL,29363</td>
 <td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
@@ -125,7 +125,7 @@ Walk entities marked as rising (lifts / bubblers), nudge their Y fields up and c
 <td class="asm-label"></td>
 <td class="address-1"><span id="45601"></span>45601</td>
 <td class="instruction">BIT 6,(HL)</td>
-<td class="comment-1" rowspan="2">Is "special put-down / room-transition event" (bit 6 of <a href="29363.html">GameEventFlags</a>) set? If not, return.</td>
+<td class="comment-1" rowspan="2">Is "an entity is being pushed into the open trap door" (bit 6 of <a href="29363.html">GameEventFlags</a>) set? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -136,7 +136,7 @@ Walk entities marked as rising (lifts / bubblers), nudge their Y fields up and c
 <td class="asm-label"></td>
 <td class="address-1"><span id="45604"></span>45604</td>
 <td class="instruction">RES 6,(HL)</td>
-<td class="comment-1" rowspan="1">Clear "special put-down / room-transition event" (bit 6 of <a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="1">Clear "an entity is being pushed into the open trap door" (bit 6 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -155,13 +155,13 @@ Walk entities marked as rising (lifts / bubblers), nudge their Y fields up and c
 <span id="45613"></span>
 <div class="comments">
 <div class="paragraph">
-Scan for rising entities: nudge right while x &lt; 109, else clear the rise latch.
+Find an entity that is sliding: move it right while x &lt; 109, else let it fall.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Process_Rising_Entities_Scan</td>
+<td class="asm-label">Slide_EntitiesIntoTrapDoor_Scan</td>
 <td class="address-2"><span id="45613"></span>45613</td>
 <td class="instruction">LD A,(IX+0)</td>
 <td class="comment-1" rowspan="1">Fetch the current entity's type for the type test.</td>
@@ -181,12 +181,12 @@ Scan for rising entities: nudge right while x &lt; 109, else clear the rise latc
 <td class="asm-label"></td>
 <td class="address-1"><span id="45619"></span>45619</td>
 <td class="instruction">BIT 4,(IX+2)</td>
-<td class="comment-1" rowspan="2">Is bit 4 of the current entity's flags byte 2 set? If not, jump to <a href="45598.html#45641">Process_Rising_Entities_NextEntity</a>.</td>
+<td class="comment-1" rowspan="2">Is bit 4 of the current entity's flags byte 2 set? If not, jump to <a href="45598.html#45641">Slide_EntitiesIntoTrapDoor_NextEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45623"></span>45623</td>
-<td class="instruction">JR Z,<a href="45598.html#45641">Process_Rising_Entities_NextEntity</a></td>
+<td class="instruction">JR Z,<a href="45598.html#45641">Slide_EntitiesIntoTrapDoor_NextEntity</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -198,12 +198,12 @@ Scan for rising entities: nudge right while x &lt; 109, else clear the rise latc
 <td class="asm-label"></td>
 <td class="address-1"><span id="45628"></span>45628</td>
 <td class="instruction">CP 109</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate less than 109? If not, jump to <a href="45598.html#45645">Process_Rising_Entities_ClearRiseBits</a>.</td>
+<td class="comment-1" rowspan="2">Is the current entity's x-coordinate less than 109? If not, jump to <a href="45598.html#45645">Slide_EntitiesIntoTrapDoor_StartFalling</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45630"></span>45630</td>
-<td class="instruction">JR NC,<a href="45598.html#45645">Process_Rising_Entities_ClearRiseBits</a></td>
+<td class="instruction">JR NC,<a href="45598.html#45645">Slide_EntitiesIntoTrapDoor_StartFalling</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -220,7 +220,7 @@ Scan for rising entities: nudge right while x &lt; 109, else clear the rise latc
 <td class="asm-label"></td>
 <td class="address-1"><span id="45638"></span>45638</td>
 <td class="instruction">SET 6,(HL)</td>
-<td class="comment-1" rowspan="1">Set "special put-down / room-transition event" (bit 6 of <a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="1">Set "an entity is being pushed into the open trap door" (bit 6 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -233,13 +233,13 @@ Scan for rising entities: nudge right while x &lt; 109, else clear the rise latc
 <span id="45641"></span>
 <div class="comments">
 <div class="paragraph">
-Advance to the next entity in the rising-entity walk.
+Advance to the next entity.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Process_Rising_Entities_NextEntity</td>
+<td class="asm-label">Slide_EntitiesIntoTrapDoor_NextEntity</td>
 <td class="address-2"><span id="45641"></span>45641</td>
 <td class="instruction">ADD IX,DE</td>
 <td class="comment-1" rowspan="1">Advance <span class="register">IX</span> to the next entity record.</td>
@@ -247,30 +247,30 @@ Advance to the next entity in the rising-entity walk.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45643"></span>45643</td>
-<td class="instruction">JR <a href="45598.html#45613">Process_Rising_Entities_Scan</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="45598.html#45613">Process_Rising_Entities_Scan</a> to advance to the next rising entity.</td>
+<td class="instruction">JR <a href="45598.html#45613">Slide_EntitiesIntoTrapDoor_Scan</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="45598.html#45613">Slide_EntitiesIntoTrapDoor_Scan</a> to check the next entity.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45645"></span>
 <div class="comments">
 <div class="paragraph">
-Clear the rising flag, set the risen flag, and raise a room/script event.
+The entity is over the opening: swap the sliding flag for the falling flag, and raise a room/script event so that <a href="45656.html">Process_Special_Entity_Flags</a> moves it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Process_Rising_Entities_ClearRiseBits</td>
+<td class="asm-label">Slide_EntitiesIntoTrapDoor_StartFalling</td>
 <td class="address-2"><span id="45645"></span>45645</td>
 <td class="instruction">RES 4,(IX+2)</td>
-<td class="comment-1" rowspan="1">Reset bit 4 of the current entity's flags byte 2.</td>
+<td class="comment-1" rowspan="1">Clear the sliding flag (bit 4 of flags byte 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45649"></span>45649</td>
 <td class="instruction">SET 5,(IX+2)</td>
-<td class="comment-1" rowspan="1">Set bit 5 of the current entity's flags byte 2.</td>
+<td class="comment-1" rowspan="1">Set the falling flag (bit 5 of flags byte 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>

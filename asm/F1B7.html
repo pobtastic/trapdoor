@@ -101,13 +101,13 @@ Next: <a href="F1DF.html">F1DF</a>
 </td>
 </tr>
 </table>
-<div class="description">F1B7: Script Routine: (13) Position put-down entity to the right</div>
+<div class="description">F1B7: Script Routine: (13) Position held entity to the right</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Place the put-down entity to the carrier's right.
+Place the held entity to the carrier's right.
 </div>
 </div>
 <table class="input">
@@ -122,7 +122,7 @@ Place the put-down entity to the carrier's right.
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PlacePutDownRight</td>
+<td class="asm-label">ScriptRoutine_HoldOnRight</td>
 <td class="address-2"><span id="f1b7"></span>F1B7</td>
 <td class="instruction">BIT 4,(IX+$03)</td>
 <td class="comment-1" rowspan="2">Is bit 04 of flags byte 3 (<span class="register">IX</span>+03) set? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
@@ -136,7 +136,7 @@ Place the put-down entity to the carrier's right.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f1be"></span>F1BE</td>
 <td class="instruction">LD A,($72ED)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the saved held-entity width from <a href="72ED.html">CameraYCoordinate</a>.</td>
+<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the saved held-entity width from <a href="72ED.html">HeldEntityWidth</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -179,16 +179,16 @@ Place the put-down entity to the carrier's right.
 <span id="f1cb"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="F1A1.html">ScriptRoutine_PlacePutDownLeft</a>.
+This entry point is used by the routine at <a href="F1A1.html">ScriptRoutine_HoldOnLeft</a>.
 </div>
 <div class="paragraph">
-Write the put-down entity's X, X-extent and room, then continue the script.
+Write the held entity's X, X-extent and room, then continue the script.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PlacePutDownLeft_WritePutDown</td>
+<td class="asm-label">ScriptRoutine_HoldOnRight_WriteHeld</td>
 <td class="address-2"><span id="f1cb"></span>F1CB</td>
 <td class="instruction">LD IY,($72AC)</td>
 <td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the current-entity pointer (<a href="72AC.html">Pointer_CurrentEntity</a>).</td>
@@ -228,6 +228,17 @@ Write the put-down entity's X, X-extent and room, then continue the script.
 <td class="address-1"><span id="f1dc"></span>F1DC</td>
 <td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
 <td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="comments">
+<div class="paragraph">
+View the equivalent code in; <ul class="">
+<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/A05D.html">Flunky</a></li>
+</ul>
+</div>
+</div>
+</td>
 </tr>
 </table>
 <table class="asm-navigation">

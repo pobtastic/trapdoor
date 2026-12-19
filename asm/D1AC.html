@@ -101,13 +101,13 @@ Next: <a href="D1BD.html">D1BD</a>
 </td>
 </tr>
 </table>
-<div class="description">D1AC: Script Routine: (40) Vat shift right when clear above</div>
+<div class="description">D1AC: Script Routine: (40) Vat shift right when clear on right</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Probe above with <a href="F38D.html">Test_EntityAbove</a>. On a clear miss (carry set) jump to <a href="D1AC.html#d1b5">ScriptRoutine_VatIncXIfClearAbove_IncX</a> to shift the vat right, then drop Y at <a href="D1CC.html">ScriptRoutine_VatDecY</a>. On a hit, if the distance in <span class="register">A</span> is still under 32 continue into that same nudge; otherwise jump straight to <a href="D1CC.html">ScriptRoutine_VatDecY</a> to drop Y only.
+Probe the right with <a href="F38D.html">Test_EntityOnRight</a>. On a clear miss (carry set) jump to <a href="D1AC.html#d1b5">ScriptRoutine_VatIncXIfClearRight_IncX</a> to shift the vat right, then drop Y at <a href="D1CC.html">ScriptRoutine_VatDecY</a>. On a hit, if the distance in <span class="register">A</span> is still under 32 continue into that same nudge; otherwise jump straight to <a href="D1CC.html">ScriptRoutine_VatDecY</a> to drop Y only.
 </div>
 </div>
 <table class="input">
@@ -126,22 +126,22 @@ Probe above with <a href="F38D.html">Test_EntityAbove</a>. On a clear miss (carr
 <span id="d1ac"></span>
 <div class="comments">
 <div class="paragraph">
-Probe above; carry set = miss (path clear).
+Probe the right; carry set = miss (path clear).
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_VatIncXIfClearAbove</td>
+<td class="asm-label">ScriptRoutine_VatIncXIfClearRight</td>
 <td class="address-2"><span id="d1ac"></span>D1AC</td>
-<td class="instruction">CALL <a href="F38D.html">Test_EntityAbove</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F38D.html">Test_EntityAbove</a> to test whether a solid entity sits above this vat.</td>
+<td class="instruction">CALL <a href="F38D.html">Test_EntityOnRight</a></td>
+<td class="comment-1" rowspan="1">Call <a href="F38D.html">Test_EntityOnRight</a> to test whether a solid entity sits on the right of this vat.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d1af"></span>D1AF</td>
-<td class="instruction">JR C,<a href="D1AC.html#d1b5">ScriptRoutine_VatIncXIfClearAbove_IncX</a></td>
-<td class="comment-1" rowspan="1">Was the space above clear (carry set)? If so, jump to <a href="D1AC.html#d1b5">ScriptRoutine_VatIncXIfClearAbove_IncX</a> to shift right.</td>
+<td class="instruction">JR C,<a href="D1AC.html#d1b5">ScriptRoutine_VatIncXIfClearRight_IncX</a></td>
+<td class="comment-1" rowspan="1">Was the space on the right clear (carry set)? If so, jump to <a href="D1AC.html#d1b5">ScriptRoutine_VatIncXIfClearRight_IncX</a> to shift right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -165,7 +165,7 @@ Shift right (reached by jump on miss, or when A&lt;32 on a hit), then drop Y.
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_VatIncXIfClearAbove_IncX</td>
+<td class="asm-label">ScriptRoutine_VatIncXIfClearRight_IncX</td>
 <td class="address-2"><span id="d1b5"></span>D1B5</td>
 <td class="instruction">INC (IX+$07)</td>
 <td class="comment-1" rowspan="2">Move the vat one character right.</td>

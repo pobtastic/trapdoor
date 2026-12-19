@@ -153,13 +153,13 @@ Clear the upstairs event bit, then resume the task-three script.
 This entry point is used by the routine at <a href="50143.html">ScriptRoutine_TaskThreeSeekBerk</a>.
 </div>
 <div class="paragraph">
-Descend toward Berk: at room 2 arm Slimy (<a href="50243.html#50498">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a>); else fall when bit 3 is set, or run the descend script.
+Berk is in an earlier room: at room 2 arm Slimy (<a href="50243.html#50498">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a>); else walk away when bit 3 is set, or run the walk-away script.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_MoveRoomDown</td>
+<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_WalkAway</td>
 <td class="address-2"><span id="50253"></span>50253</td>
 <td class="instruction">LD A,(IX+4)</td>
 <td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
@@ -185,12 +185,12 @@ Descend toward Berk: at room 2 arm Slimy (<a href="50243.html#50498">ScriptRouti
 <td class="asm-label"></td>
 <td class="address-1"><span id="50264"></span>50264</td>
 <td class="instruction">BIT 3,A</td>
-<td class="comment-1" rowspan="2">Is bit 3 of the current entity's direction / state set? If so, jump to <a href="50243.html#50274">ScriptRoutine_TaskThreeSeekBerk_TestCameraThenFall</a>.</td>
+<td class="comment-1" rowspan="2">Is bit 3 of the current entity's direction / state set? If so, jump to <a href="50243.html#50274">ScriptRoutine_TaskThreeSeekBerk_TestBehindThenWalk</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50266"></span>50266</td>
-<td class="instruction">JR NZ,<a href="50243.html#50274">ScriptRoutine_TaskThreeSeekBerk_TestCameraThenFall</a></td>
+<td class="instruction">JR NZ,<a href="50243.html#50274">ScriptRoutine_TaskThreeSeekBerk_TestBehindThenWalk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -209,22 +209,22 @@ Descend toward Berk: at room 2 arm Slimy (<a href="50243.html#50498">ScriptRouti
 <span id="50274"></span>
 <div class="comments">
 <div class="paragraph">
-Probe with <a href="62034.html">Clamp_CameraPosition</a>, then fall one room toward Berk and refresh the heater.
+Check what is behind with <a href="62034.html">Test_EntityBehind</a>, then walk back one room toward Berk and refresh the heater.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_TestCameraThenFall</td>
+<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_TestBehindThenWalk</td>
 <td class="address-2"><span id="50274"></span>50274</td>
-<td class="instruction">CALL <a href="62034.html">Clamp_CameraPosition</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62034.html">Clamp_CameraPosition</a> to clamp the camera position.</td>
+<td class="instruction">CALL <a href="62034.html">Test_EntityBehind</a></td>
+<td class="comment-1" rowspan="1">Call <a href="62034.html">Test_EntityBehind</a> to look for an entity behind.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50277"></span>50277</td>
-<td class="instruction">JR NC,<a href="50243.html#50294">ScriptRoutine_TaskThreeSeekBerk_MaybeArmSlimyFromFall</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="50243.html#50294">ScriptRoutine_TaskThreeSeekBerk_MaybeArmSlimyFromFall</a> if the result did not underflow.</td>
+<td class="instruction">JR NC,<a href="50243.html#50294">ScriptRoutine_TaskThreeSeekBerk_BlockedBehind</a></td>
+<td class="comment-1" rowspan="1">If there is one, jump to <a href="50243.html#50294">ScriptRoutine_TaskThreeSeekBerk_BlockedBehind</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -260,21 +260,21 @@ Probe with <a href="62034.html">Clamp_CameraPosition</a>, then fall one room tow
 <span id="50294"></span>
 <div class="comments">
 <div class="paragraph">
-Blocked fall: treat direction 31 as a door hit (<a href="50562.html#50586">TaskThree_DoorHitThenNextScript</a>), otherwise arm Slimy at <a href="50243.html#50498">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a>.
+Something is behind: if it is Berk (type 31), fling him (<a href="50562.html#50586">TaskThree_FlingBerkThenNextScript</a>), otherwise arm Slimy at <a href="50243.html#50498">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_MaybeArmSlimyFromFall</td>
+<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_BlockedBehind</td>
 <td class="address-2"><span id="50294"></span>50294</td>
 <td class="instruction">CP 31</td>
-<td class="comment-1" rowspan="2">Is the current entity's direction / state equal to 31? If so, jump to <a href="50562.html#50586">TaskThree_DoorHitThenNextScript</a>.</td>
+<td class="comment-1" rowspan="2">Is the entity behind Berk himself (type 31)? If so, jump to <a href="50562.html#50586">TaskThree_FlingBerkThenNextScript</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50296"></span>50296</td>
-<td class="instruction">JP Z,<a href="50562.html#50586">TaskThree_DoorHitThenNextScript</a></td>
+<td class="instruction">JP Z,<a href="50562.html#50586">TaskThree_FlingBerkThenNextScript</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -344,8 +344,8 @@ Same-room chase: compare Berk's X band (<a href="29443.html">BerkXCoordinateCopy
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50320"></span>50320</td>
-<td class="instruction">JP <a href="50562.html#50586">TaskThree_DoorHitThenNextScript</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="50562.html#50586">TaskThree_DoorHitThenNextScript</a> to finish this handler.</td>
+<td class="instruction">JP <a href="50562.html#50586">TaskThree_FlingBerkThenNextScript</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="50562.html#50586">TaskThree_FlingBerkThenNextScript</a> to finish this handler.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -495,12 +495,12 @@ Walk right toward Berk until the right edge (182), then arm Slimy or keep steppi
 <td class="asm-label"></td>
 <td class="address-1"><span id="50369"></span>50369</td>
 <td class="instruction">BIT 0,(IX+9)</td>
-<td class="comment-1" rowspan="2">Is bit 0 of the current entity's direction / state set? If so, jump to <a href="50243.html#50381">ScriptRoutine_TaskThreeSeekBerk_TestBelowThenIncX</a>.</td>
+<td class="comment-1" rowspan="2">Is bit 0 of the current entity's direction / state set? If so, jump to <a href="50243.html#50381">ScriptRoutine_TaskThreeSeekBerk_TestRightThenIncX</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50373"></span>50373</td>
-<td class="instruction">JR NZ,<a href="50243.html#50381">ScriptRoutine_TaskThreeSeekBerk_TestBelowThenIncX</a></td>
+<td class="instruction">JR NZ,<a href="50243.html#50381">ScriptRoutine_TaskThreeSeekBerk_TestRightThenIncX</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -519,16 +519,16 @@ Walk right toward Berk until the right edge (182), then arm Slimy or keep steppi
 <span id="50381"></span>
 <div class="comments">
 <div class="paragraph">
-If the way below is clear (<a href="62353.html">Test_EntityBelow</a>), step right and refresh the heater.
+If the way on the right is clear (<a href="62353.html">Test_EntityOnRight_AtDepth</a>), step right and refresh the heater.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_TestBelowThenIncX</td>
+<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_TestRightThenIncX</td>
 <td class="address-2"><span id="50381"></span>50381</td>
-<td class="instruction">CALL <a href="62353.html">Test_EntityBelow</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62353.html">Test_EntityBelow</a> to test whether an entity is below.</td>
+<td class="instruction">CALL <a href="62353.html">Test_EntityOnRight_AtDepth</a></td>
+<td class="comment-1" rowspan="1">Call <a href="62353.html">Test_EntityOnRight_AtDepth</a> to test whether an entity is on the right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -707,12 +707,12 @@ Walk left toward Berk until the left edge (73), then arm Slimy or keep stepping.
 <td class="asm-label"></td>
 <td class="address-1"><span id="50444"></span>50444</td>
 <td class="instruction">BIT 1,(IX+9)</td>
-<td class="comment-1" rowspan="2">Is bit 1 of the current entity's direction / state set? If so, jump to <a href="50243.html#50456">ScriptRoutine_TaskThreeSeekBerk_TestRightThenDecX</a>.</td>
+<td class="comment-1" rowspan="2">Is bit 1 of the current entity's direction / state set? If so, jump to <a href="50243.html#50456">ScriptRoutine_TaskThreeSeekBerk_TestLeftThenDecX</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50448"></span>50448</td>
-<td class="instruction">JR NZ,<a href="50243.html#50456">ScriptRoutine_TaskThreeSeekBerk_TestRightThenDecX</a></td>
+<td class="instruction">JR NZ,<a href="50243.html#50456">ScriptRoutine_TaskThreeSeekBerk_TestLeftThenDecX</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -731,16 +731,16 @@ Walk left toward Berk until the left edge (73), then arm Slimy or keep stepping.
 <span id="50456"></span>
 <div class="comments">
 <div class="paragraph">
-If the way on the right is clear (<a href="62254.html">Test_EntityOnRight</a>), step left and refresh the heater.
+If the way on the left is clear (<a href="62254.html">Test_EntityOnLeft_AtDepth</a>), step left and refresh the heater.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_TestRightThenDecX</td>
+<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_TestLeftThenDecX</td>
 <td class="address-2"><span id="50456"></span>50456</td>
-<td class="instruction">CALL <a href="62254.html">Test_EntityOnRight</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62254.html">Test_EntityOnRight</a> to test whether an entity is on the right.</td>
+<td class="instruction">CALL <a href="62254.html">Test_EntityOnLeft_AtDepth</a></td>
+<td class="comment-1" rowspan="1">Call <a href="62254.html">Test_EntityOnLeft_AtDepth</a> to test whether an entity is on the left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -785,12 +785,12 @@ Edge / stuck path: arm Slimy with range 6 via <a href="50518.html">Update_Slimy_
 <td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange06</td>
 <td class="address-2"><span id="50473"></span>50473</td>
 <td class="instruction">CP 31</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate equal to 31? If so, jump to <a href="50562.html#50586">TaskThree_DoorHitThenNextScript</a>.</td>
+<td class="comment-1" rowspan="2">Is the current entity's x-coordinate equal to 31? If so, jump to <a href="50562.html#50586">TaskThree_FlingBerkThenNextScript</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50475"></span>50475</td>
-<td class="instruction">JP Z,<a href="50562.html#50586">TaskThree_DoorHitThenNextScript</a></td>
+<td class="instruction">JP Z,<a href="50562.html#50586">TaskThree_FlingBerkThenNextScript</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>

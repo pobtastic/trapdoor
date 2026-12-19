@@ -193,23 +193,23 @@ Steer the task-three creature toward Berk while pursuit flags allow it.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c3fc"></span>C3FC</td>
 <td class="instruction">BIT 2,A</td>
-<td class="comment-1" rowspan="2">Is bit 02 of the current entity's direction / state set? If so, jump to <a href="C3DF.html#c412">ScriptRoutine_TaskThreeSeekBerk_MoveRoomUp</a>.</td>
+<td class="comment-1" rowspan="2">Is bit 02 of the current entity's direction / state set? If so, jump to <a href="C3DF.html#c412">ScriptRoutine_TaskThreeSeekBerk_WalkForwards</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c3fe"></span>C3FE</td>
-<td class="instruction">JR NZ,<a href="C3DF.html#c412">ScriptRoutine_TaskThreeSeekBerk_MoveRoomUp</a></td>
+<td class="instruction">JR NZ,<a href="C3DF.html#c412">ScriptRoutine_TaskThreeSeekBerk_WalkForwards</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c400"></span>C400</td>
 <td class="instruction">BIT 3,A</td>
-<td class="comment-1" rowspan="2">Is bit 03 of the current entity's direction / state set? If so, jump to <a href="C443.html#c44d">ScriptRoutine_TaskThreeSeekBerk_MoveRoomDown</a>.</td>
+<td class="comment-1" rowspan="2">Is bit 03 of the current entity's direction / state set? If so, jump to <a href="C443.html#c44d">ScriptRoutine_TaskThreeSeekBerk_WalkAway</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c402"></span>C402</td>
-<td class="instruction">JR NZ,<a href="C443.html#c44d">ScriptRoutine_TaskThreeSeekBerk_MoveRoomDown</a></td>
+<td class="instruction">JR NZ,<a href="C443.html#c44d">ScriptRoutine_TaskThreeSeekBerk_WalkAway</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -247,21 +247,21 @@ Clear the seek latch and chase Berk by room: same room compares X; else move up 
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c410"></span>C410</td>
-<td class="instruction">JR C,<a href="C443.html#c44d">ScriptRoutine_TaskThreeSeekBerk_MoveRoomDown</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C443.html#c44d">ScriptRoutine_TaskThreeSeekBerk_MoveRoomDown</a> if the result underflowed.</td>
+<td class="instruction">JR C,<a href="C443.html#c44d">ScriptRoutine_TaskThreeSeekBerk_WalkAway</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C443.html#c44d">ScriptRoutine_TaskThreeSeekBerk_WalkAway</a> if the result underflowed.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c412"></span>
 <div class="comments">
 <div class="paragraph">
-Climb toward Berk: at room 04 arm Slimy (<a href="C443.html#c542">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a>); else rise when bit 02 is set, or run the climb script.
+Berk is in a later room: at room 04 arm Slimy (<a href="C443.html#c542">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a>); else walk forwards when bit 02 is set, or run the walk-forwards script.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_MoveRoomUp</td>
+<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_WalkForwards</td>
 <td class="address-2"><span id="c412"></span>C412</td>
 <td class="instruction">LD A,(IX+$04)</td>
 <td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
@@ -287,12 +287,12 @@ Climb toward Berk: at room 04 arm Slimy (<a href="C443.html#c542">ScriptRoutine_
 <td class="asm-label"></td>
 <td class="address-1"><span id="c41d"></span>C41D</td>
 <td class="instruction">BIT 2,A</td>
-<td class="comment-1" rowspan="2">Is bit 02 of the current entity's direction / state set? If so, jump to <a href="C3DF.html#c427">ScriptRoutine_TaskThreeSeekBerk_TestOverlapThenRise</a>.</td>
+<td class="comment-1" rowspan="2">Is bit 02 of the current entity's direction / state set? If so, jump to <a href="C3DF.html#c427">ScriptRoutine_TaskThreeSeekBerk_TestInFrontThenWalk</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c41f"></span>C41F</td>
-<td class="instruction">JR NZ,<a href="C3DF.html#c427">ScriptRoutine_TaskThreeSeekBerk_TestOverlapThenRise</a></td>
+<td class="instruction">JR NZ,<a href="C3DF.html#c427">ScriptRoutine_TaskThreeSeekBerk_TestInFrontThenWalk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -311,22 +311,22 @@ Climb toward Berk: at room 04 arm Slimy (<a href="C443.html#c542">ScriptRoutine_
 <span id="c427"></span>
 <div class="comments">
 <div class="paragraph">
-Probe the path above with <a href="F2C7.html">Test_EntityOverlap_AtDepth</a> before rising into the next room.
+Check what is in front with <a href="F2C7.html">Test_EntityOverlap_AtDepth</a> before walking forwards into the next room.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_TestOverlapThenRise</td>
+<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_TestInFrontThenWalk</td>
 <td class="address-2"><span id="c427"></span>C427</td>
 <td class="instruction">CALL <a href="F2C7.html">Test_EntityOverlap_AtDepth</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F2C7.html">Test_EntityOverlap_AtDepth</a> to test collectible / room collision.</td>
+<td class="comment-1" rowspan="1">Call <a href="F2C7.html">Test_EntityOverlap_AtDepth</a> to test for an entity in front.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c42a"></span>C42A</td>
-<td class="instruction">JR NC,<a href="C3DF.html#c43b">ScriptRoutine_TaskThreeSeekBerk_MaybeArmSlimyFromRise</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C3DF.html#c43b">ScriptRoutine_TaskThreeSeekBerk_MaybeArmSlimyFromRise</a> if the result did not underflow.</td>
+<td class="instruction">JR NC,<a href="C3DF.html#c43b">ScriptRoutine_TaskThreeSeekBerk_BlockedInFront</a></td>
+<td class="comment-1" rowspan="1">If there is one, jump to <a href="C3DF.html#c43b">ScriptRoutine_TaskThreeSeekBerk_BlockedInFront</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -375,21 +375,21 @@ Step down a room toward Berk, refresh the heater at <a href="C635.html">Update_H
 <span id="c43b"></span>
 <div class="comments">
 <div class="paragraph">
-Blocked rise: treat direction 1F as a door hit (<a href="C582.html#c59a">TaskThree_DoorHitThenNextScript</a>), otherwise arm Slimy at <a href="C443.html#c542">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a>.
+Something is in front: if it is Berk (type 1F), fling him (<a href="C582.html#c59a">TaskThree_FlingBerkThenNextScript</a>), otherwise arm Slimy at <a href="C443.html#c542">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_MaybeArmSlimyFromRise</td>
+<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_BlockedInFront</td>
 <td class="address-2"><span id="c43b"></span>C43B</td>
 <td class="instruction">CP $1F</td>
-<td class="comment-1" rowspan="2">Is the current entity's direction / state equal to 1F? If so, jump to <a href="C582.html#c59a">TaskThree_DoorHitThenNextScript</a>.</td>
+<td class="comment-1" rowspan="2">Is the entity in front Berk (type 1F)? If so, jump to <a href="C582.html#c59a">TaskThree_FlingBerkThenNextScript</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c43d"></span>C43D</td>
-<td class="instruction">JP Z,<a href="C582.html#c59a">TaskThree_DoorHitThenNextScript</a></td>
+<td class="instruction">JP Z,<a href="C582.html#c59a">TaskThree_FlingBerkThenNextScript</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>

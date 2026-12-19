@@ -101,13 +101,13 @@ Next: <a href="61268.html">61268</a>
 </td>
 </tr>
 </table>
-<div class="description">61234: Script Routine: (24) Start loop</div>
+<div class="description">61234: Script Routine: (24) Let go of held entity</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Start a simple script loop for the current entity.
+Make the entity let go of whatever it is holding, which is then left to fall.
 </div>
 </div>
 <table class="input">
@@ -122,34 +122,34 @@ Start a simple script loop for the current entity.
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_StartLoop</td>
+<td class="asm-label">ScriptRoutine_LetGo</td>
 <td class="address-2"><span id="61234"></span>61234</td>
 <td class="instruction">RES 4,(IX+3)</td>
-<td class="comment-1" rowspan="1">Reset bit 4 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">Clear the carrying flag (bit 4 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61238"></span>61238</td>
 <td class="instruction">LD IY,(29356)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the current-entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the held entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61242"></span>61242</td>
 <td class="instruction">RES 5,(IY+1)</td>
-<td class="comment-1" rowspan="1">Reset bit 5 of the referenced entity's flags byte 1.</td>
+<td class="comment-1" rowspan="1">Reset bit 5 of the held entity's flags byte 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61246"></span>61246</td>
 <td class="instruction">LD A,(IY+0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's entity type.</td>
+<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the held entity's type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61249"></span>61249</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the referenced entity's entity type zero? If so, jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="comment-1" rowspan="2">Has the held entity been removed (type 0)? If so, jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -160,7 +160,7 @@ Start a simple script loop for the current entity.
 <td class="asm-label"></td>
 <td class="address-1"><span id="61253"></span>61253</td>
 <td class="instruction">SET 7,(IY+1)</td>
-<td class="comment-1" rowspan="1">Set bit 7 of the referenced entity's flags byte 1.</td>
+<td class="comment-1" rowspan="1">Set bit 7 of the held entity's flags byte 1, so that <a href="45656.html">Process_Special_Entity_Flags</a> processes it.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">

@@ -101,7 +101,7 @@ Next: <a href="62141.html">62141</a>
 </td>
 </tr>
 </table>
-<div class="description">62047: Adjust Camera Y</div>
+<div class="description">62047: Test Entity Behind (Skip Berk)</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -110,13 +110,22 @@ Next: <a href="62141.html">62141</a>
 Used by the routines at <a href="46144.html">Update_Berk_ReadControls</a> and <a href="53587.html">ScriptRoutine_VatRoomTransition</a>.
 </div>
 <div class="paragraph">
-Adjust the camera y-coordinate.
+As <a href="62034.html">Test_EntityBehind</a>, but start the search from the weight-chain at <a href="36599.html#37005">StateData_Complex_30</a>, so that Berk and the task-three helper are left out.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">IX</td>
+<td class="register-desc">Address of complex state data for the subject entity</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Adjust_CameraY</td>
+<td class="asm-label">Test_EntityBehind_SkipBerk</td>
 <td class="address-2"><span id="62047"></span>62047</td>
 <td class="instruction">LD C,0</td>
 <td class="comment-1" rowspan="1">Load <span class="register">C</span> with 0.</td>
@@ -126,16 +135,16 @@ Adjust the camera y-coordinate.
 <span id="62049"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="62043.html">Adjust_CameraX</a>.
+This entry point is used by the routine at <a href="62043.html">Test_EntityBehind_AtDepth</a>.
 </div>
 <div class="paragraph">
-Shared camera adjust: scan entities backward from the weight-chain slot.
+Scan entities backward from the weight-chain slot.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Adjust_Camera_Common</td>
+<td class="asm-label">Test_EntityBehind_FromWeightChain</td>
 <td class="address-2"><span id="62049"></span>62049</td>
 <td class="instruction">PUSH HL</td>
 <td class="comment-1" rowspan="2">Stash <span class="register">HL</span> and <span class="register">DE</span> on the stack.</td>
@@ -156,16 +165,16 @@ Shared camera adjust: scan entities backward from the weight-chain slot.
 <span id="62054"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="62034.html">Clamp_CameraPosition</a>.
+This entry point is used by the routine at <a href="62034.html">Test_EntityBehind</a>.
 </div>
 <div class="paragraph">
-Walk entity records with stride $FFF2 looking for a camera blocker.
+Walk entity records with stride $FFF2 looking for an overlap with <span class="register">IX</span>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Adjust_Camera_ScanEntities</td>
+<td class="asm-label">Test_EntityBehind_Scan</td>
 <td class="address-2"><span id="62054"></span>62054</td>
 <td class="instruction">LD DE,65522</td>
 <td class="comment-1" rowspan="1">Load <span class="register">DE</span> with $FFF2.</td>
@@ -181,7 +190,7 @@ Stop with carry set when the entity-table terminator (255) is reached.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Adjust_Camera_ScanLoop</td>
+<td class="asm-label">Test_EntityBehind_ScanSlot</td>
 <td class="address-2"><span id="62057"></span>62057</td>
 <td class="instruction">LD A,(HL)</td>
 <td class="comment-1" rowspan="1">Fetch this entity's type.</td>
@@ -190,12 +199,12 @@ Stop with carry set when the entity-table terminator (255) is reached.
 <td class="asm-label"></td>
 <td class="address-1"><span id="62058"></span>62058</td>
 <td class="instruction">CP 255</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 255? If not, jump to <a href="62047.html#62066">Adjust_Camera_CheckEntity</a>.</td>
+<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 255? If not, jump to <a href="62047.html#62066">Test_EntityBehind_CheckSlot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62060"></span>62060</td>
-<td class="instruction">JR NZ,<a href="62047.html#62066">Adjust_Camera_CheckEntity</a></td>
+<td class="instruction">JR NZ,<a href="62047.html#62066">Test_EntityBehind_CheckSlot</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -212,7 +221,7 @@ Stop with carry set when the entity-table terminator (255) is reached.
 <td class="asm-label"></td>
 <td class="address-1"><span id="62064"></span>62064</td>
 <td class="instruction">SCF</td>
-<td class="comment-1" rowspan="1">Signal success.</td>
+<td class="comment-1" rowspan="1">Signal a miss.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -225,13 +234,13 @@ Stop with carry set when the entity-table terminator (255) is reached.
 <span id="62066"></span>
 <div class="comments">
 <div class="paragraph">
-Test whether this solid, same-room entity overlaps the camera subject.
+Test whether this usable, same-room entity overlaps the subject.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Adjust_Camera_CheckEntity</td>
+<td class="asm-label">Test_EntityBehind_CheckSlot</td>
 <td class="address-2"><span id="62066"></span>62066</td>
 <td class="instruction">LD A,(HL)</td>
 <td class="comment-1" rowspan="1">Re-fetch this entity's type.</td>
@@ -240,34 +249,34 @@ Test whether this solid, same-room entity overlaps the camera subject.
 <td class="asm-label"></td>
 <td class="address-1"><span id="62067"></span>62067</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the next script byte zero? If so, jump to <a href="62047.html#62138">Adjust_Camera_NextEntity</a>.</td>
+<td class="comment-1" rowspan="2">Is the next script byte zero? If so, jump to <a href="62047.html#62138">Test_EntityBehind_PreviousSlot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62068"></span>62068</td>
-<td class="instruction">JR Z,<a href="62047.html#62138">Adjust_Camera_NextEntity</a></td>
+<td class="instruction">JR Z,<a href="62047.html#62138">Test_EntityBehind_PreviousSlot</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62070"></span>62070</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is bit 7 of <span class="register">A</span> set? If so, jump to <a href="62047.html#62138">Adjust_Camera_NextEntity</a>.</td>
+<td class="comment-1" rowspan="2">Is bit 7 of <span class="register">A</span> set? If so, jump to <a href="62047.html#62138">Test_EntityBehind_PreviousSlot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62072"></span>62072</td>
-<td class="instruction">JR NZ,<a href="62047.html#62138">Adjust_Camera_NextEntity</a></td>
+<td class="instruction">JR NZ,<a href="62047.html#62138">Test_EntityBehind_PreviousSlot</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62074"></span>62074</td>
 <td class="instruction">CP (IX+0)</td>
-<td class="comment-1" rowspan="2">Does <span class="register">A</span> match this entity's type? If so, jump to <a href="62047.html#62138">Adjust_Camera_NextEntity</a>.</td>
+<td class="comment-1" rowspan="2">Does <span class="register">A</span> match this entity's type? If so, jump to <a href="62047.html#62138">Test_EntityBehind_PreviousSlot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62077"></span>62077</td>
-<td class="instruction">JR Z,<a href="62047.html#62138">Adjust_Camera_NextEntity</a></td>
+<td class="instruction">JR Z,<a href="62047.html#62138">Test_EntityBehind_PreviousSlot</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -279,7 +288,7 @@ Test whether this solid, same-room entity overlaps the camera subject.
 <td class="asm-label"></td>
 <td class="address-1"><span id="62080"></span>62080</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the camera-table pointer in <span class="register">HL</span> by one byte.</td>
+<td class="comment-1" rowspan="1">Advance the entity pointer in <span class="register">HL</span> by one byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -296,19 +305,19 @@ Test whether this solid, same-room entity overlaps the camera subject.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62084"></span>62084</td>
-<td class="instruction">JR Z,<a href="62047.html#62137">Adjust_Camera_SkipEntity</a></td>
-<td class="comment-1" rowspan="1">If it was clear, skip this entity at <a href="62047.html#62137">Adjust_Camera_SkipEntity</a>.</td>
+<td class="instruction">JR Z,<a href="62047.html#62137">Test_EntityBehind_Reject</a></td>
+<td class="comment-1" rowspan="1">If it was clear, skip this entity at <a href="62047.html#62137">Test_EntityBehind_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62086"></span>62086</td>
 <td class="instruction">BIT 5,(HL)</td>
-<td class="comment-1" rowspan="2">Is bit 5 of the byte at <span class="register">HL</span> set? If so, jump to <a href="62047.html#62137">Adjust_Camera_SkipEntity</a>.</td>
+<td class="comment-1" rowspan="2">Is bit 5 of the byte at <span class="register">HL</span> set? If so, jump to <a href="62047.html#62137">Test_EntityBehind_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62088"></span>62088</td>
-<td class="instruction">JR NZ,<a href="62047.html#62137">Adjust_Camera_SkipEntity</a></td>
+<td class="instruction">JR NZ,<a href="62047.html#62137">Test_EntityBehind_Reject</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -342,18 +351,18 @@ Test whether this solid, same-room entity overlaps the camera subject.
 <td class="asm-label"></td>
 <td class="address-1"><span id="62095"></span>62095</td>
 <td class="instruction">CP (IX+4)</td>
-<td class="comment-1" rowspan="2">Does <span class="register">A</span> match this entity's room? If not, jump to <a href="62047.html#62137">Adjust_Camera_SkipEntity</a>.</td>
+<td class="comment-1" rowspan="2">Does <span class="register">A</span> match this entity's room? If not, jump to <a href="62047.html#62137">Test_EntityBehind_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62098"></span>62098</td>
-<td class="instruction">JR NZ,<a href="62047.html#62137">Adjust_Camera_SkipEntity</a></td>
+<td class="instruction">JR NZ,<a href="62047.html#62137">Test_EntityBehind_Reject</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62100"></span>62100</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the camera-table pointer in <span class="register">HL</span> by one byte.</td>
+<td class="comment-1" rowspan="1">Advance the entity pointer in <span class="register">HL</span> by one byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -365,18 +374,18 @@ Test whether this solid, same-room entity overlaps the camera subject.
 <td class="asm-label"></td>
 <td class="address-1"><span id="62104"></span>62104</td>
 <td class="instruction">CP (HL)</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than the byte at <span class="register">HL</span>? If so, jump to <a href="62047.html#62137">Adjust_Camera_SkipEntity</a>.</td>
+<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than the byte at <span class="register">HL</span>? If so, jump to <a href="62047.html#62137">Test_EntityBehind_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62105"></span>62105</td>
-<td class="instruction">JR C,<a href="62047.html#62137">Adjust_Camera_SkipEntity</a></td>
+<td class="instruction">JR C,<a href="62047.html#62137">Test_EntityBehind_Reject</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62107"></span>62107</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the camera-table pointer in <span class="register">HL</span> by one byte.</td>
+<td class="comment-1" rowspan="1">Advance the entity pointer in <span class="register">HL</span> by one byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -388,18 +397,18 @@ Test whether this solid, same-room entity overlaps the camera subject.
 <td class="asm-label"></td>
 <td class="address-1"><span id="62109"></span>62109</td>
 <td class="instruction">CP (IX+5)</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than this entity's y-coordinate? If so, jump to <a href="62047.html#62137">Adjust_Camera_SkipEntity</a>.</td>
+<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than this entity's y-coordinate? If so, jump to <a href="62047.html#62137">Test_EntityBehind_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62112"></span>62112</td>
-<td class="instruction">JR C,<a href="62047.html#62137">Adjust_Camera_SkipEntity</a></td>
+<td class="instruction">JR C,<a href="62047.html#62137">Test_EntityBehind_Reject</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62114"></span>62114</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the camera-table pointer in <span class="register">HL</span> by one byte.</td>
+<td class="comment-1" rowspan="1">Advance the entity pointer in <span class="register">HL</span> by one byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -411,18 +420,18 @@ Test whether this solid, same-room entity overlaps the camera subject.
 <td class="asm-label"></td>
 <td class="address-1"><span id="62118"></span>62118</td>
 <td class="instruction">CP (HL)</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than the byte at <span class="register">HL</span>? If so, jump to <a href="62047.html#62137">Adjust_Camera_SkipEntity</a>.</td>
+<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than the byte at <span class="register">HL</span>? If so, jump to <a href="62047.html#62137">Test_EntityBehind_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62119"></span>62119</td>
-<td class="instruction">JR C,<a href="62047.html#62137">Adjust_Camera_SkipEntity</a></td>
+<td class="instruction">JR C,<a href="62047.html#62137">Test_EntityBehind_Reject</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62121"></span>62121</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the camera-table pointer in <span class="register">HL</span> by one byte.</td>
+<td class="comment-1" rowspan="1">Advance the entity pointer in <span class="register">HL</span> by one byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -434,12 +443,12 @@ Test whether this solid, same-room entity overlaps the camera subject.
 <td class="asm-label"></td>
 <td class="address-1"><span id="62123"></span>62123</td>
 <td class="instruction">CP (IX+7)</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than this entity's x-coordinate? If so, jump to <a href="62047.html#62137">Adjust_Camera_SkipEntity</a>.</td>
+<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than this entity's x-coordinate? If so, jump to <a href="62047.html#62137">Test_EntityBehind_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62126"></span>62126</td>
-<td class="instruction">JR C,<a href="62047.html#62137">Adjust_Camera_SkipEntity</a></td>
+<td class="instruction">JR C,<a href="62047.html#62137">Test_EntityBehind_Reject</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -487,13 +496,13 @@ Test whether this solid, same-room entity overlaps the camera subject.
 <span id="62137"></span>
 <div class="comments">
 <div class="paragraph">
-Skip a non-blocking camera entity and keep scanning.
+Skip an entity that does not match and keep scanning.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Adjust_Camera_SkipEntity</td>
+<td class="asm-label">Test_EntityBehind_Reject</td>
 <td class="address-2"><span id="62137"></span>62137</td>
 <td class="instruction">POP HL</td>
 <td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
@@ -503,13 +512,13 @@ Skip a non-blocking camera entity and keep scanning.
 <span id="62138"></span>
 <div class="comments">
 <div class="paragraph">
-Step to the previous entity record and continue the camera scan.
+Step to the previous entity record and continue the scan.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Adjust_Camera_NextEntity</td>
+<td class="asm-label">Test_EntityBehind_PreviousSlot</td>
 <td class="address-2"><span id="62138"></span>62138</td>
 <td class="instruction">ADD HL,DE</td>
 <td class="comment-1" rowspan="1"><span class="register">HL</span>+=<span class="register">DE</span>.</td>
@@ -517,8 +526,19 @@ Step to the previous entity record and continue the camera scan.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62139"></span>62139</td>
-<td class="instruction">JR <a href="62047.html#62057">Adjust_Camera_ScanLoop</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="62047.html#62057">Adjust_Camera_ScanLoop</a> to continue the loop.</td>
+<td class="instruction">JR <a href="62047.html#62057">Test_EntityBehind_ScanSlot</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="62047.html#62057">Test_EntityBehind_ScanSlot</a> to continue the loop.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="comments">
+<div class="paragraph">
+View the equivalent code in; <ul class="">
+<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/38642.html">Flunky</a></li>
+</ul>
+</div>
+</div>
+</td>
 </tr>
 </table>
 <table class="asm-navigation">

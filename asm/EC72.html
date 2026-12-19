@@ -101,67 +101,67 @@ Next: <a href="ECB0.html">ECB0</a>
 </td>
 </tr>
 </table>
-<div class="description">EC72: Script Routine: (1E) Have Berk interact with a door in front of him</div>
+<div class="description">EC72: Script Routine: (1E) Tilt held container</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Let Berk interact with the door directly in front of him.
+Show the container that Berk is holding tilted over, with its rim facing out of the screen. Does nothing if he is holding anything else.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_BerkDoorInFront</td>
+<td class="asm-label">ScriptRoutine_TiltContainer</td>
 <td class="address-2"><span id="ec72"></span>EC72</td>
 <td class="instruction">LD BC,($72AC)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with the current-entity pointer (<a href="72AC.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with the held entity pointer (<a href="72AC.html">Pointer_CurrentEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ec76"></span>EC76</td>
 <td class="instruction">LD A,(BC)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> from the byte at <span class="register">BC</span>.</td>
+<td class="comment-1" rowspan="1">Fetch the held entity's type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ec77"></span>EC77</td>
 <td class="instruction">CP $05</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 05? If so, jump to <a href="EC72.html#ec92">Script_DoorAhead_Hit</a>.</td>
+<td class="comment-1" rowspan="2">Is it the yellow cup (type 05)? If so, jump to <a href="EC72.html#ec92">ScriptRoutine_TiltContainer_YellowCup</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ec79"></span>EC79</td>
-<td class="instruction">JR Z,<a href="EC72.html#ec92">Script_DoorAhead_Hit</a></td>
+<td class="instruction">JR Z,<a href="EC72.html#ec92">ScriptRoutine_TiltContainer_YellowCup</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ec7b"></span>EC7B</td>
 <td class="instruction">CP $08</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 08? If so, jump to <a href="EC72.html#ec9c">Script_DoorAhead_YellowCupRim</a>.</td>
+<td class="comment-1" rowspan="2">Is it the worm can (type 08)? If so, jump to <a href="EC72.html#ec9c">ScriptRoutine_TiltContainer_WormCan</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ec7d"></span>EC7D</td>
-<td class="instruction">JR Z,<a href="EC72.html#ec9c">Script_DoorAhead_YellowCupRim</a></td>
+<td class="instruction">JR Z,<a href="EC72.html#ec9c">ScriptRoutine_TiltContainer_WormCan</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ec7f"></span>EC7F</td>
 <td class="instruction">CP $10</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 10? If so, jump to <a href="EC72.html#eca6">Script_DoorAhead_TaskProp</a>.</td>
+<td class="comment-1" rowspan="2">Is it the seed box (type 10)? If so, jump to <a href="EC72.html#eca6">ScriptRoutine_TiltContainer_SeedBox</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ec81"></span>EC81</td>
-<td class="instruction">JR Z,<a href="EC72.html#eca6">Script_DoorAhead_TaskProp</a></td>
+<td class="instruction">JR Z,<a href="EC72.html#eca6">ScriptRoutine_TiltContainer_SeedBox</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ec83"></span>EC83</td>
 <td class="instruction">CP $03</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 03? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Is it the basket (type 03)? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -179,19 +179,19 @@ Let Berk interact with the door directly in front of him.
 <span id="ec8b"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="ECB0.html">ScriptRoutine_BerkOpenDoorInFront</a>.
+This entry point is used by the routine at <a href="ECB0.html">ScriptRoutine_TurnContainerUpright</a>.
 </div>
 <div class="paragraph">
-Install basket rim layout <a href="9D2D.html">GraphicLayout_BasketRim</a> into slot <a href="8EE9.html#8ef3">9051</a> (type 03 basket ahead).
+Store the basket's layout.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorInteract_Scan</td>
+<td class="asm-label">Script_Container_StoreBasketLayout</td>
 <td class="address-2"><span id="ec8b"></span>EC8B</td>
 <td class="instruction">LD ($9051),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in <a href="8EE9.html#8ef3">9051</a>.</td>
+<td class="comment-1" rowspan="1">Store <span class="register">BC</span> as the basket's layout (<a href="8EE9.html#8ef3">9051</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -204,13 +204,13 @@ Install basket rim layout <a href="9D2D.html">GraphicLayout_BasketRim</a> into s
 <span id="ec92"></span>
 <div class="comments">
 <div class="paragraph">
-Select yellow cup rim layout <a href="9D7E.html">GraphicLayout_YellowCupRim</a> for the type-05 entity ahead.
+Tilt the yellow cup using layout <a href="9D7E.html">GraphicLayout_YellowCupRim</a>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorAhead_Hit</td>
+<td class="asm-label">ScriptRoutine_TiltContainer_YellowCup</td>
 <td class="address-2"><span id="ec92"></span>EC92</td>
 <td class="instruction">LD BC,$9D7E</td>
 <td class="comment-1" rowspan="1">Point <span class="register">BC</span> at yellow cup rim layout <a href="9D7E.html">GraphicLayout_YellowCupRim</a>.</td>
@@ -220,19 +220,19 @@ Select yellow cup rim layout <a href="9D7E.html">GraphicLayout_YellowCupRim</a> 
 <span id="ec95"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="ECB0.html">ScriptRoutine_BerkOpenDoorInFront</a>.
+This entry point is used by the routine at <a href="ECB0.html">ScriptRoutine_TurnContainerUpright</a>.
 </div>
 <div class="paragraph">
-Install the chosen yellow cup layout into slot <a href="8EE9.html#8ef3">9043</a>.
+Store the yellow cup's layout.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorInteract_StoreDoorSlot</td>
+<td class="asm-label">Script_Container_StoreYellowCupLayout</td>
 <td class="address-2"><span id="ec95"></span>EC95</td>
 <td class="instruction">LD ($9043),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in <a href="8EE9.html#8ef3">9043</a>.</td>
+<td class="comment-1" rowspan="1">Store <span class="register">BC</span> as the yellow cup's layout (<a href="8EE9.html#8ef3">9043</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -245,13 +245,13 @@ Install the chosen yellow cup layout into slot <a href="8EE9.html#8ef3">9043</a>
 <span id="ec9c"></span>
 <div class="comments">
 <div class="paragraph">
-Select yellow cup rim layout <a href="9D7E.html">GraphicLayout_YellowCupRim</a> for the type-08 entity ahead.
+Tilt the worm can, which shares the yellow cup's rim layout <a href="9D7E.html">GraphicLayout_YellowCupRim</a>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorAhead_YellowCupRim</td>
+<td class="asm-label">ScriptRoutine_TiltContainer_WormCan</td>
 <td class="address-2"><span id="ec9c"></span>EC9C</td>
 <td class="instruction">LD BC,$9D7E</td>
 <td class="comment-1" rowspan="1">Point <span class="register">BC</span> at yellow cup rim layout <a href="9D7E.html">GraphicLayout_YellowCupRim</a>.</td>
@@ -261,19 +261,19 @@ Select yellow cup rim layout <a href="9D7E.html">GraphicLayout_YellowCupRim</a> 
 <span id="ec9f"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="ECB0.html">ScriptRoutine_BerkOpenDoorInFront</a>.
+This entry point is used by the routine at <a href="ECB0.html">ScriptRoutine_TurnContainerUpright</a>.
 </div>
 <div class="paragraph">
-Install the chosen layout into slot <a href="8EE9.html#8ef3">9035</a>.
+Store the worm can's layout.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorInteract_Found</td>
+<td class="asm-label">Script_Container_StoreWormCanLayout</td>
 <td class="address-2"><span id="ec9f"></span>EC9F</td>
 <td class="instruction">LD ($9035),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in <a href="8EE9.html#8ef3">9035</a>.</td>
+<td class="comment-1" rowspan="1">Store <span class="register">BC</span> as the worm can's layout (<a href="8EE9.html#8ef3">9035</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -286,35 +286,35 @@ Install the chosen layout into slot <a href="8EE9.html#8ef3">9035</a>.
 <span id="eca6"></span>
 <div class="comments">
 <div class="paragraph">
-Select layout <a href="A13F.html#a14e">A14E</a> for the type-10 seed box ahead.
+Tilt the seed box using layout <a href="A13F.html#a14e">A14E</a>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorAhead_TaskProp</td>
+<td class="asm-label">ScriptRoutine_TiltContainer_SeedBox</td>
 <td class="address-2"><span id="eca6"></span>ECA6</td>
 <td class="instruction">LD BC,$A14E</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with <a href="A13F.html#a14e">A14E</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at the tilted seed box layout <a href="A13F.html#a14e">A14E</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="eca9"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="ECB0.html">ScriptRoutine_BerkOpenDoorInFront</a>.
+This entry point is used by the routine at <a href="ECB0.html">ScriptRoutine_TurnContainerUpright</a>.
 </div>
 <div class="paragraph">
-Install the chosen seed-box layout into slot <a href="8EE9.html#8ef3">9027</a>.
+Store the seed box's layout.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_DoorInteract_StoreAltDoorSlot</td>
+<td class="asm-label">Script_Container_StoreSeedBoxLayout</td>
 <td class="address-2"><span id="eca9"></span>ECA9</td>
 <td class="instruction">LD ($9027),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in <a href="8EE9.html#8ef3">9027</a>.</td>
+<td class="comment-1" rowspan="1">Store <span class="register">BC</span> as the seed box's layout (<a href="8EE9.html#8ef3">9027</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>

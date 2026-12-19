@@ -101,13 +101,13 @@ Next: <a href="F173.html">F173</a>
 </td>
 </tr>
 </table>
-<div class="description">F166: Script Routine: (10) Have entity face left after putting down</div>
+<div class="description">F166: Script Routine: (10) Position held entity in front</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-After a put-down, face the entity left.
+Place the held entity in front of its carrier.
 </div>
 </div>
 <table class="input">
@@ -122,7 +122,7 @@ After a put-down, face the entity left.
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_FaceLeftAfterPutDown</td>
+<td class="asm-label">ScriptRoutine_HoldInFront</td>
 <td class="address-2"><span id="f166"></span>F166</td>
 <td class="instruction">BIT 4,(IX+$03)</td>
 <td class="comment-1" rowspan="2">Is bit 04 of flags byte 3 (<span class="register">IX</span>+03) set? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
@@ -135,20 +135,31 @@ After a put-down, face the entity left.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f16d"></span>F16D</td>
-<td class="instruction">CALL <a href="F173.html#f183">Script_FaceAfterPutDown_Apply</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F173.html#f183">Script_FaceAfterPutDown_Apply</a> to script Face After Put Down Apply.</td>
+<td class="instruction">CALL <a href="F173.html#f183">ScriptRoutine_HoldBehind_CentreOnBerk</a></td>
+<td class="comment-1" rowspan="1">Call <a href="F173.html#f183">ScriptRoutine_HoldBehind_CentreOnBerk</a> to centre the held entity on Berk.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f170"></span>F170</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Step the facing / put-down index on by one.</td>
+<td class="comment-1" rowspan="1">Use the next room on, which is one step closer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f171"></span>F171</td>
-<td class="instruction">JR <a href="F173.html#f17d">ScriptRoutine_FaceLeftAfterPutDown_ApplyFacing</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="F173.html#f17d">ScriptRoutine_FaceLeftAfterPutDown_ApplyFacing</a> to script Routine 10 Apply Facing.</td>
+<td class="instruction">JR <a href="F173.html#f17d">ScriptRoutine_HoldBehind_WriteRoom</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="F173.html#f17d">ScriptRoutine_HoldBehind_WriteRoom</a> to write the room.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="comments">
+<div class="paragraph">
+View the equivalent code in; <ul class="">
+<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/A051.html">Flunky</a></li>
+</ul>
+</div>
+</div>
+</td>
 </tr>
 </table>
 <table class="asm-navigation">

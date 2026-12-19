@@ -101,13 +101,13 @@ Next: <a href="61857.html">61857</a>
 </td>
 </tr>
 </table>
-<div class="description">61811: Script Routine: (17) Have entity face right after putting down</div>
+<div class="description">61811: Script Routine: (17) Position held entity behind</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-After a put-down, face the entity right.
+Place the held entity behind its carrier, for when the carrier faces away.
 </div>
 </div>
 <table class="input">
@@ -122,7 +122,7 @@ After a put-down, face the entity right.
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_FaceRightAfterPutDown</td>
+<td class="asm-label">ScriptRoutine_HoldBehind</td>
 <td class="address-2"><span id="61811"></span>61811</td>
 <td class="instruction">BIT 4,(IX+3)</td>
 <td class="comment-1" rowspan="2">Is bit 4 of flags byte 3 (<span class="register">IX</span>+3) set? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
@@ -135,24 +135,24 @@ After a put-down, face the entity right.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61818"></span>61818</td>
-<td class="instruction">CALL <a href="61811.html#61827">Script_FaceAfterPutDown_Apply</a></td>
-<td class="comment-1" rowspan="1">Call <a href="61811.html#61827">Script_FaceAfterPutDown_Apply</a> to script Face After Put Down Apply.</td>
+<td class="instruction">CALL <a href="61811.html#61827">ScriptRoutine_HoldBehind_CentreOnBerk</a></td>
+<td class="comment-1" rowspan="1">Call <a href="61811.html#61827">ScriptRoutine_HoldBehind_CentreOnBerk</a> to centre the held entity on Berk.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61821"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="61798.html">ScriptRoutine_FaceLeftAfterPutDown</a>.
+This entry point is used by the routine at <a href="61798.html">ScriptRoutine_HoldInFront</a>.
 </div>
 <div class="paragraph">
-Write the held entity's room after facing, then continue the script.
+Write the held entity's room, then continue the script.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_FaceLeftAfterPutDown_ApplyFacing</td>
+<td class="asm-label">ScriptRoutine_HoldBehind_WriteRoom</td>
 <td class="address-2"><span id="61821"></span>61821</td>
 <td class="instruction">LD (IY+4),A</td>
 <td class="comment-1" rowspan="1">Set the referenced entity's room index.</td>
@@ -168,16 +168,16 @@ Write the held entity's room after facing, then continue the script.
 <span id="61827"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="61798.html">ScriptRoutine_FaceLeftAfterPutDown</a>.
+This entry point is used by the routine at <a href="61798.html">ScriptRoutine_HoldInFront</a>.
 </div>
 <div class="paragraph">
-Aim the held entity's X at Berk's <a href="29443.html">BerkXCoordinateCopy</a> using the saved width in <a href="29421.html">CameraYCoordinate</a>.
+Aim the held entity's X at Berk's <a href="29443.html">BerkXCoordinateCopy</a> using the saved width in <a href="29421.html">HeldEntityWidth</a>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_FaceAfterPutDown_Apply</td>
+<td class="asm-label">ScriptRoutine_HoldBehind_CentreOnBerk</td>
 <td class="address-2"><span id="61827"></span>61827</td>
 <td class="instruction">LD IY,(29356)</td>
 <td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the current-entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
@@ -186,7 +186,7 @@ Aim the held entity's X at Berk's <a href="29443.html">BerkXCoordinateCopy</a> u
 <td class="asm-label"></td>
 <td class="address-1"><span id="61831"></span>61831</td>
 <td class="instruction">LD A,(29421)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the saved held-entity width from <a href="29421.html">CameraYCoordinate</a>.</td>
+<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the saved held-entity width from <a href="29421.html">HeldEntityWidth</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -209,8 +209,8 @@ Aim the held entity's X at Berk's <a href="29443.html">BerkXCoordinateCopy</a> u
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61839"></span>61839</td>
-<td class="instruction">JR NZ,<a href="61811.html#61842">ScriptRoutine_FaceRightAfterPutDown_WriteHeldX</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="61811.html#61842">ScriptRoutine_FaceRightAfterPutDown_WriteHeldX</a> to continue if the comparison did not match.</td>
+<td class="instruction">JR NZ,<a href="61811.html#61842">ScriptRoutine_HoldBehind_WriteHeldX</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="61811.html#61842">ScriptRoutine_HoldBehind_WriteHeldX</a> to continue if the comparison did not match.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -223,13 +223,13 @@ Aim the held entity's X at Berk's <a href="29443.html">BerkXCoordinateCopy</a> u
 <span id="61842"></span>
 <div class="comments">
 <div class="paragraph">
-Write the held entity's X and X-extent beside Berk after put-down facing.
+Write the held entity's X and X-extent.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_FaceRightAfterPutDown_WriteHeldX</td>
+<td class="asm-label">ScriptRoutine_HoldBehind_WriteHeldX</td>
 <td class="address-2"><span id="61842"></span>61842</td>
 <td class="instruction">LD A,(29443)</td>
 <td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's X-coordinate copy (<a href="29443.html">BerkXCoordinateCopy</a>).</td>
@@ -269,6 +269,17 @@ Write the held entity's X and X-extent beside Berk after put-down facing.
 <td class="address-1"><span id="61856"></span>61856</td>
 <td class="instruction">RET</td>
 <td class="comment-1" rowspan="1">Return.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="comments">
+<div class="paragraph">
+View the equivalent code in; <ul class="">
+<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/41035.html">Flunky</a></li>
+</ul>
+</div>
+</div>
+</td>
 </tr>
 </table>
 <table class="asm-navigation">

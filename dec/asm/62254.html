@@ -101,7 +101,7 @@ Next: <a href="62349.html">62349</a>
 </td>
 </tr>
 </table>
-<div class="description">62254: Test Entity On Right</div>
+<div class="description">62254: Test Entity On Left At Depth</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -110,7 +110,7 @@ Next: <a href="62349.html">62349</a>
 Used by the routines at <a href="47091.html">Berk_Interact_With_Entity</a> and <a href="50243.html">ScriptRoutine_TaskThreeClearUpstairs</a>.
 </div>
 <div class="paragraph">
-Find a solid simple entity immediately to the right of <span class="register">IX</span> (for a rightward step). On a hit, store it at <a href="29354.html">Pointer_LastCollidedEntity</a> and clear carry; on a miss, set carry.
+As <a href="62250.html">Test_EntityOnLeft</a>, but match entities whose room is one more than that of <span class="register">IX</span> (one step closer).
 </div>
 </div>
 <table class="input">
@@ -125,10 +125,10 @@ Find a solid simple entity immediately to the right of <span class="register">IX
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityOnRight</td>
+<td class="asm-label">Test_EntityOnLeft_AtDepth</td>
 <td class="address-2"><span id="62254"></span>62254</td>
 <td class="instruction">LD C,1</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with 1 (room−1 / right bias).</td>
+<td class="comment-1" rowspan="1">Load <span class="register">C</span> with 1 (room−1).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -138,13 +138,13 @@ Find a solid simple entity immediately to the right of <span class="register">IX
 This entry point is used by the routine at <a href="62250.html">Test_EntityOnLeft</a>.
 </div>
 <div class="paragraph">
-Walk <a href="35689.html">StateData_SimpleEntities</a> for a solid (bit 2) entity abutting <span class="register">IX</span> horizontally.
+Walk <a href="35689.html">StateData_SimpleEntities</a> for a solid (bit 2) entity abutting the left of <span class="register">IX</span>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityHorizontal_Scan</td>
+<td class="asm-label">Test_EntityOnLeft_Scan</td>
 <td class="address-2"><span id="62256"></span>62256</td>
 <td class="instruction">PUSH HL</td>
 <td class="comment-1" rowspan="2">Stash <span class="register">HL</span> and <span class="register">DE</span> on the stack.</td>
@@ -171,16 +171,16 @@ Walk <a href="35689.html">StateData_SimpleEntities</a> for a solid (bit 2) entit
 <span id="62264"></span>
 <div class="comments">
 <div class="paragraph">
-Next simple-entity slot for the horizontal abut test (or miss on 255).
+Next simple-entity slot for the left abut test (or miss on 255).
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityHorizontal_ScanSlot</td>
+<td class="asm-label">Test_EntityOnLeft_ScanSlot</td>
 <td class="address-2"><span id="62264"></span>62264</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="3">Fetch this entity's type. Is it the table terminator (255)? If not, test the slot at <a href="62254.html#62273">Test_EntityHorizontal_CheckSlot</a>.</td>
+<td class="comment-1" rowspan="3">Fetch this entity's type. Is it the table terminator (255)? If not, test the slot at <a href="62254.html#62273">Test_EntityOnLeft_CheckSlot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -190,7 +190,7 @@ Next simple-entity slot for the horizontal abut test (or miss on 255).
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62267"></span>62267</td>
-<td class="instruction">JR NZ,<a href="62254.html#62273">Test_EntityHorizontal_CheckSlot</a></td>
+<td class="instruction">JR NZ,<a href="62254.html#62273">Test_EntityOnLeft_CheckSlot</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -226,10 +226,10 @@ Require a solid (bit 2) neighbour; skip room check for type 51.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityHorizontal_CheckSlot</td>
+<td class="asm-label">Test_EntityOnLeft_CheckSlot</td>
 <td class="address-2"><span id="62273"></span>62273</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="3">Re-fetch the type. Is the slot empty? If so, skip to <a href="62254.html#62346">Test_EntityHorizontal_AdvanceSlot</a>.</td>
+<td class="comment-1" rowspan="3">Re-fetch the type. Is the slot empty? If so, skip to <a href="62254.html#62346">Test_EntityOnLeft_AdvanceSlot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -239,29 +239,29 @@ Require a solid (bit 2) neighbour; skip room check for type 51.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62275"></span>62275</td>
-<td class="instruction">JR Z,<a href="62254.html#62346">Test_EntityHorizontal_AdvanceSlot</a></td>
+<td class="instruction">JR Z,<a href="62254.html#62346">Test_EntityOnLeft_AdvanceSlot</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62277"></span>62277</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is the high bit set (inactive)? If so, skip to <a href="62254.html#62346">Test_EntityHorizontal_AdvanceSlot</a>.</td>
+<td class="comment-1" rowspan="2">Is the high bit set (inactive)? If so, skip to <a href="62254.html#62346">Test_EntityOnLeft_AdvanceSlot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62279"></span>62279</td>
-<td class="instruction">JR NZ,<a href="62254.html#62346">Test_EntityHorizontal_AdvanceSlot</a></td>
+<td class="instruction">JR NZ,<a href="62254.html#62346">Test_EntityOnLeft_AdvanceSlot</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62281"></span>62281</td>
 <td class="instruction">CP (IX+0)</td>
-<td class="comment-1" rowspan="2">Is it the same type as the subject? If so, skip to <a href="62254.html#62346">Test_EntityHorizontal_AdvanceSlot</a>.</td>
+<td class="comment-1" rowspan="2">Is it the same type as the subject? If so, skip to <a href="62254.html#62346">Test_EntityOnLeft_AdvanceSlot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62284"></span>62284</td>
-<td class="instruction">JR Z,<a href="62254.html#62346">Test_EntityHorizontal_AdvanceSlot</a></td>
+<td class="instruction">JR Z,<a href="62254.html#62346">Test_EntityOnLeft_AdvanceSlot</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -296,19 +296,19 @@ Require a solid (bit 2) neighbour; skip room check for type 51.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62292"></span>62292</td>
-<td class="instruction">JR Z,<a href="62254.html#62345">Test_EntityHorizontal_Reject</a></td>
-<td class="comment-1" rowspan="1">If it was clear, reject at <a href="62254.html#62345">Test_EntityHorizontal_Reject</a>.</td>
+<td class="instruction">JR Z,<a href="62254.html#62345">Test_EntityOnLeft_Reject</a></td>
+<td class="comment-1" rowspan="1">If it was clear, reject at <a href="62254.html#62345">Test_EntityOnLeft_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62294"></span>62294</td>
 <td class="instruction">BIT 5,(HL)</td>
-<td class="comment-1" rowspan="2">Is bit 5 set? If so, reject at <a href="62254.html#62345">Test_EntityHorizontal_Reject</a>.</td>
+<td class="comment-1" rowspan="2">Is bit 5 set? If so, reject at <a href="62254.html#62345">Test_EntityOnLeft_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62296"></span>62296</td>
-<td class="instruction">JR NZ,<a href="62254.html#62345">Test_EntityHorizontal_Reject</a></td>
+<td class="instruction">JR NZ,<a href="62254.html#62345">Test_EntityOnLeft_Reject</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -340,14 +340,14 @@ Require a solid (bit 2) neighbour; skip room check for type 51.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62304"></span>62304</td>
-<td class="instruction">JR Z,<a href="62254.html#62313">Test_EntityHorizontal_CheckBounds</a></td>
-<td class="comment-1" rowspan="1">If so, take the bounds check at <a href="62254.html#62313">Test_EntityHorizontal_CheckBounds</a>.</td>
+<td class="instruction">JR Z,<a href="62254.html#62313">Test_EntityOnLeft_CheckBounds</a></td>
+<td class="comment-1" rowspan="1">If so, take the bounds check at <a href="62254.html#62313">Test_EntityOnLeft_CheckBounds</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62306"></span>62306</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="4">Fetch the entity's room. Subtract the caller's room bias in <span class="register">C</span>. Does it match the subject's room? If not, reject at <a href="62254.html#62345">Test_EntityHorizontal_Reject</a>.</td>
+<td class="comment-1" rowspan="4">Fetch the entity's room. Subtract the caller's room bias in <span class="register">C</span>. Does it match the subject's room? If not, reject at <a href="62254.html#62345">Test_EntityOnLeft_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -362,7 +362,7 @@ Require a solid (bit 2) neighbour; skip room check for type 51.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62311"></span>62311</td>
-<td class="instruction">JR NZ,<a href="62254.html#62345">Test_EntityHorizontal_Reject</a></td>
+<td class="instruction">JR NZ,<a href="62254.html#62345">Test_EntityOnLeft_Reject</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -375,7 +375,7 @@ Confirm vertical overlap and X-extent abutment with the subject.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityHorizontal_CheckBounds</td>
+<td class="asm-label">Test_EntityOnLeft_CheckBounds</td>
 <td class="address-2"><span id="62313"></span>62313</td>
 <td class="instruction">INC HL</td>
 <td class="comment-1" rowspan="1">Advance onto the entity's y-coordinate.</td>
@@ -384,7 +384,7 @@ Confirm vertical overlap and X-extent abutment with the subject.
 <td class="asm-label"></td>
 <td class="address-1"><span id="62314"></span>62314</td>
 <td class="instruction">LD A,(IX+6)</td>
-<td class="comment-1" rowspan="3">Does the subject's y-extent (<span class="register">IX</span>+6) reach this candidate y? If not, reject at <a href="62254.html#62345">Test_EntityHorizontal_Reject</a>.</td>
+<td class="comment-1" rowspan="3">Does the subject's y-extent (<span class="register">IX</span>+6) reach this candidate y? If not, reject at <a href="62254.html#62345">Test_EntityOnLeft_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -394,7 +394,7 @@ Confirm vertical overlap and X-extent abutment with the subject.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62318"></span>62318</td>
-<td class="instruction">JR C,<a href="62254.html#62345">Test_EntityHorizontal_Reject</a></td>
+<td class="instruction">JR C,<a href="62254.html#62345">Test_EntityOnLeft_Reject</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -406,7 +406,7 @@ Confirm vertical overlap and X-extent abutment with the subject.
 <td class="asm-label"></td>
 <td class="address-1"><span id="62321"></span>62321</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="3">Does this candidate y-extent reach the subject's y (<span class="register">IX</span>+5)? If not, reject at <a href="62254.html#62345">Test_EntityHorizontal_Reject</a>.</td>
+<td class="comment-1" rowspan="3">Does this candidate y-extent reach the subject's y (<span class="register">IX</span>+5)? If not, reject at <a href="62254.html#62345">Test_EntityOnLeft_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -416,7 +416,7 @@ Confirm vertical overlap and X-extent abutment with the subject.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62325"></span>62325</td>
-<td class="instruction">JR C,<a href="62254.html#62345">Test_EntityHorizontal_Reject</a></td>
+<td class="instruction">JR C,<a href="62254.html#62345">Test_EntityOnLeft_Reject</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -445,19 +445,19 @@ Confirm vertical overlap and X-extent abutment with the subject.
 <td class="asm-label"></td>
 <td class="address-1"><span id="62333"></span>62333</td>
 <td class="instruction">CP (HL)</td>
-<td class="comment-1" rowspan="2">Does it equal this entity's x-extent (abutting on the left/right)? If not, jump to <a href="62254.html#62345">Test_EntityHorizontal_Reject</a>.</td>
+<td class="comment-1" rowspan="2">Does it equal this entity's x-extent (abutting on the left)? If not, jump to <a href="62254.html#62345">Test_EntityOnLeft_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62334"></span>62334</td>
-<td class="instruction">JR NZ,<a href="62254.html#62345">Test_EntityHorizontal_Reject</a></td>
+<td class="instruction">JR NZ,<a href="62254.html#62345">Test_EntityOnLeft_Reject</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="62336"></span>
 <div class="comments">
 <div class="paragraph">
-Horizontal neighbour hits: store the entity at <a href="29354.html">Pointer_LastCollidedEntity</a> and return its type.
+Left neighbour hits: store the entity at <a href="29354.html">Pointer_LastCollidedEntity</a> and return its type.
 </div>
 </div>
 </td>
@@ -508,13 +508,13 @@ Horizontal neighbour hits: store the entity at <a href="29354.html">Pointer_Last
 <span id="62345"></span>
 <div class="comments">
 <div class="paragraph">
-Reject this horizontal neighbour and continue the simple-entity walk.
+Reject this left neighbour and continue the simple-entity walk.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityHorizontal_Reject</td>
+<td class="asm-label">Test_EntityOnLeft_Reject</td>
 <td class="address-2"><span id="62345"></span>62345</td>
 <td class="instruction">POP HL</td>
 <td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
@@ -524,13 +524,13 @@ Reject this horizontal neighbour and continue the simple-entity walk.
 <span id="62346"></span>
 <div class="comments">
 <div class="paragraph">
-Advance to the next simple-entity record in the horizontal scan.
+Advance to the next simple-entity record in the left scan.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityHorizontal_AdvanceSlot</td>
+<td class="asm-label">Test_EntityOnLeft_AdvanceSlot</td>
 <td class="address-2"><span id="62346"></span>62346</td>
 <td class="instruction">ADD HL,DE</td>
 <td class="comment-1" rowspan="1">Advance <span class="register">HL</span> by one entity record.</td>
@@ -538,8 +538,8 @@ Advance to the next simple-entity record in the horizontal scan.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62347"></span>62347</td>
-<td class="instruction">JR <a href="62254.html#62264">Test_EntityHorizontal_ScanSlot</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="62254.html#62264">Test_EntityHorizontal_ScanSlot</a> to test the next horizontal neighbour.</td>
+<td class="instruction">JR <a href="62254.html#62264">Test_EntityOnLeft_ScanSlot</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="62254.html#62264">Test_EntityOnLeft_ScanSlot</a> to test the next left neighbour.</td>
 </tr>
 </table>
 <table class="asm-navigation">

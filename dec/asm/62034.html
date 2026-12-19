@@ -101,7 +101,7 @@ Next: <a href="62043.html">62043</a>
 </td>
 </tr>
 </table>
-<div class="description">62034: Clamp Camera Position</div>
+<div class="description">62034: Test Entity Behind</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -110,13 +110,22 @@ Next: <a href="62043.html">62043</a>
 Used by the routines at <a href="46144.html">Update_Berk_ReadControls</a> and <a href="50243.html">ScriptRoutine_TaskThreeClearUpstairs</a>.
 </div>
 <div class="paragraph">
-Clamp the camera position.
+Find an entity whose bounds overlap <span class="register">IX</span> in the same room and which can be used from in front (bit 1 of flags byte 1). The tables are searched backwards from the task-three helper at <a href="36599.html#37033">StateData_Complex_32</a>. On a hit, store it at <a href="29354.html">Pointer_LastCollidedEntity</a>, clear carry and return its type in <span class="register">A</span>; on a miss, set carry.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">IX</td>
+<td class="register-desc">Address of complex state data for the subject entity</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Clamp_CameraPosition</td>
+<td class="asm-label">Test_EntityBehind</td>
 <td class="address-2"><span id="62034"></span>62034</td>
 <td class="instruction">LD C,0</td>
 <td class="comment-1" rowspan="1">Load <span class="register">C</span> with 0.</td>
@@ -141,8 +150,8 @@ Clamp the camera position.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62041"></span>62041</td>
-<td class="instruction">JR <a href="62047.html#62054">Adjust_Camera_ScanEntities</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="62047.html#62054">Adjust_Camera_ScanEntities</a> to continue scanning.</td>
+<td class="instruction">JR <a href="62047.html#62054">Test_EntityBehind_Scan</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="62047.html#62054">Test_EntityBehind_Scan</a> to continue scanning.</td>
 </tr>
 </table>
 <table class="asm-navigation">

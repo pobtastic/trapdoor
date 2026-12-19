@@ -136,12 +136,12 @@ Shift the current entity one character left.
 <td class="asm-label"></td>
 <td class="address-1"><span id="61330"></span>61330</td>
 <td class="instruction">BIT 4,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is bit 4 of flags byte 3 (<span class="register">IX</span>+3) set? If not, jump to <a href="61324.html#61349">Script_MoveLeft_TestBit3</a>.</td>
+<td class="comment-1" rowspan="2">Is bit 4 of flags byte 3 (<span class="register">IX</span>+3) set? If not, jump to <a href="61324.html#61349">Script_MoveLeft_TestPushing</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61334"></span>61334</td>
-<td class="instruction">JR Z,<a href="61324.html#61349">Script_MoveLeft_TestBit3</a></td>
+<td class="instruction">JR Z,<a href="61324.html#61349">Script_MoveLeft_TestPushing</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -171,13 +171,13 @@ Shift the current entity one character left.
 <span id="61349"></span>
 <div class="comments">
 <div class="paragraph">
-If the entity is locked to a linked partner (bit 3), scan collisions with code 130.
+If the entity is pushing something (bit 3), move everything marked as being pushed left (130).
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_MoveLeft_TestBit3</td>
+<td class="asm-label">Script_MoveLeft_TestPushing</td>
 <td class="address-2"><span id="61349"></span>61349</td>
 <td class="instruction">BIT 3,(IX+3)</td>
 <td class="comment-1" rowspan="2">Is bit 3 of flags byte 3 (<span class="register">IX</span>+3) set? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
@@ -196,8 +196,8 @@ If the entity is locked to a linked partner (bit 3), scan collisions with code 1
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61358"></span>61358</td>
-<td class="instruction">JR <a href="61361.html#61395">Script_MoveHorizontal_ScanCollisions</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="61361.html#61395">Script_MoveHorizontal_ScanCollisions</a> to continue this routine.</td>
+<td class="instruction">JR <a href="61361.html#61395">Script_MovePushedEntities</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="61361.html#61395">Script_MovePushedEntities</a> to move the entities being pushed.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">

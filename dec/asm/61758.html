@@ -101,13 +101,13 @@ Next: <a href="61798.html">61798</a>
 </td>
 </tr>
 </table>
-<div class="description">61758: Script Routine: (20) Have entity pick up / restore held entity state</div>
+<div class="description">61758: Script Routine: (20) Have entity put down held entity</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Make the entity pick up / restore the held-entity state.
+Make the entity put down whatever it is holding.
 </div>
 </div>
 <table class="input">
@@ -122,7 +122,7 @@ Make the entity pick up / restore the held-entity state.
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PickUpHeld</td>
+<td class="asm-label">ScriptRoutine_PutDown</td>
 <td class="address-2"><span id="61758"></span>61758</td>
 <td class="instruction">RES 4,(IX+3)</td>
 <td class="comment-1" rowspan="1">Reset bit 4 of the current entity's flags byte 3.</td>
@@ -131,13 +131,13 @@ Make the entity pick up / restore the held-entity state.
 <td class="asm-label"></td>
 <td class="address-1"><span id="61762"></span>61762</td>
 <td class="instruction">LD A,(29422)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the saved held-entity height from <a href="29422.html">CameraXCoordinate</a>.</td>
+<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the saved held-entity height from <a href="29422.html">HeldEntityHeight</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61765"></span>61765</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the camera origin X in <span class="register">C</span>.</td>
+<td class="comment-1" rowspan="1">Keep the held height in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -149,12 +149,12 @@ Make the entity pick up / restore the held-entity state.
 <td class="asm-label"></td>
 <td class="address-1"><span id="61769"></span>61769</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the held-entity y-extent (<a href="29417.html">HeldEntityYExtent</a>) zero? If not, jump to <a href="61758.html#61776">ScriptRoutine_PickUpHeld_ApplyHeldY</a>.</td>
+<td class="comment-1" rowspan="2">Is the held-entity y-extent (<a href="29417.html">HeldEntityYExtent</a>) zero? If not, jump to <a href="61758.html#61776">ScriptRoutine_PutDown_ApplyHeldY</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61770"></span>61770</td>
-<td class="instruction">JR NZ,<a href="61758.html#61776">ScriptRoutine_PickUpHeld_ApplyHeldY</a></td>
+<td class="instruction">JR NZ,<a href="61758.html#61776">ScriptRoutine_PutDown_ApplyHeldY</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -173,13 +173,13 @@ Make the entity pick up / restore the held-entity state.
 <span id="61776"></span>
 <div class="comments">
 <div class="paragraph">
-Snap the held entity back under Berk using height <a href="29422.html">CameraXCoordinate</a> and clear bit 5.
+Rest the held entity on the floor using height <a href="29422.html">HeldEntityHeight</a> and clear bit 5.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PickUpHeld_ApplyHeldY</td>
+<td class="asm-label">ScriptRoutine_PutDown_ApplyHeldY</td>
 <td class="address-2"><span id="61776"></span>61776</td>
 <td class="instruction">LD IY,(29356)</td>
 <td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the current-entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
@@ -225,6 +225,17 @@ Snap the held entity back under Berk using height <a href="29422.html">CameraXCo
 <td class="address-1"><span id="61795"></span>61795</td>
 <td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
 <td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="comments">
+<div class="paragraph">
+View the equivalent code in; <ul class="">
+<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/40370.html">Flunky</a></li>
+</ul>
+</div>
+</div>
+</td>
 </tr>
 </table>
 <table class="asm-navigation">
