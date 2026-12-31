@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="44748.html">44748</a>
 </td>
 </tr>
 </table>
-<div class="description">44449: Update Timed Events</div>
+<div class="description">44449: Update Dumb Waiter</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,22 +103,21 @@ Next: <a href="44748.html">44748</a>
 Used by the routine at <a href="43699.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Once per frame: run timed room events, fanfares and the script-temporary countdown while a task is active.
+Moves the dumb waiter once Berk has pulled its lever. It goes up for 13 frames, whatever is on it is checked against the current task, and then it comes back down.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Timed_Events</td>
+<td class="asm-label">Update_DumbWaiter</td>
 <td class="address-2"><span id="44449"></span>44449</td>
 <td class="instruction">LD A,(29390)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the timed event latch (<a href="29390.html">TimedEventLatch</a>).</td>
+<td class="comment-1" rowspan="3">Return if the dumb waiter isn't moving (<a href="29390.html">DumbWaiterStep</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44452"></span>44452</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is timed event latch zero? If so, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -129,82 +128,99 @@ Once per frame: run timed room events, fanfares and the script-temporary countdo
 <td class="asm-label"></td>
 <td class="address-1"><span id="44454"></span>44454</td>
 <td class="instruction">LD IX,36221</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the dumb-waiter entity (<a href="35689.html#36221">36221</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the dumb-waiter entity (<a href="35689.html#36221">StateData_DumbWaiter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44458"></span>44458</td>
 <td class="instruction">CP 28</td>
-<td class="comment-1" rowspan="2">Is timed event latch equal to 28? If not, jump to <a href="44449.html#44524">Update_Timed_Events_AdvanceTypeAndSound</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="44449.html#44524">Update_DumbWaiter_Step</a> if it isn't back at the bottom (step 28).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44460"></span>44460</td>
-<td class="instruction">JR NZ,<a href="44449.html#44524">Update_Timed_Events_AdvanceTypeAndSound</a></td>
+<td class="instruction">JR NZ,<a href="44449.html#44524">Update_DumbWaiter_Step</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44462"></span>
+<div class="comments">
+<div class="paragraph">
+The trip is over. Anything left on the dumb waiter was not wanted.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44462"></span>44462</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear the timed event latch.</td>
+<td class="comment-1" rowspan="2">Write 0 to the dumb waiter's step (<a href="29390.html">DumbWaiterStep</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44463"></span>44463</td>
 <td class="instruction">LD (29390),A</td>
-<td class="comment-1" rowspan="1">Set the timed event latch.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44466"></span>44466</td>
 <td class="instruction">LD IX,(36233)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IX</span> from the trap door entity pointer (<a href="35689.html#36233">36233</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the last entity put on the dumb waiter (<a href="35689.html#36233">Pointer_LastEntityOnDumbWaiter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44470"></span>44470</td>
 <td class="instruction">LD A,(IX+0)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type for the type test.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="44449.html#44510">Update_DumbWaiter_ResetLever</a> if its type is less than 20, as Berk can lift it off.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44473"></span>44473</td>
 <td class="instruction">CP 20</td>
-<td class="comment-1" rowspan="2">Is the current entity's entity type less than 20? If so, jump to <a href="44449.html#44510">Update_Timed_Events_TrapDoorLayout</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44475"></span>44475</td>
-<td class="instruction">JR C,<a href="44449.html#44510">Update_Timed_Events_TrapDoorLayout</a></td>
+<td class="instruction">JR C,<a href="44449.html#44510">Update_DumbWaiter_ResetLever</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44477"></span>44477</td>
 <td class="instruction">BIT 6,(IX+1)</td>
-<td class="comment-1" rowspan="2">Is bit 6 of the current entity's flags byte 1 set? If not, jump to <a href="44449.html#44510">Update_Timed_Events_TrapDoorLayout</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="44449.html#44510">Update_DumbWaiter_ResetLever</a> if it's no longer on the dumb waiter (bit 6 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44481"></span>44481</td>
-<td class="instruction">JR Z,<a href="44449.html#44510">Update_Timed_Events_TrapDoorLayout</a></td>
+<td class="instruction">JR Z,<a href="44449.html#44510">Update_DumbWaiter_ResetLever</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44483"></span>
+<div class="comments">
+<div class="paragraph">
+Berk can't pick up the larger entities, so this one has to be put back on the floor.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44483"></span>44483</td>
 <td class="instruction">RES 6,(IX+1)</td>
-<td class="comment-1" rowspan="1">Reset bit 6 of the current entity's flags byte 1.</td>
+<td class="comment-1" rowspan="1">Mark it as being off the dumb waiter.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44487"></span>44487</td>
 <td class="instruction">INC (IX+4)</td>
-<td class="comment-1" rowspan="1">Advance this entity into the next room.</td>
+<td class="comment-1" rowspan="6">Move it two steps closer and two characters down.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44490"></span>44490</td>
 <td class="instruction">INC (IX+5)</td>
-<td class="comment-1" rowspan="2">Move this entity one character down.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -215,13 +231,11 @@ Once per frame: run timed room events, fanfares and the script-temporary countdo
 <td class="asm-label"></td>
 <td class="address-1"><span id="44496"></span>44496</td>
 <td class="instruction">INC (IX+4)</td>
-<td class="comment-1" rowspan="1">Advance this entity into the next room.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44499"></span>44499</td>
 <td class="instruction">INC (IX+5)</td>
-<td class="comment-1" rowspan="2">Move this entity one character down.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -232,47 +246,43 @@ Once per frame: run timed room events, fanfares and the script-temporary countdo
 <td class="asm-label"></td>
 <td class="address-1"><span id="44505"></span>44505</td>
 <td class="instruction">LD HL,29363</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="2">Note that the dumb waiter is empty (bit 3 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44508"></span>44508</td>
 <td class="instruction">RES 3,(HL)</td>
-<td class="comment-1" rowspan="1">Clear "object has been offered to the trap" (bit 3 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44510"></span>
 <div class="comments">
 <div class="paragraph">
-Force the lever scenery slot onto closed facing left at <a href="43047.html">GraphicLayout_LeverClosedLeft</a>.
+Put the lever back, so that Berk can pull it again.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Timed_Events_TrapDoorLayout</td>
+<td class="asm-label">Update_DumbWaiter_ResetLever</td>
 <td class="address-2"><span id="44510"></span>44510</td>
 <td class="instruction">LD IX,36235</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the lever scenery entity (<a href="35689.html#36235">36235</a>).</td>
+<td class="comment-1" rowspan="4">Point the lever's layout (at <a href="35689.html#36235">StateData_DumbWaiterLever</a>) at the closed lever (<a href="43047.html">GraphicLayout_LeverClosedLeft</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44514"></span>44514</td>
 <td class="instruction">LD BC,43047</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with the lever closed, facing left (<a href="43047.html">GraphicLayout_LeverClosedLeft</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44517"></span>44517</td>
 <td class="instruction">LD (IX+10),C</td>
-<td class="comment-1" rowspan="1">Set the low byte of the current entity's graphic layout address from <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44520"></span>44520</td>
 <td class="instruction">LD (IX+11),B</td>
-<td class="comment-1" rowspan="1">Set the high byte of the current entity's graphic layout address from <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -285,39 +295,38 @@ Force the lever scenery slot onto closed facing left at <a href="43047.html">Gra
 <span id="44524"></span>
 <div class="comments">
 <div class="paragraph">
-Advance the timed-event entity type, queue a cue, and either raise or lower it toward the trap.
+Count the steps of the trip. The dumb waiter is at the top on step 15.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Timed_Events_AdvanceTypeAndSound</td>
+<td class="asm-label">Update_DumbWaiter_Step</td>
 <td class="address-2"><span id="44524"></span>44524</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance the current entity's entity type by one.</td>
+<td class="comment-1" rowspan="2">Add one to the dumb waiter's step (<a href="29390.html">DumbWaiterStep</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44525"></span>44525</td>
 <td class="instruction">LD (29390),A</td>
-<td class="comment-1" rowspan="1">Set the timed event latch.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44528"></span>44528</td>
 <td class="instruction">CP 15</td>
-<td class="comment-1" rowspan="2">Is the current entity's entity type equal to 15? If so, jump to <a href="44449.html#44586">Update_Timed_Events_Branch</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="44449.html#44586">Update_DumbWaiter_AtTop</a> if it's at the top (step 15).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44530"></span>44530</td>
-<td class="instruction">JP Z,<a href="44449.html#44586">Update_Timed_Events_Branch</a></td>
+<td class="instruction">JP Z,<a href="44449.html#44586">Update_DumbWaiter_AtTop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44533"></span>44533</td>
 <td class="instruction">PUSH AF</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">AF</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the result of that test on the stack.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -335,31 +344,40 @@ Advance the timed-event entity type, queue a cue, and either raise or lower it t
 <td class="asm-label"></td>
 <td class="address-1"><span id="44534"></span>44534</td>
 <td class="instruction">LD A,12</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with sound index 12.</td>
+<td class="comment-1" rowspan="2">Call <a href="63737.html">Set_PendingSound</a> to choose sound 12.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44536"></span>44536</td>
-<td class="instruction">CALL <a href="63737.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63737.html">Queue_Sound</a> to queue a sound effect.</td>
+<td class="instruction">CALL <a href="63737.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44539"></span>44539</td>
 <td class="instruction">POP AF</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">AF</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the result from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44540"></span>44540</td>
-<td class="instruction">JR NC,<a href="44449.html#44564">Update_Timed_Events_RaiseEntityY</a></td>
-<td class="comment-1" rowspan="1">If no borrow/miss was signaled, jump to <a href="44449.html#44564">Update_Timed_Events_RaiseEntityY</a>.</td>
+<td class="instruction">JR NC,<a href="44449.html#44564">Update_DumbWaiter_Down</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="44449.html#44564">Update_DumbWaiter_Down</a> to bring it down if it has already been to the top.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44542"></span>
+<div class="comments">
+<div class="paragraph">
+The dumb waiter is on its way up, and takes its load with it.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44542"></span>44542</td>
 <td class="instruction">DEC (IX+5)</td>
-<td class="comment-1" rowspan="2">Move this entity one character up.</td>
+<td class="comment-1" rowspan="2">Move the dumb waiter up one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -370,13 +388,12 @@ Advance the timed-event entity type, queue a cue, and either raise or lower it t
 <td class="asm-label"></td>
 <td class="address-1"><span id="44548"></span>44548</td>
 <td class="instruction">LD IX,(36233)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IX</span> from the trap door entity pointer (<a href="35689.html#36233">36233</a>).</td>
+<td class="comment-1" rowspan="3">Return unless there is something on it (bit 6 of flags byte 1 of the entity at <a href="35689.html#36233">Pointer_LastEntityOnDumbWaiter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44552"></span>44552</td>
 <td class="instruction">BIT 6,(IX+1)</td>
-<td class="comment-1" rowspan="2">Is bit 6 of the current entity's flags byte 1 set? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -387,7 +404,7 @@ Advance the timed-event entity type, queue a cue, and either raise or lower it t
 <td class="asm-label"></td>
 <td class="address-1"><span id="44557"></span>44557</td>
 <td class="instruction">DEC (IX+5)</td>
-<td class="comment-1" rowspan="2">Move this entity one character up.</td>
+<td class="comment-1" rowspan="2">Move that up one character too.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -405,16 +422,16 @@ Advance the timed-event entity type, queue a cue, and either raise or lower it t
 <span id="44564"></span>
 <div class="comments">
 <div class="paragraph">
-Lower the timed-event entity (and the offered trap entity if flagged) one character.
+The dumb waiter is on its way down, with anything which wasn't wanted.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Timed_Events_RaiseEntityY</td>
+<td class="asm-label">Update_DumbWaiter_Down</td>
 <td class="address-2"><span id="44564"></span>44564</td>
 <td class="instruction">INC (IX+5)</td>
-<td class="comment-1" rowspan="2">Move this entity one character down.</td>
+<td class="comment-1" rowspan="2">Move the dumb waiter down one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -425,13 +442,12 @@ Lower the timed-event entity (and the offered trap entity if flagged) one charac
 <td class="asm-label"></td>
 <td class="address-1"><span id="44570"></span>44570</td>
 <td class="instruction">LD IX,(36233)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IX</span> from the trap door entity pointer (<a href="35689.html#36233">36233</a>).</td>
+<td class="comment-1" rowspan="3">Return unless there is something on it (bit 6 of flags byte 1 of the entity at <a href="35689.html#36233">Pointer_LastEntityOnDumbWaiter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44574"></span>44574</td>
 <td class="instruction">BIT 6,(IX+1)</td>
-<td class="comment-1" rowspan="2">Is bit 6 of the current entity's flags byte 1 set? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -442,7 +458,7 @@ Lower the timed-event entity (and the offered trap entity if flagged) one charac
 <td class="asm-label"></td>
 <td class="address-1"><span id="44579"></span>44579</td>
 <td class="instruction">INC (IX+5)</td>
-<td class="comment-1" rowspan="2">Move this entity one character down.</td>
+<td class="comment-1" rowspan="2">Move that down one character too.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -460,22 +476,21 @@ Lower the timed-event entity (and the offered trap entity if flagged) one charac
 <span id="44586"></span>
 <div class="comments">
 <div class="paragraph">
-When the timed event finishes on task 5, latch Berk's eat/action path or run the fanfare branch.
+The dumb waiter is at the top. In the final task it should be empty: if everything has been tidied up, Berk's wages are sent down in the safe.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Timed_Events_Branch</td>
+<td class="asm-label">Update_DumbWaiter_AtTop</td>
 <td class="address-2"><span id="44586"></span>44586</td>
 <td class="instruction">LD A,(29358)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current task index (<a href="29358.html">CurrentTaskIndex</a>).</td>
+<td class="comment-1" rowspan="3">Return if there is no task (<a href="29358.html">CurrentTaskIndex</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44589"></span>44589</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is current task index zero? If so, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -486,24 +501,23 @@ When the timed event finishes on task 5, latch Berk's eat/action path or run the
 <td class="asm-label"></td>
 <td class="address-1"><span id="44591"></span>44591</td>
 <td class="instruction">CP 5</td>
-<td class="comment-1" rowspan="2">Is current task index equal to 5? If not, jump to <a href="44449.html#44628">Update_Timed_Events_TrapEntityMessage</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="44449.html#44628">Update_DumbWaiter_CheckEntity</a> if this isn't the final task (5).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44593"></span>44593</td>
-<td class="instruction">JR NZ,<a href="44449.html#44628">Update_Timed_Events_TrapEntityMessage</a></td>
+<td class="instruction">JR NZ,<a href="44449.html#44628">Update_DumbWaiter_CheckEntity</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44595"></span>44595</td>
 <td class="instruction">LD A,(29364)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task status flags (<a href="29364.html">TaskStatusFlags</a>).</td>
+<td class="comment-1" rowspan="3">Return if the safe has already been sent down (bit 6 of <a href="29364.html">TaskStatusFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44598"></span>44598</td>
 <td class="instruction">BIT 6,A</td>
-<td class="comment-1" rowspan="2">Is bit 6 of task status flags set? If so, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -514,76 +528,72 @@ When the timed event finishes on task 5, latch Berk's eat/action path or run the
 <td class="asm-label"></td>
 <td class="address-1"><span id="44601"></span>44601</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is bit 7 of task status flags set? If not, jump to <a href="44449.html#44643">Update_Timed_Events_TaskProgressFanfare</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="44449.html#44643">Update_DumbWaiter_PrintMessage</a> unless everything has been tidied up (bit 7).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44603"></span>44603</td>
-<td class="instruction">JR Z,<a href="44449.html#44643">Update_Timed_Events_TaskProgressFanfare</a></td>
+<td class="instruction">JR Z,<a href="44449.html#44643">Update_DumbWaiter_PrintMessage</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44605"></span>44605</td>
 <td class="instruction">SET 6,A</td>
-<td class="comment-1" rowspan="1">Set "Berk action / eat latch" (bit 6 of <a href="29364.html">TaskStatusFlags</a>).</td>
+<td class="comment-1" rowspan="2">Note that the safe has been sent down.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44607"></span>44607</td>
 <td class="instruction">LD (29364),A</td>
-<td class="comment-1" rowspan="1">Set the task status flags (<a href="29364.html">TaskStatusFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44610"></span>44610</td>
 <td class="instruction">LD IY,36991</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the inactive complex-entity slot (<a href="36599.html#36991">StateData_Complex_29</a>).</td>
+<td class="comment-1" rowspan="2">Bring the safe (<a href="36599.html#36991">StateData_Safe</a>) into the game as type 23.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44614"></span>44614</td>
 <td class="instruction">LD (IY+0),23</td>
-<td class="comment-1" rowspan="1">Write 23 to the referenced entity's entity type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44618"></span>44618</td>
 <td class="instruction">SET 6,(IY+1)</td>
-<td class="comment-1" rowspan="1">Set bit 6 of the referenced entity's flags byte 1.</td>
+<td class="comment-1" rowspan="2">Put it on the dumb waiter.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44622"></span>44622</td>
 <td class="instruction">LD (36233),IY</td>
-<td class="comment-1" rowspan="1">Store <span class="register">IY</span> in the trap door entity pointer (<a href="35689.html#36233">36233</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44626"></span>44626</td>
-<td class="instruction">JR <a href="44449.html#44643">Update_Timed_Events_TaskProgressFanfare</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="44449.html#44643">Update_Timed_Events_TaskProgressFanfare</a> to finish the timed-event pass.</td>
+<td class="instruction">JR <a href="44449.html#44643">Update_DumbWaiter_PrintMessage</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="44449.html#44643">Update_DumbWaiter_PrintMessage</a> to print "HERE ARE YOUR WAGES".</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44628"></span>
 <div class="comments">
 <div class="paragraph">
-If an entity was offered to the trap, copy its type into the message trigger.
+In the other tasks, see what Berk has sent up.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Timed_Events_TrapEntityMessage</td>
+<td class="asm-label">Update_DumbWaiter_CheckEntity</td>
 <td class="address-2"><span id="44628"></span>44628</td>
 <td class="instruction">LD IX,(36233)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IX</span> from the trap door entity pointer (<a href="35689.html#36233">36233</a>).</td>
+<td class="comment-1" rowspan="3">Return unless there is something on the dumb waiter (bit 6 of flags byte 1 of the entity at <a href="35689.html#36233">Pointer_LastEntityOnDumbWaiter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44632"></span>44632</td>
 <td class="instruction">BIT 6,(IX+1)</td>
-<td class="comment-1" rowspan="2">Is bit 6 of the current entity's flags byte 1 set? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -594,26 +604,25 @@ If an entity was offered to the trap, copy its type into the message trigger.
 <td class="asm-label"></td>
 <td class="address-1"><span id="44637"></span>44637</td>
 <td class="instruction">LD A,(IX+0)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="2">Copy its type to <a href="29381.html">TypeOfEntitySentUp</a>, to choose the right message.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44640"></span>44640</td>
 <td class="instruction">LD (29381),A</td>
-<td class="comment-1" rowspan="1">Set the message trigger (<a href="29381.html">MessageTrigger</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44643"></span>
 <div class="comments">
 <div class="paragraph">
-Select the task-progress message, clear the offered-to-trap flag, and tidy helper slots on task 1.
+Print a message about what was sent. <a href="57990.html">Print_Message</a> finds out from the message whether it was good enough, and sets how many times the bonus is paid.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Timed_Events_TaskProgressFanfare</td>
+<td class="asm-label">Update_DumbWaiter_PrintMessage</td>
 <td class="address-2"><span id="44643"></span>44643</td>
 <td class="instruction">PUSH IX</td>
 <td class="comment-1" rowspan="1">Stash <span class="register">IX</span> on the stack.</td>
@@ -621,8 +630,8 @@ Select the task-progress message, clear the offered-to-trap flag, and tidy helpe
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44645"></span>44645</td>
-<td class="instruction">CALL <a href="57950.html">Select_TaskProgressMessage</a></td>
-<td class="comment-1" rowspan="1">Call <a href="57950.html">Select_TaskProgressMessage</a> to select Task Progress Message.</td>
+<td class="instruction">CALL <a href="57950.html">Print_DumbWaiterMessage</a></td>
+<td class="comment-1" rowspan="1">Call <a href="57950.html">Print_DumbWaiterMessage</a> to print the message.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -634,13 +643,12 @@ Select the task-progress message, clear the offered-to-trap flag, and tidy helpe
 <td class="asm-label"></td>
 <td class="address-1"><span id="44650"></span>44650</td>
 <td class="instruction">LD A,(29425)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task progress repeat count (<a href="29425.html">TaskProgressRepeatCount</a>).</td>
+<td class="comment-1" rowspan="3">Return if the task hasn't been completed (<a href="29425.html">NumberOfExtraBonuses</a> is zero).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44653"></span>44653</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Return if the task progress repeat count is zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -648,264 +656,258 @@ Select the task-progress message, clear the offered-to-trap flag, and tidy helpe
 <td class="instruction">RET Z</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="44655"></span>
+<div class="comments">
+<div class="paragraph">
+The task has been completed. If it was the first one, get rid of the three entities at <a href="36599.html#36767">StateData_Worm_First</a> as well.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44655"></span>44655</td>
 <td class="instruction">LD A,(29363)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Note that the dumb waiter is empty (bit 3 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44658"></span>44658</td>
 <td class="instruction">RES 3,A</td>
-<td class="comment-1" rowspan="1">Clear "object has been offered to the trap" (bit 3 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44660"></span>44660</td>
 <td class="instruction">LD (29363),A</td>
-<td class="comment-1" rowspan="1">Set the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44663"></span>44663</td>
 <td class="instruction">LD A,(29358)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current task index (<a href="29358.html">CurrentTaskIndex</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="44449.html#44694">Update_DumbWaiter_TaskDone</a> if this task wasn't 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44666"></span>44666</td>
 <td class="instruction">CP 1</td>
-<td class="comment-1" rowspan="2">Is current task index equal to 1? If not, jump to <a href="44449.html#44694">Update_Timed_Events_AdvanceDialogue</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44668"></span>44668</td>
-<td class="instruction">JR NZ,<a href="44449.html#44694">Update_Timed_Events_AdvanceDialogue</a></td>
+<td class="instruction">JR NZ,<a href="44449.html#44694">Update_DumbWaiter_TaskDone</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44670"></span>44670</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear the current task phase (idle).</td>
+<td class="comment-1" rowspan="2">Clear the active creature (<a href="29359.html">ActiveCreature</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44671"></span>44671</td>
 <td class="instruction">LD (29359),A</td>
-<td class="comment-1" rowspan="1">Set the current task phase (<a href="29359.html">CurrentTaskPhase</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44674"></span>44674</td>
 <td class="instruction">LD IY,36767</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the inactive complex-entity slot (<a href="36599.html#36767">StateData_Complex_13</a>).</td>
+<td class="comment-1" rowspan="3">Point <span class="register">IY</span> at the first of the 3 entities (<a href="36599.html#36767">StateData_Worm_First</a>). Each record is 0014 bytes long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44678"></span>44678</td>
 <td class="instruction">LD DE,14</td>
-<td class="comment-1" rowspan="1">Each entity record is 0014 bytes long, then load that length into <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44681"></span>44681</td>
 <td class="instruction">LD B,3</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 3 as a loop counter.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44683"></span>
 <div class="comments">
 <div class="paragraph">
-Clear helper entity types/flags across the upstairs helper slots.
+Remove each one.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Timed_Events_ClearHelperTypes</td>
+<td class="asm-label">Update_DumbWaiter_RemoveLoop</td>
 <td class="address-2"><span id="44683"></span>44683</td>
 <td class="instruction">LD (IY+0),A</td>
-<td class="comment-1" rowspan="1">Set the referenced entity's entity type.</td>
+<td class="comment-1" rowspan="2">Make the entity inactive, and take it out of any container (bit 5 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44686"></span>44686</td>
 <td class="instruction">RES 5,(IY+1)</td>
-<td class="comment-1" rowspan="1">Reset bit 5 of the referenced entity's flags byte 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44690"></span>44690</td>
 <td class="instruction">ADD IY,DE</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">IY</span> to the next entity record.</td>
+<td class="comment-1" rowspan="2">Move on to the next one, and jump to <a href="44449.html#44683">Update_DumbWaiter_RemoveLoop</a> until they are all gone.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44692"></span>44692</td>
-<td class="instruction">DJNZ <a href="44449.html#44683">Update_Timed_Events_ClearHelperTypes</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="44449.html#44683">Update_Timed_Events_ClearHelperTypes</a> if more iterations remain.</td>
+<td class="instruction">DJNZ <a href="44449.html#44683">Update_DumbWaiter_RemoveLoop</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44694"></span>
 <div class="comments">
 <div class="paragraph">
-Deactivate the timed-event entity, advance dialogue, handle Berk's action and reload the tick counter.
+Finish the task, and pay what is left of its bonus.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Timed_Events_AdvanceDialogue</td>
+<td class="asm-label">Update_DumbWaiter_TaskDone</td>
 <td class="address-2"><span id="44694"></span>44694</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear the current entity type (deactivate the slot).</td>
+<td class="comment-1" rowspan="2">Remove the entity which was sent up.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44695"></span>44695</td>
 <td class="instruction">LD (IX+0),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's entity type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44698"></span>44698</td>
 <td class="instruction">LD (29358),A</td>
-<td class="comment-1" rowspan="1">Set the current task index (<a href="29358.html">CurrentTaskIndex</a>).</td>
+<td class="comment-1" rowspan="1">Clear the current task (<a href="29358.html">CurrentTaskIndex</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44701"></span>44701</td>
 <td class="instruction">LD A,(29360)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the dialogue line index (<a href="29360.html">DialogueLineIndex</a>).</td>
+<td class="comment-1" rowspan="3">Add one to the number of completed tasks (<a href="29360.html">CompletedTaskCount</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44704"></span>44704</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance dialogue line index by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44705"></span>44705</td>
 <td class="instruction">LD (29360),A</td>
-<td class="comment-1" rowspan="1">Set the dialogue line index (<a href="29360.html">DialogueLineIndex</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44708"></span>44708</td>
-<td class="instruction">CALL <a href="44748.html">Handle_Berk_Action</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44748.html">Handle_Berk_Action</a> to handle Berk's action.</td>
+<td class="instruction">CALL <a href="44748.html">Pay_Bonus</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44748.html">Pay_Bonus</a> to pay the bonus.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44711"></span>44711</td>
-<td class="instruction">CALL <a href="44359.html">Reset_Text_Position</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44359.html">Reset_Text_Position</a> to reset the text position.</td>
+<td class="instruction">CALL <a href="44359.html">Reset_TaskTimer</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44359.html">Reset_TaskTimer</a> to reset the task timer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44714"></span>44714</td>
 <td class="instruction">LD A,80</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 80 as the game tick reload value.</td>
+<td class="comment-1" rowspan="2">Wait for 80 frames before the next task (<a href="29426.html">GameTickCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44716"></span>44716</td>
 <td class="instruction">LD (29426),A</td>
-<td class="comment-1" rowspan="1">Set the game tick counter (<a href="29426.html">GameTickCounter</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44719"></span>
 <div class="comments">
 <div class="paragraph">
-Choose the held-entity countdown length (25, doubled outside Learner Berk mode).
+Each extra payment is worth 25, or twice that for Super Berk.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Timed_Events_HeldCountdownStep</td>
+<td class="asm-label">Update_DumbWaiter_ExtraBonus</td>
 <td class="address-2"><span id="44719"></span>44719</td>
 <td class="instruction">LD HL,25</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with 0025 as a delay/count constant.</td>
+<td class="comment-1" rowspan="1">Start with a bonus of 0025.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44722"></span>44722</td>
 <td class="instruction">LD A,(29353)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the Learner Berk mode flag (<a href="29353.html">Flag_LearnerBerkMode</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="44449.html#44729">Update_DumbWaiter_PayExtraBonus</a> if this is Learner Berk (<a href="29353.html">Flag_LearnerBerkMode</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44725"></span>44725</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is Learner Berk mode flag zero? If not, jump to <a href="44449.html#44729">Update_Timed_Events_StoreHeldAndRefresh</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44726"></span>44726</td>
-<td class="instruction">JR NZ,<a href="44449.html#44729">Update_Timed_Events_StoreHeldAndRefresh</a></td>
+<td class="instruction">JR NZ,<a href="44449.html#44729">Update_DumbWaiter_PayExtraBonus</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44728"></span>44728</td>
 <td class="instruction">ADD HL,HL</td>
-<td class="comment-1" rowspan="1">Double the pointer/offset in <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="1">Double the bonus.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44729"></span>
 <div class="comments">
 <div class="paragraph">
-Store the bonus, refresh the room display/action, and repeat until the task progress repeat count hits zero.
+Pay it, and carry on until all of the payments have been made.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Timed_Events_StoreHeldAndRefresh</td>
+<td class="asm-label">Update_DumbWaiter_PayExtraBonus</td>
 <td class="address-2"><span id="44729"></span>44729</td>
 <td class="instruction">LD (29403),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the pointer to the entity Berk is holding (<a href="29403.html">Pointer_BerkHeldEntity</a>).</td>
+<td class="comment-1" rowspan="1">Set the bonus (<a href="29403.html">Bonus</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44732"></span>44732</td>
-<td class="instruction">CALL <a href="44801.html">Initialise_Room_Display</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44801.html">Initialise_Room_Display</a> to initialise the room display.</td>
+<td class="instruction">CALL <a href="44801.html">Print_ScoreAndBonus</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44801.html">Print_ScoreAndBonus</a> to print the score and the bonus.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44735"></span>44735</td>
-<td class="instruction">CALL <a href="44748.html">Handle_Berk_Action</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44748.html">Handle_Berk_Action</a> to handle Berk's action.</td>
+<td class="instruction">CALL <a href="44748.html">Pay_Bonus</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44748.html">Pay_Bonus</a> to pay the bonus.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44738"></span>44738</td>
 <td class="instruction">LD A,(29425)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task progress repeat count (<a href="29425.html">TaskProgressRepeatCount</a>).</td>
+<td class="comment-1" rowspan="4">Take one off the number of payments (<a href="29425.html">NumberOfExtraBonuses</a>), and jump to <a href="44449.html#44719">Update_DumbWaiter_ExtraBonus</a> if there are any left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44741"></span>44741</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Decrease the task progress repeat count in <span class="register">A</span> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44742"></span>44742</td>
 <td class="instruction">LD (29425),A</td>
-<td class="comment-1" rowspan="1">Set the task progress repeat count (<a href="29425.html">TaskProgressRepeatCount</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44745"></span>44745</td>
-<td class="instruction">JR NZ,<a href="44449.html#44719">Update_Timed_Events_HeldCountdownStep</a></td>
-<td class="comment-1" rowspan="1">If the result was non-zero, jump to <a href="44449.html#44719">Update_Timed_Events_HeldCountdownStep</a>.</td>
+<td class="instruction">JR NZ,<a href="44449.html#44719">Update_DumbWaiter_ExtraBonus</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -926,7 +928,7 @@ Next: <a href="44748.html">44748</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

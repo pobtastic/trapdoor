@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="F2C2.html">F2C2</a>
 </td>
 </tr>
 </table>
-<div class="description">F2BD: Test Entity Overlap (Allow Special)</div>
+<div class="description">F2BD: Find Entity In Front Including Ignored</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="B2AA.html">Update_Entity_Slot</a>.
+Used by the routine at <a href="B2AA.html">Drop_Entity</a>.
 </div>
 <div class="paragraph">
-Find a simple entity at <a href="8B69.html">StateData_SimpleEntities</a> whose bounds overlap <span class="register">IX</span>, allowing entities with bit 05 set. On a hit, clear the miss marker, store the entity pointer at <a href="72AA.html">Pointer_LastCollidedEntity</a> and return its type in <span class="register">A</span>; on a miss, set carry.
+Looks for an entity like <a href="F2C2.html">Find_EntityInFront</a> does, but includes any which are normally ignored because they are being held. This lets things fall into a container that Berk is holding.
 </div>
 </div>
 <table class="input">
@@ -112,22 +112,34 @@ Find a simple entity at <a href="8B69.html">StateData_SimpleEntities</a> whose b
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for the subject entity</td>
+<td class="register-desc">Address of the entity's state data</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Type of the entity which was found</td>
+</tr>
+<tr>
+<td class="register">F</td>
+<td class="register-desc">Carry flag set if nothing was found</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityOverlap_AllowSpecial</td>
+<td class="asm-label">Find_EntityInFrontIncludingIgnored</td>
 <td class="address-2"><span id="f2bd"></span>F2BD</td>
 <td class="instruction">LD BC,$0100</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with 0100 (allow bit 05, then same room).</td>
+<td class="comment-1" rowspan="2">Look at the same depth and include ignored entities (bit 00 of <span class="register">B</span>), and jump to <a href="F2C7.html#f2ca">Find_EntityCloser_Start</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2c0"></span>F2C0</td>
-<td class="instruction">JR <a href="F2C7.html#f2ca">Test_EntityOverlap_Scan</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="F2C7.html#f2ca">Test_EntityOverlap_Scan</a> to scan with the allow-special mask.</td>
+<td class="instruction">JR <a href="F2C7.html#f2ca">Find_EntityCloser_Start</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -142,7 +154,7 @@ Next: <a href="F2C2.html">F2C2</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

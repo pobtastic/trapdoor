@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,101 +94,107 @@ Next: <a href="CAF0.html">CAF0</a>
 </td>
 </tr>
 </table>
-<div class="description">CAC4: Update Task Four Entity State</div>
+<div class="description">CAC4: Move Crusher</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="CAA7.html">Update_Task_Four_Entities</a>.
+Used by the routine at <a href="CAA7.html">Update_Crusher</a>.
 </div>
 <div class="paragraph">
-Advance task-four entity scripts and start/stop the entity when game event flags at <a href="72B3.html">GameEventFlags</a> change.
+Brings the crusher out when the trap door is open, and then runs its script.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">IX</td>
+<td class="register-desc">Address of the crusher's state data</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_TaskFourEntityState</td>
+<td class="asm-label">Move_Crusher</td>
 <td class="address-2"><span id="cac4"></span>CAC4</td>
 <td class="instruction">LD A,($72B3)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if the crusher is out in the cave (bit 07 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cac7"></span>CAC7</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is bit 07 of game event flags set? If so, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cac9"></span>CAC9</td>
-<td class="instruction">JP NZ,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cacc"></span>CACC</td>
 <td class="instruction">BIT 7,(IX+$00)</td>
-<td class="comment-1" rowspan="2">Is bit 07 of the current entity's entity type set? If so, jump to <a href="CAC4.html#cae6">Update_TaskFour_StopEntity</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="CAC4.html#cae6">Move_Crusher_Wait</a> if it's hidden (bit 07 of its type).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cad0"></span>CAD0</td>
-<td class="instruction">JR NZ,<a href="CAC4.html#cae6">Update_TaskFour_StopEntity</a></td>
+<td class="instruction">JR NZ,<a href="CAC4.html#cae6">Move_Crusher_Wait</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cad2"></span>CAD2</td>
 <td class="instruction">BIT 1,A</td>
-<td class="comment-1" rowspan="2">Is bit 01 of game event flags set? If so, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if the trap door is still open (bit 01).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cad4"></span>CAD4</td>
-<td class="instruction">JP NZ,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cad7"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="CAF0.html">ScriptRoutine_TaskFourClearScriptFlags</a>.
+This entry point is used by the routine at <a href="CAF0.html">Script_CrusherHasGone</a>.
 </div>
 <div class="paragraph">
-Shared entry used by script routine <a href="CAF0.html">ScriptRoutine_TaskFourClearScriptFlags</a> to start the task-four entity script.
+The crusher has gone, or the trap door was closed before it came out. Another creature can be chosen now.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_TaskFour_StartEntity</td>
+<td class="asm-label">Move_Crusher_Reset</td>
 <td class="address-2"><span id="cad7"></span>CAD7</td>
 <td class="instruction">SET 7,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Set bit 07 of the current entity's entity type.</td>
+<td class="comment-1" rowspan="1">Hide the crusher.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cadb"></span>CADB</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear the current task phase (idle).</td>
+<td class="comment-1" rowspan="2">There is no active creature (<a href="72AF.html">ActiveCreature</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cadc"></span>CADC</td>
 <td class="instruction">LD ($72AF),A</td>
-<td class="comment-1" rowspan="1">Set the current task phase (<a href="72AF.html">CurrentTaskPhase</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cadf"></span>CADF</td>
 <td class="instruction">LD HL,$CA23</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-four script <a href="CA23.html">Data_TaskFourScript</a>.</td>
+<td class="comment-1" rowspan="2">Go back to the start of the crusher's script (<a href="CA23.html">Data_CrusherScripts</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cae2"></span>CAE2</td>
 <td class="instruction">LD ($72CF),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the active script cursor (<a href="72CF.html">Pointer_ActiveScriptCursor</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -201,16 +207,16 @@ Shared entry used by script routine <a href="CAF0.html">ScriptRoutine_TaskFourCl
 <span id="cae6"></span>
 <div class="comments">
 <div class="paragraph">
-Stop the task-four entity when game-event bit 01 is set: clear type bit 07 and continue the script.
+The crusher waits below for the trap door to be opened.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_TaskFour_StopEntity</td>
+<td class="asm-label">Move_Crusher_Wait</td>
 <td class="address-2"><span id="cae6"></span>CAE6</td>
 <td class="instruction">BIT 1,A</td>
-<td class="comment-1" rowspan="2">Is bit 01 of game event flags set? If not, return.</td>
+<td class="comment-1" rowspan="2">Return if the trap door is closed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -221,13 +227,13 @@ Stop the task-four entity when game-event bit 01 is set: clear type bit 07 and c
 <td class="asm-label"></td>
 <td class="address-1"><span id="cae9"></span>CAE9</td>
 <td class="instruction">RES 7,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Reset bit 07 of the current entity's entity type.</td>
+<td class="comment-1" rowspan="1">Show the crusher.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="caed"></span>CAED</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -242,7 +248,7 @@ Next: <a href="CAF0.html">CAF0</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

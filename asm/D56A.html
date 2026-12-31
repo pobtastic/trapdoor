@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="D59E.html">D59E</a>
 </td>
 </tr>
 </table>
-<div class="description">D56A: Script Routine: (37) Collectible action</div>
+<div class="description">D56A: Script Routine: (37) Pick Worm Direction</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Pick a random continuation from the collectible's script table.
+Picks a random direction for the worm, but not the one it was already going in.
 </div>
 </div>
 <table class="input">
@@ -109,22 +109,21 @@ Pick a random continuation from the collectible's script table.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the worm's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleRandomScript</td>
+<td class="asm-label">Script_PickWormDirection</td>
 <td class="address-2"><span id="d56a"></span>D56A</td>
 <td class="instruction">LD A,$04</td>
-<td class="comment-1" rowspan="1">..</td>
+<td class="comment-1" rowspan="6">Call <a href="EAE5.html">Get_RandomNumber</a> to pick one of the four directions.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d56c"></span>D56C</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="2">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value and keep it in <span class="register">B</span>.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -135,150 +134,142 @@ Pick a random continuation from the collectible's script table.
 <td class="asm-label"></td>
 <td class="address-1"><span id="d570"></span>D570</td>
 <td class="instruction">INC B</td>
-<td class="comment-1" rowspan="1">Advance the loop index in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d571"></span>D571</td>
 <td class="instruction">ADD A,A</td>
-<td class="comment-1" rowspan="1">Double <span class="register">A</span> to form a word index into the script/handler table.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d572"></span>D572</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the index in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d573"></span>D573</td>
 <td class="instruction">LD A,$80</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 80.</td>
+<td class="comment-1" rowspan="1">Start with bit 07, which moves round to bit 00.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d575"></span>
 <div class="comments">
 <div class="paragraph">
-Rotate a bit mask until it differs from this collectible's direction / state.
+Turn the direction into a bit.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleRandomScript_RotateMask</td>
+<td class="asm-label">Script_PickWormDirection_Loop</td>
 <td class="address-2"><span id="d575"></span>D575</td>
 <td class="instruction">RLC A</td>
-<td class="comment-1" rowspan="1">Rotate the collectible bitmask in <span class="register">A</span> left circular.</td>
+<td class="comment-1" rowspan="2">Move the bit round until it's in the right place.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d577"></span>D577</td>
-<td class="instruction">DJNZ <a href="D56A.html#d575">ScriptRoutine_CollectibleRandomScript_RotateMask</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="D56A.html#d575">ScriptRoutine_CollectibleRandomScript_RotateMask</a> if more iterations remain.</td>
+<td class="instruction">DJNZ <a href="D56A.html#d575">Script_PickWormDirection_Loop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d579"></span>D579</td>
 <td class="instruction">CP (IX+$09)</td>
-<td class="comment-1" rowspan="2">Does <span class="register">A</span> match this entity's direction/state (<span class="register">IX</span>+09)? If so, jump to <a href="D56A.html">ScriptRoutine_CollectibleRandomScript</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="D56A.html">Script_PickWormDirection</a> to pick again if this is the way it was already going.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d57c"></span>D57C</td>
-<td class="instruction">JR Z,<a href="D56A.html#d56a">ScriptRoutine_CollectibleRandomScript</a></td>
+<td class="instruction">JR Z,<a href="D56A.html#d56a">Script_PickWormDirection</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d57e"></span>D57E</td>
 <td class="instruction">LD (IX+$09),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's direction / state.</td>
+<td class="comment-1" rowspan="1">Store the new direction.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d581"></span>D581</td>
 <td class="instruction">AND %00000011</td>
-<td class="comment-1" rowspan="1">Keep only the low two direction bits of <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Keep only right (bit 0) and left (bit 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d583"></span>D583</td>
-<td class="instruction">JR NZ,<a href="D56A.html#d589">ScriptRoutine_CollectibleRandomScript_RandomMax1E</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="D56A.html#d589">ScriptRoutine_CollectibleRandomScript_RandomMax1E</a> to continue if the comparison did not match.</td>
+<td class="instruction">JR NZ,<a href="D56A.html#d589">Script_PickWormDirection_Sideways</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="D56A.html#d589">Script_PickWormDirection_Sideways</a> if it's one of those.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d585"></span>D585</td>
 <td class="instruction">LD A,$02</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 02.</td>
+<td class="comment-1" rowspan="1">Go closer or away for one or two steps.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d587"></span>D587</td>
-<td class="instruction">JR <a href="D56A.html#d58b">ScriptRoutine_CollectibleRandomScript_SetCounterAndScript</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="D56A.html#d58b">ScriptRoutine_CollectibleRandomScript_SetCounterAndScript</a> to continue this routine.</td>
+<td class="instruction">JR <a href="D56A.html#d58b">Script_PickWormDirection_Steps</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="D56A.html#d58b">Script_PickWormDirection_Steps</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d589"></span>
 <div class="comments">
 <div class="paragraph">
-Use random maximum 1E when the new mask is not in the low two direction bits.
+The worm goes further to the left or right.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleRandomScript_RandomMax1E</td>
+<td class="asm-label">Script_PickWormDirection_Sideways</td>
 <td class="address-2"><span id="d589"></span>D589</td>
 <td class="instruction">LD A,$1E</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 1E.</td>
+<td class="comment-1" rowspan="1">Go for up to 1E steps.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d58b"></span>
 <div class="comments">
 <div class="paragraph">
-Reseed the collectible counter and launch the matching script word from <a href="D562.html">Data_CollectibleScriptTable</a>.
+Pick the number of steps.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleRandomScript_SetCounterAndScript</td>
+<td class="asm-label">Script_PickWormDirection_Steps</td>
 <td class="address-2"><span id="d58b"></span>D58B</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
+<td class="comment-1" rowspan="3">Call <a href="EAE5.html">Get_RandomNumber</a> to set the worm's timer (<a href="72BC.html">WormTimer</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d58e"></span>D58E</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance 1E by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d58f"></span>D58F</td>
 <td class="instruction">LD ($72BC),A</td>
-<td class="comment-1" rowspan="1">Set the collectible counter (<a href="72BC.html">CollectibleCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d592"></span>D592</td>
 <td class="instruction">LD HL,$D562</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at unused padding before the collectible script (<a href="D562.html">Data_CollectibleScriptTable</a>).</td>
+<td class="comment-1" rowspan="7">Fetch the script for this direction from the table at <a href="D562.html">Table_WormDirectionScripts</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d595"></span>D595</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1">Add the length/offset in <span class="register">BC</span> to the pointer in <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d596"></span>D596</td>
 <td class="instruction">LD C,(HL)</td>
-<td class="comment-1" rowspan="3">Fetch the new script address into <span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -294,7 +285,6 @@ Reseed the collectible counter and launch the matching script word from <a href=
 <td class="asm-label"></td>
 <td class="address-1"><span id="d599"></span>D599</td>
 <td class="instruction">LD L,C</td>
-<td class="comment-1" rowspan="2">Copy the script address from <span class="register">BC</span> into <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -304,8 +294,8 @@ Reseed the collectible counter and launch the matching script word from <a href=
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d59b"></span>D59B</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">Run_Script_ProcessWord</a> to run it.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -320,7 +310,7 @@ Next: <a href="D59E.html">D59E</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

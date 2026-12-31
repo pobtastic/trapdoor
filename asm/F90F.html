@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-b">
 <table class="header">
@@ -94,48 +94,48 @@ Next: <a href="F9AF.html">F9AF</a>
 </td>
 </tr>
 </table>
-<div class="description">F90F: Table: Sound Parameters</div>
+<div class="description">F90F: Sound Data</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Eight-byte parameter blocks for sounds 01–14. <a href="F9AF.html">Play_QueuedSound</a> forms <span class="register">IX</span>=<a href="F8F9.html">F907</a>+(index×08). The base <a href="F8F9.html">F907</a> is the operand byte of <a href="F8F9.html#f906">JR NZ</a> in <a href="F8F9.html">Queue_Sound</a>; it is never read as a parameter because indexes start at 01, so sound 01 begins here. Layout: <table class="default">
+Eight bytes for each sound, starting with sound 01. <a href="F9AF.html">Play_PendingSound</a> plays them. <table class="default">
 <tr>
-<th colspan="1" rowspan="1">Offset</th>
+<th colspan="1" rowspan="1">Byte</th>
 <th colspan="1" rowspan="1">Meaning</th>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">00</td>
-<td class="centre" colspan="1" rowspan="1">Outer repeat count (<span class="register">C</span>)</td>
+<td class="centre" colspan="1" rowspan="1">Number of passes</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">01</td>
-<td class="centre" colspan="1" rowspan="1">Pulse count (<span class="register">B</span>)</td>
+<td class="centre" colspan="1" rowspan="1">Number of pulses in each pass</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">02</td>
-<td class="centre" colspan="1" rowspan="1">Speaker-off delay (<span class="register">E</span>)</td>
+<td class="centre" colspan="1" rowspan="1">How long the speaker is off in the first pulse</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">03</td>
-<td class="centre" colspan="1" rowspan="1">Speaker-on delay (<span class="register">D</span>)</td>
+<td class="centre" colspan="1" rowspan="1">How long the speaker is on in the first pulse</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">04</td>
-<td class="centre" colspan="1" rowspan="1">Per-pulse delta added to the on-delay</td>
+<td class="centre" colspan="1" rowspan="1">Change in the time on after each pulse</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">05</td>
-<td class="centre" colspan="1" rowspan="1">Per-pulse delta added to the off-delay</td>
+<td class="centre" colspan="1" rowspan="1">Change in the time off after each pulse</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">06</td>
-<td class="centre" colspan="1" rowspan="1">Flags / waveform high byte (bit 07 set = square wave only)</td>
+<td class="centre" colspan="1" rowspan="1">High byte of the address of some noise, or 80 for none</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">07</td>
-<td class="centre" colspan="1" rowspan="1">Waveform low byte when bit 07 of 06 is clear</td>
+<td class="centre" colspan="1" rowspan="1">Unused</td>
 </tr>
 </table>
 </div>
@@ -143,131 +143,131 @@ Eight-byte parameter blocks for sounds 01–14. <a href="F9AF.html">Play_QueuedS
 </td>
 </tr>
 <tr>
-<td class="asm-label">Table_SoundParameters</td>
+<td class="asm-label">SoundData</td>
 <td class="address-1"><span id="f90f"></span>F90F</td>
 <td class="instruction">DEFB $01,$17,$70,$0E,$2E,$9E,$80,$00</td>
-<td class="comment-1" rowspan="1">Sound 01: score / room-init fanfare (<a href="AECC.html#aef7">AEF7</a>).</td>
+<td class="comment-1" rowspan="1">Sound 01: a point of the bonus being added to the score (<a href="AECC.html#aef7">AEF7</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f917"></span>F917</td>
 <td class="instruction">DEFB $0F,$0E,$22,$29,$F1,$04,$80,$00</td>
-<td class="comment-1" rowspan="1">Sound 02: Berk-action fanfare (<a href="AECC.html#aed6">AED6</a>).</td>
+<td class="comment-1" rowspan="1">Sound 02: the bonus is about to be paid (<a href="AECC.html#aed6">AED6</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f91f"></span>F91F</td>
 <td class="instruction">DEFB $08,$FF,$11,$08,$FE,$FE,$80,$00</td>
-<td class="comment-1" rowspan="1">Sound 03.</td>
+<td class="comment-1" rowspan="1">Sound 03: unused.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f927"></span>F927</td>
 <td class="instruction">DEFB $01,$5A,$77,$46,$02,$04,$80,$00</td>
-<td class="comment-1" rowspan="1">Sound 04: entity-slot store (forced as 84 at <a href="B2AA.html#b3b7">B3B7</a>).</td>
+<td class="comment-1" rowspan="1">Sound 04: something landing in a container (<a href="B2AA.html#b3b7">B3B7</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f92f"></span>F92F</td>
 <td class="instruction">DEFB $01,$78,$0A,$0A,$FA,$01,$80,$00</td>
-<td class="comment-1" rowspan="1">Sound 05: trap door opening (<a href="EDF8.html#ee0b">EE0B</a>).</td>
+<td class="comment-1" rowspan="1">Sound 05: the trap door opening (<a href="EDF8.html#ee0b">EE0B</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f937"></span>F937</td>
 <td class="instruction">DEFB $01,$32,$EC,$96,$03,$03,$06,$00</td>
-<td class="comment-1" rowspan="1">Sound 06: trap door closing (<a href="EDDB.html#ede8">EDE8</a>).</td>
+<td class="comment-1" rowspan="1">Sound 06: the trap door closing (<a href="EDDB.html#ede8">EDE8</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f93f"></span>F93F</td>
 <td class="instruction">DEFB $01,$12,$0A,$0A,$F7,$0B,$00,$00</td>
-<td class="comment-1" rowspan="1">Sound 07: entity-slot wait (forced as 87 at <a href="B2AA.html#b409">Update_Entity_Slot_QueueLandSound</a>).</td>
+<td class="comment-1" rowspan="1">Sound 07: something landing anywhere else (<a href="B2AA.html#b409">Drop_Entity_QueueLandSound</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f947"></span>F947</td>
 <td class="instruction">DEFB $01,$DC,$F4,$C8,$FF,$FF,$80,$00</td>
-<td class="comment-1" rowspan="1">Sound 08: random game-event sting (forced as 88 at <a href="BD72.html#bdad">BDAD</a>).</td>
+<td class="comment-1" rowspan="1">Sound 08: the ghost coming through the trap door (<a href="BD72.html#bdad">BDAD</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f94f"></span>F94F</td>
 <td class="instruction">DEFB $01,$5A,$DC,$E5,$FE,$FF,$0A,$00</td>
-<td class="comment-1" rowspan="1">Sound 09: clear-attributes sting (forced as 89 at <a href="EA52.html#ea62">EA62</a>).</td>
+<td class="comment-1" rowspan="1">Sound 09: the screen flashing (<a href="EA52.html#ea62">EA62</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f957"></span>F957</td>
 <td class="instruction">DEFB $03,$14,$7B,$45,$FC,$FC,$80,$00</td>
-<td class="comment-1" rowspan="1">Sound 0A: message-flash click (<a href="E286.html#e294">E294</a>).</td>
+<td class="comment-1" rowspan="1">Sound 0A: a new message (<a href="E286.html#e294">E294</a>). The number of pulses is changed for each note.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f95f"></span>F95F</td>
 <td class="instruction">DEFB $04,$FF,$43,$C5,$02,$FF,$80,$00</td>
-<td class="comment-1" rowspan="1">Sound 0B: task fanfare / stinger (<a href="AB95.html#ac6d">AC6D</a>).</td>
+<td class="comment-1" rowspan="1">Sound 0B: running out of time (<a href="AB95.html#ac6d">AC6D</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f967"></span>F967</td>
 <td class="instruction">DEFB $06,$05,$52,$57,$03,$03,$80,$00</td>
-<td class="comment-1" rowspan="1">Sound 0C: timed-event / Drutt script (<a href="ADA1.html#adf6">ADF6</a> / <a href="AFDC.html#afe3">AFE3</a>).</td>
+<td class="comment-1" rowspan="1">Sound 0C: the dumb waiter (<a href="ADA1.html#adf6">ADF6</a>) or the weight (<a href="AFDC.html#afe3">AFE3</a>) moving.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f96f"></span>F96F</td>
 <td class="instruction">DEFB $01,$2E,$29,$46,$01,$FF,$80,$00</td>
-<td class="comment-1" rowspan="1">Sound 0D.</td>
+<td class="comment-1" rowspan="1">Sound 0D: Drutt moving (<a href="D234.html">GraphicLayouts_Drutt</a>, <a href="D234.html#d2b1">GraphicLayout_Drutt_SittingRight</a> and <a href="D234.html#d2fb">GraphicLayout_Drutt_SittingLeft</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f977"></span>F977</td>
 <td class="instruction">DEFB $01,$3C,$C5,$32,$01,$01,$0B,$00</td>
-<td class="comment-1" rowspan="1">Sound 0E: trap door / catch thump (also forced as 8E at <a href="B034.html#b062">B062</a> / <a href="B034.html#b130">Update_Drutt_CatchSound</a>).</td>
+<td class="comment-1" rowspan="1">Sound 0E: the weight landing (<a href="B034.html#b062">B062</a> and <a href="B034.html#b130">Update_Weight_Stop</a>), or the crusher landing (<a href="CC8B.html">Script_CrusherLands</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f97f"></span>F97F</td>
 <td class="instruction">DEFB $01,$5C,$F6,$79,$FF,$FF,$80,$00</td>
-<td class="comment-1" rowspan="1">Sound 0F: ghost update (<a href="CE4B.html#ceb8">CEB8</a>).</td>
+<td class="comment-1" rowspan="1">Sound 0F: a plant growing (<a href="CE4B.html#ceb8">CEB8</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f987"></span>F987</td>
 <td class="instruction">DEFB $01,$08,$90,$71,$FD,$19,$14,$00</td>
-<td class="comment-1" rowspan="1">Sound 10: scripted movement (<a href="EFB1.html#f00b">Script_MovePushedEntities_Sound</a> / <a href="F069.html#f0bf">F0BF</a>).</td>
+<td class="comment-1" rowspan="1">Sound 10: something being pushed (<a href="EFB1.html#f00b">Script_MoveRight_PushEntities_Sound</a> and <a href="F069.html#f0bf">F0BF</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f98f"></span>F98F</td>
 <td class="instruction">DEFB $01,$64,$38,$96,$FE,$FC,$80,$00</td>
-<td class="comment-1" rowspan="1">Sound 11: vat / script action (<a href="D06C.html">ScriptRoutine_VatQueueSound</a> / <a href="D1FE.html#d229">D229</a>).</td>
+<td class="comment-1" rowspan="1">Sound 11: an eyeball being crushed (<a href="CBCE.html#cc18">CC18</a>), or Drutt eating a worm (<a href="D06C.html">Script_PlayDruttEatingSound</a> and <a href="D1FE.html#d229">D229</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f997"></span>F997</td>
 <td class="instruction">DEFB $01,$0B,$21,$B5,$01,$01,$80,$00</td>
-<td class="comment-1" rowspan="1">Sound 12: heater (<a href="C635.html">Update_Heater</a>).</td>
+<td class="comment-1" rowspan="1">Sound 12: the mobile flamer moving (<a href="C635.html">Set_MobileFlamerSound</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f99f"></span>F99F</td>
 <td class="instruction">DEFB $07,$01,$60,$45,$00,$00,$01,$00</td>
-<td class="comment-1" rowspan="1">Sound 13.</td>
+<td class="comment-1" rowspan="1">Sound 13: the mobile flamer getting ready to move (<a href="C70E.html#c71e">GraphicLayout_MobileFlamer_LookingAround</a> and <a href="C70E.html#c732">GraphicLayout_MobileFlamer_LookingAroundOtherWay</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9a7"></span>F9A7</td>
 <td class="instruction">DEFB $01,$64,$F0,$9F,$F4,$04,$0A,$00</td>
-<td class="comment-1" rowspan="1">Sound 14: task-three script action (<a href="C3D7.html">ScriptRoutine_TaskThreeQueueSound</a>).</td>
+<td class="comment-1" rowspan="1">Sound 14: the mobile flamer shooting a flame (<a href="C3D7.html">Script_PlayFlameSound</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
-View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/D8AE.html">Flunky</a></li>
+View the equivalent data in; <ul class="">
+<li><a href="/flunky/asm/D8AE.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -286,7 +286,7 @@ Next: <a href="F9AF.html">F9AF</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

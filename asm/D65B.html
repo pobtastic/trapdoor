@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="D67D.html">D67D</a>
 </td>
 </tr>
 </table>
-<div class="description">D65B: Script Routine: (3B) Collectible action</div>
+<div class="description">D65B: Script Routine: (3B) Move Worm Closer</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Send the collectible out of the room upward.
+Moves the worm closer, unless something is in the way.
 </div>
 </div>
 <table class="input">
@@ -109,83 +109,80 @@ Send the collectible out of the room upward.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the worm's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleLeaveRoomUp</td>
+<td class="asm-label">Script_MoveWormCloser</td>
 <td class="address-2"><span id="d65b"></span>D65B</td>
 <td class="instruction">LD A,(IX+$04)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="D65B.html#d667">Script_MoveWormCloser_Blocked</a> if it's already as close as it can go (depth 05).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d65e"></span>D65E</td>
 <td class="instruction">CP $05</td>
-<td class="comment-1" rowspan="2">Is the current entity's room index equal to 05? If so, jump to <a href="D65B.html#d667">ScriptRoutine_CollectibleLeaveRoomUp_SetDirBit2Script</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d660"></span>D660</td>
-<td class="instruction">JR Z,<a href="D65B.html#d667">ScriptRoutine_CollectibleLeaveRoomUp_SetDirBit2Script</a></td>
+<td class="instruction">JR Z,<a href="D65B.html#d667">Script_MoveWormCloser_Blocked</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d662"></span>D662</td>
-<td class="instruction">CALL <a href="F2C7.html">Test_EntityOverlap_AtDepth</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F2C7.html">Test_EntityOverlap_AtDepth</a> to test collectible / room collision.</td>
+<td class="instruction">CALL <a href="F2C7.html">Find_EntityCloser</a></td>
+<td class="comment-1" rowspan="2">Call <a href="F2C7.html">Find_EntityCloser</a> to look one step closer. If there is nothing there, jump to <a href="D65B.html#d671">Script_MoveWormCloser_Step</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d665"></span>D665</td>
-<td class="instruction">JR C,<a href="D65B.html#d671">ScriptRoutine_CollectibleLeaveRoomUp_IncYAndRoom</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="D65B.html#d671">ScriptRoutine_CollectibleLeaveRoomUp_IncYAndRoom</a> if the result underflowed.</td>
+<td class="instruction">JR C,<a href="D65B.html#d671">Script_MoveWormCloser_Step</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d667"></span>
 <div class="comments">
 <div class="paragraph">
-Blocked leaving upward: set direction bit 02 and run the stop script at <a href="D234.html">D3D6</a>.
+The worm can't come any closer.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleLeaveRoomUp_SetDirBit2Script</td>
+<td class="asm-label">Script_MoveWormCloser_Blocked</td>
 <td class="address-2"><span id="d667"></span>D667</td>
 <td class="instruction">SET 2,(IX+$09)</td>
-<td class="comment-1" rowspan="1">Set bit 02 of the current entity's direction / state.</td>
+<td class="comment-1" rowspan="1">Stop the worm from picking closer again (bit 02).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d66b"></span>D66B</td>
 <td class="instruction">LD HL,$D3D6</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the dialogue/message table (<a href="D234.html">D3D6</a>).</td>
+<td class="comment-1" rowspan="2">Run the worm's pick-a-direction script (<a href="D234.html#d3d6">WormScript_PickDirection</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d66e"></span>D66E</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d671"></span>
 <div class="comments">
 <div class="paragraph">
-Leave upward: move down one character and into the next room.
+The worm can move closer.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleLeaveRoomUp_IncYAndRoom</td>
+<td class="asm-label">Script_MoveWormCloser_Step</td>
 <td class="address-2"><span id="d671"></span>D671</td>
 <td class="instruction">INC (IX+$05)</td>
-<td class="comment-1" rowspan="2">Move this entity one character down.</td>
+<td class="comment-1" rowspan="3">Move the worm one step closer, which is also one character down.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -196,13 +193,12 @@ Leave upward: move down one character and into the next room.
 <td class="asm-label"></td>
 <td class="address-1"><span id="d677"></span>D677</td>
 <td class="instruction">INC (IX+$04)</td>
-<td class="comment-1" rowspan="1">Advance this entity into the next room.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d67a"></span>D67A</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -217,7 +213,7 @@ Next: <a href="D67D.html">D67D</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

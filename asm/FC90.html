@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,92 +94,105 @@ Next: <a href="FC9D.html">FC9D</a>
 </td>
 </tr>
 </table>
-<div class="description">FC90: Read Music Stream Byte</div>
+<div class="description">FC90: Fetch Next Note</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="FCB3.html">Play_MenuMusicTick</a>.
+Used by the routine at <a href="FCB3.html">Play_NextNote</a>.
 </div>
 <div class="paragraph">
-Advance a word cursor at <span class="register">HL</span>, fetch the next stream byte, and treat 40 as an end marker (then jump to <a href="FCAB.html">Reload_MusicStreamCursor</a> to reload the cursor from the following word).
+Moves a channel on to its next note, and goes back to where it repeats from after the last one.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of the channel's position (<a href="FC84.html#fc87">Pointer_MenuMusic_ChannelOne</a> or <a href="FC84.html#fc8b">Pointer_MenuMusic_ChannelTwo</a>)</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">The note</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Read_MusicStreamByte</td>
+<td class="asm-label">Fetch_NextNote</td>
 <td class="address-2"><span id="fc90"></span>FC90</td>
 <td class="instruction">LD E,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the low byte of the cursor word into <span class="register">E</span>.</td>
+<td class="comment-1" rowspan="3">Fetch the position of the last note.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fc91"></span>FC91</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">HL</span> onto the high byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fc92"></span>FC92</td>
 <td class="instruction">LD D,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the high byte of the cursor word into <span class="register">D</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fc93"></span>FC93</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1">Advance the cursor value in <span class="register">DE</span> by one.</td>
+<td class="comment-1" rowspan="1">Move on to the next one.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="fc94"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="FCAB.html">Reload_MusicStreamCursor</a>.
+This entry point is used by the routine at <a href="FCAB.html">Repeat_Channel</a>.
 </div>
 <div class="paragraph">
-Fetch the byte at the stream cursor.
+<a href="FCAB.html">Repeat_Channel</a> also comes here, to fetch the note at the repeat position.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Read_MusicStreamByte_Fetch</td>
+<td class="asm-label">Fetch_NextNote_Fetch</td>
 <td class="address-2"><span id="fc94"></span>FC94</td>
 <td class="instruction">LD A,(DE)</td>
-<td class="comment-1" rowspan="1">Fetch the byte at the cursor.</td>
+<td class="comment-1" rowspan="1">Fetch the note.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fc95"></span>FC95</td>
 <td class="instruction">CP $40</td>
-<td class="comment-1" rowspan="1">Is it the end marker 40?</td>
+<td class="comment-1" rowspan="2">Jump to <a href="FCAB.html">Repeat_Channel</a> if this is the end of the music (40).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fc97"></span>FC97</td>
-<td class="instruction">JR Z,<a href="FCAB.html">Reload_MusicStreamCursor</a></td>
-<td class="comment-1" rowspan="1">If so, jump to <a href="FCAB.html">Reload_MusicStreamCursor</a> to reload the cursor from the next word.</td>
+<td class="instruction">JR Z,<a href="FCAB.html">Repeat_Channel</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fc99"></span>FC99</td>
 <td class="instruction">LD (HL),D</td>
-<td class="comment-1" rowspan="1">Write the updated high byte back.</td>
+<td class="comment-1" rowspan="3">Store the new position.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fc9a"></span>FC9A</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1">Step <span class="register">HL</span> back to the low byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fc9b"></span>FC9B</td>
 <td class="instruction">LD (HL),E</td>
-<td class="comment-1" rowspan="1">Write the updated low byte back.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -200,7 +213,7 @@ Next: <a href="FC9D.html">FC9D</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

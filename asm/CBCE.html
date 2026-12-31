@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="CC53.html">CC53</a>
 </td>
 </tr>
 </table>
-<div class="description">CBCE: Script Routine: (4D) Task-four entity action</div>
+<div class="description">CBCE: Script Routine: (4D) Crush Eyeball</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Tick the task-four offer-item timer that gates its dialogue.
+The crusher has landed in the vat. If there is an eyeball in there, its juice comes out of the spout, and the bottle has to be in the right place to catch it.
 </div>
 </div>
 <table class="input">
@@ -109,193 +109,185 @@ Tick the task-four offer-item timer that gates its dialogue.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the crusher's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourTickOfferItem</td>
+<td class="asm-label">Script_CrushEyeball</td>
 <td class="address-2"><span id="cbce"></span>CBCE</td>
 <td class="instruction">LD A,($72C2)</td>
-<td class="comment-1" rowspan="1">Load the shared tick (<a href="72C2.html">SharedTick</a>) into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="CBCE.html#cbdb">Script_CrushEyeball_Pour</a> if there are any eyeballs in the vat (<a href="72C2.html">EyeballsInVatCount</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbd1"></span>CBD1</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the shared tick (<a href="72C2.html">SharedTick</a>) zero? If not, jump to <a href="CBCE.html#cbdb">ScriptRoutine_TaskFourTickOfferItem_TickAndOfferItem</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbd2"></span>CBD2</td>
-<td class="instruction">JR NZ,<a href="CBCE.html#cbdb">ScriptRoutine_TaskFourTickOfferItem_TickAndOfferItem</a></td>
+<td class="instruction">JR NZ,<a href="CBCE.html#cbdb">Script_CrushEyeball_Pour</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbd4"></span>CBD4</td>
 <td class="instruction">RES 2,(IX+$0D)</td>
-<td class="comment-1" rowspan="1">Reset bit 02 of the current entity's extra state.</td>
+<td class="comment-1" rowspan="1">There is nothing to crush, so the crusher leaves the vat (bit 02 of its last byte).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbd8"></span>CBD8</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cbdb"></span>
 <div class="comments">
 <div class="paragraph">
-Tick <a href="72C2.html">SharedTick</a>, flash layout <a href="A166.html">GraphicLayout_Vat_Pouring</a> on the creature, and test whether the offered item is hit.
+Crush one eyeball.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourTickOfferItem_TickAndOfferItem</td>
+<td class="asm-label">Script_CrushEyeball_Pour</td>
 <td class="address-2"><span id="cbdb"></span>CBDB</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Step the shared tick back by one.</td>
+<td class="comment-1" rowspan="2">Take one off the number of eyeballs.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbdc"></span>CBDC</td>
 <td class="instruction">LD ($72C2),A</td>
-<td class="comment-1" rowspan="1">Store the shared tick (<a href="72C2.html">SharedTick</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbdf"></span>CBDF</td>
 <td class="instruction">LD IY,$9071</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the vat entity at <a href="8EF7.html#9071">StateData_Complex_28</a>.</td>
+<td class="comment-1" rowspan="3">Change the vat's layout (<a href="8EF7.html#9071">907B</a>) to show it pouring (<a href="A166.html">GraphicLayout_Vat_Pouring</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbe3"></span>CBE3</td>
 <td class="instruction">LD BC,$A166</td>
-<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at graphic layout <a href="A166.html">GraphicLayout_Vat_Pouring</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbe6"></span>CBE6</td>
 <td class="instruction">LD ($907B),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in the inactive complex-entity slot fields at <a href="8EE9.html#8ef3">907B</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbea"></span>CBEA</td>
 <td class="instruction">SET 3,(IX+$0D)</td>
-<td class="comment-1" rowspan="1">Set bit 03 of the current entity's extra state.</td>
+<td class="comment-1" rowspan="1">Note that the vat is pouring (bit 03).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbee"></span>CBEE</td>
 <td class="instruction">LD A,(IY+$08)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's x-extent.</td>
+<td class="comment-1" rowspan="2">The bottle has to be next to the vat's right edge.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbf1"></span>CBF1</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance referenced entity's x-extent by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbf2"></span>CBF2</td>
 <td class="instruction">LD C,(IY+$04)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with the referenced entity's room index.</td>
+<td class="comment-1" rowspan="1">Fetch the vat's depth.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbf5"></span>CBF5</td>
 <td class="instruction">LD IY,$900F</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the task-item entity (<a href="8EF7.html#900f">StateData_Complex_21</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the bottle (<a href="8EF7.html#900f">StateData_EmptyBottle</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbf9"></span>CBF9</td>
 <td class="instruction">CP (IY+$07)</td>
-<td class="comment-1" rowspan="2">Does this entity's x match the referenced entity's x (<span class="register">IY</span>+07)? If so, jump to <a href="CBCE.html#cc12">ScriptRoutine_TaskFourTickOfferItem_HitItemAdvanceAnim</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="CBCE.html#cc12">Script_CrushEyeball_TestDepth</a> if the bottle's left edge is in the right place.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbfc"></span>CBFC</td>
-<td class="instruction">JP Z,<a href="CBCE.html#cc12">ScriptRoutine_TaskFourTickOfferItem_HitItemAdvanceAnim</a></td>
+<td class="instruction">JP Z,<a href="CBCE.html#cc12">Script_CrushEyeball_TestDepth</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cbff"></span>
 <div class="comments">
 <div class="paragraph">
-Missed the offered item: set interaction bit 02 of <a href="72B9.html">EntityInteractionFlag</a> and clear the offer latch.
+The juice misses the bottle.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourTickOfferItem_MissItemSetFlags</td>
+<td class="asm-label">Script_CrushEyeball_Miss</td>
 <td class="address-2"><span id="cbff"></span>CBFF</td>
 <td class="instruction">LD A,($72B9)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the entity interaction flag (<a href="72B9.html">EntityInteractionFlag</a>).</td>
+<td class="comment-1" rowspan="3">Set bit 02 of <a href="72B9.html">TaskFourFlags</a> for the dialogue.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc02"></span>CC02</td>
 <td class="instruction">SET 2,A</td>
-<td class="comment-1" rowspan="1">Set bit 02 of <a href="72B9.html">EntityInteractionFlag</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc04"></span>CC04</td>
 <td class="instruction">LD ($72B9),A</td>
-<td class="comment-1" rowspan="1">Set the entity interaction flag (<a href="72B9.html">EntityInteractionFlag</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc07"></span>CC07</td>
 <td class="instruction">SET 4,(IX+$0D)</td>
-<td class="comment-1" rowspan="1">Set bit 04 of the current entity's extra state.</td>
+<td class="comment-1" rowspan="1">Note that the crusher missed (bit 04).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc0b"></span>CC0B</td>
 <td class="instruction">RES 2,(IX+$0D)</td>
-<td class="comment-1" rowspan="1">Reset bit 02 of the current entity's extra state.</td>
+<td class="comment-1" rowspan="1">The crusher leaves the vat (bit 02).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc0f"></span>CC0F</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cc12"></span>
 <div class="comments">
 <div class="paragraph">
-Hit the offered item: play the vat cue, clear the miss flag, and advance its layout animation.
+The bottle also has to be at the same depth as the vat.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourTickOfferItem_HitItemAdvanceAnim</td>
+<td class="asm-label">Script_CrushEyeball_TestDepth</td>
 <td class="address-2"><span id="cc12"></span>CC12</td>
 <td class="instruction">LD A,C</td>
-<td class="comment-1" rowspan="1">Copy the saved count/flag from <span class="register">C</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="CBCE.html#cbff">Script_CrushEyeball_Miss</a> if the bottle isn't at the same depth.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc13"></span>CC13</td>
 <td class="instruction">CP (IY+$04)</td>
-<td class="comment-1" rowspan="2">Does this entity share the referenced entity's room (<span class="register">IY</span>+04)? If not, jump to <a href="CBCE.html#cbff">ScriptRoutine_TaskFourTickOfferItem_MissItemSetFlags</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc16"></span>CC16</td>
-<td class="instruction">JR NZ,<a href="CBCE.html#cbff">ScriptRoutine_TaskFourTickOfferItem_MissItemSetFlags</a></td>
+<td class="instruction">JR NZ,<a href="CBCE.html#cbff">Script_CrushEyeball_Miss</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -313,115 +305,102 @@ Hit the offered item: play the vat cue, clear the miss flag, and advance its lay
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc18"></span>CC18</td>
 <td class="instruction">LD A,$91</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 91.</td>
+<td class="comment-1" rowspan="2">Call <a href="F8F9.html">Set_PendingSound</a> to choose sound 11, whatever else is waiting.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc1a"></span>CC1A</td>
-<td class="instruction">CALL <a href="F8F9.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F8F9.html">Queue_Sound</a> to queue a sound effect.</td>
+<td class="instruction">CALL <a href="F8F9.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc1d"></span>CC1D</td>
 <td class="instruction">LD (IY+$02),$80</td>
-<td class="comment-1" rowspan="1">Write 80 to the referenced entity's flags byte 2.</td>
+<td class="comment-1" rowspan="1">There is something in the bottle now (bit 07 of flags byte 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc21"></span>CC21</td>
 <td class="instruction">LD A,($72B9)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the entity interaction flag (<a href="72B9.html">EntityInteractionFlag</a>).</td>
+<td class="comment-1" rowspan="3">The juice didn't miss (bit 02 of <a href="72B9.html">TaskFourFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc24"></span>CC24</td>
 <td class="instruction">RES 2,A</td>
-<td class="comment-1" rowspan="1">Clear bit 02 of the flag byte in <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc26"></span>CC26</td>
 <td class="instruction">LD ($72B9),A</td>
-<td class="comment-1" rowspan="1">Set the entity interaction flag (<a href="72B9.html">EntityInteractionFlag</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc29"></span>CC29</td>
 <td class="instruction">LD A,($72C1)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the animation frame counter (<a href="72C1.html">AnimationFrameCounter</a>).</td>
+<td class="comment-1" rowspan="3">Add one to the number of crushed eyeballs in the bottle (<a href="72C1.html">BottleFillCount</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc2c"></span>CC2C</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance animation frame counter by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc2d"></span>CC2D</td>
 <td class="instruction">LD ($72C1),A</td>
-<td class="comment-1" rowspan="1">Set the animation frame counter (<a href="72C1.html">AnimationFrameCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc30"></span>CC30</td>
 <td class="instruction">LD A,(IY+$09)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's direction / state.</td>
+<td class="comment-1" rowspan="3">Move the bottle on to its next picture.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc33"></span>CC33</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance referenced entity's direction / state by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc34"></span>CC34</td>
 <td class="instruction">LD (IY+$09),A</td>
-<td class="comment-1" rowspan="1">Set the referenced entity's direction / state.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc37"></span>CC37</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
+<td class="comment-1" rowspan="10">Fetch the layout for that picture from the table at <a href="CBCE.html#cc4b">Data_BottleLayouts</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc38"></span>CC38</td>
 <td class="instruction">LD HL,$CC4B</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-four script data <a href="CBCE.html#cc4b">CC4B</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc3b"></span>CC3B</td>
 <td class="instruction">ADD A,A</td>
-<td class="comment-1" rowspan="1">Double <span class="register">A</span> to form a word index into the script/handler table.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc3c"></span>CC3C</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the index in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc3d"></span>CC3D</td>
 <td class="instruction">LD B,$00</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">B</span> so <span class="register">BC</span> is the word index into <a href="CBCE.html#cc4b">CC4B</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc3f"></span>CC3F</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1">Add the length/offset in <span class="register">BC</span> to the pointer in <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc40"></span>CC40</td>
 <td class="instruction">LD C,(HL)</td>
-<td class="comment-1" rowspan="3">Fetch the new script address into <span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -437,67 +416,52 @@ Hit the offered item: play the vat cue, clear the miss flag, and advance its lay
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc43"></span>CC43</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc44"></span>CC44</td>
 <td class="instruction">LD ($9019),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in the task-item entity's layout field (<a href="8EE9.html#8ef3">9019</a>).</td>
+<td class="comment-1" rowspan="1">Write it to the bottle's layout (<a href="8EF7.html#900f">9019</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc48"></span>CC48</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="routine-comment" colspan="5">
+<span id="cc4b"></span>
+<div class="comments">
+<div class="paragraph">
+The bottle's layout for each number of eyeballs in it.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Data_BottleLayouts</td>
 <td class="address-1"><span id="cc4b"></span>CC4B</td>
-<td class="instruction">LD D,C</td>
-<td class="comment-1" rowspan="1">Copy referenced entity's direction / state into <span class="register">D</span>.</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="cc4c"></span>CC4C</td>
-<td class="instruction">AND B</td>
-<td class="comment-1" rowspan="1">Mask referenced entity's direction / state with <span class="register">B</span>.</td>
+<td class="instruction">DEFW <a href="A051.html">GraphicLayout_EmptyBottle</a></td>
+<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="A051.html">GraphicLayout_EmptyBottle</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc4d"></span>CC4D</td>
-<td class="instruction">LD C,E</td>
-<td class="comment-1" rowspan="1">Copy the low byte from <span class="register">E</span> into <span class="register">C</span> (build a count/address).</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="cc4e"></span>CC4E</td>
-<td class="instruction">AND B</td>
-<td class="comment-1" rowspan="1">Mask referenced entity's direction / state with <span class="register">B</span>.</td>
+<td class="instruction">DEFW <a href="A033.html#a04b">GraphicLayout_Bottle_OneEyeball</a></td>
+<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="A033.html#a04b">GraphicLayout_Bottle_OneEyeball</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc4f"></span>CC4F</td>
-<td class="instruction">LD B,L</td>
-<td class="comment-1" rowspan="1">Copy the low byte from <span class="register">L</span> into <span class="register">B</span> (build a count/address).</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="cc50"></span>CC50</td>
-<td class="instruction">AND B</td>
-<td class="comment-1" rowspan="1">Mask referenced entity's direction / state with <span class="register">B</span>.</td>
+<td class="instruction">DEFW <a href="A033.html#a045">GraphicLayout_Bottle_TwoEyeballs</a></td>
+<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="A033.html#a045">GraphicLayout_Bottle_TwoEyeballs</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cc51"></span>CC51</td>
-<td class="instruction">CCF</td>
-<td class="comment-1" rowspan="1">Invert the success marker.</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="cc52"></span>CC52</td>
-<td class="instruction">AND B</td>
-<td class="comment-1" rowspan="1">Mask referenced entity's direction / state with <span class="register">B</span>.</td>
+<td class="instruction">DEFW <a href="A033.html#a03f">GraphicLayout_Bottle_ThreeEyeballs</a></td>
+<td class="comment-1" rowspan="1">Graphic-layout pointer <a href="A033.html#a03f">GraphicLayout_Bottle_ThreeEyeballs</a>.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -512,7 +476,7 @@ Next: <a href="CC53.html">CC53</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

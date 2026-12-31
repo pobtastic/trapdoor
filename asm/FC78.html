@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -100,10 +100,10 @@ Next: <a href="FC84.html">FC84</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="F43D.html">MainMenu_ChooseLearnerOrSuper</a>, <a href="F51D.html">MainMenu_SelectOptions</a> and <a href="F5EA.html">Pulse_MenuTiming</a>.
+Used by the routines at <a href="F43D.html">Choose_LearnerOrSuperBerk</a>, <a href="F51D.html">Choose_Controls</a> and <a href="F5EA.html">Wait_KeyRelease</a>.
 </div>
 <div class="paragraph">
-Disable interrupts and wait until <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/028E.html">KEY_SCAN</a> reports a key, playing one <a href="FCB3.html">Play_MenuMusicTick</a> music tick per loop. Game start falls through from <a href="FC6C.html">Seed_MenuMusicAndWaitForKey</a>; the menu calls this entry for a single wait tick.
+Plays the menu music, from wherever it had got to, until a key is pressed. <a href="F5EA.html">Wait_KeyRelease</a> changes the instruction at <a href="FC78.html#fc80">Wait_KeyWithMenuMusic_TestKeys</a>, to wait until no keys are being pressed instead.
 </div>
 </div>
 </td>
@@ -119,7 +119,7 @@ Disable interrupts and wait until <a rel="noopener nofollow" href="https://skool
 <span id="fc79"></span>
 <div class="comments">
 <div class="paragraph">
-Key-scan wait loop with menu music.
+The keyboard is only read between notes.
 </div>
 </div>
 </td>
@@ -127,26 +127,25 @@ Key-scan wait loop with menu music.
 <tr>
 <td class="asm-label">Wait_KeyWithMenuMusic_Loop</td>
 <td class="address-2"><span id="fc79"></span>FC79</td>
-<td class="instruction">CALL <a href="FCB3.html">Play_MenuMusicTick</a></td>
-<td class="comment-1" rowspan="1">Call <a href="FCB3.html">Play_MenuMusicTick</a> to play one menu-music tick.</td>
+<td class="instruction">CALL <a href="FCB3.html">Play_NextNote</a></td>
+<td class="comment-1" rowspan="1">Call <a href="FCB3.html">Play_NextNote</a> to play the next note.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fc7c"></span>FC7C</td>
 <td class="instruction">CALL $028E</td>
-<td class="comment-1" rowspan="1">Call <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/028E.html">KEY_SCAN</a>.</td>
+<td class="comment-1" rowspan="2">Call <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/028E.html">KEY_SCAN</a>, which returns FF in <span class="register">E</span> if no keys are being pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fc7f"></span>FC7F</td>
 <td class="instruction">INC E</td>
-<td class="comment-1" rowspan="1">Increment <span class="register">E</span> by one (<a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/028E.html">KEY_SCAN</a> returns FF in <span class="register">E</span> when no key).</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">Wait_KeyWithMenuMusic_TestKeys</td>
 <td class="address-1"><span id="fc80"></span>FC80</td>
 <td class="instruction">JR Z,<a href="FC78.html#fc79">Wait_KeyWithMenuMusic_Loop</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="FC78.html#fc79">Wait_KeyWithMenuMusic_Loop</a> if <span class="register">E</span> wrapped to 00 (no key yet).</td>
+<td class="comment-1" rowspan="1">Jump to <a href="FC78.html#fc79">Wait_KeyWithMenuMusic_Loop</a> if no keys are being pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -173,7 +172,7 @@ Next: <a href="FC84.html">FC84</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

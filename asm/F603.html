@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="F640.html">F640</a>
 </td>
 </tr>
 </table>
-<div class="description">F603: Read Player Controls</div>
+<div class="description">F603: Read Controls</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,26 +103,16 @@ Next: <a href="F640.html">F640</a>
 Used by the routine at <a href="AAB3.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Sample Kempston (1F) or the keyboard table at <a href="F5FB.html">Table_ControlKeyCodes</a> into the control input bitmap. Pause (&#72; / bit 06) waits for the key to be released and pressed again before returning.
+Works out which controls are being pressed, and pauses the game if one of them is hold. The keys still work when the joystick isn't being used.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="f603"></span>
-<div class="comments">
-<div class="paragraph">
-Clear the bitmap, then try Kempston if enabled.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Read_PlayerControls</td>
+<td class="asm-label">Read_Controls</td>
 <td class="address-2"><span id="f603"></span>F603</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="2">Clear <span class="register">A</span>, then clear the control input bitmap.</td>
+<td class="comment-1" rowspan="2">Start with nothing being pressed (<a href="F5F8.html">Controls</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -133,7 +123,7 @@ Clear the bitmap, then try Kempston if enabled.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f607"></span>F607</td>
 <td class="instruction">LD A,($F602)</td>
-<td class="comment-1" rowspan="3">Fetch the Kempston-enabled flag. Is Kempston selected? If not, read the keyboard at <a href="F603.html#f613">Read_PlayerControls_Keyboard</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="F603.html#f613">Read_Controls_Keyboard</a> if the player hasn't chosen the joystick (<a href="F602.html">JoystickFlag</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -143,47 +133,47 @@ Clear the bitmap, then try Kempston if enabled.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f60b"></span>F60B</td>
-<td class="instruction">JR Z,<a href="F603.html#f613">Read_PlayerControls_Keyboard</a></td>
+<td class="instruction">JR Z,<a href="F603.html#f613">Read_Controls_Keyboard</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f60d"></span>F60D</td>
 <td class="instruction">IN A,($1F)</td>
-<td class="comment-1" rowspan="1">Read Kempston port 1F.</td>
+<td class="comment-1" rowspan="1">Read the Kempston joystick.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f60f"></span>F60F</td>
 <td class="instruction">AND %00011111</td>
-<td class="comment-1" rowspan="1">Keep bits 00–04.</td>
+<td class="comment-1" rowspan="1">Keep only the four directions and fire (bits 0-4), which are already in the right order.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f611"></span>F611</td>
-<td class="instruction">JR NZ,<a href="F603.html#f62f">Read_PlayerControls_WriteBitmap</a></td>
-<td class="comment-1" rowspan="1">If any direction/fire is pressed, store it at <a href="F603.html#f62f">Read_PlayerControls_WriteBitmap</a>.</td>
+<td class="instruction">JR NZ,<a href="F603.html#f62f">Read_Controls_Store</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="F603.html#f62f">Read_Controls_Store</a> if the joystick is being used.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f613"></span>
 <div class="comments">
 <div class="paragraph">
-Match the pressed key against <a href="F5FB.html">Table_ControlKeyCodes</a> and set the corresponding bit.
+Only one key counts at a time.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Read_PlayerControls_Keyboard</td>
+<td class="asm-label">Read_Controls_Keyboard</td>
 <td class="address-2"><span id="f613"></span>F613</td>
-<td class="instruction">CALL <a href="F640.html">Read_KeyboardControls</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F640.html">Read_KeyboardControls</a> to read a key code.</td>
+<td class="instruction">CALL <a href="F640.html">Read_Keyboard</a></td>
+<td class="comment-1" rowspan="1">Call <a href="F640.html">Read_Keyboard</a> to see which key is being pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f616"></span>F616</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Was a key pressed? If not, return with the bitmap clear.</td>
+<td class="comment-1" rowspan="2">Return if there isn't one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -194,112 +184,108 @@ Match the pressed key against <a href="F5FB.html">Table_ControlKeyCodes</a> and 
 <td class="asm-label"></td>
 <td class="address-1"><span id="f618"></span>F618</td>
 <td class="instruction">LD E,$01</td>
-<td class="comment-1" rowspan="1">Start the bit mask at 01 (bit 00 = Right).</td>
+<td class="comment-1" rowspan="1">Start with the bit for right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f61a"></span>F61A</td>
 <td class="instruction">LD B,$07</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 07 table entries.</td>
+<td class="comment-1" rowspan="2">There are 07 keys to compare it with (<a href="F5FB.html">KeyDefinitions</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f61c"></span>F61C</td>
 <td class="instruction">LD HL,$F5FB</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="F5FB.html">Table_ControlKeyCodes</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f61f"></span>
 <div class="comments">
 <div class="paragraph">
-Scan <a href="F5FB.html">Table_ControlKeyCodes</a> for the pressed key and build the matching bit of <a href="F5F8.html">ControlInputBitmap</a>.
+See what the key does.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Read_PlayerControls_ScanTable</td>
+<td class="asm-label">Read_Controls_Loop</td>
 <td class="address-2"><span id="f61f"></span>F61F</td>
 <td class="instruction">CP (HL)</td>
-<td class="comment-1" rowspan="2">Does this table slot match the pressed key? If so, handle it at <a href="F603.html#f62a">Read_PlayerControls_Matched</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="F603.html#f62a">Read_Controls_Found</a> if it's this one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f620"></span>F620</td>
-<td class="instruction">JR Z,<a href="F603.html#f62a">Read_PlayerControls_Matched</a></td>
+<td class="instruction">JR Z,<a href="F603.html#f62a">Read_Controls_Found</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f622"></span>F622</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance to the next slot.</td>
+<td class="comment-1" rowspan="3">Move on to the next key and its bit, and jump to <a href="F603.html#f61f">Read_Controls_Loop</a> until they have all been compared.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f623"></span>F623</td>
 <td class="instruction">SLA E</td>
-<td class="comment-1" rowspan="1">Shift the bit mask left by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f625"></span>F625</td>
-<td class="instruction">DJNZ <a href="F603.html#f61f">Read_PlayerControls_ScanTable</a></td>
-<td class="comment-1" rowspan="1">Loop until the table is exhausted.</td>
+<td class="instruction">DJNZ <a href="F603.html#f61f">Read_Controls_Loop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f627"></span>F627</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="2">Clear <span class="register">A</span> (unrecognised key), then store a clear bitmap at <a href="F603.html#f62f">Read_PlayerControls_WriteBitmap</a>.</td>
+<td class="comment-1" rowspan="2">The key doesn't do anything, so jump to <a href="F603.html#f62f">Read_Controls_Store</a> with nothing being pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f628"></span>F628</td>
-<td class="instruction">JR <a href="F603.html#f62f">Read_PlayerControls_WriteBitmap</a></td>
+<td class="instruction">JR <a href="F603.html#f62f">Read_Controls_Store</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f62a"></span>
 <div class="comments">
 <div class="paragraph">
-Matched a control key: handle pause specially, otherwise write the bitmap.
+The key is one of the controls.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Read_PlayerControls_Matched</td>
+<td class="asm-label">Read_Controls_Found</td>
 <td class="address-2"><span id="f62a"></span>F62A</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="1">Keep the matched bit mask in <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="F603.html#f633">Read_Controls_WaitForRelease</a> if it's hold (bit 06).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f62b"></span>F62B</td>
 <td class="instruction">BIT 6,A</td>
-<td class="comment-1" rowspan="2">Is it the pause key (bit 06)? If so, debounce pause at <a href="F603.html#f633">Read_PlayerControls_PauseRelease</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f62d"></span>F62D</td>
-<td class="instruction">JR NZ,<a href="F603.html#f633">Read_PlayerControls_PauseRelease</a></td>
+<td class="instruction">JR NZ,<a href="F603.html#f633">Read_Controls_WaitForRelease</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f62f"></span>
 <div class="comments">
 <div class="paragraph">
-Store the assembled control bits into <a href="F5F8.html">ControlInputBitmap</a>.
+Either the joystick or the keyboard has been read.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Read_PlayerControls_WriteBitmap</td>
+<td class="asm-label">Read_Controls_Store</td>
 <td class="address-2"><span id="f62f"></span>F62F</td>
 <td class="instruction">LD ($F5F8),A</td>
-<td class="comment-1" rowspan="1">Write the control input bitmap to <a href="F5F8.html">ControlInputBitmap</a>.</td>
+<td class="comment-1" rowspan="1">Set which controls are being pressed (<a href="F5F8.html">Controls</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -312,16 +298,16 @@ Store the assembled control bits into <a href="F5F8.html">ControlInputBitmap</a>
 <span id="f633"></span>
 <div class="comments">
 <div class="paragraph">
-Wait for pause to be released, then for any key to resume.
+The game is paused. First, wait for the player to let go of the key.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Read_PlayerControls_PauseRelease</td>
+<td class="asm-label">Read_Controls_WaitForRelease</td>
 <td class="address-2"><span id="f633"></span>F633</td>
-<td class="instruction">CALL <a href="F640.html">Read_KeyboardControls</a></td>
-<td class="comment-1" rowspan="3">Call <a href="F640.html">Read_KeyboardControls</a>. Is a key still held? If so, keep waiting at <a href="F603.html#f633">Read_PlayerControls_PauseRelease</a>.</td>
+<td class="instruction">CALL <a href="F640.html">Read_Keyboard</a></td>
+<td class="comment-1" rowspan="3">Call <a href="F640.html">Read_Keyboard</a>, and jump to <a href="F603.html#f633">Read_Controls_WaitForRelease</a> if a key is still being pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -331,23 +317,23 @@ Wait for pause to be released, then for any key to resume.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f637"></span>F637</td>
-<td class="instruction">JR NZ,<a href="F603.html#f633">Read_PlayerControls_PauseRelease</a></td>
+<td class="instruction">JR NZ,<a href="F603.html#f633">Read_Controls_WaitForRelease</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f639"></span>
 <div class="comments">
 <div class="paragraph">
-After pause release, wait for any key before resuming play.
+Any key starts the game again.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Read_PlayerControls_PauseResume</td>
+<td class="asm-label">Read_Controls_WaitForKey</td>
 <td class="address-2"><span id="f639"></span>F639</td>
-<td class="instruction">CALL <a href="F640.html">Read_KeyboardControls</a></td>
-<td class="comment-1" rowspan="3">Call <a href="F640.html">Read_KeyboardControls</a>. Has a key been pressed to resume? If not, keep waiting at <a href="F603.html#f639">Read_PlayerControls_PauseResume</a>.</td>
+<td class="instruction">CALL <a href="F640.html">Read_Keyboard</a></td>
+<td class="comment-1" rowspan="3">Call <a href="F640.html">Read_Keyboard</a>, and jump to <a href="F603.html#f639">Read_Controls_WaitForKey</a> if no keys are being pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -357,7 +343,7 @@ After pause release, wait for any key before resuming play.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f63d"></span>F63D</td>
-<td class="instruction">JR Z,<a href="F603.html#f639">Read_PlayerControls_PauseResume</a></td>
+<td class="instruction">JR Z,<a href="F603.html#f639">Read_Controls_WaitForKey</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -370,7 +356,7 @@ After pause release, wait for any key before resuming play.
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/DA24.html">Flunky</a></li>
+<li><a href="/flunky/asm/DA24.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -389,7 +375,7 @@ Next: <a href="F640.html">F640</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

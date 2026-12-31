@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -103,7 +103,17 @@ Next: <a href="43889.html">43889</a>
 Used by the routine at <a href="43691.html">GameRestart</a>.
 </div>
 <div class="paragraph">
-Initialise Entity Data walking the entity tables at <a href="35689.html">StateData_SimpleEntities</a> / <a href="36585.html">StateData_Boney</a>.
+Puts everything back to how it was at the start of the game, from the copy made by <a href="44969.html">Backup_Entity_And_Game_State</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="43825"></span>
+<div class="comments">
+<div class="paragraph">
+Restore the entities.
 </div>
 </div>
 </td>
@@ -112,32 +122,29 @@ Initialise Entity Data walking the entity tables at <a href="35689.html">StateDa
 <td class="asm-label">Initialise_Entity_Data</td>
 <td class="address-2"><span id="43825"></span>43825</td>
 <td class="instruction">LD HL,64014</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the entity-state backup buffer (<a href="64014.html">Buffer_EntityStateBackup</a>).</td>
+<td class="comment-1" rowspan="4">Copy the saved entities from <a href="64014.html">Buffer_SavedGame</a> back to <a href="36585.html">StateData_Boney</a>, using the length at <a href="29347.html">SavedEntitiesLength</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43828"></span>43828</td>
 <td class="instruction">LD DE,36585</td>
-<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at Boney's complex entity state (<a href="36585.html">StateData_Boney</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43831"></span>43831</td>
 <td class="instruction">LD BC,(29347)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with the entity-state copy length (<a href="29347.html">CopyLength_EntityStateData</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43835"></span>43835</td>
 <td class="instruction">LDIR</td>
-<td class="comment-1" rowspan="1">Copy the block at <span class="register">HL</span> to <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="43837"></span>
 <div class="comments">
 <div class="paragraph">
-Reset the dumb waiter's y-band and prepare to stamp closed-trap types.
+Send the dumb waiter to the bottom, and get ready to close the trap door.
 </div>
 </div>
 </td>
@@ -146,50 +153,47 @@ Reset the dumb waiter's y-band and prepare to stamp closed-trap types.
 <td class="asm-label"></td>
 <td class="address-1"><span id="43837"></span>43837</td>
 <td class="instruction">LD IX,36221</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the dumb-waiter entity (<a href="35689.html#36221">36221</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the dumb-waiter entity (<a href="35689.html#36221">StateData_DumbWaiter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43841"></span>43841</td>
 <td class="instruction">LD (IX+5),29</td>
-<td class="comment-1" rowspan="1">Write 29 to the current entity's y-coordinate.</td>
+<td class="comment-1" rowspan="2">Put the top of the dumb waiter at 29 and the bottom at 35.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43845"></span>43845</td>
 <td class="instruction">LD (IX+6),35</td>
-<td class="comment-1" rowspan="1">Write 35 to the current entity's y-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43849"></span>43849</td>
 <td class="instruction">LD HL,60873</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the closed-trap type list (<a href="60867.html#60873">Data_TrapDoorClosedTypes</a>).</td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at the closed trap door types (<a href="60867.html#60873">Data_TrapDoorClosedTypes</a>), and <span class="register">IX</span> at the first of the trap door's parts (<a href="35689.html#36487">StateData_OpenTrapDoorHole</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43852"></span>43852</td>
 <td class="instruction">LD IX,36487</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the simple-entity slot at <a href="35689.html#36487">36487</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43856"></span>43856</td>
 <td class="instruction">LD DE,14</td>
-<td class="comment-1" rowspan="1">Each entity record is 0014 bytes long, then load that length into <span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">There are 6 parts to change, and each record is 0014 bytes long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43859"></span>43859</td>
 <td class="instruction">LD B,6</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 6 as a loop counter.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="43861"></span>
 <div class="comments">
 <div class="paragraph">
-Walk the simple-entity slots and apply each closed-trap type from <a href="60867.html#60873">Data_TrapDoorClosedTypes</a>, then restore the closed-trap lever.
+Set each part of the trap door to its closed type.
 </div>
 </div>
 </td>
@@ -198,38 +202,36 @@ Walk the simple-entity slots and apply each closed-trap type from <a href="60867
 <td class="asm-label">Initialise_Entity_Data_ApplyType</td>
 <td class="address-2"><span id="43861"></span>43861</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the next byte from <a href="60867.html#60873">Data_TrapDoorClosedTypes</a>.</td>
+<td class="comment-1" rowspan="3">Copy the next closed type to this part.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43862"></span>43862</td>
 <td class="instruction">LD (IX+0),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's entity type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43865"></span>43865</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance <a href="60867.html#60873">Data_TrapDoorClosedTypes</a> by one byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43866"></span>43866</td>
 <td class="instruction">ADD IX,DE</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">IX</span> to the next entity record.</td>
+<td class="comment-1" rowspan="1">Move on to the next part.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43868"></span>43868</td>
 <td class="instruction">DJNZ <a href="43825.html#43861">Initialise_Entity_Data_ApplyType</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="43825.html#43861">Initialise_Entity_Data_ApplyType</a> if more iterations remain.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="43825.html#43861">Initialise_Entity_Data_ApplyType</a> until all of the parts are closed.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="43870"></span>
 <div class="comments">
 <div class="paragraph">
-Point the lever at closed facing right, then restore task/game state from the backup.
+Show the trap door's lever as closed, then restore the game state.
 </div>
 </div>
 </td>
@@ -238,37 +240,33 @@ Point the lever at closed facing right, then restore task/game state from the ba
 <td class="asm-label"></td>
 <td class="address-1"><span id="43870"></span>43870</td>
 <td class="instruction">LD HL,43017</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the lever closed, facing right (<a href="43017.html">GraphicLayout_LeverClosedRight</a>).</td>
+<td class="comment-1" rowspan="2">Point the lever's layout (<a href="37047.html#37239">Pointer_TrapDoorLayout</a>) at <a href="43017.html">GraphicLayout_LeverClosedRight</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43873"></span>43873</td>
 <td class="instruction">LD (37239),HL</td>
-<td class="comment-1" rowspan="1">Write the lever layout pointer to <a href="37047.html#37239">Pointer_TrapDoorLayout</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43876"></span>43876</td>
 <td class="instruction">LD HL,(29351)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the entity-state backup end pointer (<a href="29351.html">Pointer_EntityStateBackupEnd</a>).</td>
+<td class="comment-1" rowspan="4">Copy the saved game state, which follows the saved entities, back to <a href="29358.html">CurrentTaskIndex</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43879"></span>43879</td>
 <td class="instruction">LD DE,29358</td>
-<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at the current task index (<a href="29358.html">CurrentTaskIndex</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43882"></span>43882</td>
 <td class="instruction">LD BC,(29349)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with the game-state copy length (<a href="29349.html">CopyLength_GameState</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43886"></span>43886</td>
 <td class="instruction">LDIR</td>
-<td class="comment-1" rowspan="1">Copy the block at <span class="register">HL</span> to <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -281,7 +279,7 @@ Point the lever at closed facing right, then restore task/game state from the ba
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/35094.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/35094.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -300,7 +298,7 @@ Next: <a href="43889.html">43889</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

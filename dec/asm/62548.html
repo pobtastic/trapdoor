@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="62571.html">62571</a>
 </td>
 </tr>
 </table>
-<div class="description">62548: Draw Menu Background</div>
+<div class="description">62548: Clear Menu</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,81 +103,71 @@ Next: <a href="62571.html">62571</a>
 Used by the routine at <a href="62447.html">MainMenu</a>.
 </div>
 <div class="paragraph">
-Black out the whole attribute file, then clear a 14×24 character window starting at 22537 (attribute buffer) for the main-menu / controls layout.
+Blacks out the middle of the screen, between the logos. Only the colours change, so whatever was there is still in the screen buffer.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="62548"></span>
-<div class="comments">
-<div class="paragraph">
-Fill the attribute file, then clear the menu window.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Draw_MenuBackground</td>
+<td class="asm-label">Clear_Menu</td>
 <td class="address-2"><span id="62548"></span>62548</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="2">Clear <span class="register">A</span> (black ink/paper), then call <a href="60013.html">Set_BorderSpeakerState</a> to fill the attribute file.</td>
+<td class="comment-1" rowspan="2">Call <a href="60013.html">Set_Border</a> to set the border colour to BLACK.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62549"></span>62549</td>
-<td class="instruction">CALL <a href="60013.html">Set_BorderSpeakerState</a></td>
+<td class="instruction">CALL <a href="60013.html">Set_Border</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62552"></span>62552</td>
 <td class="instruction">LD HL,22537</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the menu window top-left (22537 (attribute buffer)).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the top left of the menu, 22537 (attribute buffer).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62555"></span>62555</td>
 <td class="instruction">LD DE,18</td>
-<td class="comment-1" rowspan="1">Load <span class="register">DE</span> with the per-row skip (0018 bytes).</td>
+<td class="comment-1" rowspan="1">It's 0018 characters from the end of one row to the start of the next.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62558"></span>62558</td>
 <td class="instruction">LD C,24</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with 24 row counter.</td>
+<td class="comment-1" rowspan="1">There are 24 rows.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="62560"></span>
 <div class="comments">
 <div class="paragraph">
-Clear one attribute row of the 14×24 menu window.
+Clear a row of the menu.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Draw_MenuBackground_RowLoop</td>
+<td class="asm-label">Clear_Menu_Row</td>
 <td class="address-2"><span id="62560"></span>62560</td>
 <td class="instruction">LD B,14</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 14 column counter.</td>
+<td class="comment-1" rowspan="1">Each row is 14 characters wide.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="62562"></span>
 <div class="comments">
 <div class="paragraph">
-Black out one attribute cell inside the menu window.
+Clear each character.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Draw_MenuBackground_ColLoop</td>
+<td class="asm-label">Clear_Menu_Character</td>
 <td class="address-2"><span id="62562"></span>62562</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="3">Write black at <span class="register">HL</span>. Advance one character. Loop across the row.</td>
+<td class="comment-1" rowspan="3">Write INK:BLACK, PAPER:BLACK to each character in the row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -187,25 +177,23 @@ Black out one attribute cell inside the menu window.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62564"></span>62564</td>
-<td class="instruction">DJNZ <a href="62548.html#62562">Draw_MenuBackground_ColLoop</a></td>
+<td class="instruction">DJNZ <a href="62548.html#62562">Clear_Menu_Character</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62566"></span>62566</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1">Step <span class="register">HL</span> by the row skip in <span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="3">Move down to the next row and jump to <a href="62548.html#62560">Clear_Menu_Row</a> until they are all done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62567"></span>62567</td>
 <td class="instruction">DEC C</td>
-<td class="comment-1" rowspan="1">Decrease the row counter.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62568"></span>62568</td>
-<td class="instruction">JR NZ,<a href="62548.html#62560">Draw_MenuBackground_RowLoop</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="62548.html#62560">Draw_MenuBackground_RowLoop</a> if more rows remain.</td>
+<td class="instruction">JR NZ,<a href="62548.html#62560">Clear_Menu_Row</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -226,7 +214,7 @@ Next: <a href="62571.html">62571</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

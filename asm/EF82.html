@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,22 +94,35 @@ Next: <a href="EF8C.html">EF8C</a>
 </td>
 </tr>
 </table>
-<div class="description">EF82: Script: Load Script Pointer</div>
+<div class="description">EF82: Script Routine: (01) Jump</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Replace the entity's script cursor with the absolute address that follows, so it continues from that fragment.
+Carries on from the address in the next word.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+<tr>
+<td class="register">IX</td>
+<td class="register-desc">Address of the entity's state data</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_JumpToAddress</td>
+<td class="asm-label">Script_Jump</td>
 <td class="address-2"><span id="ef82"></span>EF82</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="2">Advance <span class="register">HL</span> past the current script instruction.</td>
+<td class="comment-1" rowspan="2">Move on to the address.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -121,37 +134,34 @@ Replace the entity's script cursor with the absolute address that follows, so it
 <span id="ef84"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="EF77.html">ScriptRoutine_JumpIfCarrying</a>.
+This entry point is used by the routine at <a href="EF77.html">Script_JumpIfCarrying</a>.
 </div>
 <div class="paragraph">
-Redirect the script pointer to the operand address and execute it at <a href="EC2E.html#ec30">ScriptInstruction</a>.
+<a href="EF77.html">Script_JumpIfCarrying</a> also uses this, when it makes the jump.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_JumpToAddress_FetchAddress</td>
+<td class="asm-label">Script_Jump_FetchAddress</td>
 <td class="address-2"><span id="ef84"></span>EF84</td>
 <td class="instruction">LD C,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the low byte of the new script address.</td>
+<td class="comment-1" rowspan="5">Fetch the address (using the stack).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef85"></span>EF85</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the script pointer by one byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef86"></span>EF86</td>
 <td class="instruction">LD B,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the high byte of the new script address.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef87"></span>EF87</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="2">Load <span class="register">HL</span> with the new script address (using the stack).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -161,15 +171,15 @@ Redirect the script pointer to the operand address and execute it at <a href="EC
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef89"></span>EF89</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">Run_Script_ProcessWord</a> to run the script from there.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/9E51.html">Flunky</a></li>
+<li><a href="/flunky/asm/9E51.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -188,7 +198,7 @@ Next: <a href="EF8C.html">EF8C</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

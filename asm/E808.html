@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -100,53 +100,51 @@ Next: <a href="E819.html">E819</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Close the current graphic-layout loop and resume after it.
+Goes back to the start of the loop, until it has been repeated enough times.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">GraphicLayoutRoutine_EndLoop</td>
+<td class="asm-label">Layout_EndLoop</td>
 <td class="address-2"><span id="e808"></span>E808</td>
 <td class="instruction">LD A,($7302)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the graphic-layout loop counter (<a href="7302.html">GraphicLayoutLoopCounter</a>).</td>
+<td class="comment-1" rowspan="3">Take one off the loop counter (<a href="7302.html">GraphicLayoutLoopCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e80b"></span>E80B</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">A</span> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e80c"></span>E80C</td>
 <td class="instruction">LD ($7302),A</td>
-<td class="comment-1" rowspan="1">Set the graphic-layout loop counter (<a href="7302.html">GraphicLayoutLoopCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e80f"></span>E80F</td>
-<td class="instruction">JP Z,<a href="E73F.html">Process_GraphicLayoutData</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="E73F.html">Process_GraphicLayoutData</a> to process graphic layout data if the comparison matched.</td>
+<td class="instruction">JP Z,<a href="E73F.html">Process_Layout</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E73F.html">Process_Layout</a> to carry on with the layout if the loop is finished.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e812"></span>E812</td>
 <td class="instruction">LD IX,($72FF)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IX</span> with the graphic-layout loop-start pointer (<a href="72FF.html">Pointer_GraphicLayoutLoopStart</a>).</td>
+<td class="comment-1" rowspan="2">Go back to the start of the loop (<a href="72FF.html">Pointer_GraphicLayoutLoopStart</a>), and jump to <a href="E73F.html">Process_Layout</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e816"></span>E816</td>
-<td class="instruction">JP <a href="E73F.html">Process_GraphicLayoutData</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="E73F.html">Process_GraphicLayoutData</a> to process graphic layout data.</td>
+<td class="instruction">JP <a href="E73F.html">Process_Layout</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/9BB6.html">Flunky</a></li>
+<li><a href="/flunky/asm/9BB6.html">Flunky</a></li>
+<li><a href="/flunky/asm/9BDA.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -165,7 +163,7 @@ Next: <a href="E819.html">E819</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

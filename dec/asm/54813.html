@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="54841.html">54841</a>
 </td>
 </tr>
 </table>
-<div class="description">54813: Script Routine: (57) Collectible action</div>
+<div class="description">54813: Script Routine: (57) Move Worm Left</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Slide the collectible left when the cell to the left is clear.
+Moves the worm left, unless part of the scenery is in the way.
 </div>
 </div>
 <table class="input">
@@ -109,67 +109,65 @@ Slide the collectible left when the cell to the left is clear.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the worm's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleDecXIfClearLeft</td>
+<td class="asm-label">Script_MoveWormLeft</td>
 <td class="address-2"><span id="54813"></span>54813</td>
-<td class="instruction">CALL <a href="62250.html">Test_EntityOnLeft</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62250.html">Test_EntityOnLeft</a> to test whether a solid entity sits on the left.</td>
+<td class="instruction">CALL <a href="62250.html">Find_ObstacleOnLeft</a></td>
+<td class="comment-1" rowspan="2">Call <a href="62250.html">Find_ObstacleOnLeft</a> to look to the left. If there is nothing there, jump to <a href="54813.html#54832">Script_MoveWormLeft_Step</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54816"></span>54816</td>
-<td class="instruction">JR C,<a href="54813.html#54832">ScriptRoutine_CollectibleDecXIfClearLeft_DecX</a></td>
-<td class="comment-1" rowspan="1">Is the space on the left clear (carry set)? If so, jump to <a href="54813.html#54832">ScriptRoutine_CollectibleDecXIfClearLeft_DecX</a>.</td>
+<td class="instruction">JR C,<a href="54813.html#54832">Script_MoveWormLeft_Step</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54818"></span>54818</td>
 <td class="instruction">CP 50</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 50? If so, jump to <a href="54813.html#54832">ScriptRoutine_CollectibleDecXIfClearLeft_DecX</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="54813.html#54832">Script_MoveWormLeft_Step</a> unless it's part of the scenery (type 50 or higher).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54820"></span>54820</td>
-<td class="instruction">JR C,<a href="54813.html#54832">ScriptRoutine_CollectibleDecXIfClearLeft_DecX</a></td>
+<td class="instruction">JR C,<a href="54813.html#54832">Script_MoveWormLeft_Step</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54822"></span>54822</td>
 <td class="instruction">SET 1,(IX+9)</td>
-<td class="comment-1" rowspan="1">Set bit 1 of the current entity's direction / state.</td>
+<td class="comment-1" rowspan="1">Stop the worm from picking left again (bit 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54826"></span>54826</td>
 <td class="instruction">LD HL,54230</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the dialogue/message table (<a href="53812.html">54230</a>).</td>
+<td class="comment-1" rowspan="2">Run the worm's pick-a-direction script (<a href="53812.html#54230">WormScript_PickDirection</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54829"></span>54829</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="54832"></span>
 <div class="comments">
 <div class="paragraph">
-Nudge the collectible one character left when the left side is clear (or close).
+The worm can move left.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleDecXIfClearLeft_DecX</td>
+<td class="asm-label">Script_MoveWormLeft_Step</td>
 <td class="address-2"><span id="54832"></span>54832</td>
 <td class="instruction">DEC (IX+7)</td>
-<td class="comment-1" rowspan="2">Move this entity one character left.</td>
+<td class="comment-1" rowspan="2">Move the worm left one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -179,8 +177,8 @@ Nudge the collectible one character left when the left side is clear (or close).
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54838"></span>54838</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -195,7 +193,7 @@ Next: <a href="54841.html">54841</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

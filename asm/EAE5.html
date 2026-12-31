@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="EB1F.html">EB1F</a>
 </td>
 </tr>
 </table>
-<div class="description">EAE5: Generate Pseudo-Random Number</div>
+<div class="description">EAE5: Get Random Number</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="AB95.html">Update_Berk_State</a>, <a href="ACE4.html">Start_Berk_Script</a>, <a href="BC81.html">ScriptRoutine_ThingUpstairsChase</a>, <a href="BD3C.html">Update_ThingUpstairs_Movement</a>, <a href="BD72.html">Test_ThingUpstairs_Overlap</a>, <a href="BEE6.html">Update_TaskTwoEntityState</a>, <a href="C556.html">Update_Slimy_Creature</a>, <a href="C65C.html">Update_Task_Three_Helpers</a>, <a href="CB1E.html">ScriptRoutine_TaskFourRandomiseExtra</a>, <a href="CE4B.html">Update_Ghosts</a>, <a href="D040.html">Update_Vat_TestEventAndDirBit0</a>, <a href="D074.html">ScriptRoutine_VatScanNearbySlots</a>, <a href="D48E.html">Collect_Entity</a>, <a href="D56A.html">ScriptRoutine_CollectibleRandomScript</a>, <a href="D59E.html">ScriptRoutine_CollectibleScanCounter</a>, <a href="D971.html">Continue_Bad_Tempered_Thing_Dialogue</a>, <a href="E286.html">Print_EncodedMessage</a>, <a href="E376.html">Draw_MessageCharacter</a>, <a href="E819.html">GraphicLayoutRoutine_JumpRandomFromList</a>, <a href="E847.html">GraphicLayoutRoutine_SetGraphicFromRandomList</a>, <a href="E8AA.html">GraphicLayoutRoutine_JumpTimeWeightedRandom</a>, <a href="E909.html">GraphicLayoutRoutine_TimerRandomGraphicIndex</a>, <a href="E943.html">GraphicLayoutRoutine_JumpRandomAddress</a>, <a href="EA73.html">Reposition_CameraFollowEntity</a>, <a href="ECDB.html">ScriptRoutine_EmptyContainer</a>, <a href="EE30.html">Check_EntitiesNearTrapDoor</a> and <a href="F70A.html">ColourCycle_MainMenuLogo</a>.
+Used by the routines at <a href="AB95.html">Update_Task</a>, <a href="ACE4.html">Pick_RandomTableEntry</a>, <a href="BC81.html">Script_MoveGhost</a>, <a href="BD3C.html">Pick_GhostDirection</a>, <a href="BD72.html">Test_GhostTouchingBerk</a>, <a href="BEE6.html">Move_Bird</a>, <a href="C556.html">GoAroundObstacle</a>, <a href="C65C.html">Update_Slimies</a>, <a href="CB1E.html">Script_CrusherLeavesTrapDoor</a>, <a href="CE4B.html">Update_Plants</a>, <a href="D040.html">BringDruttBack</a>, <a href="D074.html">Script_PickDruttMove</a>, <a href="D48E.html">Move_Worm</a>, <a href="D56A.html">Script_PickWormDirection</a>, <a href="D59E.html">Script_WormLooksForDrutt</a>, <a href="D971.html">Say_BoneyHint</a>, <a href="E286.html">Print_Message</a>, <a href="E376.html">Print_MessageText</a>, <a href="E819.html">Layout_SkipRandomEntries</a>, <a href="E847.html">Layout_SetRandomTile</a>, <a href="E8AA.html">Layout_JumpToRandomLayoutAfterDelay</a>, <a href="E909.html">Layout_ChangeTileAfterDelay</a>, <a href="E943.html">Layout_JumpToRandomLayout</a>, <a href="EA73.html">Fling_Berk</a>, <a href="ECDB.html">Script_EmptyHeldContainer</a>, <a href="EE30.html">Throw_EntitiesOnTrapDoor</a> and <a href="F70A.html">Colour_Logos</a>.
 </div>
 <div class="paragraph">
-Return a pseudo-random number between 01 and max(02, <span class="register">A</span>).
+Picks a random number.
 </div>
 </div>
 <table class="input">
@@ -112,7 +112,7 @@ Return a pseudo-random number between 01 and max(02, <span class="register">A</s
 </tr>
 <tr>
 <td class="register">A</td>
-<td class="register-desc">Maximum value</td>
+<td class="register-desc">Number of possible values, where anything less than 02 counts as 02</td>
 </tr>
 </table>
 <table class="output">
@@ -121,43 +121,43 @@ Return a pseudo-random number between 01 and max(02, <span class="register">A</s
 </tr>
 <tr>
 <td class="register">A</td>
-<td class="register-desc">Random number</td>
+<td class="register-desc">Random number, from 00 up to one less than the number of values</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">PseudoRandom</td>
+<td class="asm-label">Get_RandomNumber</td>
 <td class="address-2"><span id="eae5"></span>EAE5</td>
 <td class="instruction">CP $02</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 02? If not, jump to <a href="EAE5.html#eaeb">PseudoRandom_Mix</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EAE5.html#eaeb">Get_RandomNumber_Start</a> if there are at least 02 possible values.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eae7"></span>EAE7</td>
-<td class="instruction">JR NC,<a href="EAE5.html#eaeb">PseudoRandom_Mix</a></td>
+<td class="instruction">JR NC,<a href="EAE5.html#eaeb">Get_RandomNumber_Start</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eae9"></span>EAE9</td>
 <td class="instruction">LD A,$02</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 02.</td>
+<td class="comment-1" rowspan="1">Use 02 instead.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="eaeb"></span>
 <div class="comments">
 <div class="paragraph">
-Clamp the range to at least 02, mix the seed at <a href="EAE2.html">RandomSeedScratch</a>, and reduce into 01…max.
+Make the next random number from the last one.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">PseudoRandom_Mix</td>
+<td class="asm-label">Get_RandomNumber_Start</td>
 <td class="address-2"><span id="eaeb"></span>EAEB</td>
 <td class="instruction">LD ($EAE4),A</td>
-<td class="comment-1" rowspan="1">Store <span class="register">A</span> as the random-range maximum at <a href="EAE2.html#eae4">RandomRangeMaximum</a>.</td>
+<td class="comment-1" rowspan="1">Store the number of values at <a href="EAE2.html#eae4">RandomNumberRange</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -179,107 +179,99 @@ Clamp the range to at least 02, mix the seed at <a href="EAE2.html">RandomSeedSc
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaf1"></span>EAF1</td>
 <td class="instruction">LD DE,($EAE2)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">DE</span> from <a href="EAE2.html">RandomSeedScratch</a>.</td>
+<td class="comment-1" rowspan="1">Fetch the last random number (<a href="EAE2.html">RandomNumberSeed</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaf5"></span>EAF5</td>
 <td class="instruction">LD H,E</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">E</span> into <span class="register">H</span>.</td>
+<td class="comment-1" rowspan="3">Set <span class="register">A</span> and <span class="register">HL</span> to 0100 times the number, plus FD.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaf6"></span>EAF6</td>
 <td class="instruction">LD L,$FD</td>
-<td class="comment-1" rowspan="1">Load <span class="register">L</span> with FD.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaf8"></span>EAF8</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">D</span> into <span class="register">A</span> for later use.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaf9"></span>EAF9</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="1">Is <span class="register">A</span> zero?.</td>
+<td class="comment-1" rowspan="5">Subtract the number twice.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eafa"></span>EAFA</td>
 <td class="instruction">SBC HL,DE</td>
-<td class="comment-1" rowspan="1">Subtract <span class="register">DE</span> from <span class="register">HL</span>, including the previous success marker.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eafc"></span>EAFC</td>
 <td class="instruction">SBC A,$00</td>
-<td class="comment-1" rowspan="1">Subtract the previous success marker from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eafe"></span>EAFE</td>
 <td class="instruction">SBC HL,DE</td>
-<td class="comment-1" rowspan="1">Subtract <span class="register">DE</span> from <span class="register">HL</span>, including the previous success marker.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb00"></span>EB00</td>
 <td class="instruction">SBC A,$00</td>
-<td class="comment-1" rowspan="1">Subtract the previous success marker from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb02"></span>EB02</td>
 <td class="instruction">LD E,A</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">A</span> into <span class="register">E</span> as a saved coordinate / value.</td>
+<td class="comment-1" rowspan="3">Subtract the top byte of the result from the rest of it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb03"></span>EB03</td>
 <td class="instruction">LD D,$00</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">D</span> (high byte of a pointer/offset).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb05"></span>EB05</td>
 <td class="instruction">SBC HL,DE</td>
-<td class="comment-1" rowspan="1">Subtract <span class="register">DE</span> from <span class="register">HL</span>, including the previous success marker.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb07"></span>EB07</td>
-<td class="instruction">JR NC,<a href="EAE5.html#eb0a">PseudoRandomContinue</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EAE5.html#eb0a">PseudoRandomContinue</a> if the result did not underflow.</td>
+<td class="instruction">JR NC,<a href="EAE5.html#eb0a">Get_RandomNumber_Save</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EAE5.html#eb0a">Get_RandomNumber_Save</a> if the result isn't negative.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb09"></span>EB09</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the data pointer in <span class="register">HL</span> by one byte.</td>
+<td class="comment-1" rowspan="1">Add one to correct it.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="eb0a"></span>
 <div class="comments">
 <div class="paragraph">
-Write the mixed seed back to <a href="EAE2.html">RandomSeedScratch</a> and accumulate it against the range.
+Scale the number to the range, by counting how often it overflows when it's added to itself.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">PseudoRandomContinue</td>
+<td class="asm-label">Get_RandomNumber_Save</td>
 <td class="address-2"><span id="eb0a"></span>EB0A</td>
 <td class="instruction">LD ($EAE2),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in <a href="EAE2.html">RandomSeedScratch</a>.</td>
+<td class="comment-1" rowspan="1">Store the new random number (<a href="EAE2.html">RandomNumberSeed</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb0d"></span>EB0D</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="2">Copy <span class="register">HL</span> into <span class="register">DE</span> (using the stack).</td>
+<td class="comment-1" rowspan="2">Copy it to <span class="register">DE</span> (using the stack).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -290,69 +282,66 @@ Write the mixed seed back to <a href="EAE2.html">RandomSeedScratch</a> and accum
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb0f"></span>EB0F</td>
 <td class="instruction">LD A,($EAE4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the random-range maximum at <a href="EAE2.html#eae4">RandomRangeMaximum</a>.</td>
+<td class="comment-1" rowspan="3">Set a counter to one less than the number of values.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb12"></span>EB12</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">A</span> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb13"></span>EB13</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">Keep a copy of <span class="register">A</span> in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb14"></span>EB14</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> to 00.</td>
+<td class="comment-1" rowspan="1">Start from 00.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="eb15"></span>
 <div class="comments">
 <div class="paragraph">
-Fold the seed word into the result by repeated addition.
+Multiply the random number by the number of values, by adding it up. The answer is how many times the total overflows.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">PseudoRandomContinueB</td>
+<td class="asm-label">Get_RandomNumber_Loop</td>
 <td class="address-2"><span id="eb15"></span>EB15</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1"><span class="register">HL</span>+=<span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">Add the number to the total. If it doesn't overflow, jump to <a href="EAE5.html#eb19">Get_RandomNumber_Next</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb16"></span>EB16</td>
-<td class="instruction">JR NC,<a href="EAE5.html#eb19">PseudoRandomContinueB2</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EAE5.html#eb19">PseudoRandomContinueB2</a> if the result did not underflow.</td>
+<td class="instruction">JR NC,<a href="EAE5.html#eb19">Get_RandomNumber_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb18"></span>EB18</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Step the print-position / counter on by one.</td>
+<td class="comment-1" rowspan="1">Count the overflow.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="eb19"></span>
 <div class="comments">
 <div class="paragraph">
-Finish the accumulate loop and restore the caller's registers.
+Go on to the next addition.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">PseudoRandomContinueB2</td>
+<td class="asm-label">Get_RandomNumber_Next</td>
 <td class="address-2"><span id="eb19"></span>EB19</td>
-<td class="instruction">DJNZ <a href="EAE5.html#eb15">PseudoRandomContinueB</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="EAE5.html#eb15">PseudoRandomContinueB</a> if more iterations remain.</td>
+<td class="instruction">DJNZ <a href="EAE5.html#eb15">Get_RandomNumber_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EAE5.html#eb15">Get_RandomNumber_Loop</a> until the counter reaches 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -381,7 +370,7 @@ Finish the accumulate loop and restore the caller's registers.
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/955A.html">Flunky</a></li>
+<li><a href="/flunky/asm/955A.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -400,7 +389,7 @@ Next: <a href="EB1F.html">EB1F</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

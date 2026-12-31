@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="F0C7.html">F0C7</a>
 </td>
 </tr>
 </table>
-<div class="description">F069: Script Routine: (05) Move entity down one character</div>
+<div class="description">F069: Script Routine: (05) Move Closer</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Shift the current entity one character down.
+Moves the entity one step closer, along with anything that it's carrying or pushing. This also moves them down one character.
 </div>
 </div>
 <table class="input">
@@ -108,89 +108,90 @@ Shift the current entity one character down.
 <th colspan="2">Input</th>
 </tr>
 <tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+<tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the entity's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_MoveDown</td>
+<td class="asm-label">Script_MoveCloser</td>
 <td class="address-2"><span id="f069"></span>F069</td>
 <td class="instruction">LD A,(IX+$04)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="F069.html#f076">Script_MoveCloser_TestHeight</a> if it isn't as close as it can go yet (depth 04).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f06c"></span>F06C</td>
 <td class="instruction">CP $04</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 04? If not, jump to <a href="F069.html#f076">ScriptRoutine_MoveDown_AfterFloorExit</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f06e"></span>F06E</td>
-<td class="instruction">JR NZ,<a href="F069.html#f076">ScriptRoutine_MoveDown_AfterFloorExit</a></td>
+<td class="instruction">JR NZ,<a href="F069.html#f076">Script_MoveCloser_TestHeight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f070"></span>F070</td>
 <td class="instruction">LD HL,$B9AD</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's right-facing idle script (<a href="B9A5.html#b9ad">B9AD</a>).</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EC2E.html#ec30">Run_Script_ProcessWord</a> to run Berk's facing-forwards idle script (<a href="B9A5.html#b9ad">BerkScript_IdleForwards</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f073"></span>F073</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f076"></span>
 <div class="comments">
 <div class="paragraph">
-Past the floor band: optionally advance one room, then move down.
+If the entity is higher than the floor at depth 00, only its height changes.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_MoveDown_AfterFloorExit</td>
+<td class="asm-label">Script_MoveCloser_TestHeight</td>
 <td class="address-2"><span id="f076"></span>F076</td>
 <td class="instruction">LD A,(IX+$06)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="F069.html#f080">Script_MoveCloser_MoveDown</a> if it's that high (y-extent less than 23).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f079"></span>F079</td>
 <td class="instruction">CP $23</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 23? If so, jump to <a href="F069.html#f080">ScriptRoutine_MoveDown_IncY</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f07b"></span>F07B</td>
-<td class="instruction">JR C,<a href="F069.html#f080">ScriptRoutine_MoveDown_IncY</a></td>
+<td class="instruction">JR C,<a href="F069.html#f080">Script_MoveCloser_MoveDown</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f07d"></span>F07D</td>
 <td class="instruction">INC (IX+$04)</td>
-<td class="comment-1" rowspan="1">Advance this entity into the next room.</td>
+<td class="comment-1" rowspan="1">Move this entity one step closer.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f080"></span>
 <div class="comments">
 <div class="paragraph">
-Move the entity (and any carried partner) one character down.
+From here on, <span class="register">A</span> holds the y-extent that the entity started with.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_MoveDown_IncY</td>
+<td class="asm-label">Script_MoveCloser_MoveDown</td>
 <td class="address-2"><span id="f080"></span>F080</td>
 <td class="instruction">INC (IX+$05)</td>
-<td class="comment-1" rowspan="2">Move this entity one character down.</td>
+<td class="comment-1" rowspan="2">Move this entity down one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -201,51 +202,51 @@ Move the entity (and any carried partner) one character down.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f086"></span>F086</td>
 <td class="instruction">BIT 4,(IX+$03)</td>
-<td class="comment-1" rowspan="2">Is bit 04 of flags byte 3 (<span class="register">IX</span>+03) set? If not, jump to <a href="F069.html#f0a0">ScriptRoutine_MoveDown_CheckHoldingLock</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="F069.html#f0a0">Script_MoveCloser_TestPushing</a> if it isn't carrying anything (bit 04 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f08a"></span>F08A</td>
-<td class="instruction">JR Z,<a href="F069.html#f0a0">ScriptRoutine_MoveDown_CheckHoldingLock</a></td>
+<td class="instruction">JR Z,<a href="F069.html#f0a0">Script_MoveCloser_TestPushing</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f08c"></span>F08C</td>
 <td class="instruction">LD IY,($72AC)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the current-entity pointer (<a href="72AC.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the held entity (<a href="72AC.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f090"></span>F090</td>
 <td class="instruction">CP $23</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 23? If so, jump to <a href="F069.html#f097">ScriptRoutine_MoveDown_IncHeldY</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="F069.html#f097">Script_MoveCloser_MoveHeldDown</a> if only the height changed (23).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f092"></span>F092</td>
-<td class="instruction">JR C,<a href="F069.html#f097">ScriptRoutine_MoveDown_IncHeldY</a></td>
+<td class="instruction">JR C,<a href="F069.html#f097">Script_MoveCloser_MoveHeldDown</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f094"></span>F094</td>
 <td class="instruction">INC (IY+$04)</td>
-<td class="comment-1" rowspan="1">Increment the referenced entity's room index.</td>
+<td class="comment-1" rowspan="1">Move the held entity one step closer too.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f097"></span>
 <div class="comments">
 <div class="paragraph">
-Move the carried entity one character down to match Berk.
+The held entity stays level with whoever is holding it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_MoveDown_IncHeldY</td>
+<td class="asm-label">Script_MoveCloser_MoveHeldDown</td>
 <td class="address-2"><span id="f097"></span>F097</td>
 <td class="instruction">INC (IY+$05)</td>
-<td class="comment-1" rowspan="2">Move the referenced entity one character down.</td>
+<td class="comment-1" rowspan="2">Move the held entity down one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -255,47 +256,47 @@ Move the carried entity one character down to match Berk.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f09d"></span>F09D</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f0a0"></span>
 <div class="comments">
 <div class="paragraph">
-If a linked camera-follow partner is locked (bit 03), clear the lock and drop it too.
+The entity isn't carrying anything, but it could be pushing something.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_MoveDown_CheckHoldingLock</td>
+<td class="asm-label">Script_MoveCloser_TestPushing</td>
 <td class="address-2"><span id="f0a0"></span>F0A0</td>
 <td class="instruction">BIT 3,(IX+$03)</td>
-<td class="comment-1" rowspan="2">Is bit 03 of flags byte 3 (<span class="register">IX</span>+03) set? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if it isn't pushing (bit 03 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f0a4"></span>F0A4</td>
-<td class="instruction">JP Z,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f0a7"></span>F0A7</td>
 <td class="instruction">RES 3,(IX+$03)</td>
-<td class="comment-1" rowspan="1">Reset bit 03 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">This is the end of the push, so reset that.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f0ab"></span>F0AB</td>
 <td class="instruction">LD IY,($90A7)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> from the camera-follow entity's extra-state pointer (<a href="8EE9.html#8ef3">90A7</a> = <a href="8EF7.html#909b">StateData_Berk</a>+0C).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the entity being pushed, from Berk's extra state (<a href="8EF7.html#909b">90A7</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f0af"></span>F0AF</td>
 <td class="instruction">INC (IY+$05)</td>
-<td class="comment-1" rowspan="2">Move the referenced entity one character down.</td>
+<td class="comment-1" rowspan="3">Move it down one character, and one step closer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -306,32 +307,30 @@ If a linked camera-follow partner is locked (bit 03), clear the lock and drop it
 <td class="asm-label"></td>
 <td class="address-1"><span id="f0b5"></span>F0B5</td>
 <td class="instruction">INC (IY+$04)</td>
-<td class="comment-1" rowspan="1">Increment the referenced entity's room index.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f0b8"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="F014.html">ScriptRoutine_MoveUp</a>.
+This entry point is used by the routine at <a href="F014.html">Script_MoveAway</a>.
 </div>
 <div class="paragraph">
-Clear the linked-entity pointer at <a href="8EE9.html#8ef3">90A7</a> and queue movement sound 10.
+<a href="F014.html">Script_MoveAway</a> also uses this, to finish pushing something away.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_Move_ClearLinkedAndThud</td>
+<td class="asm-label">Script_MoveCloser_FinishPushing</td>
 <td class="address-2"><span id="f0b8"></span>F0B8</td>
 <td class="instruction">LD BC,$0000</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">BC</span> ready to wipe the linked-entity pointer.</td>
+<td class="comment-1" rowspan="2">Berk isn't pushing anything now, so clear his extra state (<a href="8EF7.html#909b">90A7</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f0bb"></span>F0BB</td>
 <td class="instruction">LD ($90A7),BC</td>
-<td class="comment-1" rowspan="1">Clear the camera-follow entity's extra-state pointer at <a href="8EE9.html#8ef3">90A7</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -349,26 +348,25 @@ Clear the linked-entity pointer at <a href="8EE9.html#8ef3">90A7</a> and queue m
 <td class="asm-label"></td>
 <td class="address-1"><span id="f0bf"></span>F0BF</td>
 <td class="instruction">LD A,$10</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 10.</td>
+<td class="comment-1" rowspan="2">Call <a href="F8F9.html">Set_PendingSound</a> to choose sound 10.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f0c1"></span>F0C1</td>
-<td class="instruction">CALL <a href="F8F9.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F8F9.html">Queue_Sound</a> to queue a sound effect.</td>
+<td class="instruction">CALL <a href="F8F9.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f0c4"></span>F0C4</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/9EEC.html">Flunky</a></li>
+<li><a href="/flunky/asm/9EEC.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -387,7 +385,7 @@ Next: <a href="F0C7.html">F0C7</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

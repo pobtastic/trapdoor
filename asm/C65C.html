@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,178 +94,172 @@ Next: <a href="C70E.html">C70E</a>
 </td>
 </tr>
 </table>
-<div class="description">C65C: Update Task Three Helpers</div>
+<div class="description">C65C: Update Slimies</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="C378.html">Update_Task_Three_Entities</a>.
+Used by the routine at <a href="C378.html">Update_MobileFlamer</a>.
 </div>
 <div class="paragraph">
-Update Task Three Helpers for the current Thing Upstairs task.
+Moves the four slimies around at random. In the Swamp they also hide and come back.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Three_Helpers</td>
+<td class="asm-label">Update_Slimies</td>
 <td class="address-2"><span id="c65c"></span>C65C</td>
 <td class="instruction">LD IX,$8F13</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the first Slimies entity (<a href="8EF7.html#8f13">StateData_Complex_03</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the first slimy (<a href="8EF7.html#8f13">StateData_Slimies_First</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c660"></span>C660</td>
 <td class="instruction">LD DE,$000E</td>
-<td class="comment-1" rowspan="1">Each entity record is 000E bytes long, then load that length into <span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">There are 04 slimies, 000E bytes apart.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c663"></span>C663</td>
 <td class="instruction">LD B,$04</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 04 as a loop counter.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c665"></span>
 <div class="comments">
 <div class="paragraph">
-Scan each upstairs helper: skip inactive / low slots, then randomly wander, climb, or drop a room.
+Slimies which are being held, falling or on the dumb waiter don't move.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Three_Helpers_Scan</td>
+<td class="asm-label">Update_Slimies_Loop</td>
 <td class="address-2"><span id="c665"></span>C665</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">BC</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the number of slimies left on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c666"></span>C666</td>
 <td class="instruction">LD A,(IX+$01)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's flags byte 1.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C65C.html#c6e3">Update_Slimies_Next</a> if the slimy is busy (bits 05 to 07 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c669"></span>C669</td>
 <td class="instruction">AND %11100000</td>
-<td class="comment-1" rowspan="1">Keep only the top bits E0 of the flag/coordinate in <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c66b"></span>C66B</td>
-<td class="instruction">JR NZ,<a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a></td>
-<td class="comment-1" rowspan="1">If the result was non-zero, jump to <a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a>.</td>
+<td class="instruction">JR NZ,<a href="C65C.html#c6e3">Update_Slimies_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c66d"></span>C66D</td>
 <td class="instruction">LD A,(IX+$06)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C65C.html#c6e3">Update_Slimies_Next</a> unless it's on the lower level (y-extent at least 22).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c670"></span>C670</td>
 <td class="instruction">CP $22</td>
-<td class="comment-1" rowspan="2">Is the current entity's y-extent less than 22? If so, jump to <a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c672"></span>C672</td>
-<td class="instruction">JR C,<a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a></td>
+<td class="instruction">JR C,<a href="C65C.html#c6e3">Update_Slimies_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c674"></span>C674</td>
 <td class="instruction">BIT 7,(IX+$00)</td>
-<td class="comment-1" rowspan="2">Is bit 07 of the current entity's entity type set? If not, call <a href="C65C.html#c6f1">Update_Task_Three_Helpers_MaybeSetFlagBit2</a>.</td>
+<td class="comment-1" rowspan="2">Call <a href="C65C.html#c6f1">Test_SlimyHiding</a> if it isn't hiding (bit 07 of its type).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c678"></span>C678</td>
-<td class="instruction">CALL Z,<a href="C65C.html#c6f1">Update_Task_Three_Helpers_MaybeSetFlagBit2</a></td>
+<td class="instruction">CALL Z,<a href="C65C.html#c6f1">Test_SlimyHiding</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c67b"></span>C67B</td>
 <td class="instruction">LD A,$15</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 15.</td>
+<td class="comment-1" rowspan="2">Call <a href="EAE5.html">Get_RandomNumber</a> to pick a random number up to 14.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c67d"></span>C67D</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c680"></span>C680</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is 15 zero? If so, jump to <a href="C65C.html#c6eb">Update_Task_Three_Helpers_ClearTypeBit7</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C65C.html#c6eb">Update_Slimies_StopHiding</a> to stop hiding if it's 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c681"></span>C681</td>
-<td class="instruction">JR Z,<a href="C65C.html#c6eb">Update_Task_Three_Helpers_ClearTypeBit7</a></td>
+<td class="instruction">JR Z,<a href="C65C.html#c6eb">Update_Slimies_StopHiding</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c683"></span>C683</td>
 <td class="instruction">CP $06</td>
-<td class="comment-1" rowspan="2">Is 15 less than 06? If so, jump to <a href="C65C.html#c6b3">Update_Task_Three_Helpers_TryMoveLeft</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C65C.html#c6b3">Update_Slimies_Left</a> to move left if it's less than 06.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c685"></span>C685</td>
-<td class="instruction">JR C,<a href="C65C.html#c6b3">Update_Task_Three_Helpers_TryMoveLeft</a></td>
+<td class="instruction">JR C,<a href="C65C.html#c6b3">Update_Slimies_Left</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c687"></span>C687</td>
 <td class="instruction">CP $0B</td>
-<td class="comment-1" rowspan="2">Is 15 less than 0B? If so, jump to <a href="C65C.html#c6cc">Update_Task_Three_Helpers_TryMoveRight</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C65C.html#c6cc">Update_Slimies_Right</a> to move right if it's less than 0B.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c689"></span>C689</td>
-<td class="instruction">JR C,<a href="C65C.html#c6cc">Update_Task_Three_Helpers_TryMoveRight</a></td>
+<td class="instruction">JR C,<a href="C65C.html#c6cc">Update_Slimies_Right</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c68b"></span>C68B</td>
 <td class="instruction">CP $10</td>
-<td class="comment-1" rowspan="2">Is 15 less than 10? If so, jump to <a href="C65C.html#c6a1">Update_Task_Three_Helpers_MoveRoomDown</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C65C.html#c6a1">Update_Slimies_Away</a> to move away if it's less than 10.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c68d"></span>C68D</td>
-<td class="instruction">JR C,<a href="C65C.html#c6a1">Update_Task_Three_Helpers_MoveRoomDown</a></td>
+<td class="instruction">JR C,<a href="C65C.html#c6a1">Update_Slimies_Away</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c68f"></span>C68F</td>
 <td class="instruction">LD A,(IX+$04)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C65C.html#c6e3">Update_Slimies_Next</a> if the slimy is already as close as it can go (depth 05).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c692"></span>C692</td>
 <td class="instruction">CP $05</td>
-<td class="comment-1" rowspan="2">Is the current entity's room index equal to 05? If so, jump to <a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c694"></span>C694</td>
-<td class="instruction">JR Z,<a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a></td>
+<td class="instruction">JR Z,<a href="C65C.html#c6e3">Update_Slimies_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c696"></span>C696</td>
 <td class="instruction">INC (IX+$05)</td>
-<td class="comment-1" rowspan="2">Move this entity one character down.</td>
+<td class="comment-1" rowspan="3">Move it one step closer, which is also one character down.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -276,46 +270,44 @@ Scan each upstairs helper: skip inactive / low slots, then randomly wander, clim
 <td class="asm-label"></td>
 <td class="address-1"><span id="c69c"></span>C69C</td>
 <td class="instruction">INC (IX+$04)</td>
-<td class="comment-1" rowspan="1">Advance this entity into the next room.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c69f"></span>C69F</td>
-<td class="instruction">JR <a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a> to advance to the next helper entity.</td>
+<td class="instruction">JR <a href="C65C.html#c6e3">Update_Slimies_Next</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C65C.html#c6e3">Update_Slimies_Next</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c6a1"></span>
 <div class="comments">
 <div class="paragraph">
-Move this helper up one room (unless already in room 01).
+Move the slimy away.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Three_Helpers_MoveRoomDown</td>
+<td class="asm-label">Update_Slimies_Away</td>
 <td class="address-2"><span id="c6a1"></span>C6A1</td>
 <td class="instruction">LD A,(IX+$04)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C65C.html#c6e3">Update_Slimies_Next</a> if it's already as far away as it can go (depth 01).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6a4"></span>C6A4</td>
 <td class="instruction">CP $01</td>
-<td class="comment-1" rowspan="2">Is the current entity's room index equal to 01? If so, jump to <a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6a6"></span>C6A6</td>
-<td class="instruction">JR Z,<a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a></td>
+<td class="instruction">JR Z,<a href="C65C.html#c6e3">Update_Slimies_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6a8"></span>C6A8</td>
 <td class="instruction">DEC (IX+$05)</td>
-<td class="comment-1" rowspan="2">Move this entity one character up.</td>
+<td class="comment-1" rowspan="3">Move it one step further away, which is also one character up.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -326,94 +318,92 @@ Move this helper up one room (unless already in room 01).
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6ae"></span>C6AE</td>
 <td class="instruction">DEC (IX+$04)</td>
-<td class="comment-1" rowspan="1">Move this entity back one room.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6b1"></span>C6B1</td>
-<td class="instruction">JR <a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a> to advance to the next helper entity.</td>
+<td class="instruction">JR <a href="C65C.html#c6e3">Update_Slimies_Next</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C65C.html#c6e3">Update_Slimies_Next</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c6b3"></span>
 <div class="comments">
 <div class="paragraph">
-Try a left wander step, respecting the high-X and low-X bounds.
+Move the slimy left. It can't cross from the Swamp to the cave.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Three_Helpers_TryMoveLeft</td>
+<td class="asm-label">Update_Slimies_Left</td>
 <td class="address-2"><span id="c6b3"></span>C6B3</td>
 <td class="instruction">LD A,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C65C.html#c6c0">Update_Slimies_LeftInCave</a> unless it's in the Swamp (E0 or more).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6b6"></span>C6B6</td>
 <td class="instruction">CP $E0</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate less than E0? If so, jump to <a href="C65C.html#c6c0">Update_Task_Three_Helpers_LeftBoundCheck</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6b8"></span>C6B8</td>
-<td class="instruction">JR C,<a href="C65C.html#c6c0">Update_Task_Three_Helpers_LeftBoundCheck</a></td>
+<td class="instruction">JR C,<a href="C65C.html#c6c0">Update_Slimies_LeftInCave</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6ba"></span>C6BA</td>
 <td class="instruction">CP $E4</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate less than E4? If so, jump to <a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C65C.html#c6e3">Update_Slimies_Next</a> if it's at the edge of the Swamp (less than E4).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6bc"></span>C6BC</td>
-<td class="instruction">JR C,<a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a></td>
+<td class="instruction">JR C,<a href="C65C.html#c6e3">Update_Slimies_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6be"></span>C6BE</td>
-<td class="instruction">JR <a href="C65C.html#c6c4">Update_Task_Three_Helpers_DecX</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C65C.html#c6c4">Update_Task_Three_Helpers_DecX</a> to decrease the helper's x-coordinate.</td>
+<td class="instruction">JR <a href="C65C.html#c6c4">Update_Slimies_LeftStep</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C65C.html#c6c4">Update_Slimies_LeftStep</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c6c0"></span>
 <div class="comments">
 <div class="paragraph">
-Left-bound check: below 43 step right instead of left.
+The slimy is in the cave.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Three_Helpers_LeftBoundCheck</td>
+<td class="asm-label">Update_Slimies_LeftInCave</td>
 <td class="address-2"><span id="c6c0"></span>C6C0</td>
 <td class="instruction">CP $43</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate less than 43? If so, jump to <a href="C65C.html#c6dd">Update_Task_Three_Helpers_IncX</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C65C.html#c6dd">Update_Slimies_RightStep</a> to move right instead if it's at the left edge of the cave (less than 43).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6c2"></span>C6C2</td>
-<td class="instruction">JR C,<a href="C65C.html#c6dd">Update_Task_Three_Helpers_IncX</a></td>
+<td class="instruction">JR C,<a href="C65C.html#c6dd">Update_Slimies_RightStep</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c6c4"></span>
 <div class="comments">
 <div class="paragraph">
-Nudge the helper one character left.
+There is room to move.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Three_Helpers_DecX</td>
+<td class="asm-label">Update_Slimies_LeftStep</td>
 <td class="address-2"><span id="c6c4"></span>C6C4</td>
 <td class="instruction">DEC (IX+$07)</td>
-<td class="comment-1" rowspan="2">Move this entity one character left.</td>
+<td class="comment-1" rowspan="2">Move the slimy left one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -423,89 +413,88 @@ Nudge the helper one character left.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6ca"></span>C6CA</td>
-<td class="instruction">JR <a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a> to advance to the next helper entity.</td>
+<td class="instruction">JR <a href="C65C.html#c6e3">Update_Slimies_Next</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C65C.html#c6e3">Update_Slimies_Next</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c6cc"></span>
 <div class="comments">
 <div class="paragraph">
-Try a right wander step, respecting the high-X and mid-X bounds.
+Move the slimy right.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Three_Helpers_TryMoveRight</td>
+<td class="asm-label">Update_Slimies_Right</td>
 <td class="address-2"><span id="c6cc"></span>C6CC</td>
 <td class="instruction">LD A,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C65C.html#c6d9">Update_Slimies_RightInCave</a> if it isn't in the Swamp.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6cf"></span>C6CF</td>
 <td class="instruction">CP $E0</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate less than E0? If so, jump to <a href="C65C.html#c6d9">Update_Task_Three_Helpers_RightBoundCheck</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6d1"></span>C6D1</td>
-<td class="instruction">JR C,<a href="C65C.html#c6d9">Update_Task_Three_Helpers_RightBoundCheck</a></td>
+<td class="instruction">JR C,<a href="C65C.html#c6d9">Update_Slimies_RightInCave</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6d3"></span>C6D3</td>
 <td class="instruction">CP $FB</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate less than FB? If not, jump to <a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C65C.html#c6e3">Update_Slimies_Next</a> if it's at the far edge of the Swamp (FB or more).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6d5"></span>C6D5</td>
-<td class="instruction">JR NC,<a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a></td>
+<td class="instruction">JR NC,<a href="C65C.html#c6e3">Update_Slimies_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6d7"></span>C6D7</td>
-<td class="instruction">JR <a href="C65C.html#c6dd">Update_Task_Three_Helpers_IncX</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C65C.html#c6dd">Update_Task_Three_Helpers_IncX</a> to increase the helper's x-coordinate.</td>
+<td class="instruction">JR <a href="C65C.html#c6dd">Update_Slimies_RightStep</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C65C.html#c6dd">Update_Slimies_RightStep</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c6d9"></span>
 <div class="comments">
 <div class="paragraph">
-Right-bound check: at or beyond BB step left instead of right.
+The slimy is in the cave.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Three_Helpers_RightBoundCheck</td>
+<td class="asm-label">Update_Slimies_RightInCave</td>
 <td class="address-2"><span id="c6d9"></span>C6D9</td>
 <td class="instruction">CP $BB</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate less than BB? If not, jump to <a href="C65C.html#c6c4">Update_Task_Three_Helpers_DecX</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C65C.html#c6c4">Update_Slimies_LeftStep</a> to move left instead if it's at the right edge of the cave (BB or more).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6db"></span>C6DB</td>
-<td class="instruction">JR NC,<a href="C65C.html#c6c4">Update_Task_Three_Helpers_DecX</a></td>
+<td class="instruction">JR NC,<a href="C65C.html#c6c4">Update_Slimies_LeftStep</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c6dd"></span>
 <div class="comments">
 <div class="paragraph">
-Nudge the helper one character right.
+There is room to move.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Three_Helpers_IncX</td>
+<td class="asm-label">Update_Slimies_RightStep</td>
 <td class="address-2"><span id="c6dd"></span>C6DD</td>
 <td class="instruction">INC (IX+$07)</td>
-<td class="comment-1" rowspan="2">Move this entity one character right.</td>
+<td class="comment-1" rowspan="2">Move the slimy right one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -517,34 +506,32 @@ Nudge the helper one character right.
 <span id="c6e3"></span>
 <div class="comments">
 <div class="paragraph">
-Advance to the next helper slot and loop until all 04 are done.
+This slimy is done.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Three_Helpers_AdvanceSlot</td>
+<td class="asm-label">Update_Slimies_Next</td>
 <td class="address-2"><span id="c6e3"></span>C6E3</td>
 <td class="instruction">ADD IX,DE</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">IX</span> to the next entity record.</td>
+<td class="comment-1" rowspan="1">Move on to the next slimy.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6e5"></span>C6E5</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">BC</span> from the stack.</td>
+<td class="comment-1" rowspan="3">Restore the number of slimies left from the stack, and jump to <a href="C65C.html#c665">Update_Slimies_Loop</a> until they are all done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6e6"></span>C6E6</td>
 <td class="instruction">DEC B</td>
-<td class="comment-1" rowspan="1">Step the loop counter in <span class="register">B</span> back by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6e7"></span>C6E7</td>
-<td class="instruction">JP NZ,<a href="C65C.html#c665">Update_Task_Three_Helpers_Scan</a></td>
-<td class="comment-1" rowspan="1">If the result was non-zero, jump to <a href="C65C.html#c665">Update_Task_Three_Helpers_Scan</a>.</td>
+<td class="instruction">JP NZ,<a href="C65C.html#c665">Update_Slimies_Loop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -557,67 +544,65 @@ Advance to the next helper slot and loop until all 04 are done.
 <span id="c6eb"></span>
 <div class="comments">
 <div class="paragraph">
-Clear type bit 07 (end the 'loose' pose) and advance.
+The slimy comes back into view.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Three_Helpers_ClearTypeBit7</td>
+<td class="asm-label">Update_Slimies_StopHiding</td>
 <td class="address-2"><span id="c6eb"></span>C6EB</td>
 <td class="instruction">RES 7,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Reset bit 07 of the current entity's entity type.</td>
+<td class="comment-1" rowspan="1">Show the slimy.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6ef"></span>C6EF</td>
-<td class="instruction">JR <a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C65C.html#c6e3">Update_Task_Three_Helpers_AdvanceSlot</a> to advance to the next helper entity.</td>
+<td class="instruction">JR <a href="C65C.html#c6e3">Update_Slimies_Next</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C65C.html#c6e3">Update_Slimies_Next</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c6f1"></span>
 <div class="comments">
 <div class="paragraph">
-When X is below E0, clear type bit 07 and raise SlimyLoose on <a href="72B6.html">TaskThreeFlags</a>.
+Only slimies in the Swamp can hide.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Three_Helpers_MaybeSetFlagBit2</td>
+<td class="asm-label">Test_SlimyHiding</td>
 <td class="address-2"><span id="c6f1"></span>C6F1</td>
 <td class="instruction">LD A,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C65C.html#c702">Test_SlimyHiding_Swamp</a> if the slimy is in the Swamp (E0 or more).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6f4"></span>C6F4</td>
 <td class="instruction">CP $E0</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate less than E0? If not, jump to <a href="C65C.html#c702">Update_Task_Three_Helpers_MaybeSetTypeBit7</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6f6"></span>C6F6</td>
-<td class="instruction">JR NC,<a href="C65C.html#c702">Update_Task_Three_Helpers_MaybeSetTypeBit7</a></td>
+<td class="instruction">JR NC,<a href="C65C.html#c702">Test_SlimyHiding_Swamp</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6f8"></span>C6F8</td>
 <td class="instruction">RES 7,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Reset bit 07 of the current entity's entity type.</td>
+<td class="comment-1" rowspan="1">Show the slimy.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6fc"></span>C6FC</td>
 <td class="instruction">LD HL,$72B6</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task-three flags (<a href="72B6.html">TaskThreeFlags</a>).</td>
+<td class="comment-1" rowspan="2">There is a slimy loose in the cave (bit 02 of <a href="72B6.html">TaskThreeFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c6ff"></span>C6FF</td>
 <td class="instruction">SET 2,(HL)</td>
-<td class="comment-1" rowspan="1">Set SlimyLoose (bit 02 of <a href="72B6.html">TaskThreeFlags</a>. <a href="D7D3.html#d907">D907</a> skips that line while set).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -630,28 +615,26 @@ When X is below E0, clear type bit 07 and raise SlimyLoose on <a href="72B6.html
 <span id="c702"></span>
 <div class="comments">
 <div class="paragraph">
-Rarely set type bit 07 so this helper can enter the SlimyLoose path.
+There is a one in ten chance that the slimy hides.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Three_Helpers_MaybeSetTypeBit7</td>
+<td class="asm-label">Test_SlimyHiding_Swamp</td>
 <td class="address-2"><span id="c702"></span>C702</td>
 <td class="instruction">LD A,$0A</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 0A.</td>
+<td class="comment-1" rowspan="4">Call <a href="EAE5.html">Get_RandomNumber</a> to pick a random number up to 09, and return unless it's 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c704"></span>C704</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c707"></span>C707</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the random result in <span class="register">A</span> zero? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -662,7 +645,7 @@ Rarely set type bit 07 so this helper can enter the SlimyLoose path.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c709"></span>C709</td>
 <td class="instruction">SET 7,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Set bit 07 of the current entity's entity type.</td>
+<td class="comment-1" rowspan="1">Hide the slimy.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -683,7 +666,7 @@ Next: <a href="C70E.html">C70E</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

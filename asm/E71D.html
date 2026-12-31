@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="E73B.html">E73B</a>
 </td>
 </tr>
 </table>
-<div class="description">E71D: Process Graphic Layout Data For Entity</div>
+<div class="description">E71D: Draw Entity</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="E6DB.html">PopulateDisplayBuffer_VisibleEntities</a>.
+Used by the routine at <a href="E6DB.html">Draw_Entities</a>.
 </div>
 <div class="paragraph">
-Load the graphic layout address from the entity at <span class="register">IX</span>, set drawing coordinates relative to the camera, then jump to <a href="E73F.html">Process_GraphicLayoutData</a>.
+Draws one entity into the display buffer.
 </div>
 </div>
 <table class="input">
@@ -118,10 +118,10 @@ Load the graphic layout address from the entity at <span class="register">IX</sp
 </td>
 </tr>
 <tr>
-<td class="asm-label">Process_GraphicLayoutData_Entity</td>
+<td class="asm-label">Draw_Entity</td>
 <td class="address-2"><span id="e71d"></span>E71D</td>
 <td class="instruction">LD E,(IX+$0A)</td>
-<td class="comment-1" rowspan="2">Fetch the current entity's graphic-layout address into <span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">Fetch the address of its layout.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -132,67 +132,60 @@ Load the graphic layout address from the entity at <span class="register">IX</sp
 <td class="asm-label"></td>
 <td class="address-1"><span id="e723"></span>E723</td>
 <td class="instruction">LD A,(IX+$05)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-coordinate.</td>
+<td class="comment-1" rowspan="3">Work out the row, as the top of the screen is at 14.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e726"></span>E726</td>
 <td class="instruction">SUB $14</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>-=14.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e728"></span>E728</td>
 <td class="instruction">LD L,A</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">A</span> into <span class="register">L</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e729"></span>E729</td>
 <td class="instruction">LD A,($72FB)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the camera room-origin pointer (<a href="72FB.html">Pointer_CameraRoomOrigin</a>).</td>
+<td class="comment-1" rowspan="6">Work out the column, by taking the left of the camera (<a href="72FB.html">CameraEdges</a>) from the entity's left edge.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e72c"></span>E72C</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the camera origin X in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e72d"></span>E72D</td>
 <td class="instruction">LD A,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e730"></span>E730</td>
 <td class="instruction">SUB C</td>
-<td class="comment-1" rowspan="1">Subtract <span class="register">C</span> from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e731"></span>E731</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the delta in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e732"></span>E732</td>
 <td class="instruction">LD H,C</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">C</span> into <span class="register">H</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e733"></span>E733</td>
 <td class="instruction">LD ($72F7),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the stored drawing coordinates (<a href="72F7.html">StoredDrawingCoordinates</a>).</td>
+<td class="comment-1" rowspan="1">Store this as the base position (<a href="72F7.html">BasePosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e736"></span>E736</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="2">Copy <span class="register">DE</span> into <span class="register">IX</span> (using the stack).</td>
+<td class="comment-1" rowspan="2">Copy the layout address to <span class="register">IX</span> (using the stack).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -202,15 +195,15 @@ Load the graphic layout address from the entity at <span class="register">IX</sp
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e739"></span>E739</td>
-<td class="instruction">JR <a href="E73F.html">Process_GraphicLayoutData</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="E73F.html">Process_GraphicLayoutData</a> to process graphic layout data.</td>
+<td class="instruction">JR <a href="E73F.html">Process_Layout</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E73F.html">Process_Layout</a> to draw the layout.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/9878.html">Flunky</a></li>
+<li><a href="/flunky/asm/9878.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -229,7 +222,7 @@ Next: <a href="E73B.html">E73B</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

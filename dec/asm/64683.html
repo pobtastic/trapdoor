@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,49 +94,55 @@ Next: <a href="64691.html">64691</a>
 </td>
 </tr>
 </table>
-<div class="description">64683: Reload Music Stream Cursor</div>
+<div class="description">64683: Repeat Channel</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="64656.html">Read_MusicStreamByte</a>.
+Used by the routine at <a href="64656.html">Fetch_NextNote</a>.
 </div>
 <div class="paragraph">
-Reload the stream cursor from the word after an end marker, then continue fetching at <a href="64656.html#64660">Read_MusicStreamByte_Fetch</a>.
+Sends a channel back to where it repeats from.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of the second byte of the channel's position</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Reload_MusicStreamCursor</td>
+<td class="asm-label">Repeat_Channel</td>
 <td class="address-2"><span id="64683"></span>64683</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">HL</span> onto the reload word.</td>
+<td class="comment-1" rowspan="4">Fetch where the channel repeats from, which is stored after its position.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64684"></span>64684</td>
 <td class="instruction">LD E,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch its low byte into <span class="register">E</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64685"></span>64685</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance onto the high byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64686"></span>64686</td>
 <td class="instruction">LD D,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch its high byte into <span class="register">D</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64687"></span>64687</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="2">Step <span class="register">HL</span> back onto the cursor word.</td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> back at the channel's position.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -146,8 +152,8 @@ Reload the stream cursor from the word after an end marker, then continue fetchi
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64689"></span>64689</td>
-<td class="instruction">JR <a href="64656.html#64660">Read_MusicStreamByte_Fetch</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="64656.html#64660">Read_MusicStreamByte_Fetch</a> to fetch from the reloaded cursor.</td>
+<td class="instruction">JR <a href="64656.html#64660">Fetch_NextNote_Fetch</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="64656.html#64660">Fetch_NextNote_Fetch</a> to fetch the note.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -162,7 +168,7 @@ Next: <a href="64691.html">64691</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

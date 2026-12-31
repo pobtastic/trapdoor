@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="BC54.html">BC54</a>
 </td>
 </tr>
 </table>
-<div class="description">BC45: Script Routine: (32) Thing Upstairs action</div>
+<div class="description">BC45: Script Routine: (32) Ghost Leaves Trap Door</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Clear the upstairs event latch once the Thing Upstairs room sequence has finished.
+The ghost is clear of the trap door, so it can be opened and closed again.
 </div>
 </div>
 <table class="input">
@@ -109,40 +109,38 @@ Clear the upstairs event latch once the Thing Upstairs room sequence has finishe
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the ghost's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_ThingUpstairsResetRoom</td>
+<td class="asm-label">Script_GhostLeavesTrapDoor</td>
 <td class="address-2"><span id="bc45"></span>BC45</td>
 <td class="instruction">LD A,($72B3)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Unlock the trap door (bit 04 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc48"></span>BC48</td>
 <td class="instruction">RES 4,A</td>
-<td class="comment-1" rowspan="1">Clear bit 04 of the flag byte in <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc4a"></span>BC4A</td>
 <td class="instruction">LD ($72B3),A</td>
-<td class="comment-1" rowspan="1">Set the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc4d"></span>BC4D</td>
 <td class="instruction">LD (IX+$04),$05</td>
-<td class="comment-1" rowspan="1">Write 05 to the current entity's room index.</td>
+<td class="comment-1" rowspan="1">Move the ghost to depth 05, in front of everything else.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc51"></span>BC51</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -157,7 +155,7 @@ Next: <a href="BC54.html">BC54</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

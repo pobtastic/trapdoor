@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="F2BD.html">F2BD</a>
 </td>
 </tr>
 </table>
-<div class="description">F25F: Test Entity Behind (Skip Berk)</div>
+<div class="description">F25F: Find Entity Behind</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="B440.html">Update_Berk_ReadControls</a> and <a href="D153.html">ScriptRoutine_VatRoomTransition</a>.
+Used by the routines at <a href="B440.html">Update_Berk_ReadControls</a> and <a href="D153.html">Script_DruttChangesDepth</a>.
 </div>
 <div class="paragraph">
-As <a href="F252.html">Test_EntityBehind</a>, but start the search from the weight-chain at <a href="8EF7.html#908d">StateData_Complex_30</a>, so that Berk and the task-three helper are left out.
+Looks for an entity which overlaps the one at <span class="register">IX</span>, and can be used from in front. It works backwards through the entities, starting just before Berk.
 </div>
 </div>
 <table class="input">
@@ -112,32 +112,45 @@ As <a href="F252.html">Test_EntityBehind</a>, but start the search from the weig
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for the subject entity</td>
+<td class="register-desc">Address of the entity's state data</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Type of the entity which was found</td>
+</tr>
+<tr>
+<td class="register">F</td>
+<td class="register-desc">Carry flag set if nothing was found</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityBehind_SkipBerk</td>
+<td class="asm-label">Find_EntityBehind</td>
 <td class="address-2"><span id="f25f"></span>F25F</td>
 <td class="instruction">LD C,$00</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with 00.</td>
+<td class="comment-1" rowspan="1">Look at the same depth.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f261"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="F25B.html">Test_EntityBehind_AtDepth</a>.
+This entry point is used by the routine at <a href="F25B.html">Find_EntityFurtherBack</a>.
 </div>
 <div class="paragraph">
-Scan entities backward from the weight-chain slot.
+<a href="F25B.html">Find_EntityFurtherBack</a> also uses this, to look one step further back.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityBehind_FromWeightChain</td>
+<td class="asm-label">Find_EntityBehind_Start</td>
 <td class="address-2"><span id="f261"></span>F261</td>
 <td class="instruction">PUSH HL</td>
 <td class="comment-1" rowspan="2">Stash <span class="register">HL</span> and <span class="register">DE</span> on the stack.</td>
@@ -151,53 +164,52 @@ Scan entities backward from the weight-chain slot.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f263"></span>F263</td>
 <td class="instruction">LD HL,$908D</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the weight-chain entity (<a href="8EF7.html#908d">StateData_Complex_30</a>).</td>
+<td class="comment-1" rowspan="1">Start from the weight (<a href="8EF7.html#908d">StateData_WeightChain</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f266"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="F252.html">Test_EntityBehind</a>.
+This entry point is used by the routine at <a href="F252.html">Find_EntityOrBerkBehind</a>.
 </div>
 <div class="paragraph">
-Walk entity records with stride $FFF2 looking for an overlap with <span class="register">IX</span>.
+The entities are searched in reverse order.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityBehind_Scan</td>
+<td class="asm-label">Find_EntityBehind_SetStep</td>
 <td class="address-2"><span id="f266"></span>F266</td>
 <td class="instruction">LD DE,$FFF2</td>
-<td class="comment-1" rowspan="1">Load <span class="register">DE</span> with $FFF2.</td>
+<td class="comment-1" rowspan="1">Each record is 000E bytes before the last one.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f269"></span>
 <div class="comments">
 <div class="paragraph">
-Stop with carry set when the entity-table terminator (FF) is reached.
+There is no end marker before the first entity (<a href="8B69.html">StateData_SimpleEntities</a>), so this carries on into the graphics until it finds one by chance at <a href="8989.html">8ADD</a>. On the way, <a href="8989.html">8B5B</a> looks like an entity at depth 03, near the top of the Patio.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityBehind_ScanSlot</td>
+<td class="asm-label">Find_EntityBehind_Loop</td>
 <td class="address-2"><span id="f269"></span>F269</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch this entity's type.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="F25F.html#f272">Find_EntityBehind_TestType</a> if this isn't an end marker (FF).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f26a"></span>F26A</td>
 <td class="instruction">CP $FF</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to FF? If not, jump to <a href="F25F.html#f272">Test_EntityBehind_CheckSlot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f26c"></span>F26C</td>
-<td class="instruction">JR NZ,<a href="F25F.html#f272">Test_EntityBehind_CheckSlot</a></td>
+<td class="instruction">JR NZ,<a href="F25F.html#f272">Find_EntityBehind_TestType</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -214,7 +226,7 @@ Stop with carry set when the entity-table terminator (FF) is reached.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f270"></span>F270</td>
 <td class="instruction">SCF</td>
-<td class="comment-1" rowspan="1">Signal a miss.</td>
+<td class="comment-1" rowspan="1">Set the carry flag, as nothing was found.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -227,96 +239,94 @@ Stop with carry set when the entity-table terminator (FF) is reached.
 <span id="f272"></span>
 <div class="comments">
 <div class="paragraph">
-Test whether this usable, same-room entity overlaps the subject.
+Rule out anything which can't be used.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityBehind_CheckSlot</td>
+<td class="asm-label">Find_EntityBehind_TestType</td>
 <td class="address-2"><span id="f272"></span>F272</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Re-fetch this entity's type.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="F25F.html#f2ba">Find_EntityBehind_Next</a> if this record is unused.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f273"></span>F273</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the next script byte zero? If so, jump to <a href="F25F.html#f2ba">Test_EntityBehind_PreviousSlot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f274"></span>F274</td>
-<td class="instruction">JR Z,<a href="F25F.html#f2ba">Test_EntityBehind_PreviousSlot</a></td>
+<td class="instruction">JR Z,<a href="F25F.html#f2ba">Find_EntityBehind_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f276"></span>F276</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is bit 07 of <span class="register">A</span> set? If so, jump to <a href="F25F.html#f2ba">Test_EntityBehind_PreviousSlot</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="F25F.html#f2ba">Find_EntityBehind_Next</a> if it's hidden, or in a container (bit 07 of its type).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f278"></span>F278</td>
-<td class="instruction">JR NZ,<a href="F25F.html#f2ba">Test_EntityBehind_PreviousSlot</a></td>
+<td class="instruction">JR NZ,<a href="F25F.html#f2ba">Find_EntityBehind_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f27a"></span>F27A</td>
 <td class="instruction">CP (IX+$00)</td>
-<td class="comment-1" rowspan="2">Does <span class="register">A</span> match this entity's type? If so, jump to <a href="F25F.html#f2ba">Test_EntityBehind_PreviousSlot</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="F25F.html#f2ba">Find_EntityBehind_Next</a> if it's the same type as the entity which is looking.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f27d"></span>F27D</td>
-<td class="instruction">JR Z,<a href="F25F.html#f2ba">Test_EntityBehind_PreviousSlot</a></td>
+<td class="instruction">JR Z,<a href="F25F.html#f2ba">Find_EntityBehind_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f27f"></span>F27F</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the address of its record on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f280"></span>F280</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the entity pointer in <span class="register">HL</span> by one byte.</td>
+<td class="comment-1" rowspan="2">Fetch flags byte 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f281"></span>F281</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch this entity's flags byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f282"></span>F282</td>
 <td class="instruction">AND %00000010</td>
-<td class="comment-1" rowspan="1">Keep only bit 01 of those flags.</td>
+<td class="comment-1" rowspan="1">Keep only bit 01 (it can be used from in front).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f284"></span>F284</td>
-<td class="instruction">JR Z,<a href="F25F.html#f2b9">Test_EntityBehind_Reject</a></td>
-<td class="comment-1" rowspan="1">If it was clear, skip this entity at <a href="F25F.html#f2b9">Test_EntityBehind_Reject</a>.</td>
+<td class="instruction">JR Z,<a href="F25F.html#f2b9">Find_EntityBehind_Restore</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="F25F.html#f2b9">Find_EntityBehind_Restore</a> if that is reset.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f286"></span>F286</td>
 <td class="instruction">BIT 5,(HL)</td>
-<td class="comment-1" rowspan="2">Is bit 05 of the byte at <span class="register">HL</span> set? If so, jump to <a href="F25F.html#f2b9">Test_EntityBehind_Reject</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="F25F.html#f2b9">Find_EntityBehind_Restore</a> if it's being ignored (bit 05).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f288"></span>F288</td>
-<td class="instruction">JR NZ,<a href="F25F.html#f2b9">Test_EntityBehind_Reject</a></td>
+<td class="instruction">JR NZ,<a href="F25F.html#f2b9">Find_EntityBehind_Restore</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f28a"></span>F28A</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="3">Advance <span class="register">HL</span> past three entity fields onto the room byte.</td>
+<td class="comment-1" rowspan="7">Jump to <a href="F25F.html#f2b9">Find_EntityBehind_Restore</a> if it isn't at the right depth.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -332,140 +342,149 @@ Test whether this usable, same-room entity overlaps the subject.
 <td class="asm-label"></td>
 <td class="address-1"><span id="f28d"></span>F28D</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch this entity's room.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f28e"></span>F28E</td>
 <td class="instruction">ADD A,C</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=<span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f28f"></span>F28F</td>
 <td class="instruction">CP (IX+$04)</td>
-<td class="comment-1" rowspan="2">Does <span class="register">A</span> match this entity's room? If not, jump to <a href="F25F.html#f2b9">Test_EntityBehind_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f292"></span>F292</td>
-<td class="instruction">JR NZ,<a href="F25F.html#f2b9">Test_EntityBehind_Reject</a></td>
+<td class="instruction">JR NZ,<a href="F25F.html#f2b9">Find_EntityBehind_Restore</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="f294"></span>
+<div class="comments">
+<div class="paragraph">
+See if the two entities overlap.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f294"></span>F294</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the entity pointer in <span class="register">HL</span> by one byte.</td>
+<td class="comment-1" rowspan="4">Jump to <a href="F25F.html#f2b9">Find_EntityBehind_Restore</a> if its top edge is below the bottom of the one which is looking.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f295"></span>F295</td>
 <td class="instruction">LD A,(IX+$06)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f298"></span>F298</td>
 <td class="instruction">CP (HL)</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than the byte at <span class="register">HL</span>? If so, jump to <a href="F25F.html#f2b9">Test_EntityBehind_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f299"></span>F299</td>
-<td class="instruction">JR C,<a href="F25F.html#f2b9">Test_EntityBehind_Reject</a></td>
+<td class="instruction">JR C,<a href="F25F.html#f2b9">Find_EntityBehind_Restore</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f29b"></span>F29B</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the entity pointer in <span class="register">HL</span> by one byte.</td>
+<td class="comment-1" rowspan="4">Jump to <a href="F25F.html#f2b9">Find_EntityBehind_Restore</a> if its bottom edge is above the top of the one which is looking.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f29c"></span>F29C</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the next script byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f29d"></span>F29D</td>
 <td class="instruction">CP (IX+$05)</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than this entity's y-coordinate? If so, jump to <a href="F25F.html#f2b9">Test_EntityBehind_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2a0"></span>F2A0</td>
-<td class="instruction">JR C,<a href="F25F.html#f2b9">Test_EntityBehind_Reject</a></td>
+<td class="instruction">JR C,<a href="F25F.html#f2b9">Find_EntityBehind_Restore</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2a2"></span>F2A2</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the entity pointer in <span class="register">HL</span> by one byte.</td>
+<td class="comment-1" rowspan="4">Jump to <a href="F25F.html#f2b9">Find_EntityBehind_Restore</a> if its left edge is past the right of the one which is looking.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2a3"></span>F2A3</td>
 <td class="instruction">LD A,(IX+$08)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2a6"></span>F2A6</td>
 <td class="instruction">CP (HL)</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than the byte at <span class="register">HL</span>? If so, jump to <a href="F25F.html#f2b9">Test_EntityBehind_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2a7"></span>F2A7</td>
-<td class="instruction">JR C,<a href="F25F.html#f2b9">Test_EntityBehind_Reject</a></td>
+<td class="instruction">JR C,<a href="F25F.html#f2b9">Find_EntityBehind_Restore</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2a9"></span>F2A9</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the entity pointer in <span class="register">HL</span> by one byte.</td>
+<td class="comment-1" rowspan="4">Jump to <a href="F25F.html#f2b9">Find_EntityBehind_Restore</a> if its right edge is before the left of the one which is looking.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2aa"></span>F2AA</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the next script byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2ab"></span>F2AB</td>
 <td class="instruction">CP (IX+$07)</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than this entity's x-coordinate? If so, jump to <a href="F25F.html#f2b9">Test_EntityBehind_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2ae"></span>F2AE</td>
-<td class="instruction">JR C,<a href="F25F.html#f2b9">Test_EntityBehind_Reject</a></td>
+<td class="instruction">JR C,<a href="F25F.html#f2b9">Find_EntityBehind_Restore</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="f2b0"></span>
+<div class="comments">
+<div class="paragraph">
+This is the one.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2b0"></span>F2B0</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the address of its record from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2b1"></span>F2B1</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> to 00.</td>
+<td class="comment-1" rowspan="1">Reset the carry flag, as something was found.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2b2"></span>F2B2</td>
 <td class="instruction">LD ($72AA),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the last-collided entity pointer (<a href="72AA.html">Pointer_LastCollidedEntity</a>).</td>
+<td class="comment-1" rowspan="1">Store the address at <a href="72AA.html">Pointer_LastEntityFound</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2b5"></span>F2B5</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the next script byte.</td>
+<td class="comment-1" rowspan="1">Fetch its type for the return value.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -489,45 +508,44 @@ Test whether this usable, same-room entity overlaps the subject.
 <span id="f2b9"></span>
 <div class="comments">
 <div class="paragraph">
-Skip an entity that does not match and keep scanning.
+It isn't this one.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityBehind_Reject</td>
+<td class="asm-label">Find_EntityBehind_Restore</td>
 <td class="address-2"><span id="f2b9"></span>F2B9</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the address of its record from the stack.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f2ba"></span>
 <div class="comments">
 <div class="paragraph">
-Step to the previous entity record and continue the scan.
+Try the one before it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityBehind_PreviousSlot</td>
+<td class="asm-label">Find_EntityBehind_Next</td>
 <td class="address-2"><span id="f2ba"></span>F2BA</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1"><span class="register">HL</span>+=<span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">Move back to the previous entity and jump to <a href="F25F.html#f269">Find_EntityBehind_Loop</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f2bb"></span>F2BB</td>
-<td class="instruction">JR <a href="F25F.html#f269">Test_EntityBehind_ScanSlot</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="F25F.html#f269">Test_EntityBehind_ScanSlot</a> to continue the loop.</td>
+<td class="instruction">JR <a href="F25F.html#f269">Find_EntityBehind_Loop</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/96F2.html">Flunky</a></li>
+<li><a href="/flunky/asm/96F2.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -546,7 +564,7 @@ Next: <a href="F2BD.html">F2BD</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

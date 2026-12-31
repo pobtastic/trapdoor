@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="BC2F.html">BC2F</a>
 </td>
 </tr>
 </table>
-<div class="description">BC12: Update Thing Upstairs Entity</div>
+<div class="description">BC12: Update Ghost</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,16 +103,16 @@ Next: <a href="BC2F.html">BC2F</a>
 Used by the routine at <a href="AAB3.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Drive complex entity slot 20 when its type is 22: copy its script cursor through <a href="72CF.html">Pointer_ActiveScriptCursor</a>, run the next instruction, then save the cursor back.
+Moves the ghost, or checks whether one should come out of the trap door. It only appears for Super Berk.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_ThingUpstairs_Entity</td>
+<td class="asm-label">Update_Ghost</td>
 <td class="address-2"><span id="bc12"></span>BC12</td>
 <td class="instruction">LD A,($72A9)</td>
-<td class="comment-1" rowspan="3">Return if Learner Berk mode is set.</td>
+<td class="comment-1" rowspan="3">Return if this is Learner Berk (<a href="72A9.html">Flag_LearnerBerkMode</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -128,7 +128,7 @@ Drive complex entity slot 20 when its type is 22: copy its script cursor through
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc17"></span>BC17</td>
 <td class="instruction">LD A,($9001)</td>
-<td class="comment-1" rowspan="3">Jump to <a href="BD72.html#bda0">Update_ThingUpstairs_Entity_ArmSpawn</a> unless complex entity slot 20's type (<a href="8EF7.html#9001">StateData_Complex_20</a>) is 22.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="BD72.html#bda0">Start_Ghost</a> if the ghost isn't out (type 22 at <a href="8EF7.html#9001">StateData_Ghost</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -138,13 +138,13 @@ Drive complex entity slot 20 when its type is 22: copy its script cursor through
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc1c"></span>BC1C</td>
-<td class="instruction">JP NZ,<a href="BD72.html#bda0">Update_ThingUpstairs_Entity_ArmSpawn</a></td>
+<td class="instruction">JP NZ,<a href="BD72.html#bda0">Start_Ghost</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc1f"></span>BC1F</td>
 <td class="instruction">LD HL,($72D9)</td>
-<td class="comment-1" rowspan="2">Copy <a href="72D9.html">Pointer_ThingUpstairsScriptPosition</a> back to the active script cursor.</td>
+<td class="comment-1" rowspan="2">Fetch the ghost's place in its script (<a href="72D9.html">Pointer_GhostScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -154,14 +154,14 @@ Drive complex entity slot 20 when its type is 22: copy its script cursor through
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc25"></span>BC25</td>
-<td class="instruction">CALL <a href="BC2F.html">Update_ThingUpstairs_Entity_State</a></td>
-<td class="comment-1" rowspan="1">Call <a href="BC2F.html">Update_ThingUpstairs_Entity_State</a> to update Thing Upstairs Entity State.</td>
+<td class="instruction">CALL <a href="BC2F.html">Run_GhostScript</a></td>
+<td class="comment-1" rowspan="1">Call <a href="BC2F.html">Run_GhostScript</a> to run the script.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc28"></span>BC28</td>
 <td class="instruction">LD HL,($72CF)</td>
-<td class="comment-1" rowspan="2">Copy the active script cursor to <a href="72D9.html">Pointer_ThingUpstairsScriptPosition</a>.</td>
+<td class="comment-1" rowspan="2">Store the ghost's new place in its script (<a href="72D9.html">Pointer_GhostScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -187,7 +187,7 @@ Next: <a href="BC2F.html">BC2F</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

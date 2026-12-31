@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Pokes">
 <table class="header">
@@ -84,15 +84,15 @@
 </tr>
 </table>
 <ul class="contents">
-<li><a href="#noTickDelay">No Game Tick Delay</a></li>
-<li><a href="#neverFired">Never Fired On Task Timeout</a></li>
-<li><a href="#freezeTaskThree">Freeze Task Three Timer</a></li>
-<li><a href="#learnerSuper">Learner Or Super Berk</a></li>
-<li><a href="#startTask">Start On Task</a></li>
-<li><a href="#infiniteTime">Infinite Time</a></li>
-<li><a href="#maximumBonus">Maximum Bonus</a></li>
+<li><a href="#no_game_tick_delay">No Game Tick Delay</a></li>
+<li><a href="#never_fired_on_task_timeout">Never Fired On Task Timeout</a></li>
+<li><a href="#freeze_task_three_timer">Freeze Task Three Timer</a></li>
+<li><a href="#learner_or_super_berk">Learner Or Super Berk</a></li>
+<li><a href="#start_on_task">Start On Task</a></li>
+<li><a href="#infinite_time">Infinite Time</a></li>
+<li><a href="#maximum_bonus">Maximum Bonus</a></li>
 </ul>
-<div><span id="noTickDelay"></span></div>
+<div><span id="no_game_tick_delay"></span></div>
 <div class="box box-1">
 <div class="box-title">No Game Tick Delay</div>
 <div class="paragraph">
@@ -101,9 +101,9 @@
 </code>
 </div>
 <div class="paragraph">
-Berk's per-frame update at <a href="../asm/43925.html#43968">Update_Berk_State_TickCounter</a> returns early while <a href="../asm/29426.html">GameTickCounter</a> is non-zero.
-This changes the <code>JR Z</code> into an absolute <code>JR</code>, so the delay
-gate is skipped and Berk always continues into the rest of the update.
+There is a short wait between tasks, which <a href="../asm/43925.html#43968">Update_Task_Wait</a> counts down in <a href="../asm/29426.html">GameTickCounter</a>. This
+changes the <code>JR Z</code> into a <code>JR</code> which always jumps, so the
+next task starts without waiting.
 </div>
 <div class="paragraph">
 <table>
@@ -111,8 +111,8 @@ gate is skipped and Berk always continues into the rest of the update.
 <tr>
 <td class="address-1"><a href="../asm/43925.html#43968">43968</a></td>
 <td class="instruction">LD <span class="register">HL</span>,<a href="../asm/29426.html">29426</a></td>
-<td class="comment-2" rowspan="5">If the tick counter is non-zero, decrease it and
-return; otherwise continue.</td>
+<td class="comment-2" rowspan="5">If the wait isn't over, take one off it and
+return.</td>
 </tr>
 <tr>
 <td class="address-1"><a href="../asm/43925.html#43971">43971</a></td>
@@ -144,7 +144,7 @@ return; otherwise continue.</td>
 </table>
 </div>
 </div>
-<div><span id="neverFired"></span></div>
+<div><span id="never_fired_on_task_timeout"></span></div>
 <div class="box box-2">
 <div class="box-title">Never Fired On Task Timeout</div>
 <div class="paragraph">
@@ -155,10 +155,10 @@ return; otherwise continue.</td>
 </code>
 </div>
 <div class="paragraph">
-When the task frame counter runs out in Super Berk mode, <a href="../asm/43925.html#44157">44157</a> jumps to
-<a href="../asm/43925.html#44097">Update_Berk_State_PrintStatusAndRestart</a>, which prints the ratings (including "YOU'RE FIRED") and restarts.
-These POKEs remove that jump, so a timed-out Super Berk game continues
-instead of ending.
+When Super Berk runs out of time, <a href="../asm/43925.html#44161">44161</a> jumps to <a href="../asm/43925.html#44097">Update_Task_PrintRating</a>, which prints the
+player's rating and ends the game. These POKEs remove that jump, so Super Berk
+only loses the task, just as Learner Berk does. Running out of time in the final
+task still ends the game.
 </div>
 <div class="paragraph">
 <table>
@@ -166,8 +166,8 @@ instead of ending.
 <tr>
 <td class="address-1"><a href="../asm/43925.html#44157">44157</a></td>
 <td class="instruction">LD <span class="register">A</span>,(<a href="../asm/29353.html">Flag_LearnerBerkMode</a>)</td>
-<td class="comment-2" rowspan="3">If Learner Berk mode is clear (Super Berk), jump to
-the fired / ratings restart at <a href="../asm/43925.html#44097">Update_Berk_State_PrintStatusAndRestart</a>.</td>
+<td class="comment-2" rowspan="3">If this is Super Berk, jump to <a href="../asm/43925.html#44097">Update_Task_PrintRating</a> to end
+the game.</td>
 </tr>
 <tr>
 <td class="address-1"><a href="../asm/43925.html#44160">44160</a></td>
@@ -175,7 +175,7 @@ the fired / ratings restart at <a href="../asm/43925.html#44097">Update_Berk_Sta
 </tr>
 <tr>
 <td class="address-1"><a href="../asm/43925.html#44161">44161</a></td>
-<td class="instruction">JP Z,<a href="../asm/43925.html#44097">Update_Berk_State_PrintStatusAndRestart</a></td>
+<td class="instruction">JP Z,<a href="../asm/43925.html#44097">Update_Task_PrintRating</a></td>
 </tr>
 </tbody>
 </table>
@@ -199,7 +199,7 @@ the fired / ratings restart at <a href="../asm/43925.html#44097">Update_Berk_Sta
 </table>
 </div>
 </div>
-<div><span id="freezeTaskThree"></span></div>
+<div><span id="freeze_task_three_timer"></span></div>
 <div class="box box-1">
 <div class="box-title">Freeze Task Three Timer</div>
 <div class="paragraph">
@@ -208,18 +208,18 @@ the fired / ratings restart at <a href="../asm/43925.html#44097">Update_Berk_Sta
 </code>
 </div>
 <div class="paragraph">
-While the task-three timer at <a href="../asm/29379.html">TaskThreeTimer</a> is non-zero, <a href="../asm/50040.html">Update_Task_Three_Entities</a> counts it down with
-<code>DEC <span class="register">A</span></code> at <a href="../asm/50040.html#50057">50057</a>. This NOPs that decrease, so the timer value
-stops falling and the countdown side-effects no longer advance.
+<a href="../asm/29379.html">CauldronHeat</a> is how hot the cauldron is in the slimies task, and <a href="../asm/50040.html">Update_MobileFlamer</a> gradually
+cools it down. This removes the <code>DEC <span class="register">A</span></code> at <a href="../asm/50040.html#50057">50057</a>, so once the
+cauldron has been heated it never cools down.
 </div>
 <div class="paragraph">
 <table>
 <tbody>
 <tr>
 <td class="address-1"><a href="../asm/50040.html#50043">50043</a></td>
-<td class="instruction">LD <span class="register">A</span>,(<a href="../asm/29379.html">TaskThreeTimer</a>)</td>
-<td class="comment-2" rowspan="4">Load the task-three timer and, when it is
-non-zero, decrease it.</td>
+<td class="instruction">LD <span class="register">A</span>,(<a href="../asm/29379.html">CauldronHeat</a>)</td>
+<td class="comment-2" rowspan="4">If the cauldron is hot, cool it down (the
+code which waits between each step isn't shown).</td>
 </tr>
 <tr>
 <td class="address-1"><a href="../asm/50040.html#50046">50046</a></td>
@@ -227,7 +227,7 @@ non-zero, decrease it.</td>
 </tr>
 <tr>
 <td class="address-1"><a href="../asm/50040.html#50047">50047</a></td>
-<td class="instruction">JR Z,<a href="../asm/50040.html#50076">Update_Task_Three_Entities_RunStateMachine</a></td>
+<td class="instruction">JR Z,<a href="../asm/50040.html#50076">Update_MobileFlamer_TestActive</a></td>
 </tr>
 <tr>
 <td class="address-1"><a href="../asm/50040.html#50057">50057</a></td>
@@ -247,7 +247,7 @@ non-zero, decrease it.</td>
 </table>
 </div>
 </div>
-<div><span id="learnerSuper"></span></div>
+<div><span id="learner_or_super_berk"></span></div>
 <div class="box box-2">
 <div class="box-title">Learner Or Super Berk</div>
 <div class="paragraph">
@@ -257,13 +257,13 @@ non-zero, decrease it.</td>
 </code>
 </div>
 <div class="paragraph">
-<a href="../asm/29353.html">Flag_LearnerBerkMode</a> is the Learner Berk mode flag written by the main menu at <a href="../asm/62525.html">MainMenu_ChooseLearnerOrSuper</a>.
-0 selects Super Berk; 1 selects Learner Berk. Apply after the menu
-choice (or it will be overwritten). Learner mode softens timing and skips the
-Super-only timeout jump at <a href="../asm/43925.html#44161">44161</a>.
+<a href="../asm/29353.html">Flag_LearnerBerkMode</a> is set by the main menu (<a href="../asm/62525.html">Choose_LearnerOrSuperBerk</a>), where 0 is Super Berk and 1
+is Learner Berk. Use this after choosing from the menu, or it will be
+overwritten. Learner Berk has more time for each task, and running out of time
+doesn't end the game (<a href="../asm/43925.html#44161">44161</a>) unless it's the final task.
 </div>
 </div>
-<div><span id="startTask"></span></div>
+<div><span id="start_on_task"></span></div>
 <div class="box box-1">
 <div class="box-title">Start On Task</div>
 <div class="paragraph">
@@ -272,7 +272,8 @@ Super-only timeout jump at <a href="../asm/43925.html#44161">44161</a>.
 </code>
 </div>
 <div class="paragraph">
-<a href="../asm/29358.html">CurrentTaskIndex</a> is the current task index. After a game has started, set it to one of:
+<a href="../asm/29358.html">CurrentTaskIndex</a> is the number of the current task. After a game has started, set it to
+one of:
 </div>
 <div class="paragraph">
 <ul class="">
@@ -284,12 +285,12 @@ Super-only timeout jump at <a href="../asm/43925.html#44161">44161</a>.
 </ul>
 </div>
 <div class="paragraph">
-The briefing printer at <a href="../asm/56913.html">Print_MessageByIndex</a> reads this index through the table at <a href="../asm/56931.html">Messaging_BerkGetMeACanOfWorms</a>.
-You will usually also want <a href="../asm/29359.html">CurrentTaskPhase</a> non-zero so the task phase is treated as
-active (see <a href="../asm/43925.html">Update_Berk_State</a>).
+<a href="../asm/56913.html">Print_Task</a> uses this number to print what the Thing Upstairs wants, from the
+messages at <a href="../asm/56931.html">Messaging_BerkGetMeACanOfWorms</a>. The creature which is out in the cave is chosen separately
+(<a href="../asm/43925.html">Update_Task</a>).
 </div>
 </div>
-<div><span id="infiniteTime"></span></div>
+<div><span id="infinite_time"></span></div>
 <div class="box box-2">
 <div class="box-title">Infinite Time</div>
 <div class="paragraph">
@@ -298,13 +299,9 @@ active (see <a href="../asm/43925.html">Update_Berk_State</a>).
 </code>
 </div>
 <div class="paragraph">
-When the task frame counter at <a href="../asm/29382.html">FrameCounter</a> hits zero, <a href="../asm/43925.html#44137">44137</a> compares the task
-timer at <a href="../asm/29424.html">TaskTimer</a> with 160. The original <code>JR C</code> at <a href="../asm/43925.html#44139">44139</a> only
-skips ahead to the attribute-strip path at <a href="../asm/43925.html#44194">Update_Berk_State_AttrStripFromSeed</a> when the timer is below that
-threshold; otherwise control falls into the fanfare / timeout path at <a href="../asm/43925.html#44141">44141</a>
-(and can reach the "YOU'RE FIRED" restart at <a href="../asm/43925.html#44097">Update_Berk_State_PrintStatusAndRestart</a>). This changes that
-instruction into an absolute <code>JR</code>, so the timeout path is always
-skipped.
+The task timer (<a href="../asm/29424.html">TaskTimer</a>) goes up while a task is being played, and the time runs
+out when it reaches 160 (<a href="../asm/43925.html#44137">44137</a>). This changes the <code>JR C</code> at
+<a href="../asm/43925.html#44139">44139</a> into a <code>JR</code> which always jumps, so the time never runs out.
 </div>
 <div class="paragraph">
 <table>
@@ -312,8 +309,8 @@ skipped.
 <tr>
 <td class="address-1"><a href="../asm/43925.html#44130">44130</a></td>
 <td class="instruction">LD <span class="register">A</span>,(<a href="../asm/29424.html">TaskTimer</a>)</td>
-<td class="comment-2" rowspan="5">Advance the task timer and, if it is less than
-160, jump to the attribute-strip path.</td>
+<td class="comment-2" rowspan="5">Add one to the task timer and, if there is any
+time left, jump to <a href="../asm/43925.html#44194">Update_Task_BarColour</a> to draw the bar.</td>
 </tr>
 <tr>
 <td class="address-1"><a href="../asm/43925.html#44133">44133</a></td>
@@ -329,7 +326,7 @@ skipped.
 </tr>
 <tr>
 <td class="address-1"><a href="../asm/43925.html#44139">44139</a></td>
-<td class="instruction">JR C,<a href="../asm/43925.html#44194">Update_Berk_State_AttrStripFromSeed</a></td>
+<td class="instruction">JR C,<a href="../asm/43925.html#44194">Update_Task_BarColour</a></td>
 </tr>
 </tbody>
 </table>
@@ -339,13 +336,13 @@ skipped.
 <tbody>
 <tr>
 <td class="address-1"><a href="../asm/43925.html#44139">44139</a></td>
-<td class="instruction">JR <a href="../asm/43925.html#44194">Update_Berk_State_AttrStripFromSeed</a></td>
+<td class="instruction">JR <a href="../asm/43925.html#44194">Update_Task_BarColour</a></td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<div><span id="maximumBonus"></span></div>
+<div><span id="maximum_bonus"></span></div>
 <div class="box box-1">
 <div class="box-title">Maximum Bonus</div>
 <div class="paragraph">
@@ -354,20 +351,18 @@ skipped.
 </code>
 </div>
 <div class="paragraph">
-On the quiet frame-tick path, <a href="../asm/43925.html#44215">Update_Berk_State_Hit</a> paints the status strip and <a href="../asm/43925.html#44239">Update_Berk_State_PartC</a>
-rotates the timer glyph. <a href="../asm/43925.html#44245">44245</a> then counts <a href="../asm/29403.html">Pointer_BerkHeldEntity</a> down with
-<code>DEC <span class="register">HL</span></code> at <a href="../asm/43925.html#44251">44251</a> before reprinting it via <a href="../asm/44801.html#44830">Initialise_Room_Display_HeldEntity</a>. That word
-is the bonus. This NOPs the decrease, so the bonus no longer drains on each
-tick.
+Each time that the bar at the bottom of the screen gets longer, <a href="../asm/43925.html#44251">44251</a> also
+takes one off the bonus (<a href="../asm/29403.html">Bonus</a>). This removes the <code>DEC <span class="register">HL</span></code>, so
+the bonus never goes down during a task.
 </div>
 <div class="paragraph">
 <table>
 <tbody>
 <tr>
 <td class="address-1"><a href="../asm/43925.html#44245">44245</a></td>
-<td class="instruction">LD <span class="register">HL</span>,(<a href="../asm/29403.html">Pointer_BerkHeldEntity</a>)</td>
-<td class="comment-2" rowspan="5">If the bonus is non-zero, decrease it and
-reprint it via <a href="../asm/44801.html#44830">Initialise_Room_Display_HeldEntity</a>.</td>
+<td class="instruction">LD <span class="register">HL</span>,(<a href="../asm/29403.html">Bonus</a>)</td>
+<td class="comment-2" rowspan="5">If there is any bonus left, take one off
+it.</td>
 </tr>
 <tr>
 <td class="address-1"><a href="../asm/43925.html#44248">44248</a></td>
@@ -400,7 +395,7 @@ reprint it via <a href="../asm/44801.html#44830">Initialise_Room_Display_HeldEnt
 </div>
 </div>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

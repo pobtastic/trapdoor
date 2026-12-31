@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="BFBF.html">BFBF</a>
 </td>
 </tr>
 </table>
-<div class="description">BF8F: Script Routine: (24) Task-two entity action</div>
+<div class="description">BF8F: Script Routine: (24) Move Bird Up</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Step the task-two entity one character vertically along its walk.
+Moves the bird up from the trap door to the height it flies at.
 </div>
 </div>
 <table class="input">
@@ -109,78 +109,75 @@ Step the task-two entity one character vertically along its walk.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the bird's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskTwoWalkVertical</td>
+<td class="asm-label">Script_MoveBirdUp</td>
 <td class="address-2"><span id="bf8f"></span>BF8F</td>
 <td class="instruction">LD A,(IX+$05)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-coordinate.</td>
+<td class="comment-1" rowspan="2">Work out where the top of the bird will be.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf92"></span>BF92</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Step the current entity's y-coordinate back by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf93"></span>BF93</td>
 <td class="instruction">CP $15</td>
-<td class="comment-1" rowspan="2">Is the current entity's y-coordinate equal to 15? If so, jump to <a href="BF8F.html#bfac">ScriptRoutine_TaskTwoWalkVertical_AtY15</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="BF8F.html#bfac">Script_MoveBirdUp_Top</a> if it's high enough (15).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf95"></span>BF95</td>
-<td class="instruction">JR Z,<a href="BF8F.html#bfac">ScriptRoutine_TaskTwoWalkVertical_AtY15</a></td>
+<td class="instruction">JR Z,<a href="BF8F.html#bfac">Script_MoveBirdUp_Top</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf97"></span>BF97</td>
 <td class="instruction">CP $1B</td>
-<td class="comment-1" rowspan="2">Is the current entity's y-coordinate equal to 1B? If not, jump to <a href="BF8F.html#bfa3">ScriptRoutine_TaskTwoWalkVertical_DecY</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="BF8F.html#bfa3">Script_MoveBirdUp_Step</a> if it isn't clear of the trap door (1B).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf99"></span>BF99</td>
-<td class="instruction">JR NZ,<a href="BF8F.html#bfa3">ScriptRoutine_TaskTwoWalkVertical_DecY</a></td>
+<td class="instruction">JR NZ,<a href="BF8F.html#bfa3">Script_MoveBirdUp_Step</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf9b"></span>BF9B</td>
 <td class="instruction">LD A,($72B3)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Unlock the trap door (bit 04 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf9e"></span>BF9E</td>
 <td class="instruction">RES 4,A</td>
-<td class="comment-1" rowspan="1">Clear bit 04 of the flag byte in <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfa0"></span>BFA0</td>
 <td class="instruction">LD ($72B3),A</td>
-<td class="comment-1" rowspan="1">Set the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bfa3"></span>
 <div class="comments">
 <div class="paragraph">
-Keep walking the task-two entity one row up, then continue the script.
+The bird has further to go.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskTwoWalkVertical_DecY</td>
+<td class="asm-label">Script_MoveBirdUp_Step</td>
 <td class="address-2"><span id="bfa3"></span>BFA3</td>
 <td class="instruction">DEC (IX+$05)</td>
-<td class="comment-1" rowspan="2">Move this entity one character up.</td>
+<td class="comment-1" rowspan="2">Move the bird up one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -190,69 +187,66 @@ Keep walking the task-two entity one row up, then continue the script.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfa9"></span>BFA9</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bfac"></span>
 <div class="comments">
 <div class="paragraph">
-At y 15: run bound script <a href="BE6D.html#beb9">BirdScript_BoundLoop</a> if the spawn latch is set, else idle.
+The bird is high enough to start flying around.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskTwoWalkVertical_AtY15</td>
+<td class="asm-label">Script_MoveBirdUp_Top</td>
 <td class="address-2"><span id="bfac"></span>BFAC</td>
 <td class="instruction">LD A,($72B5)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task-two flags (<a href="72B5.html">TaskTwoFlags</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="BF8F.html#bfb9">Script_MoveBirdUp_FlyLeft</a> if it isn't time for the bird to leave (bit 02 of <a href="72B5.html">TaskTwoFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfaf"></span>BFAF</td>
 <td class="instruction">BIT 2,A</td>
-<td class="comment-1" rowspan="2">Is bit 02 of task-two flags set? If not, jump to <a href="BF8F.html#bfb9">ScriptRoutine_TaskTwoWalkVertical_RunIdleScript</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfb1"></span>BFB1</td>
-<td class="instruction">JR Z,<a href="BF8F.html#bfb9">ScriptRoutine_TaskTwoWalkVertical_RunIdleScript</a></td>
+<td class="instruction">JR Z,<a href="BF8F.html#bfb9">Script_MoveBirdUp_FlyLeft</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfb3"></span>BFB3</td>
 <td class="instruction">LD HL,$BEB9</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at bird script data <a href="BE6D.html#beb9">BirdScript_BoundLoop</a>.</td>
+<td class="comment-1" rowspan="2">Run the bird's fly-down script (<a href="BE6D.html#beb9">BirdScript_FlyDown</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfb6"></span>BFB6</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bfb9"></span>
 <div class="comments">
 <div class="paragraph">
-Vertical walk finished: run the task-two idle script (<a href="BE6D.html#be81">BirdScript_IdleLoop</a>).
+The bird can stay.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskTwoWalkVertical_RunIdleScript</td>
+<td class="asm-label">Script_MoveBirdUp_FlyLeft</td>
 <td class="address-2"><span id="bfb9"></span>BFB9</td>
 <td class="instruction">LD HL,$BE81</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at bird script data <a href="BE6D.html#be81">BirdScript_IdleLoop</a>.</td>
+<td class="comment-1" rowspan="2">Run the bird's fly-left script (<a href="BE6D.html#be81">BirdScript_FlyLeft</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfbc"></span>BFBC</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -267,7 +261,7 @@ Next: <a href="BFBF.html">BFBF</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

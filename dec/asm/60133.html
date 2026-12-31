@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="60191.html">60191</a>
 </td>
 </tr>
 </table>
-<div class="description">60133: Generate Pseudo-Random Number</div>
+<div class="description">60133: Get Random Number</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="43925.html">Update_Berk_State</a>, <a href="44260.html">Start_Berk_Script</a>, <a href="48257.html">ScriptRoutine_ThingUpstairsChase</a>, <a href="48444.html">Update_ThingUpstairs_Movement</a>, <a href="48498.html">Test_ThingUpstairs_Overlap</a>, <a href="48870.html">Update_TaskTwoEntityState</a>, <a href="50518.html">Update_Slimy_Creature</a>, <a href="50780.html">Update_Task_Three_Helpers</a>, <a href="51998.html">ScriptRoutine_TaskFourRandomiseExtra</a>, <a href="52811.html">Update_Ghosts</a>, <a href="53312.html">Update_Vat_TestEventAndDirBit0</a>, <a href="53364.html">ScriptRoutine_VatScanNearbySlots</a>, <a href="54414.html">Collect_Entity</a>, <a href="54634.html">ScriptRoutine_CollectibleRandomScript</a>, <a href="54686.html">ScriptRoutine_CollectibleScanCounter</a>, <a href="55665.html">Continue_Bad_Tempered_Thing_Dialogue</a>, <a href="57990.html">Print_EncodedMessage</a>, <a href="58230.html">Draw_MessageCharacter</a>, <a href="59417.html">GraphicLayoutRoutine_JumpRandomFromList</a>, <a href="59463.html">GraphicLayoutRoutine_SetGraphicFromRandomList</a>, <a href="59562.html">GraphicLayoutRoutine_JumpTimeWeightedRandom</a>, <a href="59657.html">GraphicLayoutRoutine_TimerRandomGraphicIndex</a>, <a href="59715.html">GraphicLayoutRoutine_JumpRandomAddress</a>, <a href="60019.html">Reposition_CameraFollowEntity</a>, <a href="60635.html">ScriptRoutine_EmptyContainer</a>, <a href="60976.html">Check_EntitiesNearTrapDoor</a> and <a href="63242.html">ColourCycle_MainMenuLogo</a>.
+Used by the routines at <a href="43925.html">Update_Task</a>, <a href="44260.html">Pick_RandomTableEntry</a>, <a href="48257.html">Script_MoveGhost</a>, <a href="48444.html">Pick_GhostDirection</a>, <a href="48498.html">Test_GhostTouchingBerk</a>, <a href="48870.html">Move_Bird</a>, <a href="50518.html">GoAroundObstacle</a>, <a href="50780.html">Update_Slimies</a>, <a href="51998.html">Script_CrusherLeavesTrapDoor</a>, <a href="52811.html">Update_Plants</a>, <a href="53312.html">BringDruttBack</a>, <a href="53364.html">Script_PickDruttMove</a>, <a href="54414.html">Move_Worm</a>, <a href="54634.html">Script_PickWormDirection</a>, <a href="54686.html">Script_WormLooksForDrutt</a>, <a href="55665.html">Say_BoneyHint</a>, <a href="57990.html">Print_Message</a>, <a href="58230.html">Print_MessageText</a>, <a href="59417.html">Layout_SkipRandomEntries</a>, <a href="59463.html">Layout_SetRandomTile</a>, <a href="59562.html">Layout_JumpToRandomLayoutAfterDelay</a>, <a href="59657.html">Layout_ChangeTileAfterDelay</a>, <a href="59715.html">Layout_JumpToRandomLayout</a>, <a href="60019.html">Fling_Berk</a>, <a href="60635.html">Script_EmptyHeldContainer</a>, <a href="60976.html">Throw_EntitiesOnTrapDoor</a> and <a href="63242.html">Colour_Logos</a>.
 </div>
 <div class="paragraph">
-Return a pseudo-random number between 1 and max(2, <span class="register">A</span>).
+Picks a random number.
 </div>
 </div>
 <table class="input">
@@ -112,7 +112,7 @@ Return a pseudo-random number between 1 and max(2, <span class="register">A</spa
 </tr>
 <tr>
 <td class="register">A</td>
-<td class="register-desc">Maximum value</td>
+<td class="register-desc">Number of possible values, where anything less than 2 counts as 2</td>
 </tr>
 </table>
 <table class="output">
@@ -121,43 +121,43 @@ Return a pseudo-random number between 1 and max(2, <span class="register">A</spa
 </tr>
 <tr>
 <td class="register">A</td>
-<td class="register-desc">Random number</td>
+<td class="register-desc">Random number, from 0 up to one less than the number of values</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">PseudoRandom</td>
+<td class="asm-label">Get_RandomNumber</td>
 <td class="address-2"><span id="60133"></span>60133</td>
 <td class="instruction">CP 2</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 2? If not, jump to <a href="60133.html#60139">PseudoRandom_Mix</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60133.html#60139">Get_RandomNumber_Start</a> if there are at least 2 possible values.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60135"></span>60135</td>
-<td class="instruction">JR NC,<a href="60133.html#60139">PseudoRandom_Mix</a></td>
+<td class="instruction">JR NC,<a href="60133.html#60139">Get_RandomNumber_Start</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60137"></span>60137</td>
 <td class="instruction">LD A,2</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 2.</td>
+<td class="comment-1" rowspan="1">Use 2 instead.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60139"></span>
 <div class="comments">
 <div class="paragraph">
-Clamp the range to at least 2, mix the seed at <a href="60130.html">RandomSeedScratch</a>, and reduce into 1…max.
+Make the next random number from the last one.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">PseudoRandom_Mix</td>
+<td class="asm-label">Get_RandomNumber_Start</td>
 <td class="address-2"><span id="60139"></span>60139</td>
 <td class="instruction">LD (60132),A</td>
-<td class="comment-1" rowspan="1">Store <span class="register">A</span> as the random-range maximum at <a href="60130.html#60132">RandomRangeMaximum</a>.</td>
+<td class="comment-1" rowspan="1">Store the number of values at <a href="60130.html#60132">RandomNumberRange</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -179,107 +179,99 @@ Clamp the range to at least 2, mix the seed at <a href="60130.html">RandomSeedSc
 <td class="asm-label"></td>
 <td class="address-1"><span id="60145"></span>60145</td>
 <td class="instruction">LD DE,(60130)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">DE</span> from <a href="60130.html">RandomSeedScratch</a>.</td>
+<td class="comment-1" rowspan="1">Fetch the last random number (<a href="60130.html">RandomNumberSeed</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60149"></span>60149</td>
 <td class="instruction">LD H,E</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">E</span> into <span class="register">H</span>.</td>
+<td class="comment-1" rowspan="3">Set <span class="register">A</span> and <span class="register">HL</span> to 256 times the number, plus 253.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60150"></span>60150</td>
 <td class="instruction">LD L,253</td>
-<td class="comment-1" rowspan="1">Load <span class="register">L</span> with 253.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60152"></span>60152</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">D</span> into <span class="register">A</span> for later use.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60153"></span>60153</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="1">Is <span class="register">A</span> zero?.</td>
+<td class="comment-1" rowspan="5">Subtract the number twice.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60154"></span>60154</td>
 <td class="instruction">SBC HL,DE</td>
-<td class="comment-1" rowspan="1">Subtract <span class="register">DE</span> from <span class="register">HL</span>, including the previous success marker.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60156"></span>60156</td>
 <td class="instruction">SBC A,0</td>
-<td class="comment-1" rowspan="1">Subtract the previous success marker from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60158"></span>60158</td>
 <td class="instruction">SBC HL,DE</td>
-<td class="comment-1" rowspan="1">Subtract <span class="register">DE</span> from <span class="register">HL</span>, including the previous success marker.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60160"></span>60160</td>
 <td class="instruction">SBC A,0</td>
-<td class="comment-1" rowspan="1">Subtract the previous success marker from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60162"></span>60162</td>
 <td class="instruction">LD E,A</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">A</span> into <span class="register">E</span> as a saved coordinate / value.</td>
+<td class="comment-1" rowspan="3">Subtract the top byte of the result from the rest of it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60163"></span>60163</td>
 <td class="instruction">LD D,0</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">D</span> (high byte of a pointer/offset).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60165"></span>60165</td>
 <td class="instruction">SBC HL,DE</td>
-<td class="comment-1" rowspan="1">Subtract <span class="register">DE</span> from <span class="register">HL</span>, including the previous success marker.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60167"></span>60167</td>
-<td class="instruction">JR NC,<a href="60133.html#60170">PseudoRandomContinue</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60133.html#60170">PseudoRandomContinue</a> if the result did not underflow.</td>
+<td class="instruction">JR NC,<a href="60133.html#60170">Get_RandomNumber_Save</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60133.html#60170">Get_RandomNumber_Save</a> if the result isn't negative.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60169"></span>60169</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the data pointer in <span class="register">HL</span> by one byte.</td>
+<td class="comment-1" rowspan="1">Add one to correct it.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60170"></span>
 <div class="comments">
 <div class="paragraph">
-Write the mixed seed back to <a href="60130.html">RandomSeedScratch</a> and accumulate it against the range.
+Scale the number to the range, by counting how often it overflows when it's added to itself.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">PseudoRandomContinue</td>
+<td class="asm-label">Get_RandomNumber_Save</td>
 <td class="address-2"><span id="60170"></span>60170</td>
 <td class="instruction">LD (60130),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in <a href="60130.html">RandomSeedScratch</a>.</td>
+<td class="comment-1" rowspan="1">Store the new random number (<a href="60130.html">RandomNumberSeed</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60173"></span>60173</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="2">Copy <span class="register">HL</span> into <span class="register">DE</span> (using the stack).</td>
+<td class="comment-1" rowspan="2">Copy it to <span class="register">DE</span> (using the stack).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -290,69 +282,66 @@ Write the mixed seed back to <a href="60130.html">RandomSeedScratch</a> and accu
 <td class="asm-label"></td>
 <td class="address-1"><span id="60175"></span>60175</td>
 <td class="instruction">LD A,(60132)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the random-range maximum at <a href="60130.html#60132">RandomRangeMaximum</a>.</td>
+<td class="comment-1" rowspan="3">Set a counter to one less than the number of values.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60178"></span>60178</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">A</span> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60179"></span>60179</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">Keep a copy of <span class="register">A</span> in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60180"></span>60180</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> to 0.</td>
+<td class="comment-1" rowspan="1">Start from 0.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60181"></span>
 <div class="comments">
 <div class="paragraph">
-Fold the seed word into the result by repeated addition.
+Multiply the random number by the number of values, by adding it up. The answer is how many times the total overflows.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">PseudoRandomContinueB</td>
+<td class="asm-label">Get_RandomNumber_Loop</td>
 <td class="address-2"><span id="60181"></span>60181</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1"><span class="register">HL</span>+=<span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">Add the number to the total. If it doesn't overflow, jump to <a href="60133.html#60185">Get_RandomNumber_Next</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60182"></span>60182</td>
-<td class="instruction">JR NC,<a href="60133.html#60185">PseudoRandomContinueB2</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60133.html#60185">PseudoRandomContinueB2</a> if the result did not underflow.</td>
+<td class="instruction">JR NC,<a href="60133.html#60185">Get_RandomNumber_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60184"></span>60184</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Step the print-position / counter on by one.</td>
+<td class="comment-1" rowspan="1">Count the overflow.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60185"></span>
 <div class="comments">
 <div class="paragraph">
-Finish the accumulate loop and restore the caller's registers.
+Go on to the next addition.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">PseudoRandomContinueB2</td>
+<td class="asm-label">Get_RandomNumber_Next</td>
 <td class="address-2"><span id="60185"></span>60185</td>
-<td class="instruction">DJNZ <a href="60133.html#60181">PseudoRandomContinueB</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="60133.html#60181">PseudoRandomContinueB</a> if more iterations remain.</td>
+<td class="instruction">DJNZ <a href="60133.html#60181">Get_RandomNumber_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60133.html#60181">Get_RandomNumber_Loop</a> until the counter reaches 0.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -381,7 +370,7 @@ Finish the accumulate loop and restore the caller's registers.
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/38234.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/38234.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -400,7 +389,7 @@ Next: <a href="60191.html">60191</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

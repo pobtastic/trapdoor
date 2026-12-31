@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="60867.html">60867</a>
 </td>
 </tr>
 </table>
-<div class="description">60635: Script Routine: (31) Empty held container</div>
+<div class="description">60635: Script Routine: (31) Empty Held Container</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Turn the container that Berk is holding upside down and let its contents fall out, one entity at a time. The script repeats from <a href="47525.html">48041</a> until nothing is left inside.
+Turns the container that Berk is holding upside down, and lets its contents fall out one at a time. The script keeps coming back here until there is nothing left inside.
 </div>
 </div>
 <table class="input">
@@ -108,227 +108,224 @@ Turn the container that Berk is holding upside down and let its contents fall ou
 <th colspan="2">Input</th>
 </tr>
 <tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+<tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of Berk's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_EmptyContainer</td>
+<td class="asm-label">Script_EmptyHeldContainer</td>
 <td class="address-2"><span id="60635"></span>60635</td>
 <td class="instruction">LD IY,(29356)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the held entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="2">Fetch the type of the held entity (<a href="29356.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60639"></span>60639</td>
 <td class="instruction">LD A,(IY+0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the held entity's type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60642"></span>60642</td>
 <td class="instruction">CP 5</td>
-<td class="comment-1" rowspan="2">Is it the yellow cup (type 5)? If so, jump to <a href="60635.html#60668">ScriptRoutine_EmptyContainer_YellowCup</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60635.html#60668">Script_EmptyHeldContainer_YellowCup</a> if it's the yellow cup (type 5).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60644"></span>60644</td>
-<td class="instruction">JR Z,<a href="60635.html#60668">ScriptRoutine_EmptyContainer_YellowCup</a></td>
+<td class="instruction">JR Z,<a href="60635.html#60668">Script_EmptyHeldContainer_YellowCup</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60646"></span>60646</td>
 <td class="instruction">CP 8</td>
-<td class="comment-1" rowspan="2">Is it the worm can (type 8)? If so, jump to <a href="60635.html#60677">ScriptRoutine_EmptyContainer_WormCan</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60635.html#60677">Script_EmptyHeldContainer_WormCan</a> if it's the worm can (type 8).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60648"></span>60648</td>
-<td class="instruction">JR Z,<a href="60635.html#60677">ScriptRoutine_EmptyContainer_WormCan</a></td>
+<td class="instruction">JR Z,<a href="60635.html#60677">Script_EmptyHeldContainer_WormCan</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60650"></span>60650</td>
 <td class="instruction">CP 16</td>
-<td class="comment-1" rowspan="2">Is it the seed box (type 16)? If so, jump to <a href="60635.html#60686">ScriptRoutine_EmptyContainer_SeedBox</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60635.html#60686">Script_EmptyHeldContainer_SeedBox</a> if it's the seed box (type 16).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60652"></span>60652</td>
-<td class="instruction">JR Z,<a href="60635.html#60686">ScriptRoutine_EmptyContainer_SeedBox</a></td>
+<td class="instruction">JR Z,<a href="60635.html#60686">Script_EmptyHeldContainer_SeedBox</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60654"></span>60654</td>
 <td class="instruction">CP 3</td>
-<td class="comment-1" rowspan="2">Is it the basket (type 3)? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if it isn't the basket (type 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60656"></span>60656</td>
-<td class="instruction">JP NZ,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60659"></span>60659</td>
 <td class="instruction">LD BC,40267</td>
-<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at basket upside-down layout <a href="40267.html">GraphicLayout_BasketUpsideDown</a>.</td>
+<td class="comment-1" rowspan="2">Set the basket's layout (<a href="36599.html#36935">36945</a>) to upside down (<a href="40267.html">GraphicLayout_BasketUpsideDown</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60662"></span>60662</td>
 <td class="instruction">LD (36945),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> as the basket's layout (<a href="36585.html#36595">36945</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60666"></span>60666</td>
-<td class="instruction">JR <a href="60635.html#60693">ScriptRoutine_EmptyContainer_Delay</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60635.html#60693">ScriptRoutine_EmptyContainer_Delay</a> to empty the container.</td>
+<td class="instruction">JR <a href="60635.html#60693">Script_EmptyHeldContainer_TestDelay</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60635.html#60693">Script_EmptyHeldContainer_TestDelay</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60668"></span>
 <div class="comments">
 <div class="paragraph">
-Turn the yellow cup upside down using layout <a href="40333.html">GraphicLayout_YellowCupUpsideDown</a>.
+Berk is holding the yellow cup.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_EmptyContainer_YellowCup</td>
+<td class="asm-label">Script_EmptyHeldContainer_YellowCup</td>
 <td class="address-2"><span id="60668"></span>60668</td>
 <td class="instruction">LD BC,40333</td>
-<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at yellow cup upside-down layout <a href="40333.html">GraphicLayout_YellowCupUpsideDown</a>.</td>
+<td class="comment-1" rowspan="2">Set the yellow cup's layout (<a href="36599.html#36921">36931</a>) to upside down (<a href="40333.html">GraphicLayout_YellowCupUpsideDown</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60671"></span>60671</td>
 <td class="instruction">LD (36931),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> as the yellow cup's layout (<a href="36585.html#36595">36931</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60675"></span>60675</td>
-<td class="instruction">JR <a href="60635.html#60693">ScriptRoutine_EmptyContainer_Delay</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60635.html#60693">ScriptRoutine_EmptyContainer_Delay</a> to empty the container.</td>
+<td class="instruction">JR <a href="60635.html#60693">Script_EmptyHeldContainer_TestDelay</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60635.html#60693">Script_EmptyHeldContainer_TestDelay</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60677"></span>
 <div class="comments">
 <div class="paragraph">
-Show the worm can using layout <a href="40354.html">GraphicLayout_WormCan</a>, which is also its upright layout.
+Berk is holding the worm can. It looks the same upside down, so this is its upright layout.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_EmptyContainer_WormCan</td>
+<td class="asm-label">Script_EmptyHeldContainer_WormCan</td>
 <td class="address-2"><span id="60677"></span>60677</td>
 <td class="instruction">LD BC,40354</td>
-<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at the worm-can layout (<a href="40354.html">GraphicLayout_WormCan</a>).</td>
+<td class="comment-1" rowspan="2">Set the worm can's layout (<a href="36599.html#36907">36917</a>) to <a href="40354.html">GraphicLayout_WormCan</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60680"></span>60680</td>
 <td class="instruction">LD (36917),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> as the worm can's layout (<a href="36585.html#36595">36917</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60684"></span>60684</td>
-<td class="instruction">JR <a href="60635.html#60693">ScriptRoutine_EmptyContainer_Delay</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60635.html#60693">ScriptRoutine_EmptyContainer_Delay</a> to empty the container.</td>
+<td class="instruction">JR <a href="60635.html#60693">Script_EmptyHeldContainer_TestDelay</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60635.html#60693">Script_EmptyHeldContainer_TestDelay</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60686"></span>
 <div class="comments">
 <div class="paragraph">
-Turn the seed box upside down using layout <a href="41279.html#41307">41307</a>.
+Berk is holding the seed box.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_EmptyContainer_SeedBox</td>
+<td class="asm-label">Script_EmptyHeldContainer_SeedBox</td>
 <td class="address-2"><span id="60686"></span>60686</td>
 <td class="instruction">LD BC,41307</td>
-<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at the upside-down seed box layout <a href="41279.html#41307">41307</a>.</td>
+<td class="comment-1" rowspan="2">Set the seed box's layout (<a href="36599.html#36893">36903</a>) to upside down (<a href="41279.html#41307">GraphicLayout_SeedBox_UpsideDown</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60689"></span>60689</td>
 <td class="instruction">LD (36903),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> as the seed box's layout (<a href="36585.html#36595">36903</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60693"></span>
 <div class="comments">
 <div class="paragraph">
-Wait for the delay in <a href="29420.html">ContainerEmptyingDelay</a> to run out before anything else falls out.
+There is a short wait after each thing falls out.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_EmptyContainer_Delay</td>
+<td class="asm-label">Script_EmptyHeldContainer_TestDelay</td>
 <td class="address-2"><span id="60693"></span>60693</td>
 <td class="instruction">LD (IY+2),64</td>
-<td class="comment-1" rowspan="1">Write 64 to the held entity's flags byte 2.</td>
+<td class="comment-1" rowspan="1">Mark the container as being tipped (bit 6 of flags byte 2). This also stops things from going in it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60697"></span>60697</td>
 <td class="instruction">LD A,(29420)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the container emptying delay (<a href="29420.html">ContainerEmptyingDelay</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="60635.html#60710">Script_EmptyHeldContainer_FindContents</a> if the delay has finished (<a href="29420.html">ContainerEmptyingDelay</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60700"></span>60700</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the container emptying delay zero? If so, jump to <a href="60635.html#60710">ScriptRoutine_EmptyContainer_FindContents</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60701"></span>60701</td>
-<td class="instruction">JR Z,<a href="60635.html#60710">ScriptRoutine_EmptyContainer_FindContents</a></td>
+<td class="instruction">JR Z,<a href="60635.html#60710">Script_EmptyHeldContainer_FindContents</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60703"></span>60703</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">A</span> by one.</td>
+<td class="comment-1" rowspan="2">Take one off the delay.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60704"></span>60704</td>
 <td class="instruction">LD (29420),A</td>
-<td class="comment-1" rowspan="1">Update the container emptying delay (<a href="29420.html">ContainerEmptyingDelay</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60707"></span>60707</td>
-<td class="instruction">JP <a href="60635.html#60861">ScriptRoutine_EmptyContainer_Repeat</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60635.html#60861">ScriptRoutine_EmptyContainer_Repeat</a> to resume the script.</td>
+<td class="instruction">JP <a href="60635.html#60861">Script_EmptyHeldContainer_Repeat</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60635.html#60861">Script_EmptyHeldContainer_Repeat</a> to try again next time.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60710"></span>
 <div class="comments">
 <div class="paragraph">
-Note the container's position and room, then look for something inside it.
+Look for something inside the container.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_EmptyContainer_FindContents</td>
+<td class="asm-label">Script_EmptyHeldContainer_FindContents</td>
 <td class="address-2"><span id="60710"></span>60710</td>
 <td class="instruction">PUSH HL</td>
 <td class="comment-1" rowspan="2">Stash <span class="register">HL</span> and <span class="register">IX</span> on the stack.</td>
@@ -342,82 +339,78 @@ Note the container's position and room, then look for something inside it.
 <td class="asm-label"></td>
 <td class="address-1"><span id="60713"></span>60713</td>
 <td class="instruction">LD IX,(29356)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IX</span> with the held entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the container (<a href="29356.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60717"></span>60717</td>
 <td class="instruction">LD C,(IX+7)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with the container's x-coordinate.</td>
+<td class="comment-1" rowspan="2">Fetch its left edge and top edge.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60720"></span>60720</td>
 <td class="instruction">LD B,(IX+5)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with the container's y-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60723"></span>60723</td>
 <td class="instruction">LD A,(IX+4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the container's room index.</td>
+<td class="comment-1" rowspan="2">Copy its depth to <a href="29416.html">SavedDepth</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60726"></span>60726</td>
 <td class="instruction">LD (29416),A</td>
-<td class="comment-1" rowspan="1">Set saved room index (<a href="29416.html">SavedRoomIndex</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60729"></span>60729</td>
 <td class="instruction">LD HL,(29356)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the address of the container (<a href="29356.html">Pointer_CurrentEntity</a>), to identify its contents.</td>
+<td class="comment-1" rowspan="1">Fetch the address of the container, which is how its contents are found.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60732"></span>60732</td>
 <td class="instruction">LD IY,36585</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at Boney's complex entity state (<a href="36585.html">StateData_Boney</a>).</td>
+<td class="comment-1" rowspan="2">Start from the first complex entity (<a href="36585.html">StateData_Boney</a>). Each record is 0014 bytes long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60736"></span>60736</td>
 <td class="instruction">LD DE,14</td>
-<td class="comment-1" rowspan="1">Load <span class="register">DE</span> with 0014.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60739"></span>
 <div class="comments">
 <div class="paragraph">
-Check each complex entity. Type 50 marks the end of the table, which means that the container is empty.
+Check each entity in turn.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_EmptyContainer_ScanEntities</td>
+<td class="asm-label">Script_EmptyHeldContainer_Loop</td>
 <td class="address-2"><span id="60739"></span>60739</td>
 <td class="instruction">LD A,(IY+0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's entity type.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="60635.html#60752">Script_EmptyHeldContainer_TestInside</a> if this isn't the end of the complex entities (type 50).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60742"></span>60742</td>
 <td class="instruction">CP 50</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 50? If not, jump to <a href="60635.html#60752">ScriptRoutine_EmptyContainer_TestInactive</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60744"></span>60744</td>
-<td class="instruction">JR NZ,<a href="60635.html#60752">ScriptRoutine_EmptyContainer_TestInactive</a></td>
+<td class="instruction">JR NZ,<a href="60635.html#60752">Script_EmptyHeldContainer_TestInside</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60746"></span>60746</td>
 <td class="instruction">POP IX</td>
-<td class="comment-1" rowspan="2">Restore <span class="register">IX</span> and <span class="register">HL</span> from the stack.</td>
+<td class="comment-1" rowspan="2">The container is empty, so restore <span class="register">IX</span> and <span class="register">HL</span> from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -427,319 +420,299 @@ Check each complex entity. Type 50 marks the end of the table, which means that 
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60749"></span>60749</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60752"></span>
 <div class="comments">
 <div class="paragraph">
-Only inactive entities (bit 7 of the type) can be inside a container.
+Anything in a container has bit 7 of its type set.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_EmptyContainer_TestInactive</td>
+<td class="asm-label">Script_EmptyHeldContainer_TestInside</td>
 <td class="address-2"><span id="60752"></span>60752</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is bit 7 of <span class="register">A</span> set? If so, jump to <a href="60635.html#60760">ScriptRoutine_EmptyContainer_TestContents</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60635.html#60760">Script_EmptyHeldContainer_TestContents</a> if this entity is in a container.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60754"></span>60754</td>
-<td class="instruction">JR NZ,<a href="60635.html#60760">ScriptRoutine_EmptyContainer_TestContents</a></td>
+<td class="instruction">JR NZ,<a href="60635.html#60760">Script_EmptyHeldContainer_TestContents</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60756"></span>
 <div class="comments">
 <div class="paragraph">
-Advance to the next complex entity and keep scanning.
+It isn't in this container.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_EmptyContainer_NextEntity</td>
+<td class="asm-label">Script_EmptyHeldContainer_Next</td>
 <td class="address-2"><span id="60756"></span>60756</td>
 <td class="instruction">ADD IY,DE</td>
-<td class="comment-1" rowspan="1"><span class="register">IY</span>+=<span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">Move on to the next entity and jump to <a href="60635.html#60739">Script_EmptyHeldContainer_Loop</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60758"></span>60758</td>
-<td class="instruction">JR <a href="60635.html#60739">ScriptRoutine_EmptyContainer_ScanEntities</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60635.html#60739">ScriptRoutine_EmptyContainer_ScanEntities</a> to check the next entity.</td>
+<td class="instruction">JR <a href="60635.html#60739">Script_EmptyHeldContainer_Loop</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60760"></span>
 <div class="comments">
 <div class="paragraph">
-Is this entity inside this container? Its extra state holds the container's address. If so, bring it back at the container's position.
+See if it's in the container that Berk is holding.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_EmptyContainer_TestContents</td>
+<td class="asm-label">Script_EmptyHeldContainer_TestContents</td>
 <td class="address-2"><span id="60760"></span>60760</td>
 <td class="instruction">LD A,L</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the low byte of the container's address.</td>
+<td class="comment-1" rowspan="6">Jump to <a href="60635.html#60756">Script_EmptyHeldContainer_Next</a> if the container's address isn't the one in its extra state.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60761"></span>60761</td>
 <td class="instruction">CP (IY+12)</td>
-<td class="comment-1" rowspan="2">Does <span class="register">A</span> match the referenced entity's extra state? If not, jump to <a href="60635.html#60756">ScriptRoutine_EmptyContainer_NextEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60764"></span>60764</td>
-<td class="instruction">JR NZ,<a href="60635.html#60756">ScriptRoutine_EmptyContainer_NextEntity</a></td>
+<td class="instruction">JR NZ,<a href="60635.html#60756">Script_EmptyHeldContainer_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60766"></span>60766</td>
 <td class="instruction">LD A,H</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the high byte of the container's address.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60767"></span>60767</td>
 <td class="instruction">CP (IY+13)</td>
-<td class="comment-1" rowspan="2">Does <span class="register">A</span> match the referenced entity's extra state? If not, jump to <a href="60635.html#60756">ScriptRoutine_EmptyContainer_NextEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60770"></span>60770</td>
-<td class="instruction">JR NZ,<a href="60635.html#60756">ScriptRoutine_EmptyContainer_NextEntity</a></td>
+<td class="instruction">JR NZ,<a href="60635.html#60756">Script_EmptyHeldContainer_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60772"></span>60772</td>
 <td class="instruction">RES 7,(IY+0)</td>
-<td class="comment-1" rowspan="1">Reset bit 7 of the referenced entity's entity type.</td>
+<td class="comment-1" rowspan="1">It's no longer in a container (bit 7 of its type).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60776"></span>60776</td>
 <td class="instruction">RES 5,(IY+1)</td>
-<td class="comment-1" rowspan="1">Reset bit 5 of the referenced entity's flags byte 1.</td>
+<td class="comment-1" rowspan="1">Stop ignoring it (bit 5 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60780"></span>60780</td>
 <td class="instruction">SET 7,(IY+1)</td>
-<td class="comment-1" rowspan="1">Set bit 7 of the referenced entity's flags byte 1.</td>
+<td class="comment-1" rowspan="1">Mark it as falling (bit 7 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60784"></span>60784</td>
 <td class="instruction">LD A,(IY+8)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's x-extent.</td>
+<td class="comment-1" rowspan="5">Move it to the container's left edge, keeping its width the same.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60787"></span>60787</td>
 <td class="instruction">SUB (IY+7)</td>
-<td class="comment-1" rowspan="1">Subtract the referenced entity's x-coordinate from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60790"></span>60790</td>
 <td class="instruction">LD (IY+7),C</td>
-<td class="comment-1" rowspan="1">Store <span class="register">C</span> in the referenced entity's x-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60793"></span>60793</td>
 <td class="instruction">ADD A,C</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=<span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60794"></span>60794</td>
 <td class="instruction">LD (IY+8),A</td>
-<td class="comment-1" rowspan="1">Set the referenced entity's x-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60797"></span>60797</td>
 <td class="instruction">LD A,(IY+6)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's y-extent.</td>
+<td class="comment-1" rowspan="5">Move it to the container's top edge, keeping its height the same.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60800"></span>60800</td>
 <td class="instruction">SUB (IY+5)</td>
-<td class="comment-1" rowspan="1">Subtract the referenced entity's y-coordinate from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60803"></span>60803</td>
 <td class="instruction">LD (IY+5),B</td>
-<td class="comment-1" rowspan="1">Store <span class="register">B</span> in the referenced entity's y-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60806"></span>60806</td>
 <td class="instruction">ADD A,B</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=<span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60807"></span>60807</td>
 <td class="instruction">LD (IY+6),A</td>
-<td class="comment-1" rowspan="1">Set the referenced entity's y-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60810"></span>60810</td>
 <td class="instruction">LD A,(IX+4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the container's room index.</td>
+<td class="comment-1" rowspan="1">Fetch the container's depth.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60813"></span>60813</td>
 <td class="instruction">CP 1</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 1? If not, jump to <a href="60635.html#60818">ScriptRoutine_EmptyContainer_SetRoom</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60635.html#60818">Script_EmptyHeldContainer_SetDepth</a> if it isn't 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60815"></span>60815</td>
-<td class="instruction">JR NZ,<a href="60635.html#60818">ScriptRoutine_EmptyContainer_SetRoom</a></td>
+<td class="instruction">JR NZ,<a href="60635.html#60818">Script_EmptyHeldContainer_SetDepth</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60817"></span>60817</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Use room 2 instead.</td>
+<td class="comment-1" rowspan="1">Use depth 2 instead.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60818"></span>
 <div class="comments">
 <div class="paragraph">
-Set the room of the entity that fell out, restart the delay, and keep the worm can count up to date.
+The entity can now fall out.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_EmptyContainer_SetRoom</td>
+<td class="asm-label">Script_EmptyHeldContainer_SetDepth</td>
 <td class="address-2"><span id="60818"></span>60818</td>
 <td class="instruction">LD (IY+4),A</td>
-<td class="comment-1" rowspan="1">Set the referenced entity's room index.</td>
+<td class="comment-1" rowspan="1">Set the entity's depth.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60821"></span>60821</td>
 <td class="instruction">LD A,2</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 2.</td>
+<td class="comment-1" rowspan="4">Call <a href="60133.html">Get_RandomNumber</a> to pick a random delay of 1 or 2 (<a href="29420.html">ContainerEmptyingDelay</a>) before anything else falls out.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60823"></span>60823</td>
-<td class="instruction">CALL <a href="60133.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="60133.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="60133.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60826"></span>60826</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Turn the random number into a delay of 1–2.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60827"></span>60827</td>
 <td class="instruction">LD (29420),A</td>
-<td class="comment-1" rowspan="1">Set the container emptying delay (<a href="29420.html">ContainerEmptyingDelay</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60830"></span>60830</td>
 <td class="instruction">LD HL,29363</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="2">Tell <a href="45656.html">Drop_Entities</a> that there is something to drop (bit 0 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60833"></span>60833</td>
 <td class="instruction">SET 0,(HL)</td>
-<td class="comment-1" rowspan="1">Set "room / script event raised" (bit 0 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60835"></span>60835</td>
 <td class="instruction">LD A,(IY+0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the type of the entity that fell out.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="60635.html#60858">Script_EmptyHeldContainer_Restore</a> if it isn't a worm (type 11).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60838"></span>60838</td>
 <td class="instruction">CP 11</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 11? If not, jump to <a href="60635.html#60858">ScriptRoutine_EmptyContainer_Finish</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60840"></span>60840</td>
-<td class="instruction">JR NZ,<a href="60635.html#60858">ScriptRoutine_EmptyContainer_Finish</a></td>
+<td class="instruction">JR NZ,<a href="60635.html#60858">Script_EmptyHeldContainer_Restore</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60842"></span>60842</td>
 <td class="instruction">LD A,(IX+0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the container's type.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="60635.html#60858">Script_EmptyHeldContainer_Restore</a> if it didn't come out of the worm can (type 8).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60845"></span>60845</td>
 <td class="instruction">CP 8</td>
-<td class="comment-1" rowspan="2">Is it the worm can (type 8)? If not, jump to <a href="60635.html#60858">ScriptRoutine_EmptyContainer_Finish</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60847"></span>60847</td>
-<td class="instruction">JR NZ,<a href="60635.html#60858">ScriptRoutine_EmptyContainer_Finish</a></td>
+<td class="instruction">JR NZ,<a href="60635.html#60858">Script_EmptyHeldContainer_Restore</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60849"></span>60849</td>
 <td class="instruction">LD HL,29373</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the collision scratch byte (<a href="29373.html">CollisionScratchByte</a>).</td>
+<td class="comment-1" rowspan="2">Take one off the number of worms in the can (<a href="29373.html">WormsInCanCount</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60852"></span>60852</td>
 <td class="instruction">DEC (HL)</td>
-<td class="comment-1" rowspan="1">Decrease the byte at <span class="register">HL</span> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60853"></span>60853</td>
 <td class="instruction">LD HL,29368</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-one / collision flags (<a href="29368.html">TaskOneCollisionFlags</a>).</td>
+<td class="comment-1" rowspan="2">Not all of the worms are in the can now (bit 6 of <a href="29368.html">TaskOneFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60856"></span>60856</td>
 <td class="instruction">RES 6,(HL)</td>
-<td class="comment-1" rowspan="1">Clear bit 6 of the byte at <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60858"></span>
 <div class="comments">
 <div class="paragraph">
-Finished with the entity that fell out.
+One thing has fallen out.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_EmptyContainer_Finish</td>
+<td class="asm-label">Script_EmptyHeldContainer_Restore</td>
 <td class="address-2"><span id="60858"></span>60858</td>
 <td class="instruction">POP IX</td>
 <td class="comment-1" rowspan="2">Restore <span class="register">IX</span> and <span class="register">HL</span> from the stack.</td>
@@ -754,22 +727,21 @@ Finished with the entity that fell out.
 <span id="60861"></span>
 <div class="comments">
 <div class="paragraph">
-Resume the script at <a href="47525.html">48041</a>, so that this routine runs again.
+Go back to the layout before this instruction, so that it runs again next time.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_EmptyContainer_Repeat</td>
+<td class="asm-label">Script_EmptyHeldContainer_Repeat</td>
 <td class="address-2"><span id="60861"></span>60861</td>
 <td class="instruction">LD HL,48041</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the emptying step of Berk's tipping script (<a href="47525.html">48041</a>).</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html#60464">Run_Script_ProcessWord</a> to run Berk's script from <a href="47525.html#48041">BerkScript_TipHeldEntity_Empty</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60864"></span>60864</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -784,7 +756,7 @@ Next: <a href="60867.html">60867</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,35 +94,25 @@ Next: <a href="57990.html">57990</a>
 </td>
 </tr>
 </table>
-<div class="description">57950: Select Task Progress Message</div>
+<div class="description">57950: Print Dumb Waiter Message</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="44449.html">Update_Timed_Events</a>.
+Used by the routine at <a href="44449.html">Update_DumbWaiter</a>.
 </div>
 <div class="paragraph">
-Choose which mid-task progress message to show from the current task index (<a href="29358.html">CurrentTaskIndex</a>), then continue on to <a href="57990.html">Print_EncodedMessage</a> to print it. Task 5 branches to <a href="57309.html">Print_TaskProgressIntro</a> ("NOT TIDY YET") or <a href="57331.html">Print_WagesMessage</a> ("HERE ARE YOUR WAGES") from bit 7 of <a href="29364.html">TaskStatusFlags</a>; tasks 1–4 index the pointer pairs at <a href="57934.html">Table_TaskProgressMessagePointers</a> (flag byte + message address).
+Berk has sent the dumb waiter up, so this prints what the Thing Upstairs thinks of it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="57950"></span>
-<div class="comments">
-<div class="paragraph">
-Handle the wages / not-tidy task specially.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Select_TaskProgressMessage</td>
+<td class="asm-label">Print_DumbWaiterMessage</td>
 <td class="address-2"><span id="57950"></span>57950</td>
 <td class="instruction">LD A,(29358)</td>
-<td class="comment-1" rowspan="3">Fetch the current task index (<a href="29358.html">CurrentTaskIndex</a>). Is it task 5? If not, use the pointer table at <a href="57950.html#57968">Select_TaskProgressMessage_FromTable</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="57950.html#57968">Print_DumbWaiterMessage_FindTask</a> unless this is the final task (<a href="29358.html">CurrentTaskIndex</a> is 5).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -132,13 +122,13 @@ Handle the wages / not-tidy task specially.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="57955"></span>57955</td>
-<td class="instruction">JR NZ,<a href="57950.html#57968">Select_TaskProgressMessage_FromTable</a></td>
+<td class="instruction">JR NZ,<a href="57950.html#57968">Print_DumbWaiterMessage_FindTask</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="57957"></span>57957</td>
 <td class="instruction">LD A,(29364)</td>
-<td class="comment-1" rowspan="4">Fetch the task status flags (<a href="29364.html">TaskStatusFlags</a>). Has the wages bit (bit 7) been set? If not, jump to <a href="57309.html">Print_TaskProgressIntro</a> to print "NOT TIDY YET". Otherwise jump to <a href="57331.html">Print_WagesMessage</a> to print "HERE ARE YOUR WAGES".</td>
+<td class="comment-1" rowspan="3">Jump to <a href="57309.html">Print_NotTidyMessage</a> unless everything has been tidied up (bit 7 of <a href="29364.html">TaskStatusFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -148,28 +138,29 @@ Handle the wages / not-tidy task specially.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="57962"></span>57962</td>
-<td class="instruction">JP Z,<a href="57309.html">Print_TaskProgressIntro</a></td>
+<td class="instruction">JP Z,<a href="57309.html">Print_NotTidyMessage</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="57965"></span>57965</td>
 <td class="instruction">JP <a href="57331.html">Print_WagesMessage</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="57331.html">Print_WagesMessage</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="57968"></span>
 <div class="comments">
 <div class="paragraph">
-Index <a href="57934.html">Table_TaskProgressMessagePointers</a> by (task−1)×4, load the mask into <a href="29419.html">MessageColour</a> and the message pointer into <span class="register">HL</span>, then continue on to <a href="57990.html">Print_EncodedMessage</a>.
+The other tasks have a list of messages to choose from.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Select_TaskProgressMessage_FromTable</td>
+<td class="asm-label">Print_DumbWaiterMessage_FindTask</td>
 <td class="address-2"><span id="57968"></span>57968</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="7">Turn (task−1) into a 0004-byte index, point <span class="register">HL</span> at <a href="57934.html">Table_TaskProgressMessagePointers</a>, and keep the table offset in <span class="register">BC</span>.</td>
+<td class="comment-1" rowspan="7">Point <span class="register">HL</span> at this task's entry in the table at <a href="57934.html">Table_TaskMessages</a>, where each one is 4 bytes long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -205,7 +196,7 @@ Index <a href="57934.html">Table_TaskProgressMessagePointers</a> by (task−1)×
 <td class="asm-label"></td>
 <td class="address-1"><span id="57978"></span>57978</td>
 <td class="instruction">LD C,(HL)</td>
-<td class="comment-1" rowspan="6">Fetch the flag-pointer word and advance onto the message address, then store the live flag/mask byte as the message colour/mask (<a href="29419.html">MessageColour</a>).</td>
+<td class="comment-1" rowspan="6">Copy the task's flags to <a href="29419.html">CurrentTaskFlags</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -236,7 +227,7 @@ Index <a href="57934.html">Table_TaskProgressMessagePointers</a> by (task−1)×
 <td class="asm-label"></td>
 <td class="address-1"><span id="57986"></span>57986</td>
 <td class="instruction">LD E,(HL)</td>
-<td class="comment-1" rowspan="4">Fetch the message address into <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="4">Point <span class="register">HL</span> at the first message for the task.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -257,7 +248,7 @@ Index <a href="57934.html">Table_TaskProgressMessagePointers</a> by (task−1)×
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
-Continue on to <a href="57990.html">Print_EncodedMessage</a>.
+Continue on to <a href="57990.html">Print_Message</a>.
 </div>
 </div>
 </td>
@@ -275,7 +266,7 @@ Next: <a href="57990.html">57990</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

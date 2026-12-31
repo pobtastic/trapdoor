@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,32 +94,22 @@ Next: <a href="CF35.html">CF35</a>
 </td>
 </tr>
 </table>
-<div class="description">CF1E: Update Crusher</div>
+<div class="description">CF1E: Count Eyeball In Vat</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="B2AA.html">Update_Entity_Slot</a>.
+Used by the routine at <a href="B2AA.html">Drop_Entity</a>.
 </div>
 <div class="paragraph">
-Called from <a href="B2AA.html">Update_Entity_Slot</a> on the crusher entity path: set bit 04 of <a href="72B9.html">EntityInteractionFlag</a>, advance the shared tick at <a href="72C2.html">SharedTick</a>, and once that tick reaches 03 also set bit 06. Bit 07 is set on every call.
+Counts an eyeball which has landed in the vat.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="cf1e"></span>
-<div class="comments">
-<div class="paragraph">
-Mark Berk crushed and advance the shared tick.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Update_Crusher</td>
+<td class="asm-label">Count_EyeballInVat</td>
 <td class="address-2"><span id="cf1e"></span>CF1E</td>
 <td class="instruction">PUSH HL</td>
 <td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
@@ -128,64 +118,61 @@ Mark Berk crushed and advance the shared tick.
 <td class="asm-label"></td>
 <td class="address-1"><span id="cf1f"></span>CF1F</td>
 <td class="instruction">LD HL,$72B9</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the entity interaction flag (<a href="72B9.html">EntityInteractionFlag</a>).</td>
+<td class="comment-1" rowspan="2">An eyeball has been put in the vat (bit 04 of <a href="72B9.html">TaskFourFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cf22"></span>CF22</td>
 <td class="instruction">SET 4,(HL)</td>
-<td class="comment-1" rowspan="1">Set bit 04 of <a href="72B9.html">EntityInteractionFlag</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cf24"></span>CF24</td>
 <td class="instruction">LD A,($72C2)</td>
-<td class="comment-1" rowspan="1">Load the shared tick (<a href="72C2.html">SharedTick</a>) into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Add one to the number of eyeballs in the vat (<a href="72C2.html">EyeballsInVatCount</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cf27"></span>CF27</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance the shared tick by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cf28"></span>CF28</td>
 <td class="instruction">LD ($72C2),A</td>
-<td class="comment-1" rowspan="1">Store the shared tick (<a href="72C2.html">SharedTick</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cf2b"></span>CF2B</td>
 <td class="instruction">CP $03</td>
-<td class="comment-1" rowspan="2">Is the shared tick still under 03? If so, skip bit 06 at <a href="CF1E.html#cf31">Update_Crusher_Active</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="CF1E.html#cf31">Count_EyeballInVat_Finish</a> unless there are 03 of them.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cf2d"></span>CF2D</td>
-<td class="instruction">JR C,<a href="CF1E.html#cf31">Update_Crusher_Active</a></td>
+<td class="instruction">JR C,<a href="CF1E.html#cf31">Count_EyeballInVat_Finish</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cf2f"></span>CF2F</td>
 <td class="instruction">SET 6,(HL)</td>
-<td class="comment-1" rowspan="1">Set bit 06 of <a href="72B9.html">EntityInteractionFlag</a>.</td>
+<td class="comment-1" rowspan="1">The vat has all the eyeballs (bit 06).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cf31"></span>
 <div class="comments">
 <div class="paragraph">
-Raise bit 07 of <a href="72B9.html">EntityInteractionFlag</a> and return.
+The flags are ready.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Crusher_Active</td>
+<td class="asm-label">Count_EyeballInVat_Finish</td>
 <td class="address-2"><span id="cf31"></span>CF31</td>
 <td class="instruction">SET 7,(HL)</td>
-<td class="comment-1" rowspan="1">Set bit 07 of <a href="72B9.html">EntityInteractionFlag</a>.</td>
+<td class="comment-1" rowspan="1">There is an eyeball in the vat (bit 07).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -212,7 +199,7 @@ Next: <a href="CF35.html">CF35</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

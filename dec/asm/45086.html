@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,67 +94,72 @@ Next: <a href="45108.html">45108</a>
 </td>
 </tr>
 </table>
-<div class="description">45086: Reset Trap Door Animation State</div>
+<div class="description">45086: Drop Weight</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="45020.html">ScriptRoutine_AnimateTrapDoorBerk</a> and <a href="45108.html">Update_Drutt</a>.
+Used by the routines at <a href="45020.html">Script_RaiseWeight</a> and <a href="45108.html">Update_Weight</a>.
 </div>
 <div class="paragraph">
-Reset Trap Door Animation State used when opening or closing the trap door.
+Starts the weight falling, and puts its lever back.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">IX</td>
+<td class="register-desc">Address of the weight</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Reset_Trap_Door_Animation_State</td>
+<td class="asm-label">Drop_Weight</td>
 <td class="address-2"><span id="45086"></span>45086</td>
 <td class="instruction">LD A,(IX+6)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-extent.</td>
+<td class="comment-1" rowspan="2">Store the bottom of the weight at <a href="45085.html">WeightDropHeight</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45089"></span>45089</td>
 <td class="instruction">LD (45085),A</td>
-<td class="comment-1" rowspan="1">Set Drutt's saved animation state (<a href="45085.html">Drutt_SavedAnimationState</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45092"></span>45092</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear the trap door flags.</td>
+<td class="comment-1" rowspan="2">Write 0 to the weight flags (<a href="29370.html">WeightFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45093"></span>45093</td>
 <td class="instruction">LD (29370),A</td>
-<td class="comment-1" rowspan="1">Set the trap door flags (<a href="29370.html">TrapDoorFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45096"></span>45096</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance the current entity's y-extent by one.</td>
+<td class="comment-1" rowspan="2">Set the weight's fall speed (<a href="29371.html">WeightFallSpeed</a>) to 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45097"></span>45097</td>
 <td class="instruction">LD (29371),A</td>
-<td class="comment-1" rowspan="1">Set Drutt's animation counter (<a href="29371.html">DruttAnimationCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45100"></span>45100</td>
 <td class="instruction">LD BC,43047</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with the lever closed, facing left (<a href="43047.html">GraphicLayout_LeverClosedLeft</a>).</td>
+<td class="comment-1" rowspan="2">Point the lever's layout (<a href="37047.html#37295">Pointer_WeightLeverLayout</a>) at the closed lever (<a href="43047.html">GraphicLayout_LeverClosedLeft</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45103"></span>45103</td>
 <td class="instruction">LD (37295),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in the lever layout slot at <a href="37047.html#37295">Pointer_AnimatingSceneryLayout</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -175,7 +180,7 @@ Next: <a href="45108.html">45108</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

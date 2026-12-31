@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -86,7 +86,7 @@
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="FBDC.html">FBDC</a>
+Prev: <a href="FC17.html">FC17</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#fc6c">Map</a></td>
 <td class="next">
@@ -94,25 +94,37 @@ Next: <a href="FC78.html">FC78</a>
 </td>
 </tr>
 </table>
-<div class="description">FC6C: Seed Menu Music And Wait For Key</div>
+<div class="description">FC6C: Play Menu Music</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="AAB3.html">GameStart</a> and <a href="DE19.html">Print_StatusMessages</a>.
+Used by the routines at <a href="AAB3.html">GameStart</a> and <a href="DE19.html">Print_PlayerRating</a>.
 </div>
 <div class="paragraph">
-Live copy of the menu-music and key-wait code, relocated from <a href="6F04.html">MenuMusicSource</a> by <a href="AAB3.html">GameStart</a> (length 0393). On game start this entry seeds the two music-stream cursors, then continues into <a href="FC78.html">Wait_KeyWithMenuMusic</a>. Menu code also enters at <a href="FC78.html">Wait_KeyWithMenuMusic</a> for a single wait tick. <a href="F5EA.html">Pulse_MenuTiming</a> briefly patches <a href="FC78.html#fc80">FC80</a> while pulsing the menu highlight.
+Starts the menu music from the beginning, and plays it until a key is pressed. <a href="AAB3.html">GameStart</a> copies all of the music code here from <a href="6F04.html">MenuMusicSource</a>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Seed_MenuMusicAndWaitForKey</td>
+<td class="routine-comment" colspan="5">
+<span id="fc6c"></span>
+<div class="comments">
+<div class="paragraph">
+<audio controls="" src="../audio/menu-music.wav">
+<p>Your browser doesn't support HTML5 audio. Here is a <a href="../audio/menu-music.wav">link to the audio</a> instead.</p>
+</audio>
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Play_MenuMusic</td>
 <td class="address-2"><span id="fc6c"></span>FC6C</td>
 <td class="instruction">LD HL,$FE3B</td>
-<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at <a href="FE3B.html">MenuMusic_StreamOneBase</a> and seed the cursor word at <a href="FC84.html#fc87">FC87</a>.</td>
+<td class="comment-1" rowspan="2">Start channel one (<a href="FC84.html#fc87">Pointer_MenuMusic_ChannelOne</a>) at <a href="FE3B.html">MenuMusic_ChannelOne</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -123,7 +135,7 @@ Live copy of the menu-music and key-wait code, relocated from <a href="6F04.html
 <td class="asm-label"></td>
 <td class="address-1"><span id="fc72"></span>FC72</td>
 <td class="instruction">LD HL,$FF19</td>
-<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at <a href="FE3B.html#ff19">MenuMusic_StreamTwoBase</a> and seed the cursor word at <a href="FC84.html#fc8b">FC8B</a>.</td>
+<td class="comment-1" rowspan="2">Start channel two (<a href="FC84.html#fc8b">Pointer_MenuMusic_ChannelTwo</a>) at <a href="FF19.html">MenuMusic_ChannelTwo</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -143,7 +155,7 @@ Continue on to <a href="FC78.html">Wait_KeyWithMenuMusic</a>.
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="FBDC.html">FBDC</a>
+Prev: <a href="FC17.html">FC17</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#fc6c">Map</a></td>
 <td class="next">
@@ -152,7 +164,7 @@ Next: <a href="FC78.html">FC78</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

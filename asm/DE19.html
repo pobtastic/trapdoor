@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,239 +94,216 @@ Next: <a href="DE51.html">DE51</a>
 </td>
 </tr>
 </table>
-<div class="description">DE19: Print Status Messages</div>
+<div class="description">DE19: Print Player's Rating</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="AAB3.html">GameStart</a> and <a href="AB95.html">Update_Berk_State</a>.
+Used by the routines at <a href="AAB3.html">GameStart</a> and <a href="AB95.html">Update_Task</a>.
 </div>
 <div class="paragraph">
-Print the Learner/Super rating line from <a href="DDB4.html">Messaging_TooLateIveChangedMyMind</a>, then a task-progress line chosen from the task status flags (<a href="72B4.html">TaskStatusFlags</a>).
+The game is over, so this tells the player how good they were.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="de19"></span>
-<div class="comments">
-<div class="paragraph">
-Choose the rating message from the Learner Berk mode flag (<a href="72A9.html">Flag_LearnerBerkMode</a>).
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Print_StatusMessages</td>
+<td class="asm-label">Print_PlayerRating</td>
 <td class="address-2"><span id="de19"></span>DE19</td>
 <td class="instruction">LD A,($72A9)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the Learner Berk mode flag (<a href="72A9.html">Flag_LearnerBerkMode</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="DE19.html#de24">Print_PlayerRating_Learner</a> if this is Learner Berk (<a href="72A9.html">Flag_LearnerBerkMode</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de1c"></span>DE1C</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is Learner mode selected? If so, use the Learner rating at <a href="DDD5.html">Messaging_AsALearnerIThinkYouAre</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de1d"></span>DE1D</td>
-<td class="instruction">JR NZ,<a href="DE19.html#de24">Print_StatusMessages_Learner</a></td>
+<td class="instruction">JR NZ,<a href="DE19.html#de24">Print_PlayerRating_Learner</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de1f"></span>DE1F</td>
 <td class="instruction">LD HL,$DDF7</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the Super Berk rating message (<a href="DDF7.html">Messaging_AsASuperberkIRateYouAs</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at "AS A SUPERBERK I RATE YOU AS.." (<a href="DDF7.html">Messaging_AsASuperberkIRateYouAs</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de22"></span>DE22</td>
-<td class="instruction">JR <a href="DE19.html#de27">Print_StatusMessages_PrintRating</a></td>
-<td class="comment-1" rowspan="1">Skip to print it at <a href="DE19.html#de27">Print_StatusMessages_PrintRating</a>.</td>
+<td class="instruction">JR <a href="DE19.html#de27">Print_PlayerRating_Print</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="DE19.html#de27">Print_PlayerRating_Print</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="de24"></span>
 <div class="comments">
 <div class="paragraph">
-Use the Learner Berk rating message at <a href="DDD5.html">Messaging_AsALearnerIThinkYouAre</a>.
+Learner Berk has a different message.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_StatusMessages_Learner</td>
+<td class="asm-label">Print_PlayerRating_Learner</td>
 <td class="address-2"><span id="de24"></span>DE24</td>
 <td class="instruction">LD HL,$DDD5</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the Learner rating message (<a href="DDD5.html">Messaging_AsALearnerIThinkYouAre</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at "AS A LEARNER I THINK YOU ARE.." (<a href="DDD5.html">Messaging_AsALearnerIThinkYouAre</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="de27"></span>
 <div class="comments">
 <div class="paragraph">
-Print the chosen Learner / Super rating line via <a href="E286.html">Print_EncodedMessage</a>.
+Print the message, and then the rating.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_StatusMessages_PrintRating</td>
+<td class="asm-label">Print_PlayerRating_Print</td>
 <td class="address-2"><span id="de27"></span>DE27</td>
-<td class="instruction">CALL <a href="E286.html">Print_EncodedMessage</a></td>
-<td class="comment-1" rowspan="1">Call <a href="E286.html">Print_EncodedMessage</a> to print the encoded rating message.</td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="de2a"></span>
-<div class="comments">
-<div class="paragraph">
-Choose a task-progress message index from <a href="72B4.html">TaskStatusFlags</a> / <a href="72B0.html">DialogueLineIndex</a>.
-</div>
-</div>
-</td>
+<td class="instruction">CALL <a href="E286.html">Print_Message</a></td>
+<td class="comment-1" rowspan="1">Call <a href="E286.html">Print_Message</a> to print the message.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de2a"></span>DE2A</td>
 <td class="instruction">LD HL,$DF0D</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task briefing/progress table (<a href="DF0D.html">Messaging_ACompleteFailureYoureFired</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the ratings (<a href="DF0D.html">Messaging_ACompleteFailureYoureFired</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de2d"></span>DE2D</td>
 <td class="instruction">LD A,($72B4)</td>
-<td class="comment-1" rowspan="1">Load the task status flags (<a href="72B4.html">TaskStatusFlags</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="DE19.html#de39">Print_PlayerRating_TestSafe</a> if anything has happened in the final task (<a href="72B4.html">TaskStatusFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de30"></span>DE30</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Any task-status bits set? If not, use the dialogue line index at <a href="DE19.html#de33">Print_StatusMessages_UseDialogueIndex</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de31"></span>DE31</td>
-<td class="instruction">JR NZ,<a href="DE19.html#de39">Print_StatusMessages_FromTaskFlags</a></td>
+<td class="instruction">JR NZ,<a href="DE19.html#de39">Print_PlayerRating_TestSafe</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="de33"></span>
 <div class="comments">
 <div class="paragraph">
-Fall back to dialogue-line index <a href="72B0.html">DialogueLineIndex</a> when no task-status bits are set.
+The safe hasn't been broken open, so the rating depends on how many tasks were completed.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_StatusMessages_UseDialogueIndex</td>
+<td class="asm-label">Print_PlayerRating_UseTaskCount</td>
 <td class="address-2"><span id="de33"></span>DE33</td>
 <td class="instruction">LD A,($72B0)</td>
-<td class="comment-1" rowspan="1">Load the dialogue line index (<a href="72B0.html">DialogueLineIndex</a>).</td>
+<td class="comment-1" rowspan="2">Use one more than the number of completed tasks (<a href="72B0.html">CompletedTaskCount</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de36"></span>DE36</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance it by one for the table walk.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de37"></span>DE37</td>
-<td class="instruction">JR <a href="DE19.html#de4a">Print_StatusMessages_PrintIndexed</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="DE19.html#de4a">Print_StatusMessages_PrintIndexed</a> to print that indexed string.</td>
+<td class="instruction">JR <a href="DE19.html#de4a">Print_PlayerRating_PrintRating</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="DE19.html#de4a">Print_PlayerRating_PrintRating</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="de39"></span>
 <div class="comments">
 <div class="paragraph">
-Derive the progress message from task-status flags (<a href="72B4.html">TaskStatusFlags</a>), including Drutt's type-18 catch.
+See what happened to the safe.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_StatusMessages_FromTaskFlags</td>
+<td class="asm-label">Print_PlayerRating_TestSafe</td>
 <td class="address-2"><span id="de39"></span>DE39</td>
 <td class="instruction">LD A,($72B4)</td>
-<td class="comment-1" rowspan="1">Reload the task status flags (<a href="72B4.html">TaskStatusFlags</a>).</td>
+<td class="comment-1" rowspan="1">Fetch <a href="72B4.html">TaskStatusFlags</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de3c"></span>DE3C</td>
 <td class="instruction">BIT 4,A</td>
-<td class="comment-1" rowspan="2">Did Drutt collect a type-18 object (bit 04)? If so, use index 06.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="DE19.html#de44">Print_PlayerRating_TestSafeOpened</a> if the safe wasn't smashed (bit 04).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de3e"></span>DE3E</td>
-<td class="instruction">JR Z,<a href="DE19.html#de44">Print_StatusMessages_SafeLootBit</a></td>
+<td class="instruction">JR Z,<a href="DE19.html#de44">Print_PlayerRating_TestSafeOpened</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de40"></span>DE40</td>
 <td class="instruction">LD A,$06</td>
-<td class="comment-1" rowspan="1">Load message index 06.</td>
+<td class="comment-1" rowspan="1">Use rating 06.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de42"></span>DE42</td>
-<td class="instruction">JR <a href="DE19.html#de4a">Print_StatusMessages_PrintIndexed</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="DE19.html#de4a">Print_StatusMessages_PrintIndexed</a> to print the indexed status string.</td>
+<td class="instruction">JR <a href="DE19.html#de4a">Print_PlayerRating_PrintRating</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="DE19.html#de4a">Print_PlayerRating_PrintRating</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="de44"></span>
 <div class="comments">
 <div class="paragraph">
-If Drutt caught a type-1C object (bit 05), use progress message index 07.
+If the safe was opened without being smashed, the player gets the best rating.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_StatusMessages_SafeLootBit</td>
+<td class="asm-label">Print_PlayerRating_TestSafeOpened</td>
 <td class="address-2"><span id="de44"></span>DE44</td>
 <td class="instruction">BIT 5,A</td>
-<td class="comment-1" rowspan="2">Did Drutt collect a type-1C object (bit 05)? If not, fall back to <a href="DE19.html#de33">Print_StatusMessages_UseDialogueIndex</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="DE19.html#de33">Print_PlayerRating_UseTaskCount</a> to use the number of completed tasks if the safe wasn't opened (bit 05).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de46"></span>DE46</td>
-<td class="instruction">JR Z,<a href="DE19.html#de33">Print_StatusMessages_UseDialogueIndex</a></td>
+<td class="instruction">JR Z,<a href="DE19.html#de33">Print_PlayerRating_UseTaskCount</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de48"></span>DE48</td>
 <td class="instruction">LD A,$07</td>
-<td class="comment-1" rowspan="1">Load message index 07.</td>
+<td class="comment-1" rowspan="1">Use rating 07.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="de4a"></span>
 <div class="comments">
 <div class="paragraph">
-Print the indexed progress string via <a href="DE57.html">Print_MessageString</a>, then seed menu music and wait for a key via <a href="FC6C.html">Seed_MenuMusicAndWaitForKey</a>.
+Print the rating.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_StatusMessages_PrintIndexed</td>
+<td class="asm-label">Print_PlayerRating_PrintRating</td>
 <td class="address-2"><span id="de4a"></span>DE4A</td>
-<td class="instruction">CALL <a href="DE57.html">Print_MessageString</a></td>
-<td class="comment-1" rowspan="1">Call <a href="DE57.html">Print_MessageString</a> to print the indexed string at <span class="register">HL</span>.</td>
+<td class="instruction">CALL <a href="DE57.html">Print_NumberedMessage</a></td>
+<td class="comment-1" rowspan="1">Call <a href="DE57.html">Print_NumberedMessage</a> to print it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="de4d"></span>DE4D</td>
-<td class="instruction">CALL <a href="FC6C.html">Seed_MenuMusicAndWaitForKey</a></td>
-<td class="comment-1" rowspan="1">Call <a href="FC6C.html">Seed_MenuMusicAndWaitForKey</a> to seed the menu music and wait for a key.</td>
+<td class="instruction">CALL <a href="FC6C.html">Play_MenuMusic</a></td>
+<td class="comment-1" rowspan="1">Call <a href="FC6C.html">Play_MenuMusic</a> to play the menu music and wait for a key.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -347,7 +324,7 @@ Next: <a href="DE51.html">DE51</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

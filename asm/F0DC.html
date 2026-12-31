@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="F0E3.html">F0E3</a>
 </td>
 </tr>
 </table>
-<div class="description">F0DC: Script Routine: (08) Set entity script lock</div>
+<div class="description">F0DC: Script Routine: (08) Set Script Lock</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Lock the entity to its script, so that it runs on without making any new decisions (bit 00 of flags byte 3).
+Locks the entity to its script, so that it carries on without making any new decisions. For Berk, this means that the controls are ignored.
 </div>
 </div>
 <table class="input">
@@ -108,30 +108,34 @@ Lock the entity to its script, so that it runs on without making any new decisio
 <th colspan="2">Input</th>
 </tr>
 <tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+<tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the entity's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_SetScriptLock</td>
+<td class="asm-label">Script_SetScriptLock</td>
 <td class="address-2"><span id="f0dc"></span>F0DC</td>
 <td class="instruction">SET 0,(IX+$03)</td>
-<td class="comment-1" rowspan="1">Set bit 00 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">Set the script lock (bit 00 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f0e0"></span>F0E0</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/9E4A.html">Flunky</a></li>
+<li><a href="/flunky/asm/9E4A.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -150,7 +154,7 @@ Next: <a href="F0E3.html">F0E3</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="CB44.html">CB44</a>
 </td>
 </tr>
 </table>
-<div class="description">CB1E: Script Routine: (4F) Task-four entity action</div>
+<div class="description">CB1E: Script Routine: (4F) Crusher Leaves Trap Door</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Pick a new extra-state value for the task-four creature's next beat.
+Picks how far the crusher jumps each time, and which way it goes first.
 </div>
 </div>
 <table class="input">
@@ -109,121 +109,112 @@ Pick a new extra-state value for the task-four creature's next beat.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the crusher's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourRandomiseExtra</td>
+<td class="asm-label">Script_CrusherLeavesTrapDoor</td>
 <td class="address-2"><span id="cb1e"></span>CB1E</td>
 <td class="instruction">LD (IX+$0C),$04</td>
-<td class="comment-1" rowspan="1">Write 04 to the current entity's extra state.</td>
+<td class="comment-1" rowspan="1">The trap door is at the crusher's jump position 04.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb22"></span>CB22</td>
 <td class="instruction">LD A,$05</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 05.</td>
+<td class="comment-1" rowspan="4">Call <a href="EAE5.html">Get_RandomNumber</a> to pick how far it jumps, from 06 to 0A characters.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb24"></span>CB24</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb27"></span>CB27</td>
 <td class="instruction">ADD A,$06</td>
-<td class="comment-1" rowspan="1">Add 06 to <span class="register">A</span> (adjust a task-four index/counter).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb29"></span>CB29</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the index in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb2a"></span>CB2A</td>
 <td class="instruction">LD A,$02</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 02.</td>
+<td class="comment-1" rowspan="4">Call <a href="EAE5.html">Get_RandomNumber</a> to pick a direction. If it's right, jump to <a href="CB1E.html#cb36">Script_CrusherLeavesTrapDoor_Store</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb2c"></span>CB2C</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb2f"></span>CB2F</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> zero? If so, jump to <a href="CB1E.html#cb36">ScriptRoutine_TaskFourRandomiseExtra_StoreDeltaClearBit4</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb30"></span>CB30</td>
-<td class="instruction">JR Z,<a href="CB1E.html#cb36">ScriptRoutine_TaskFourRandomiseExtra_StoreDeltaClearBit4</a></td>
+<td class="instruction">JR Z,<a href="CB1E.html#cb36">Script_CrusherLeavesTrapDoor_Store</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb32"></span>CB32</td>
 <td class="instruction">LD A,C</td>
-<td class="comment-1" rowspan="1">Copy the saved count/flag from <span class="register">C</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Make the distance negative, to jump left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb33"></span>CB33</td>
 <td class="instruction">NEG</td>
-<td class="comment-1" rowspan="1">Negate <span class="register">A</span> (flip a delta/direction).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb35"></span>CB35</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the delta in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cb36"></span>
 <div class="comments">
 <div class="paragraph">
-Keep the signed step delta, drop the upstairs latch on <a href="72B3.html">GameEventFlags</a>, and continue the script.
+The distance is ready.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourRandomiseExtra_StoreDeltaClearBit4</td>
+<td class="asm-label">Script_CrusherLeavesTrapDoor_Store</td>
 <td class="address-2"><span id="cb36"></span>CB36</td>
 <td class="instruction">LD (IX+$09),C</td>
-<td class="comment-1" rowspan="1">Store <span class="register">C</span> in the current entity's direction / state.</td>
+<td class="comment-1" rowspan="1">Store the distance for each jump.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb39"></span>CB39</td>
 <td class="instruction">LD A,($72B3)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Unlock the trap door (bit 04 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb3c"></span>CB3C</td>
 <td class="instruction">RES 4,A</td>
-<td class="comment-1" rowspan="1">Clear bit 04 of the flag byte in <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb3e"></span>CB3E</td>
 <td class="instruction">LD ($72B3),A</td>
-<td class="comment-1" rowspan="1">Set the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb41"></span>CB41</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -238,7 +229,7 @@ Next: <a href="CB44.html">CB44</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

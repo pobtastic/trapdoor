@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,31 +94,30 @@ Next: <a href="C102.html">C102</a>
 </td>
 </tr>
 </table>
-<div class="description">C095: Update Task Helper Entities</div>
+<div class="description">C095: Update Pan</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="BECD.html">Update_Task_Two_Entities</a>.
+Used by the routine at <a href="BECD.html">Update_Bird</a>.
 </div>
 <div class="paragraph">
-Update Task Helper Entities for the current Thing Upstairs task.
+Heats the pan while it's on the stove, and cools it down when it isn't. An overheated pan is too hot for Berk to hold.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Helper_Entities</td>
+<td class="asm-label">Update_Pan</td>
 <td class="address-2"><span id="c095"></span>C095</td>
 <td class="instruction">LD A,($9055)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the pan entity's type (<a href="8EF7.html#9055">StateData_Complex_26</a>).</td>
+<td class="comment-1" rowspan="3">Return if there is no pan (<a href="8EF7.html#9055">StateData_Pan</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c098"></span>C098</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> zero? If so, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -129,13 +128,12 @@ Update Task Helper Entities for the current Thing Upstairs task.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c09a"></span>C09A</td>
 <td class="instruction">LD A,($72BF)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the room-transition flag (<a href="72BF.html">RoomTransitionFlag</a>).</td>
+<td class="comment-1" rowspan="3">Return if there are no eggs in it (<a href="72BF.html">EggsInPanCount</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c09d"></span>C09D</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is room-transition flag zero? If so, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -146,65 +144,62 @@ Update Task Helper Entities for the current Thing Upstairs task.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c09f"></span>C09F</td>
 <td class="instruction">LD E,A</td>
-<td class="comment-1" rowspan="1">Keep room-transition flag in <span class="register">E</span> for later.</td>
+<td class="comment-1" rowspan="1">Keep the number of eggs in <span class="register">E</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0a0"></span>C0A0</td>
 <td class="instruction">LD IX,$9055</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the pan entity (<a href="8EF7.html#9055">StateData_Complex_26</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the pan (<a href="8EF7.html#9055">StateData_Pan</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0a4"></span>C0A4</td>
 <td class="instruction">LD HL,$72B5</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task-two flags (<a href="72B5.html">TaskTwoFlags</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task two flags (<a href="72B5.html">TaskTwoFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0a7"></span>C0A7</td>
 <td class="instruction">LD A,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C095.html#c0dd">Update_Pan_Cool</a> if the pan's left edge isn't where the stove is (84).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0aa"></span>C0AA</td>
 <td class="instruction">CP $84</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate equal to 84? If not, jump to <a href="C095.html#c0dd">Update_Task_Helper_Entities_Countdown</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0ac"></span>C0AC</td>
-<td class="instruction">JR NZ,<a href="C095.html#c0dd">Update_Task_Helper_Entities_Countdown</a></td>
+<td class="instruction">JR NZ,<a href="C095.html#c0dd">Update_Pan_Cool</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0ae"></span>C0AE</td>
 <td class="instruction">LD A,(IX+$05)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C095.html#c0dd">Update_Pan_Cool</a> if it isn't at the height of the stove (20).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0b1"></span>C0B1</td>
 <td class="instruction">CP $20</td>
-<td class="comment-1" rowspan="2">Is the current entity's y-coordinate equal to 20? If not, jump to <a href="C095.html#c0dd">Update_Task_Helper_Entities_Countdown</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0b3"></span>C0B3</td>
-<td class="instruction">JR NZ,<a href="C095.html#c0dd">Update_Task_Helper_Entities_Countdown</a></td>
+<td class="instruction">JR NZ,<a href="C095.html#c0dd">Update_Pan_Cool</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0b5"></span>C0B5</td>
 <td class="instruction">LD A,($72C4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the stove / heater state (<a href="72C4.html">StoveHeaterState</a>).</td>
+<td class="comment-1" rowspan="3">Return if the pan can't get any hotter (<a href="72C4.html">PanHeat</a> is FF).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0b8"></span>C0B8</td>
 <td class="instruction">CP $FF</td>
-<td class="comment-1" rowspan="2">Is stove / heater state equal to FF? If so, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -215,30 +210,29 @@ Update Task Helper Entities for the current Thing Upstairs task.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0bb"></span>C0BB</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance stove / heater state by one.</td>
+<td class="comment-1" rowspan="2">Heat the pan.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0bc"></span>C0BC</td>
 <td class="instruction">LD ($72C4),A</td>
-<td class="comment-1" rowspan="1">Set the stove / heater state (<a href="72C4.html">StoveHeaterState</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0bf"></span>C0BF</td>
 <td class="instruction">CP $32</td>
-<td class="comment-1" rowspan="2">Is stove / heater state equal to 32? If so, jump to <a href="C095.html#c0cf">Update_Task_Helper_Entities_SetLayoutBit</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C095.html#c0cf">Update_Pan_Cooked</a> if it has just started to cook (32).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0c1"></span>C0C1</td>
-<td class="instruction">JR Z,<a href="C095.html#c0cf">Update_Task_Helper_Entities_SetLayoutBit</a></td>
+<td class="instruction">JR Z,<a href="C095.html#c0cf">Update_Pan_Cooked</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0c3"></span>C0C3</td>
 <td class="instruction">CP $C8</td>
-<td class="comment-1" rowspan="2">Is stove / heater state less than C8? If so, return.</td>
+<td class="comment-1" rowspan="2">Return unless it has overheated (C8 or more).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -249,41 +243,40 @@ Update Task Helper Entities for the current Thing Upstairs task.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0c6"></span>C0C6</td>
 <td class="instruction">SET 3,(IX+$02)</td>
-<td class="comment-1" rowspan="1">Set bit 03 of the current entity's flags byte 2.</td>
+<td class="comment-1" rowspan="1">Make Berk drop it if he picks it up (bit 03 of flags byte 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0ca"></span>C0CA</td>
 <td class="instruction">LD HL,$9DD8</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the hot pan layout (<a href="9DD8.html">GraphicLayout_PanHot</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the hot pan (<a href="9DD8.html">GraphicLayout_PanHot</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0cd"></span>C0CD</td>
-<td class="instruction">JR <a href="C095.html#c0d9">Update_Task_Helper_Entities_WritePanLayout</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C095.html#c0d9">Update_Task_Helper_Entities_WritePanLayout</a> to write the pan layout pointer.</td>
+<td class="instruction">JR <a href="C095.html#c0d9">Update_Pan_Layout</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C095.html#c0d9">Update_Pan_Layout</a> to show it.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c0cf"></span>
 <div class="comments">
 <div class="paragraph">
-Heater reached 32: set task-two layout bits 04/05 on <a href="72B5.html">TaskTwoFlags</a>.
+The eggs have started to cook.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Helper_Entities_SetLayoutBit</td>
+<td class="asm-label">Update_Pan_Cooked</td>
 <td class="address-2"><span id="c0cf"></span>C0CF</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="1">Copy the saved low byte from <span class="register">E</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Return if there are no eggs.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0d0"></span>C0D0</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the saved room-transition flag in <span class="register">A</span> zero? If so, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -294,45 +287,45 @@ Heater reached 32: set task-two layout bits 04/05 on <a href="72B5.html">TaskTwo
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0d2"></span>C0D2</td>
 <td class="instruction">SET 4,(HL)</td>
-<td class="comment-1" rowspan="1">Set bit 04 of <a href="72B5.html">TaskTwoFlags</a>.</td>
+<td class="comment-1" rowspan="1">The eggs are cooked (bit 04).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0d4"></span>C0D4</td>
 <td class="instruction">SET 5,(HL)</td>
-<td class="comment-1" rowspan="1">Set bit 05 of <a href="72B5.html">TaskTwoFlags</a> (cleared by <a href="C06E.html#c07c">C07C</a> / <a href="C095.html#c0f1">C0F1</a>. no BIT reader found).</td>
+<td class="comment-1" rowspan="1">The pan is hot (bit 05).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c0d6"></span>
 <div class="comments">
 <div class="paragraph">
-Select the pan cooking layout <a href="9DE3.html">GraphicLayout_PanCooking</a>.
+The pan also comes here when it has cooled down enough to be held.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Helper_Entities_PanCookingLayout</td>
+<td class="asm-label">Update_Pan_CookingLayout</td>
 <td class="address-2"><span id="c0d6"></span>C0D6</td>
 <td class="instruction">LD HL,$9DE3</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the pan cooking layout (<a href="9DE3.html">GraphicLayout_PanCooking</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the cooking pan (<a href="9DE3.html">GraphicLayout_PanCooking</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c0d9"></span>
 <div class="comments">
 <div class="paragraph">
-Write the chosen pan layout pointer into the pan entity at <a href="8EE9.html#8ef3">905F</a>.
+Change the picture of the pan.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Helper_Entities_WritePanLayout</td>
+<td class="asm-label">Update_Pan_Layout</td>
 <td class="address-2"><span id="c0d9"></span>C0D9</td>
 <td class="instruction">LD ($905F),HL</td>
-<td class="comment-1" rowspan="1">Write the layout pointer into the pan entity's layout field (<a href="8EE9.html#8ef3">905F</a>).</td>
+<td class="comment-1" rowspan="1">Write the layout to <a href="8EF7.html#9055">905F</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -345,22 +338,21 @@ Write the chosen pan layout pointer into the pan entity at <a href="8EE9.html#8e
 <span id="c0dd"></span>
 <div class="comments">
 <div class="paragraph">
-Countdown the stove/heater state (<a href="72C4.html">StoveHeaterState</a>) and refresh pan layouts on thresholds.
+The pan isn't on the stove, so it cools down.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Helper_Entities_Countdown</td>
+<td class="asm-label">Update_Pan_Cool</td>
 <td class="address-2"><span id="c0dd"></span>C0DD</td>
 <td class="instruction">LD A,($72C4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the stove / heater state (<a href="72C4.html">StoveHeaterState</a>).</td>
+<td class="comment-1" rowspan="3">Return if it's already cold (<a href="72C4.html">PanHeat</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0e0"></span>C0E0</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is stove / heater state zero? If so, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -371,30 +363,29 @@ Countdown the stove/heater state (<a href="72C4.html">StoveHeaterState</a>) and 
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0e2"></span>C0E2</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Step stove / heater state back by one.</td>
+<td class="comment-1" rowspan="2">Cool the pan.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0e3"></span>C0E3</td>
 <td class="instruction">LD ($72C4),A</td>
-<td class="comment-1" rowspan="1">Set the stove / heater state (<a href="72C4.html">StoveHeaterState</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0e6"></span>C0E6</td>
 <td class="instruction">CP $C8</td>
-<td class="comment-1" rowspan="2">Is stove / heater state equal to C8? If so, jump to <a href="C095.html#c0f5">Update_Task_Helper_Entities_ClearFlagBit3</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C095.html#c0f5">Update_Pan_CoolEnoughToHold</a> if Berk can hold it now (C8).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0e8"></span>C0E8</td>
-<td class="instruction">JR Z,<a href="C095.html#c0f5">Update_Task_Helper_Entities_ClearFlagBit3</a></td>
+<td class="instruction">JR Z,<a href="C095.html#c0f5">Update_Pan_CoolEnoughToHold</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0ea"></span>C0EA</td>
 <td class="instruction">CP $32</td>
-<td class="comment-1" rowspan="2">Is stove / heater state equal to 32? If not, return.</td>
+<td class="comment-1" rowspan="2">Return unless it has just stopped cooking (32).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -405,85 +396,83 @@ Countdown the stove/heater state (<a href="72C4.html">StoveHeaterState</a>) and 
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0ed"></span>C0ED</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="1">Copy the saved low byte from <span class="register">E</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C095.html#c0fd">Update_Pan_Cold</a> if there aren't any eggs in the pan.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0ee"></span>C0EE</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the saved room-transition flag zero? If so, jump to <a href="C095.html#c0fd">Update_Task_Helper_Entities_PanLayout</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0ef"></span>C0EF</td>
-<td class="instruction">JR Z,<a href="C095.html#c0fd">Update_Task_Helper_Entities_PanLayout</a></td>
+<td class="instruction">JR Z,<a href="C095.html#c0fd">Update_Pan_Cold</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0f1"></span>C0F1</td>
 <td class="instruction">RES 5,(HL)</td>
-<td class="comment-1" rowspan="1">Clear bit 05 of <a href="72B5.html">TaskTwoFlags</a>.</td>
+<td class="comment-1" rowspan="1">The pan is no longer hot (bit 05).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0f3"></span>C0F3</td>
-<td class="instruction">JR <a href="C095.html#c0fd">Update_Task_Helper_Entities_PanLayout</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C095.html#c0fd">Update_Task_Helper_Entities_PanLayout</a> to finish the pan update.</td>
+<td class="instruction">JR <a href="C095.html#c0fd">Update_Pan_Cold</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C095.html#c0fd">Update_Pan_Cold</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c0f5"></span>
 <div class="comments">
 <div class="paragraph">
-Clear the pan entity's bit 03, then restore layout <a href="9DE3.html">GraphicLayout_PanCooking</a> or <a href="9E07.html">GraphicLayout_Pan</a>.
+The pan is cool enough to hold.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Helper_Entities_ClearFlagBit3</td>
+<td class="asm-label">Update_Pan_CoolEnoughToHold</td>
 <td class="address-2"><span id="c0f5"></span>C0F5</td>
 <td class="instruction">RES 3,(IX+$02)</td>
-<td class="comment-1" rowspan="1">Reset bit 03 of the current entity's flags byte 2.</td>
+<td class="comment-1" rowspan="1">Let Berk hold it (bit 03 of flags byte 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0f9"></span>C0F9</td>
 <td class="instruction">LD A,E</td>
-<td class="comment-1" rowspan="1">Copy the saved low byte from <span class="register">E</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C095.html#c0d6">Update_Pan_CookingLayout</a> if there are any eggs in the pan.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0fa"></span>C0FA</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the saved room-transition flag zero? If not, jump to <a href="C095.html#c0d6">Update_Task_Helper_Entities_PanCookingLayout</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c0fb"></span>C0FB</td>
-<td class="instruction">JR NZ,<a href="C095.html#c0d6">Update_Task_Helper_Entities_PanCookingLayout</a></td>
+<td class="instruction">JR NZ,<a href="C095.html#c0d6">Update_Pan_CookingLayout</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c0fd"></span>
 <div class="comments">
 <div class="paragraph">
-Default pan layout: point at <a href="9E07.html">GraphicLayout_Pan</a> and write it through <a href="C095.html#c0d9">Update_Task_Helper_Entities_WritePanLayout</a>.
+The pan is cold.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Helper_Entities_PanLayout</td>
+<td class="asm-label">Update_Pan_Cold</td>
 <td class="address-2"><span id="c0fd"></span>C0FD</td>
 <td class="instruction">LD HL,$9E07</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the pan layout <a href="9E07.html">GraphicLayout_Pan</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the cold pan (<a href="9E07.html">GraphicLayout_Pan</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c100"></span>C100</td>
-<td class="instruction">JR <a href="C095.html#c0d9">Update_Task_Helper_Entities_WritePanLayout</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C095.html#c0d9">Update_Task_Helper_Entities_WritePanLayout</a> to write the pan layout pointer.</td>
+<td class="instruction">JR <a href="C095.html#c0d9">Update_Pan_Layout</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C095.html#c0d9">Update_Pan_Layout</a> to show it.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -498,7 +487,7 @@ Next: <a href="C102.html">C102</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

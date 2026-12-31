@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,82 +94,77 @@ Next: <a href="E82C.html">E82C</a>
 </td>
 </tr>
 </table>
-<div class="description">E819: Graphic Layout: Random Address Jump</div>
+<div class="description">E819: Graphic Layout Routine: (F1) Skip Random Entries</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Choose one of the following graphic-layout addresses at random and continue drawing from it.
+Carries on from a random place in the list which follows. The next byte is the number of entries in the list, which are three bytes long.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">GraphicLayoutRoutine_JumpRandomFromList</td>
+<td class="asm-label">Layout_SkipRandomEntries</td>
 <td class="address-2"><span id="e819"></span>E819</td>
 <td class="instruction">LD A,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Fetch the random-maximum parameter from the layout byte at <span class="register">IX</span>.</td>
+<td class="comment-1" rowspan="2">Fetch the number of entries, and move on to the first one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e81c"></span>E81C</td>
 <td class="instruction">INC IX</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">IX</span> past the graphic-layout operand byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e81e"></span>E81E</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="2">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value and keep it in <span class="register">C</span>.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
+<td class="comment-1" rowspan="1">Call <a href="EAE5.html">Get_RandomNumber</a> to pick how many to skip.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e821"></span>E821</td>
 <td class="instruction">LD C,A</td>
+<td class="comment-1" rowspan="6">Move past them.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e822"></span>E822</td>
 <td class="instruction">ADD A,A</td>
-<td class="comment-1" rowspan="1">Double <span class="register">A</span>, then with the next add form a ×03 index.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e823"></span>E823</td>
 <td class="instruction">ADD A,C</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=<span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e824"></span>E824</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep <span class="register">A</span> in <span class="register">C</span> for the next calculation.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e825"></span>E825</td>
 <td class="instruction">LD B,$00</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e827"></span>E827</td>
 <td class="instruction">ADD IX,BC</td>
-<td class="comment-1" rowspan="1"><span class="register">IX</span>+=<span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e829"></span>E829</td>
-<td class="instruction">JP <a href="E73F.html">Process_GraphicLayoutData</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="E73F.html">Process_GraphicLayoutData</a> to process graphic layout data.</td>
+<td class="instruction">JP <a href="E73F.html">Process_Layout</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E73F.html">Process_Layout</a> to carry on with the layout.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/9A5A.html">Flunky</a></li>
+<li><a href="/flunky/asm/9A5A.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -188,7 +183,7 @@ Next: <a href="E82C.html">E82C</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-b">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="A051.html">A051</a>
 </td>
 </tr>
 </table>
-<div class="description">A033: Graphic Layout: Collectible Eyeball</div>
+<div class="description">A033: Graphic Layout: Seed</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Collectible eyeball. Written by the type-8D entities at <a href="8EF7.html#8f4b">StateData_Complex_07</a>, <a href="8EF7.html#8f59">StateData_Complex_08</a> and <a href="8EF7.html#8f67">StateData_Complex_09</a>.
+A seed. There are three of them (<a href="8EF7.html#8f4b">StateData_Seed_First</a>, <a href="8EF7.html#8f59">StateData_Seed_Second</a> and <a href="8EF7.html#8f67">StateData_Seed_Third</a>), which start off in the seed box.
 </div>
 </div>
 </td>
@@ -112,7 +112,7 @@ Collectible eyeball. Written by the type-8D entities at <a href="8EF7.html#8f4b"
 <div class="paragraph">
 <table class="">
 <tr>
-<td class="" colspan="1" rowspan="1"><img alt="layout-a033" src="../images/scr/layout-a033.png" /></td>
+<td class="" colspan="1" rowspan="1"><img alt="seed" src="../images/scr/seed.png" /></td>
 </tr>
 </table>
 </div>
@@ -120,7 +120,7 @@ Collectible eyeball. Written by the type-8D entities at <a href="8EF7.html#8f4b"
 </td>
 </tr>
 <tr>
-<td class="asm-label">GraphicLayout_CollectibleEyeball</td>
+<td class="asm-label">GraphicLayout_Seed</td>
 <td class="address-1"><span id="a033"></span>A033</td>
 <td class="instruction">DEFB $F4,$03</td>
 <td class="comment-1" rowspan="1">Set the graphic set to <a href="7419.html">03</a>.</td>
@@ -135,8 +135,7 @@ Collectible eyeball. Written by the type-8D entities at <a href="8EF7.html#8f4b"
 <td class="asm-label"></td>
 <td class="address-1"><span id="a03b"></span>A03B</td>
 <td class="instruction">DEFB $00,$07,$21</td>
-<td class="comment-1" rowspan="1">Draw a random tile from the list at <a href="A033.html#a035">A035</a> with INK: WHITE,
-PAPER: BLACK (07) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw a random tile from the list at <a href="A033.html#a035">A035</a> with INK:WHITE, PAPER:BLACK (07) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -145,7 +144,17 @@ PAPER: BLACK (07) and move right by 01&#44; keeping the background paper.</td>
 <td class="comment-1" rowspan="1">Load the stored coordinates and return.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="routine-comment" colspan="5">
+<span id="a03f"></span>
+<div class="comments">
+<div class="paragraph">
+The bottle (<a href="8EF7.html#900f">StateData_EmptyBottle</a>) with 03 eyeballs in it.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">GraphicLayout_Bottle_ThreeEyeballs</td>
 <td class="address-1"><span id="a03f"></span>A03F</td>
 <td class="instruction">DEFB $FA,$01,$00</td>
 <td class="comment-1" rowspan="1">Move the cursor by 00 horizontally and 01 vertically.</td>
@@ -154,10 +163,20 @@ PAPER: BLACK (07) and move right by 01&#44; keeping the background paper.</td>
 <td class="asm-label"></td>
 <td class="address-1"><span id="a042"></span>A042</td>
 <td class="instruction">DEFB $FB,$78,$A0</td>
-<td class="comment-1" rowspan="1">Process the nested layout at <a href="A051.html#a078">A078</a>, then return to the base coordinates.</td>
+<td class="comment-1" rowspan="1">Process the nested layout at <a href="A051.html#a078">GraphicLayout_Bottle_Juice</a>, then return to the base coordinates.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="routine-comment" colspan="5">
+<span id="a045"></span>
+<div class="comments">
+<div class="paragraph">
+The bottle (<a href="8EF7.html#900f">StateData_EmptyBottle</a>) with 02 eyeballs in it.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">GraphicLayout_Bottle_TwoEyeballs</td>
 <td class="address-1"><span id="a045"></span>A045</td>
 <td class="instruction">DEFB $FA,$02,$00</td>
 <td class="comment-1" rowspan="1">Move the cursor by 00 horizontally and 02 vertically.</td>
@@ -166,10 +185,20 @@ PAPER: BLACK (07) and move right by 01&#44; keeping the background paper.</td>
 <td class="asm-label"></td>
 <td class="address-1"><span id="a048"></span>A048</td>
 <td class="instruction">DEFB $FB,$78,$A0</td>
-<td class="comment-1" rowspan="1">Process the nested layout at <a href="A051.html#a078">A078</a>, then return to the base coordinates.</td>
+<td class="comment-1" rowspan="1">Process the nested layout at <a href="A051.html#a078">GraphicLayout_Bottle_Juice</a>, then return to the base coordinates.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="routine-comment" colspan="5">
+<span id="a04b"></span>
+<div class="comments">
+<div class="paragraph">
+The bottle (<a href="8EF7.html#900f">StateData_EmptyBottle</a>) with 01 eyeball in it.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">GraphicLayout_Bottle_OneEyeball</td>
 <td class="address-1"><span id="a04b"></span>A04B</td>
 <td class="instruction">DEFB $FA,$03,$00</td>
 <td class="comment-1" rowspan="1">Move the cursor by 00 horizontally and 03 vertically.</td>
@@ -178,7 +207,7 @@ PAPER: BLACK (07) and move right by 01&#44; keeping the background paper.</td>
 <td class="asm-label"></td>
 <td class="address-1"><span id="a04e"></span>A04E</td>
 <td class="instruction">DEFB $FB,$78,$A0</td>
-<td class="comment-1" rowspan="1">Process the nested layout at <a href="A051.html#a078">A078</a>, then return to the base coordinates.</td>
+<td class="comment-1" rowspan="1">Process the nested layout at <a href="A051.html#a078">GraphicLayout_Bottle_Juice</a>, then return to the base coordinates.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -193,7 +222,7 @@ Next: <a href="A051.html">A051</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

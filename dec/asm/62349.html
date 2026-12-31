@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="62353.html">62353</a>
 </td>
 </tr>
 </table>
-<div class="description">62349: Test Entity On Right</div>
+<div class="description">62349: Find Obstacle On Right</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="47404.html">Berk_Push_Entity_Right</a>, <a href="53676.html">ScriptRoutine_VatIncXIfClearRight</a>, <a href="53717.html">ScriptRoutine_VatIncXIfClearRightThenRise</a> and <a href="54785.html">ScriptRoutine_CollectibleIncXIfClearRight</a>.
+Used by the routines at <a href="47404.html">Berk_Push_Entity_Right</a>, <a href="53676.html">Script_MoveDruttUpAndRight</a>, <a href="53717.html">Script_MoveDruttDownAndRight</a> and <a href="54785.html">Script_MoveWormRight</a>.
 </div>
 <div class="paragraph">
-Find a solid simple entity immediately to the right of <span class="register">IX</span> (for a rightward step). On a hit, store it at <a href="29354.html">Pointer_LastCollidedEntity</a> and clear carry; on a miss, set carry.
+Looks for an entity which stops the one at <span class="register">IX</span> from moving right.
 </div>
 </div>
 <table class="input">
@@ -112,29 +112,41 @@ Find a solid simple entity immediately to the right of <span class="register">IX
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for the subject entity</td>
+<td class="register-desc">Address of the entity's state data</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Type of the entity which was found</td>
+</tr>
+<tr>
+<td class="register">F</td>
+<td class="register-desc">Carry flag set if nothing was found</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityOnRight</td>
+<td class="asm-label">Find_ObstacleOnRight</td>
 <td class="address-2"><span id="62349"></span>62349</td>
 <td class="instruction">LD C,0</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with 0 (same room).</td>
+<td class="comment-1" rowspan="2">Look at the same depth, and jump to <a href="62353.html#62355">Find_ObstacleOnRightCloser_Start</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62351"></span>62351</td>
-<td class="instruction">JR <a href="62353.html#62355">Test_EntityOnRight_Scan</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="62353.html#62355">Test_EntityOnRight_Scan</a> to scan for a solid entity on the right.</td>
+<td class="instruction">JR <a href="62353.html#62355">Find_ObstacleOnRightCloser_Start</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/38295.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/38295.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -153,7 +165,7 @@ Next: <a href="62353.html">62353</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

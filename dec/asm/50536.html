@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="50562.html">50562</a>
 </td>
 </tr>
 </table>
-<div class="description">50536: Script Routine: (47) Task-three entity action</div>
+<div class="description">50536: Script Routine: (47) Flame To The Right</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Run the task-three left-window encounter when Berk is at that window.
+Works out what the flame hits on the right-hand side of the mobile flamer.
 </div>
 </div>
 <table class="input">
@@ -109,73 +109,70 @@ Run the task-three left-window encounter when Berk is at that window.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the mobile flamer's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeBerkLeftWindow</td>
+<td class="asm-label">Script_FlameRight</td>
 <td class="address-2"><span id="50536"></span>50536</td>
 <td class="instruction">LD A,(29445)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's room-index copy (<a href="29445.html">BerkRoomIndexCopy</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="50562.html#50618">FlameRight_TestCauldron</a> if Berk isn't at the same depth (<a href="29445.html">BerkDepthCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50539"></span>50539</td>
 <td class="instruction">CP (IX+4)</td>
-<td class="comment-1" rowspan="2">Is Berk in the same room as this entity (<span class="register">IX</span>+4)? If not, jump to <a href="50562.html#50618">ScriptRoutine_TaskThreeBerkLeftWindow_CheckCreatureX</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50542"></span>50542</td>
-<td class="instruction">JR NZ,<a href="50562.html#50618">ScriptRoutine_TaskThreeBerkLeftWindow_CheckCreatureX</a></td>
+<td class="instruction">JR NZ,<a href="50562.html#50618">FlameRight_TestCauldron</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50544"></span>50544</td>
 <td class="instruction">LD BC,(49894)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> from <a href="49892.html#49894">49894</a>.</td>
+<td class="comment-1" rowspan="1">Fetch the columns which the flame reaches (<a href="49892.html#49894">MobileFlamer_FlameColumns</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50548"></span>50548</td>
 <td class="instruction">LD A,(29443)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's X-coordinate copy (<a href="29443.html">BerkXCoordinateCopy</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="50562.html#50618">FlameRight_TestCauldron</a> if Berk's left edge (<a href="29443.html">BerkXCoordinateCopy</a>) is past the end of it, as it misses.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50551"></span>50551</td>
 <td class="instruction">CP B</td>
-<td class="comment-1" rowspan="2">Is Berk's X-coordinate copy (<a href="29443.html">BerkXCoordinateCopy</a>) at or beyond <span class="register">B</span>? If so, jump to <a href="50562.html#50618">ScriptRoutine_TaskThreeBerkLeftWindow_CheckCreatureX</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50552"></span>50552</td>
-<td class="instruction">JR NC,<a href="50562.html#50618">ScriptRoutine_TaskThreeBerkLeftWindow_CheckCreatureX</a></td>
+<td class="instruction">JR NC,<a href="50562.html#50618">FlameRight_TestCauldron</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50554"></span>50554</td>
 <td class="instruction">LD A,(29444)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's X-extent copy (<a href="29444.html">BerkXExtentCopy</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="50562.html#50618">FlameRight_TestCauldron</a> if Berk's right edge (<a href="29444.html">BerkXExtentCopy</a>) is before the start of it, as it misses.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50557"></span>50557</td>
 <td class="instruction">CP C</td>
-<td class="comment-1" rowspan="2">Is Berk's X-extent copy (<a href="29444.html">BerkXExtentCopy</a>) left of <span class="register">C</span>? If so, jump to <a href="50562.html#50618">ScriptRoutine_TaskThreeBerkLeftWindow_CheckCreatureX</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50558"></span>50558</td>
-<td class="instruction">JR C,<a href="50562.html#50618">ScriptRoutine_TaskThreeBerkLeftWindow_CheckCreatureX</a></td>
+<td class="instruction">JR C,<a href="50562.html#50618">FlameRight_TestCauldron</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50560"></span>50560</td>
-<td class="instruction">JR <a href="50562.html#50586">TaskThree_FlingBerkThenNextScript</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="50562.html#50586">TaskThree_FlingBerkThenNextScript</a> to finish this handler.</td>
+<td class="instruction">JR <a href="50562.html#50586">MobileFlamerHitsBerk</a></td>
+<td class="comment-1" rowspan="1">The flame hits Berk, so jump to <a href="50562.html#50586">MobileFlamerHitsBerk</a>.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -190,7 +187,7 @@ Next: <a href="50562.html">50562</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

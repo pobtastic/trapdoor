@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="53812.html">53812</a>
 </td>
 </tr>
 </table>
-<div class="description">53758: Script Routine: (70) Vat action</div>
+<div class="description">53758: Script Routine: (70) Drutt Eats Worm</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Clear the vat's busy bit and reset it onto the post-reset script at <a href="53060.html#53236">53236</a>.
+Drutt has reached the top of his jump. If he was jumping for a worm, he eats it, even if Berk is holding it.
 </div>
 </div>
 <table class="input">
@@ -109,93 +109,91 @@ Clear the vat's busy bit and reset it onto the post-reset script at <a href="530
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of Drutt's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_VatClearBit6AndReset</td>
+<td class="asm-label">Script_DruttEatsWorm</td>
 <td class="address-2"><span id="53758"></span>53758</td>
 <td class="instruction">BIT 6,(IX+9)</td>
-<td class="comment-1" rowspan="2">Is bit 6 of the current entity's direction / state set? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if he isn't jumping for a worm (bit 6 of his direction).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53762"></span>53762</td>
-<td class="instruction">JP Z,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53765"></span>53765</td>
 <td class="instruction">RES 6,(IX+9)</td>
-<td class="comment-1" rowspan="1">Reset bit 6 of the current entity's direction / state.</td>
+<td class="comment-1" rowspan="1">Note that this has been dealt with.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53769"></span>53769</td>
 <td class="instruction">PUSH IX</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">IX</span> on the stack.</td>
+<td class="comment-1" rowspan="2">Stash <span class="register">IX</span> on the stack, and point it at the worm (<a href="53045.html">Pointer_NearestWorm</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53771"></span>53771</td>
 <td class="instruction">LD IX,(53045)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IX</span> from <a href="53045.html">TemporaryEntityPointer_Misc</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53775"></span>53775</td>
 <td class="instruction">LD (IX+0),0</td>
-<td class="comment-1" rowspan="1">Write 0 to the current entity's entity type.</td>
+<td class="comment-1" rowspan="1">Remove the worm.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53779"></span>53779</td>
 <td class="instruction">BIT 5,(IX+1)</td>
-<td class="comment-1" rowspan="2">Is bit 5 of the current entity's flags byte 1 set? If not, jump to <a href="53758.html#53799">ScriptRoutine_VatClearBit6AndReset_RestoreQueueSound</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="53758.html#53799">Script_DruttEatsWorm_Finish</a> if Berk isn't holding it (bit 5 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53783"></span>53783</td>
-<td class="instruction">JR Z,<a href="53758.html#53799">ScriptRoutine_VatClearBit6AndReset_RestoreQueueSound</a></td>
+<td class="instruction">JR Z,<a href="53758.html#53799">Script_DruttEatsWorm_Finish</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53785"></span>53785</td>
 <td class="instruction">LD IX,37019</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the camera-follow entity (<a href="36599.html#37019">StateData_Berk</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at Berk (<a href="36599.html#37019">StateData_Berk</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53789"></span>53789</td>
 <td class="instruction">SET 0,(IX+3)</td>
-<td class="comment-1" rowspan="1">Set bit 0 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">Lock Berk's script, so that he can't be controlled.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53793"></span>53793</td>
 <td class="instruction">LD HL,47669</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk script data <a href="47525.html#47669">BerkScript_LetGo</a>.</td>
+<td class="comment-1" rowspan="2">Make Berk let go of the worm, by changing his place in his script (<a href="29361.html">Pointer_BerkScriptPosition</a>) to <a href="47525.html#47669">BerkScript_LetGo</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53796"></span>53796</td>
 <td class="instruction">LD (29361),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in Berk's script position pointer (<a href="29361.html">Pointer_BerkScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="53799"></span>
 <div class="comments">
 <div class="paragraph">
-Restore <span class="register">IX</span>, queue the vat sound, and run the post-reset script at <a href="53060.html#53236">53236</a>.
+The worm has gone.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_VatClearBit6AndReset_RestoreQueueSound</td>
+<td class="asm-label">Script_DruttEatsWorm_Finish</td>
 <td class="address-2"><span id="53799"></span>53799</td>
 <td class="instruction">POP IX</td>
 <td class="comment-1" rowspan="1">Restore <span class="register">IX</span> from the stack.</td>
@@ -216,25 +214,23 @@ Restore <span class="register">IX</span>, queue the vat sound, and run the post-
 <td class="asm-label"></td>
 <td class="address-1"><span id="53801"></span>53801</td>
 <td class="instruction">LD A,17</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with sound index 17.</td>
+<td class="comment-1" rowspan="2">Call <a href="63737.html">Set_PendingSound</a> to choose sound 17.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53803"></span>53803</td>
-<td class="instruction">CALL <a href="63737.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63737.html">Queue_Sound</a> to queue a sound effect.</td>
+<td class="instruction">CALL <a href="63737.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53806"></span>53806</td>
 <td class="instruction">LD HL,53236</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Drutt script data <a href="53060.html#53236">53236</a>.</td>
+<td class="comment-1" rowspan="2">Run Drutt's landing script (<a href="53060.html#53236">DruttScript_LandWithWorm</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53809"></span>53809</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -249,7 +245,7 @@ Next: <a href="53812.html">53812</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

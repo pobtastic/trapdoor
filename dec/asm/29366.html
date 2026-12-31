@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-g">
 <table class="header">
@@ -100,46 +100,38 @@ Next: <a href="29367.html">29367</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Flags for the task-three (boiled slimies / feeding) state machine. Bit names below are taken from the Bad Tempered Thing dialogue gates and the stove / put-down writers that set or clear them. <table class="default">
+Flags for the slimies task. <table class="default">
 <tr>
 <th colspan="1" rowspan="1">Bit</th>
-<th colspan="1" rowspan="1">Name</th>
-<th colspan="1" rowspan="1">Set / clear</th>
+<th colspan="1" rowspan="1">Meaning</th>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">0</td>
-<td class="centre" colspan="1" rowspan="1">MobileHeater</td>
-<td class="centre" colspan="1" rowspan="1">no SET/RES site found</td>
+<td class="centre" colspan="1" rowspan="1">Never set, but tested by <a href="55251.html#55585">55585</a></td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">1</td>
-<td class="centre" colspan="1" rowspan="1">Slimies</td>
-<td class="centre" colspan="1" rowspan="1">set by <a href="61667.html#61712">61712</a>; tested by <a href="55251.html#55553">55553</a></td>
+<td class="centre" colspan="1" rowspan="1">Berk has picked up a slimy</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">2</td>
-<td class="centre" colspan="1" rowspan="1">SlimyLoose</td>
-<td class="centre" colspan="1" rowspan="1">set by <a href="45738.html#46081">46081</a> / <a href="50780.html#50940">50940</a>; cleared by <a href="50747.html">Update_Stove</a></td>
+<td class="centre" colspan="1" rowspan="1">There is a slimy loose in the cave</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">4</td>
-<td class="centre" colspan="1" rowspan="1">BoilEmUp</td>
-<td class="centre" colspan="1" rowspan="1">set by <a href="50562.html#50642">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</a>; cleared by <a href="50747.html">Update_Stove</a>; tested by <a href="55251.html#55591">55591</a></td>
+<td class="centre" colspan="1" rowspan="1">The slimies are boiled</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">5</td>
-<td class="centre" colspan="1" rowspan="1">BoilEmUpLatch</td>
-<td class="centre" colspan="1" rowspan="1">set by <a href="50562.html#50642">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</a>; cleared by <a href="50747.html">Update_Stove</a> / <a href="50040.html#50071">50071</a></td>
+<td class="centre" colspan="1" rowspan="1">The cauldron is hot</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">6</td>
-<td class="centre" colspan="1" rowspan="1">StoveReady</td>
-<td class="centre" colspan="1" rowspan="1">set by <a href="50747.html">Update_Stove</a> when <a href="29374.html">StoveTick</a> reaches 4</td>
+<td class="centre" colspan="1" rowspan="1">All the slimies are in the cauldron</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">7</td>
-<td class="centre" colspan="1" rowspan="1">StoveUpdated</td>
-<td class="centre" colspan="1" rowspan="1">set by <a href="50747.html">Update_Stove</a>; tested by <a href="50562.html#50642">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</a></td>
+<td class="centre" colspan="1" rowspan="1">There is a slimy in the cauldron</td>
 </tr>
 </table>
 </div>
@@ -151,25 +143,10 @@ Flags for the task-three (boiled slimies / feeding) state machine. Bit names bel
 <span id="29366"></span>
 <div class="comments">
 <div class="paragraph">
-Bit 0 (MobileHeater) gates <a href="56328.html">Messaging_MobileHeater</a> ("Mobile Heater") / <a href="56344.html">Messaging_TheStovesNoHelp</a> ("The Stove's No Help", <a href="55251.html#55585">55585</a>); no SET/RES site found.
+Bits 0, 1, 2, 4 and 6 choose which hint Boney gives (<a href="55251.html#55518">Pick_SlimiesHint</a>).
 </div>
 <div class="paragraph">
-Bit 1 (Slimies) gates <a href="56260.html">Messaging_Slimies</a> ("Slimies"); set by <a href="61667.html#61712">61712</a> on pick-up of type 9; tested by <a href="55251.html#55553">55553</a>.
-</div>
-<div class="paragraph">
-Bit 2 (SlimyLoose) gates <a href="56269.html">Messaging_SlimyLoose</a> ("Slimy Loose !"); set by <a href="45738.html#46081">46081</a> / <a href="50780.html#50940">50940</a>; cleared by <a href="50747.html">Update_Stove</a>; if set, <a href="55251.html#55559">55559</a> skips the line.
-</div>
-<div class="paragraph">
-Bit 4 (BoilEmUp) gates <a href="56364.html">Messaging_BoilEmUp</a> ("Boil'Em Up !") / <a href="56379.html">Messaging_Flame</a> ("Flame ?"); set by <a href="50562.html#50642">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</a> with 5; cleared by <a href="50747.html">Update_Stove</a>; tested by <a href="55251.html#55591">55591</a>.
-</div>
-<div class="paragraph">
-Bit 5 (BoilEmUpLatch) is the companion set with BoilEmUp by <a href="50562.html#50642">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</a>; cleared by <a href="50747.html">Update_Stove</a> / <a href="50040.html#50071">50071</a>; no BIT reader found.
-</div>
-<div class="paragraph">
-Bit 6 (StoveReady) gates <a href="56286.html">Messaging_TooSoon</a> ("Too Soon ?") / <a href="56299.html">Messaging_HotStuff</a> ("Hot Stuff", <a href="55251.html#55573">55573</a>) and <a href="56309.html">Messaging_GotAllSlimies</a> ("Got All Slimies ?", <a href="55251.html#55579">55579</a>); set by <a href="50747.html">Update_Stove</a> when <a href="29374.html">StoveTick</a> reaches 4.
-</div>
-<div class="paragraph">
-Bit 7 (StoveUpdated) is set by <a href="50747.html">Update_Stove</a>; tested by <a href="50562.html#50642">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</a> before it sets BoilEmUp / BoilEmUpLatch and swaps the cauldron layout.
+Bits 4 to 7 choose what the Thing Upstairs says (<a href="57990.html#58064">Print_Message_TestFlags</a>).
 </div>
 </div>
 </td>
@@ -193,7 +170,7 @@ Next: <a href="29367.html">29367</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

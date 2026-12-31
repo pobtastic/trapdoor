@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,44 +94,52 @@ Next: <a href="59972.html">59972</a>
 </td>
 </tr>
 </table>
-<div class="description">59964: Clear Both Display Buffers</div>
+<div class="description">59964: Clear Display Buffers</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="44399.html">Print_Menu_Strings</a>, <a href="44860.html">Initialise_New_Game</a>, <a href="58112.html">Paint_MessageBuffer</a> and <a href="59986.html">Clear_AttributeFile</a>.
+Used by the routines at <a href="44399.html">Print_Menu_Strings</a>, <a href="44860.html">Initialise_New_Game</a>, <a href="58112.html">Show_Message</a> and <a href="59986.html">Flash_Screen</a>.
 </div>
 <div class="paragraph">
-Zero-fill 3840 bytes from Primary Display Buffer (<a href="25504.html">PrimaryDisplayBuffer</a>), covering both the primary and secondary buffers.
+Clears both of the display buffers.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Clear_BothDisplayBuffers</td>
+<td class="routine-comment" colspan="5">
+<span id="59964"></span>
+<div class="comments">
+<div class="paragraph">
+This clears one byte more than it needs to, which is the first byte of <a href="29344.html">Alias_GameStart</a>. That routine isn't used again once the game has started.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Clear_DisplayBuffers</td>
 <td class="address-2"><span id="59964"></span>59964</td>
 <td class="instruction">LD HL,25504</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Primary Display Buffer (<a href="25504.html">PrimaryDisplayBuffer</a>).</td>
+<td class="comment-1" rowspan="3">Clear 3841 bytes from <a href="25504.html">PrimaryDisplayBuffer</a> onwards, and jump to <a href="59972.html#59978">Clear_DisplayBuffer_Clear</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59967"></span>59967</td>
 <td class="instruction">LD BC,3840</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with 3840.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59970"></span>59970</td>
-<td class="instruction">JR <a href="59972.html#59978">Fill_MemoryWithZero</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="59972.html#59978">Fill_MemoryWithZero</a> to fill with 0.</td>
+<td class="instruction">JR <a href="59972.html#59978">Clear_DisplayBuffer_Clear</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/37734.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/37734.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -150,7 +158,7 @@ Next: <a href="59972.html">59972</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

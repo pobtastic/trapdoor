@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="52409.html">52409</a>
 </td>
 </tr>
 </table>
-<div class="description">52363: Script Routine: (76) Task-four entity action</div>
+<div class="description">52363: Script Routine: (76) Crusher Lands</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Test whether the task-four creature currently overlaps Berk.
+The crusher has hit the floor, so this checks whether it has landed on Berk.
 </div>
 </div>
 <table class="input">
@@ -109,7 +109,7 @@ Test whether the task-four creature currently overlaps Berk.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the crusher's state data</td>
 </tr>
 </table>
 </td>
@@ -127,128 +127,111 @@ Test whether the task-four creature currently overlaps Berk.
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourBerkOverlap</td>
+<td class="asm-label">Script_CrusherLands</td>
 <td class="address-2"><span id="52363"></span>52363</td>
 <td class="instruction">LD A,142</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 142.</td>
+<td class="comment-1" rowspan="2">Call <a href="63737.html">Set_PendingSound</a> to choose sound 14, whatever else is waiting.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52365"></span>52365</td>
-<td class="instruction">CALL <a href="63737.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63737.html">Queue_Sound</a> to queue a sound effect.</td>
+<td class="instruction">CALL <a href="63737.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52368"></span>52368</td>
 <td class="instruction">LD A,(29445)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's room-index copy (<a href="29445.html">BerkRoomIndexCopy</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="52363.html#52383">Script_CrusherLands_TestBerk</a> if Berk is at the same depth (<a href="29445.html">BerkDepthCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52371"></span>52371</td>
 <td class="instruction">CP (IX+4)</td>
-<td class="comment-1" rowspan="2">Is Berk in the same room as this entity (<span class="register">IX</span>+4)? If so, jump to <a href="52363.html#52383">ScriptRoutine_TaskFourBerkOverlap_TestBerkOverlap</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52374"></span>52374</td>
-<td class="instruction">JR Z,<a href="52363.html#52383">ScriptRoutine_TaskFourBerkOverlap_TestBerkOverlap</a></td>
+<td class="instruction">JR Z,<a href="52363.html#52383">Script_CrusherLands_TestBerk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52376"></span>52376</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance Berk's room-index copy by one.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if he isn't one step further away.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52377"></span>52377</td>
 <td class="instruction">CP (IX+4)</td>
-<td class="comment-1" rowspan="2">Is Berk in the same room as this entity (<span class="register">IX</span>+4)? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52380"></span>52380</td>
-<td class="instruction">JP NZ,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="52383"></span>
 <div class="comments">
 <div class="paragraph">
-Same-room Berk overlap: if X bands intersect, fling Berk using <a href="60019.html">Reposition_CameraFollowEntity</a>.
+Berk is near enough to be hit.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourBerkOverlap_TestBerkOverlap</td>
+<td class="asm-label">Script_CrusherLands_TestBerk</td>
 <td class="address-2"><span id="52383"></span>52383</td>
 <td class="instruction">LD A,(29444)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's X-extent copy (<a href="29444.html">BerkXExtentCopy</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if Berk is to the left of the crusher (<a href="29444.html">BerkXExtentCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52386"></span>52386</td>
 <td class="instruction">CP (IX+7)</td>
-<td class="comment-1" rowspan="2">Is Berk's X-extent copy left of this entity's x (<span class="register">IX</span>+7)? If so, no overlap, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52389"></span>52389</td>
-<td class="instruction">JP C,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP C,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52392"></span>52392</td>
 <td class="instruction">LD A,(29443)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's X-coordinate copy (<a href="29443.html">BerkXCoordinateCopy</a>).</td>
+<td class="comment-1" rowspan="5">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if he's to the right of it (<a href="29443.html">BerkXCoordinateCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52395"></span>52395</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep Berk's X coordinate in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52396"></span>52396</td>
 <td class="instruction">LD A,(IX+8)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52399"></span>52399</td>
 <td class="instruction">CP C</td>
-<td class="comment-1" rowspan="2">Is this entity's x-extent left of Berk's X-coordinate copy (<a href="29443.html">BerkXCoordinateCopy</a>)? If so, no overlap, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52400"></span>52400</td>
-<td class="instruction">JP C,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP C,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52403"></span>52403</td>
-<td class="instruction">CALL <a href="60019.html">Reposition_CameraFollowEntity</a></td>
-<td class="comment-1" rowspan="1">Call <a href="60019.html">Reposition_CameraFollowEntity</a> to fling Berk to a random position.</td>
+<td class="instruction">CALL <a href="60019.html">Fling_Berk</a></td>
+<td class="comment-1" rowspan="1">Call <a href="60019.html">Fling_Berk</a> to fling Berk to a random position.</td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="52406"></span>
-<div class="comments">
-<div class="paragraph">
-Advance to the next script instruction after the Berk-overlap hit.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">ScriptRoutine_TaskFourBerkOverlap_NextScript</td>
+<td class="asm-label"></td>
 <td class="address-1"><span id="52406"></span>52406</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -263,7 +246,7 @@ Next: <a href="52409.html">52409</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

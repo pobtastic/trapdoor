@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,107 +94,100 @@ Next: <a href="59494.html">59494</a>
 </td>
 </tr>
 </table>
-<div class="description">59463: Graphic Layout Routine: (245) Set Next Graphic Index From Random List</div>
+<div class="description">59463: Graphic Layout Routine: (245) Set Random Tile</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Pick the next graphic-set index from the layout's random list.
+Picks a tile at random from the list which follows, and writes it over the tile in the next entry of the layout. The next byte is the length of the list.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">GraphicLayoutRoutine_SetGraphicFromRandomList</td>
+<td class="asm-label">Layout_SetRandomTile</td>
 <td class="address-2"><span id="59463"></span>59463</td>
 <td class="instruction">PUSH IX</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">IX</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the layout address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59465"></span>59465</td>
 <td class="instruction">LD A,(IX+0)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="4">Call <a href="60133.html">Get_RandomNumber</a> to pick a position in the list.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59468"></span>59468</td>
-<td class="instruction">CALL <a href="60133.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="60133.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="60133.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59471"></span>59471</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Step the random-list index on by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59472"></span>59472</td>
 <td class="instruction">LD B,0</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 0.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59474"></span>59474</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the table index in <span class="register">C</span>.</td>
+<td class="comment-1" rowspan="3">Fetch the tile at that position.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59475"></span>59475</td>
 <td class="instruction">ADD IX,BC</td>
-<td class="comment-1" rowspan="1"><span class="register">IX</span>+=<span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59477"></span>59477</td>
 <td class="instruction">LD A,(IX+0)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type into <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59480"></span>59480</td>
 <td class="instruction">POP IX</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">IX</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the layout address from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59482"></span>59482</td>
 <td class="instruction">LD C,(IX+0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with the current entity's entity type.</td>
+<td class="comment-1" rowspan="3">Move past the list to the next entry.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59485"></span>59485</td>
 <td class="instruction">INC C</td>
-<td class="comment-1" rowspan="1">Advance the saved count in <span class="register">C</span> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59486"></span>59486</td>
 <td class="instruction">ADD IX,BC</td>
-<td class="comment-1" rowspan="1"><span class="register">IX</span>+=<span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59488"></span>59488</td>
 <td class="instruction">LD (IX+0),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's entity type.</td>
+<td class="comment-1" rowspan="1">Write the tile over the one there.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59491"></span>59491</td>
-<td class="instruction">JP <a href="59199.html">Process_GraphicLayoutData</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="59199.html">Process_GraphicLayoutData</a> to process graphic layout data.</td>
+<td class="instruction">JP <a href="59199.html">Process_Layout</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="59199.html">Process_Layout</a> to carry on with the layout.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/39563.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/39563.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -213,7 +206,7 @@ Next: <a href="59494.html">59494</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

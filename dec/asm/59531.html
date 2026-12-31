@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,40 +94,39 @@ Next: <a href="59550.html">59550</a>
 </td>
 </tr>
 </table>
-<div class="description">59531: Graphic Layout Routine: (251) Process Nested Graphic Layout Data</div>
+<div class="description">59531: Graphic Layout Routine: (251) Call Layout</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Recurse into a nested graphic-layout fragment, then return here.
+Draws the layout at the address in the next word, and then carries on with this one.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">GraphicLayoutRoutine_ProcessNestedLayout</td>
+<td class="asm-label">Layout_CallLayout</td>
 <td class="address-2"><span id="59531"></span>59531</td>
 <td class="instruction">LD C,(IX+0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with the current entity's entity type.</td>
+<td class="comment-1" rowspan="2">Fetch the address of the other layout.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59534"></span>59534</td>
 <td class="instruction">LD B,(IX+1)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with the current entity's flags byte 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59537"></span>59537</td>
 <td class="instruction">PUSH IX</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">IX</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the address of this layout on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59539"></span>59539</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="2">Copy <span class="register">BC</span> into <span class="register">IX</span> (using the stack).</td>
+<td class="comment-1" rowspan="2">Copy the address of the other layout to <span class="register">IX</span> (using the stack).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -137,27 +136,27 @@ Recurse into a nested graphic-layout fragment, then return here.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59542"></span>59542</td>
-<td class="instruction">CALL <a href="59199.html">Process_GraphicLayoutData</a></td>
-<td class="comment-1" rowspan="1">Call <a href="59199.html">Process_GraphicLayoutData</a> to process graphic layout data.</td>
+<td class="instruction">CALL <a href="59199.html">Process_Layout</a></td>
+<td class="comment-1" rowspan="1">Call <a href="59199.html">Process_Layout</a> to draw it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59545"></span>59545</td>
 <td class="instruction">POP IX</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">IX</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the address of this layout from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59547"></span>59547</td>
-<td class="instruction">JP <a href="59195.html">Advance_GraphicLayoutPointerByTwo</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="59195.html">Advance_GraphicLayoutPointerByTwo</a> to advance the graphic layout pointer and continue.</td>
+<td class="instruction">JP <a href="59195.html">Skip_LayoutBytes</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="59195.html">Skip_LayoutBytes</a> to carry on with it.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/39706.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/39706.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -176,7 +175,7 @@ Next: <a href="59550.html">59550</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="DA5B.html">DA5B</a>
 </td>
 </tr>
 </table>
-<div class="description">DA2D: Draw Dialogue Character</div>
+<div class="description">DA2D: Print Boney's Character</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="D971.html">Continue_Bad_Tempered_Thing_Dialogue</a>.
+Used by the routine at <a href="D971.html">Say_BoneyHint</a>.
 </div>
 <div class="paragraph">
-Draw one ROM/charset glyph for Bad Tempered Thing dialogue. <span class="register">HL</span> is the destination attribute-file address; <span class="register">E</span> holds the character code Thickens the bitmap (byte OR byte&gt;&gt;01) and points Boney's graphic layout at <a href="9C8A.html">GraphicLayoutScript_BoneyActions</a> while the line is shown.
+Prints one character of what Boney is saying, in bold, and opens his mouth.
 </div>
 </div>
 <table class="input">
@@ -111,28 +111,18 @@ Draw one ROM/charset glyph for Bad Tempered Thing dialogue. <span class="registe
 <th colspan="2">Input</th>
 </tr>
 <tr>
-<td class="register">HL</td>
-<td class="register-desc">Attribute-file address for the glyph</td>
+<td class="register">E</td>
+<td class="register-desc">Character to print</td>
 </tr>
 <tr>
-<td class="register">E</td>
-<td class="register-desc">Character code to draw</td>
+<td class="register">HL</td>
+<td class="register-desc">Attribute buffer address to print it at</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="da2d"></span>
-<div class="comments">
-<div class="paragraph">
-Stash callers' registers and paint the glyph attribute.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Draw_DialogueCharacter</td>
+<td class="asm-label">Print_BoneyCharacter</td>
 <td class="address-2"><span id="da2d"></span>DA2D</td>
 <td class="instruction">PUSH DE</td>
 <td class="comment-1" rowspan="3">Stash <span class="register">DE</span>, <span class="register">HL</span> and <span class="register">BC</span> on the stack.</td>
@@ -151,7 +141,7 @@ Stash callers' registers and paint the glyph attribute.
 <td class="asm-label"></td>
 <td class="address-1"><span id="da30"></span>DA30</td>
 <td class="instruction">LD A,$47</td>
-<td class="comment-1" rowspan="2">Set the dialogue glyph attribute to bright white on black (47).</td>
+<td class="comment-1" rowspan="2">Write INK:WHITE, PAPER:BLACK (BRIGHT) to the attribute buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -163,7 +153,7 @@ Stash callers' registers and paint the glyph attribute.
 <span id="da33"></span>
 <div class="comments">
 <div class="paragraph">
-Convert the attribute address into a screen-bitmap address and locate the glyph.
+Work out the address in the screen buffer.
 </div>
 </div>
 </td>
@@ -172,7 +162,7 @@ Convert the attribute address into a screen-bitmap address and locate the glyph.
 <td class="asm-label"></td>
 <td class="address-1"><span id="da33"></span>DA33</td>
 <td class="instruction">LD A,H</td>
-<td class="comment-1" rowspan="4">Multiply the attribute address high byte by 08.</td>
+<td class="comment-1" rowspan="6">Change the high byte of the attribute buffer address into the one for the same place in the screen buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -193,25 +183,23 @@ Convert the attribute address into a screen-bitmap address and locate the glyph.
 <td class="asm-label"></td>
 <td class="address-1"><span id="da37"></span>DA37</td>
 <td class="instruction">AND %01011011</td>
-<td class="comment-1" rowspan="1">Keep only the screen-bitmap high bits (mask 5B).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da39"></span>DA39</td>
 <td class="instruction">LD H,A</td>
-<td class="comment-1" rowspan="1">Write the result back to <span class="register">H</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da3a"></span>DA3A</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the screen buffer address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da3b"></span>DA3B</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="6">Swap the character code into <span class="register">HL</span>, multiply it by 08, and add the character-set base at <a href="72F9.html">Pointer_CurrentCharacterSet</a> to get the glyph address.</td>
+<td class="comment-1" rowspan="6">Point <span class="register">HL</span> at the character in the font (<a href="72F9.html">Pointer_CurrentCharacterSet</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -242,17 +230,7 @@ Convert the attribute address into a screen-bitmap address and locate the glyph.
 <td class="asm-label"></td>
 <td class="address-1"><span id="da44"></span>DA44</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">DE</span> from the stack.</td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="da45"></span>
-<div class="comments">
-<div class="paragraph">
-Copy eight thickened glyph rows to the screen.
-</div>
-</div>
-</td>
+<td class="comment-1" rowspan="1">Restore the screen buffer address from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -265,16 +243,16 @@ Copy eight thickened glyph rows to the screen.
 <span id="da47"></span>
 <div class="comments">
 <div class="paragraph">
-Copy one thickened glyph row (byte OR byte&gt;&gt;01) and point Berk at talking layout <a href="9C8A.html">GraphicLayoutScript_BoneyActions</a>.
+Copy the character to the screen.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Draw_DialogueCharacter_CopyThickRow</td>
+<td class="asm-label">Print_BoneyCharacter_Loop</td>
 <td class="address-2"><span id="da47"></span>DA47</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="8">Copy one thickened glyph row (byte OR byte&gt;&gt;01) to the screen and advance.</td>
+<td class="comment-1" rowspan="4">Fetch a row of the character, and make it bold by merging in a copy which is one pixel to the right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -295,11 +273,13 @@ Copy one thickened glyph row (byte OR byte&gt;&gt;01) and point Berk at talking 
 <td class="asm-label"></td>
 <td class="address-1"><span id="da4c"></span>DA4C</td>
 <td class="instruction">LD (DE),A</td>
+<td class="comment-1" rowspan="1">Write it to the screen buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da4d"></span>DA4D</td>
 <td class="instruction">INC D</td>
+<td class="comment-1" rowspan="2">Move on to the next row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -309,13 +289,14 @@ Copy one thickened glyph row (byte OR byte&gt;&gt;01) and point Berk at talking 
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da4f"></span>DA4F</td>
-<td class="instruction">DJNZ <a href="DA2D.html#da47">Draw_DialogueCharacter_CopyThickRow</a></td>
+<td class="instruction">DJNZ <a href="DA2D.html#da47">Print_BoneyCharacter_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="DA2D.html#da47">Print_BoneyCharacter_Loop</a> until all the rows are done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da51"></span>DA51</td>
 <td class="instruction">LD HL,$9C8A</td>
-<td class="comment-1" rowspan="2">Point Boney's graphic layout pointer (<a href="8EE9.html#8ef3">Pointer_BoneyGraphicLayout</a>) at <a href="9C8A.html">GraphicLayoutScript_BoneyActions</a>.</td>
+<td class="comment-1" rowspan="2">Open Boney's mouth, by changing his layout (<a href="8EE9.html#8ef3">Pointer_BoneyGraphicLayout</a>) to <a href="9C8A.html">GraphicLayout_BoneyTalking</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -357,7 +338,7 @@ Next: <a href="DA5B.html">DA5B</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

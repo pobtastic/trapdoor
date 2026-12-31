@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -86,7 +86,7 @@
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="49897.html">49897</a>
+Prev: <a href="49896.html">49896</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#50040">Map</a></td>
 <td class="next">
@@ -94,7 +94,7 @@ Next: <a href="50098.html">50098</a>
 </td>
 </tr>
 </table>
-<div class="description">50040: Update Task Three Entities</div>
+<div class="description">50040: Update Mobile Flamer</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,72 +103,70 @@ Next: <a href="50098.html">50098</a>
 Used by the routine at <a href="43699.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Once per frame while task three is active: tick the task-three timers, refresh the cauldron layout when the frame divider hits zero, and run the task-three entity state machine at <a href="50098.html">Update_Task_Three_Entity_State</a>.
+Updates the slimies and the cauldron, and then moves the mobile flamer if it's the active creature.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="50040"></span>
-<div class="comments">
-<div class="paragraph">
-Tick the task-three frame divider and timer.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Update_Task_Three_Entities</td>
+<td class="asm-label">Update_MobileFlamer</td>
 <td class="address-2"><span id="50040"></span>50040</td>
-<td class="instruction">CALL <a href="50780.html">Update_Task_Three_Helpers</a></td>
-<td class="comment-1" rowspan="1">Call <a href="50780.html">Update_Task_Three_Helpers</a> to update the task-three helpers.</td>
+<td class="instruction">CALL <a href="50780.html">Update_Slimies</a></td>
+<td class="comment-1" rowspan="1">Call <a href="50780.html">Update_Slimies</a> to move the slimies.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50043"></span>50043</td>
 <td class="instruction">LD A,(29379)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task-three timer (<a href="29379.html">TaskThreeTimer</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="50040.html#50076">Update_MobileFlamer_TestActive</a> if the cauldron isn't hot (<a href="29379.html">CauldronHeat</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50046"></span>50046</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the task-three timer zero? If so, skip the divider at <a href="50040.html#50076">Update_Task_Three_Entities_RunStateMachine</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50047"></span>50047</td>
-<td class="instruction">JR Z,<a href="50040.html#50076">Update_Task_Three_Entities_RunStateMachine</a></td>
+<td class="instruction">JR Z,<a href="50040.html#50076">Update_MobileFlamer_TestActive</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50049"></span>50049</td>
 <td class="instruction">LD HL,49893</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task-three frame divider (<a href="49892.html#49893">49893</a>).</td>
+<td class="comment-1" rowspan="3">Count down the frames until the cauldron cools (<a href="49892.html#49893">CauldronCoolingDelay</a>). If there are any left, jump to <a href="50040.html#50076">Update_MobileFlamer_TestActive</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50052"></span>50052</td>
 <td class="instruction">DEC (HL)</td>
-<td class="comment-1" rowspan="2">Decrease the frame divider. if it is still non-zero, skip to <a href="50040.html#50076">Update_Task_Three_Entities_RunStateMachine</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50053"></span>50053</td>
-<td class="instruction">JR NZ,<a href="50040.html#50076">Update_Task_Three_Entities_RunStateMachine</a></td>
+<td class="instruction">JR NZ,<a href="50040.html#50076">Update_MobileFlamer_TestActive</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50055"></span>50055</td>
 <td class="instruction">LD (HL),4</td>
-<td class="comment-1" rowspan="1">Reload the frame divider with 4.</td>
+<td class="comment-1" rowspan="1">Start counting again from 4.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="50057"></span>
+<div class="comments">
+<div class="paragraph">
+See <a href="../reference/pokes.html#freeze_task_three_timer">Freeze Task Three Timer</a>.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50057"></span>50057</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="2">Step the task-three timer (<a href="29379.html">TaskThreeTimer</a>) back by one.</td>
+<td class="comment-1" rowspan="2">Cool the cauldron.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -179,68 +177,55 @@ Tick the task-three frame divider and timer.
 <td class="asm-label"></td>
 <td class="address-1"><span id="50061"></span>50061</td>
 <td class="instruction">CP 10</td>
-<td class="comment-1" rowspan="2">Is the task-three timer less than 10? If not, skip to <a href="50040.html#50076">Update_Task_Three_Entities_RunStateMachine</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="50040.html#50076">Update_MobileFlamer_TestActive</a> if it's still hot enough to boil (10 or more).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50063"></span>50063</td>
-<td class="instruction">JR NC,<a href="50040.html#50076">Update_Task_Three_Entities_RunStateMachine</a></td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="50065"></span>
-<div class="comments">
-<div class="paragraph">
-When the timer is in the low band, point the cauldron at layout <a href="40861.html">GraphicLayout_Cauldron</a> and clear bit 5 of the task-three flags.
-</div>
-</div>
-</td>
+<td class="instruction">JR NC,<a href="50040.html#50076">Update_MobileFlamer_TestActive</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50065"></span>50065</td>
 <td class="instruction">LD HL,40861</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the cauldron layout (<a href="40861.html">GraphicLayout_Cauldron</a>).</td>
+<td class="comment-1" rowspan="2">Change the cauldron's layout (<a href="36599.html#36963">36973</a>) back to <a href="40861.html">GraphicLayout_Cauldron</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50068"></span>50068</td>
 <td class="instruction">LD (36973),HL</td>
-<td class="comment-1" rowspan="1">Write that layout into the graphic-layout field of <a href="36599.html#36963">StateData_Complex_27</a> (<a href="36585.html#36595">36973</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50071"></span>50071</td>
 <td class="instruction">LD HL,29366</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task-three flags (<a href="29366.html">TaskThreeFlags</a>).</td>
+<td class="comment-1" rowspan="2">The cauldron isn't boiling now (bit 5 of <a href="29366.html">TaskThreeFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50074"></span>50074</td>
 <td class="instruction">RES 5,(HL)</td>
-<td class="comment-1" rowspan="1">Clear bit 5 of the task-three flags.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="50076"></span>
 <div class="comments">
 <div class="paragraph">
-Run the task-three entity state machine while the phase is 3.
+The slimies and the cauldron are done.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Three_Entities_RunStateMachine</td>
+<td class="asm-label">Update_MobileFlamer_TestActive</td>
 <td class="address-2"><span id="50076"></span>50076</td>
 <td class="instruction">LD A,(29359)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current task phase (<a href="29359.html">CurrentTaskPhase</a>).</td>
+<td class="comment-1" rowspan="3">Return unless the mobile flamer is the active creature (<a href="29359.html">ActiveCreature</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50079"></span>50079</td>
 <td class="instruction">CP 3</td>
-<td class="comment-1" rowspan="2">Is the current task phase equal to 3? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -251,7 +236,7 @@ Run the task-three entity state machine while the phase is 3.
 <td class="asm-label"></td>
 <td class="address-1"><span id="50082"></span>50082</td>
 <td class="instruction">LD HL,(29393)</td>
-<td class="comment-1" rowspan="2">Copy the task-three script position (<a href="29393.html">Pointer_TaskThreeScriptPosition</a>) into the temporary script-position pointer (<a href="29391.html">Pointer_ActiveScriptCursor</a>).</td>
+<td class="comment-1" rowspan="2">Fetch the mobile flamer's place in its script (<a href="29393.html">Pointer_MobileFlamerScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -261,14 +246,14 @@ Run the task-three entity state machine while the phase is 3.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50088"></span>50088</td>
-<td class="instruction">CALL <a href="50098.html">Update_Task_Three_Entity_State</a></td>
-<td class="comment-1" rowspan="1">Call <a href="50098.html">Update_Task_Three_Entity_State</a> to update the task-three entity state.</td>
+<td class="instruction">CALL <a href="50098.html">Move_MobileFlamer</a></td>
+<td class="comment-1" rowspan="1">Call <a href="50098.html">Move_MobileFlamer</a> to move the mobile flamer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50091"></span>50091</td>
 <td class="instruction">LD HL,(29391)</td>
-<td class="comment-1" rowspan="2">Write the active script cursor (<a href="29391.html">Pointer_ActiveScriptCursor</a>) back to <a href="29393.html">Pointer_TaskThreeScriptPosition</a>.</td>
+<td class="comment-1" rowspan="2">Store the mobile flamer's new place in its script (<a href="29393.html">Pointer_MobileFlamerScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -285,7 +270,7 @@ Run the task-three entity state machine while the phase is 3.
 <table class="asm-navigation">
 <tr>
 <td class="prev">
-Prev: <a href="49897.html">49897</a>
+Prev: <a href="49896.html">49896</a>
 </td>
 <td class="up">Up: <a href="../maps/all.html#50040">Map</a></td>
 <td class="next">
@@ -294,7 +279,7 @@ Next: <a href="50098.html">50098</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

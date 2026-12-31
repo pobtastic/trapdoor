@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -103,7 +103,7 @@ Next: <a href="AF7F.html">AF7F</a>
 Used by the routine at <a href="AAB3.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Start a new game: reset display buffers, tick counter, menu glyphs and room state for Learner or Super Berk.
+Saves the entities and the game state so that they can be restored later, clears the screen, and draws the panel at the bottom.
 </div>
 </div>
 </td>
@@ -112,240 +112,196 @@ Start a new game: reset display buffers, tick counter, menu glyphs and room stat
 <td class="asm-label">Initialise_New_Game</td>
 <td class="address-2"><span id="af3c"></span>AF3C</td>
 <td class="instruction">CALL <a href="AFA9.html">Backup_Entity_And_Game_State</a></td>
-<td class="comment-1" rowspan="1">Call <a href="AFA9.html">Backup_Entity_And_Game_State</a> to backup Entity And Game State.</td>
+<td class="comment-1" rowspan="1">Call <a href="AFA9.html">Backup_Entity_And_Game_State</a> to save the entities and the game state.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af3f"></span>AF3F</td>
 <td class="instruction">LD HL,$63A0</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Primary Display Buffer (<a href="63A0.html">PrimaryDisplayBuffer</a>).</td>
+<td class="comment-1" rowspan="4">Start with the first display buffer (<a href="63A0.html">PrimaryDisplayBuffer</a>), and reset the display buffer select flag (<a href="72EA.html">CurrentDisplayBufferFlag</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af42"></span>AF42</td>
 <td class="instruction">LD ($72F5),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in Pointer: Current Display Buffer (<a href="72F5.html">Pointer_CurrentDisplayBuffer</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af45"></span>AF45</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear the display-buffer select flag.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af46"></span>AF46</td>
 <td class="instruction">LD ($72EA),A</td>
-<td class="comment-1" rowspan="1">Set Display Buffer Select Flag (<a href="72EA.html">DisplayBufferSelectFlag</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af49"></span>AF49</td>
 <td class="instruction">LD A,$64</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 64 as the initial game tick counter.</td>
+<td class="comment-1" rowspan="2">Wait for 64 frames before the first task (<a href="72F2.html">GameTickCounter</a>).</td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="af4b"></span>
-<div class="comments">
-<div class="paragraph">
-This entry point is used by the routine at <a href="AF01.html">Initialise_Room_Display</a>.
-</div>
-<div class="paragraph">
-Set the game tick counter, clear both display buffers, and set the border/speaker state.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Initialise_New_Game_SetTickCounter</td>
-<td class="address-2"><span id="af4b"></span>AF4B</td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="af4b"></span>AF4B</td>
 <td class="instruction">LD ($72F2),A</td>
-<td class="comment-1" rowspan="1">Set the game tick counter (<a href="72F2.html">GameTickCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af4e"></span>AF4E</td>
-<td class="instruction">CALL <a href="EA3C.html">Clear_BothDisplayBuffers</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EA3C.html">Clear_BothDisplayBuffers</a> to clear both display buffers.</td>
+<td class="instruction">CALL <a href="EA3C.html">Clear_DisplayBuffers</a></td>
+<td class="comment-1" rowspan="1">Call <a href="EA3C.html">Clear_DisplayBuffers</a> to clear both display buffers.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af51"></span>AF51</td>
 <td class="instruction">LD A,$02</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 02.</td>
+<td class="comment-1" rowspan="2">Set the border colour to RED.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af53"></span>AF53</td>
-<td class="instruction">CALL <a href="EA6D.html">Set_BorderSpeakerState</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EA6D.html">Set_BorderSpeakerState</a> to set Border And Speaker State.</td>
+<td class="instruction">CALL <a href="EA6D.html">Set_Border</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="af56"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="AF01.html">Initialise_Room_Display</a>.
-</div>
-<div class="paragraph">
-Point the glyph printer at <a href="AD17.html">Data_MenuGlyphBitmaps</a> and choose the Learner (7A) vs Super Berk (68) room byte.
+The panel is filled with one glyph. Its shape and colour show whether this is Learner Berk or Super Berk.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Initialise_New_Game_SetGlyphPointer</td>
-<td class="address-2"><span id="af56"></span>AF56</td>
+<td class="asm-label">Initialise_New_Game_Panel</td>
+<td class="address-1"><span id="af56"></span>AF56</td>
 <td class="instruction">LD HL,$AD17</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the menu/glyph bitmap data (<a href="AD17.html">Data_MenuGlyphBitmaps</a>).</td>
+<td class="comment-1" rowspan="2">Use the glyphs at <a href="AD17.html">Graphics_MenuGlyphs</a> as the character set (<a href="72F9.html">Pointer_CurrentCharacterSet</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af59"></span>AF59</td>
 <td class="instruction">LD ($72F9),HL</td>
-<td class="comment-1" rowspan="1">Write the pointer in <span class="register">HL</span> to the temporary screen pointer (<a href="72F9.html">Pointer_CurrentCharacterSet</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af5c"></span>AF5C</td>
 <td class="instruction">LD E,$04</td>
-<td class="comment-1" rowspan="1">Load <span class="register">E</span> with 04 as a small loop/position count.</td>
+<td class="comment-1" rowspan="1">Learner Berk uses glyph 04.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af5e"></span>AF5E</td>
 <td class="instruction">LD A,($72A9)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the Learner Berk mode flag (<a href="72A9.html">Flag_LearnerBerkMode</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="AF3C.html#af68">Initialise_New_Game_SuperBerk</a> if this is Super Berk (<a href="72A9.html">Flag_LearnerBerkMode</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af61"></span>AF61</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is Learner Berk mode flag zero? If so, jump to <a href="AF3C.html#af68">Initialise_New_Game_SuperBerkRoomByte</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af62"></span>AF62</td>
-<td class="instruction">JR Z,<a href="AF3C.html#af68">Initialise_New_Game_SuperBerkRoomByte</a></td>
+<td class="instruction">JR Z,<a href="AF3C.html#af68">Initialise_New_Game_SuperBerk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af64"></span>AF64</td>
 <td class="instruction">LD A,$7A</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 7A.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="AF3C.html#af6b">Initialise_New_Game_WriteTextAttribute</a> to use INK:RED, PAPER:WHITE (BRIGHT).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af66"></span>AF66</td>
-<td class="instruction">JR <a href="AF3C.html#af6b">Initialise_New_Game_WriteRoomByte</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="AF3C.html#af6b">Initialise_New_Game_WriteRoomByte</a> to set the temporary room/state byte.</td>
+<td class="instruction">JR <a href="AF3C.html#af6b">Initialise_New_Game_WriteTextAttribute</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="af68"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="AF01.html">Initialise_Room_Display</a>.
-</div>
-<div class="paragraph">
-Super Berk path: use room/state byte 68.
+Super Berk uses glyph 05 in INK:BLACK, PAPER:CYAN (BRIGHT).
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Initialise_New_Game_SuperBerkRoomByte</td>
+<td class="asm-label">Initialise_New_Game_SuperBerk</td>
 <td class="address-2"><span id="af68"></span>AF68</td>
 <td class="instruction">LD A,$68</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 68.</td>
+<td class="comment-1" rowspan="2">Choose that colour and glyph.</td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="af6a"></span>
-<div class="comments">
-<div class="paragraph">
-This entry point is used by the routine at <a href="AF01.html">Initialise_Room_Display</a>.
-</div>
-<div class="paragraph">
-Advance the small position count before writing the room/state byte.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Initialise_New_Game_Branch</td>
-<td class="address-2"><span id="af6a"></span>AF6A</td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="af6a"></span>AF6A</td>
 <td class="instruction">INC E</td>
-<td class="comment-1" rowspan="1">Advance the low byte of the pointer/offset in <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="af6b"></span>
 <div class="comments">
 <div class="paragraph">
-Write the room/state byte and prepare to fill the attribute-file base row.
+Get ready to fill the bottom four rows of the screen.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Initialise_New_Game_WriteRoomByte</td>
+<td class="asm-label">Initialise_New_Game_WriteTextAttribute</td>
 <td class="address-2"><span id="af6b"></span>AF6B</td>
 <td class="instruction">LD ($7307),A</td>
-<td class="comment-1" rowspan="1">Set the temporary room/state byte (<a href="7307.html">CurrentTextAttribute</a>).</td>
+<td class="comment-1" rowspan="1">Set the text attribute (<a href="7307.html">CurrentTextAttribute</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af6e"></span>AF6E</td>
 <td class="instruction">LD B,$80</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 80 as a loop counter.</td>
+<td class="comment-1" rowspan="3">There are 80 characters to print, from 5A80 (attribute buffer).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af70"></span>AF70</td>
 <td class="instruction">LD D,$00</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">D</span> (high byte of a pointer/offset).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af72"></span>AF72</td>
 <td class="instruction">LD HL,$5A80</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the attribute-file base (5A80 (attribute buffer)).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="af75"></span>
 <div class="comments">
 <div class="paragraph">
-Print a full attribute-file row of glyphs, then initialise the room display.
+Fill the panel.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Initialise_New_Game_PrintAttrRow</td>
+<td class="asm-label">Initialise_New_Game_PanelLoop</td>
 <td class="address-2"><span id="af75"></span>AF75</td>
 <td class="instruction">CALL <a href="EB67.html">Print_Character</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EB67.html">Print_Character</a> to print Character.</td>
+<td class="comment-1" rowspan="1">Call <a href="EB67.html">Print_Character</a> to print the glyph.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af78"></span>AF78</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance 5A80 (attribute buffer) by one byte.</td>
+<td class="comment-1" rowspan="2">Move on to the next character, and jump to <a href="AF3C.html#af75">Initialise_New_Game_PanelLoop</a> until the panel is full.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af79"></span>AF79</td>
-<td class="instruction">DJNZ <a href="AF3C.html#af75">Initialise_New_Game_PrintAttrRow</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="AF3C.html#af75">Initialise_New_Game_PrintAttrRow</a> if more iterations remain.</td>
+<td class="instruction">DJNZ <a href="AF3C.html#af75">Initialise_New_Game_PanelLoop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="af7b"></span>AF7B</td>
-<td class="instruction">CALL <a href="AF01.html">Initialise_Room_Display</a></td>
-<td class="comment-1" rowspan="1">Call <a href="AF01.html">Initialise_Room_Display</a> to initialise the room display.</td>
+<td class="instruction">CALL <a href="AF01.html">Print_ScoreAndBonus</a></td>
+<td class="comment-1" rowspan="1">Call <a href="AF01.html">Print_ScoreAndBonus</a> to print the score and the bonus.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -366,7 +322,7 @@ Next: <a href="AF7F.html">AF7F</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

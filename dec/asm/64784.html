@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,78 +94,67 @@ Next: <a href="64802.html">64802</a>
 </td>
 </tr>
 </table>
-<div class="description">64784: Play Menu Music Pulse Tail</div>
+<div class="description">64784: Play Channel Two</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="64691.html">Play_MenuMusicTick</a>.
+Used by the routine at <a href="64691.html">Play_NextNote</a>.
 </div>
 <div class="paragraph">
-Continuation of the <a href="64691.html#64753">Play_MenuMusic_PulseLoop</a> tone loop when the fine delay is still non-zero. The opening <code>JR Z</code> is a never-taken timing pad (entry always has the zero flag clear).
+Gives channel two its turn, when channel one isn't changing (<a href="64691.html">Play_NextNote</a>).
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_MenuMusic_PulseTail</td>
+<td class="asm-label">Play_ChannelTwo</td>
 <td class="address-2"><span id="64784"></span>64784</td>
-<td class="instruction">JR Z,<a href="64784.html#64784">Play_MenuMusic_PulseTail</a></td>
-<td class="comment-1" rowspan="1">Never-taken timing pad (<code>JR Z</code>). Fall through with the zero flag clear.</td>
+<td class="instruction">JR Z,<a href="64784.html#64784">Play_ChannelTwo</a></td>
+<td class="comment-1" rowspan="1">This never jumps, and only uses up some time.</td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="64786"></span>
-<div class="comments">
-<div class="paragraph">
-Finish the fine-delay tail and return to the main pulse loop.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Play_MenuMusic_PulseTailBody</td>
+<td class="asm-label"></td>
 <td class="address-1"><span id="64786"></span>64786</td>
 <td class="instruction">EX AF,AF'</td>
-<td class="comment-1" rowspan="1">Switch to the alternate accumulator.</td>
+<td class="comment-1" rowspan="1">Switch to channel two.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64787"></span>64787</td>
 <td class="instruction">DEC L</td>
-<td class="comment-1" rowspan="1">Decrease the coarse delay in <span class="register">L</span>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="64691.html#64769">Play_NextNote_ChangeChannelTwo</a> if it's time for channel two to change.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64788"></span>64788</td>
-<td class="instruction">JP Z,<a href="64691.html#64769">Play_MenuMusic_ReloadCoarse</a></td>
-<td class="comment-1" rowspan="1">If the coarse delay expired, jump to <a href="64691.html#64769">Play_MenuMusic_ReloadCoarse</a>.</td>
+<td class="instruction">JP Z,<a href="64691.html#64769">Play_NextNote_ChangeChannelTwo</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="64791"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="64691.html">Play_MenuMusicTick</a>.
+This entry point is used by the routine at <a href="64691.html">Play_NextNote</a>.
 </div>
 <div class="paragraph">
-Port write used when the coarse delay is still running.
+Channel two isn't changing.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_MenuMusic_PulseTailWrite</td>
+<td class="asm-label">Play_ChannelTwo_NoChange</td>
 <td class="address-2"><span id="64791"></span>64791</td>
 <td class="instruction">OUT (254),A</td>
-<td class="comment-1" rowspan="1">Write the speaker level to port 254.</td>
+<td class="comment-1" rowspan="1">Send channel two to the speaker.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64793"></span>64793</td>
 <td class="instruction">NOP</td>
-<td class="comment-1" rowspan="2">Timing pad before the outer count test.</td>
+<td class="comment-1" rowspan="2">Use up some time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -175,20 +164,19 @@ Port write used when the coarse delay is still running.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64795"></span>64795</td>
-<td class="instruction">DJNZ <a href="64691.html#64753">Play_MenuMusic_PulseLoop</a></td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">B</span> and loop to <a href="64691.html#64753">Play_MenuMusic_PulseLoop</a> while the outer count remains.</td>
+<td class="instruction">DJNZ <a href="64691.html#64753">Play_NextNote_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="64691.html#64753">Play_NextNote_Loop</a> until this part of the note is done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64797"></span>64797</td>
 <td class="instruction">INC C</td>
-<td class="comment-1" rowspan="1">Advance the phase counter in <span class="register">C</span>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="64691.html#64755">Play_NextNote_ChannelOne</a> until the whole note is done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64798"></span>64798</td>
-<td class="instruction">JP NZ,<a href="64691.html#64755">Play_MenuMusic_PulseWrite</a></td>
-<td class="comment-1" rowspan="1">If the phase remains, jump to <a href="64691.html#64755">Play_MenuMusic_PulseWrite</a>.</td>
+<td class="instruction">JP NZ,<a href="64691.html#64755">Play_NextNote_ChannelOne</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -209,7 +197,7 @@ Next: <a href="64802.html">64802</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

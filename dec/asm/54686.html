@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="54765.html">54765</a>
 </td>
 </tr>
 </table>
-<div class="description">54686: Script Routine: (54) Collectible action</div>
+<div class="description">54686: Script Routine: (54) Worm Looks For Drutt</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Update the collectible counter for this entity's current state.
+The worm stands still and looks around. It runs away if Drutt is near.
 </div>
 </div>
 <table class="input">
@@ -109,254 +109,244 @@ Update the collectible counter for this entity's current state.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the worm's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleScanCounter</td>
+<td class="asm-label">Script_WormLooksForDrutt</td>
 <td class="address-2"><span id="54686"></span>54686</td>
 <td class="instruction">LD A,(29372)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the collectible counter (<a href="29372.html">CollectibleCounter</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="54686.html#54699">Script_WormLooksForDrutt_Look</a> if there's any time left (<a href="29372.html">WormTimer</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54689"></span>54689</td>
 <td class="instruction">CP 128</td>
-<td class="comment-1" rowspan="2">Is collectible counter equal to 128? If not, jump to <a href="54686.html#54699">ScriptRoutine_CollectibleScanCounter_DecCounterScan</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54691"></span>54691</td>
-<td class="instruction">JR NZ,<a href="54686.html#54699">ScriptRoutine_CollectibleScanCounter_DecCounterScan</a></td>
+<td class="instruction">JR NZ,<a href="54686.html#54699">Script_WormLooksForDrutt_Look</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54693"></span>54693</td>
 <td class="instruction">LD HL,54230</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the dialogue/message table (<a href="53812.html">54230</a>).</td>
+<td class="comment-1" rowspan="2">Run the worm's pick-a-direction script (<a href="53812.html#54230">WormScript_PickDirection</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54696"></span>54696</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="54699"></span>
 <div class="comments">
 <div class="paragraph">
-Tick the counter and, if the crusher (<a href="36599.html#36809">StateData_Complex_16</a>) is live, measure its X delta.
+See where Drutt is.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleScanCounter_DecCounterScan</td>
+<td class="asm-label">Script_WormLooksForDrutt_Look</td>
 <td class="address-2"><span id="54699"></span>54699</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Step collectible counter back by one.</td>
+<td class="comment-1" rowspan="2">Count the timer down.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54700"></span>54700</td>
 <td class="instruction">LD (29372),A</td>
-<td class="comment-1" rowspan="1">Set the collectible counter (<a href="29372.html">CollectibleCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54703"></span>54703</td>
 <td class="instruction">LD IY,36809</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the crusher entity (<a href="36599.html#36809">StateData_Complex_16</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at Drutt (<a href="36599.html#36809">StateData_Drutt</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54707"></span>54707</td>
 <td class="instruction">LD A,(IY+0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's entity type.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if Drutt isn't in the cave.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54710"></span>54710</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the referenced entity's entity type zero? If so, jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54711"></span>54711</td>
-<td class="instruction">JP Z,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54714"></span>54714</td>
 <td class="instruction">BIT 5,(IY+1)</td>
-<td class="comment-1" rowspan="2">Is bit 5 of the referenced entity's flags byte 1 set? If so, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if Berk is holding him (bit 5 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54718"></span>54718</td>
-<td class="instruction">JP NZ,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54721"></span>54721</td>
 <td class="instruction">LD A,(IY+7)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's x-coordinate.</td>
+<td class="comment-1" rowspan="3">Work out how far Drutt is to the right of the worm.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54724"></span>54724</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance referenced entity's x-coordinate by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54725"></span>54725</td>
 <td class="instruction">SUB (IX+7)</td>
-<td class="comment-1" rowspan="1">Subtract the current entity's x-coordinate from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54728"></span>54728</td>
 <td class="instruction">PUSH AF</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">AF</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash which side he's on (the carry flag) on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54729"></span>54729</td>
-<td class="instruction">JR NC,<a href="54686.html#54733">ScriptRoutine_CollectibleScanCounter_TestAbsDeltaX</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="54686.html#54733">ScriptRoutine_CollectibleScanCounter_TestAbsDeltaX</a> if the result did not underflow.</td>
+<td class="instruction">JR NC,<a href="54686.html#54733">Script_WormLooksForDrutt_TestDistance</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="54686.html#54733">Script_WormLooksForDrutt_TestDistance</a> if he's on the right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54731"></span>54731</td>
 <td class="instruction">NEG</td>
-<td class="comment-1" rowspan="1">Negate <span class="register">A</span> (flip a delta/direction).</td>
+<td class="comment-1" rowspan="1">Make the distance positive.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="54733"></span>
 <div class="comments">
 <div class="paragraph">
-Only react when the crusher is within 10 characters horizontally.
+Drutt has to be near for the worm to notice.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleScanCounter_TestAbsDeltaX</td>
+<td class="asm-label">Script_WormLooksForDrutt_TestDistance</td>
 <td class="address-2"><span id="54733"></span>54733</td>
 <td class="instruction">CP 10</td>
-<td class="comment-1" rowspan="2">Is referenced entity's x-coordinate less than 10? If so, jump to <a href="54686.html#54741">ScriptRoutine_CollectibleScanCounter_PickScriptBySign</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="54686.html#54741">Script_WormLooksForDrutt_RunAway</a> if he's less than 10 characters away.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54735"></span>54735</td>
-<td class="instruction">JR C,<a href="54686.html#54741">ScriptRoutine_CollectibleScanCounter_PickScriptBySign</a></td>
+<td class="instruction">JR C,<a href="54686.html#54741">Script_WormLooksForDrutt_RunAway</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54737"></span>54737</td>
 <td class="instruction">POP AF</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">AF</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Discard which side he's on.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54738"></span>54738</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="54741"></span>
 <div class="comments">
 <div class="paragraph">
-Pick the left or right reaction script from the sign of the crusher X delta.
+The worm runs away from Drutt.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleScanCounter_PickScriptBySign</td>
+<td class="asm-label">Script_WormLooksForDrutt_RunAway</td>
 <td class="address-2"><span id="54741"></span>54741</td>
 <td class="instruction">POP AF</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">AF</span> from the stack.</td>
+<td class="comment-1" rowspan="2">Restore which side he's on from the stack. If it's the left, jump to <a href="54686.html#54749">Script_WormLooksForDrutt_RunRight</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54742"></span>54742</td>
-<td class="instruction">JR C,<a href="54686.html#54749">ScriptRoutine_CollectibleScanCounter_RunScript</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="54686.html#54749">ScriptRoutine_CollectibleScanCounter_RunScript</a> if the result underflowed.</td>
+<td class="instruction">JR C,<a href="54686.html#54749">Script_WormLooksForDrutt_RunRight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54744"></span>54744</td>
 <td class="instruction">LD HL,54286</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at collectible/score table data <a href="53812.html">54286</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the worm's run-left script (<a href="53812.html#54286">WormScript_RunLeft</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54747"></span>54747</td>
-<td class="instruction">JR <a href="54686.html#54752">ScriptRoutine_CollectibleScanCounter_RandomiseCounterAndRun</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="54686.html#54752">ScriptRoutine_CollectibleScanCounter_RandomiseCounterAndRun</a> to continue this routine.</td>
+<td class="instruction">JR <a href="54686.html#54752">Script_WormLooksForDrutt_SetTimer</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="54686.html#54752">Script_WormLooksForDrutt_SetTimer</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="54749"></span>
 <div class="comments">
 <div class="paragraph">
-Use the leftward crusher-reaction script at <a href="53812.html">54278</a>.
+Drutt is on the left.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleScanCounter_RunScript</td>
+<td class="asm-label">Script_WormLooksForDrutt_RunRight</td>
 <td class="address-2"><span id="54749"></span>54749</td>
 <td class="instruction">LD HL,54278</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at collectible/score table data <a href="53812.html">54278</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the worm's run-right script (<a href="53812.html#54278">WormScript_RunRight</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="54752"></span>
 <div class="comments">
 <div class="paragraph">
-Reseed the counter to 10 plus a random and run the chosen reaction script.
+Pick how long it runs for.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleScanCounter_RandomiseCounterAndRun</td>
+<td class="asm-label">Script_WormLooksForDrutt_SetTimer</td>
 <td class="address-2"><span id="54752"></span>54752</td>
 <td class="instruction">LD A,50</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 50 as the <a href="60133.html">PseudoRandom</a> random maximum.</td>
+<td class="comment-1" rowspan="4">Call <a href="60133.html">Get_RandomNumber</a> to set the worm's timer (<a href="29372.html">WormTimer</a>), from 10 to 59.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54754"></span>54754</td>
-<td class="instruction">CALL <a href="60133.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="60133.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="60133.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54757"></span>54757</td>
 <td class="instruction">ADD A,10</td>
-<td class="comment-1" rowspan="1">Add 10 to <span class="register">A</span> (adjust a collectible/timer value).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54759"></span>54759</td>
 <td class="instruction">LD (29372),A</td>
-<td class="comment-1" rowspan="1">Set the collectible counter (<a href="29372.html">CollectibleCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54762"></span>54762</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">Run_Script_ProcessWord</a> to run the script.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -371,7 +361,7 @@ Next: <a href="54765.html">54765</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

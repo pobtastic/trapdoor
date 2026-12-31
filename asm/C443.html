@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="C556.html">C556</a>
 </td>
 </tr>
 </table>
-<div class="description">C443: Script Routine: (2D) Task-three entity action</div>
+<div class="description">C443: Script Routine: (2D) Mobile Flamer Leaves Trap Door</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Clear the upstairs event bit, then resume the task-three script.
+The mobile flamer moves off the trap door, so the trap door can be used again. The rest of this block belongs to <a href="C3DF.html">Script_MoveMobileFlamer</a>.
 </div>
 </div>
 <table class="input">
@@ -109,121 +109,115 @@ Clear the upstairs event bit, then resume the task-three script.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the mobile flamer's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeClearUpstairs</td>
+<td class="asm-label">Script_MobileFlamerLeavesTrapDoor</td>
 <td class="address-2"><span id="c443"></span>C443</td>
 <td class="instruction">LD A,($72B3)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Unlock the trap door (bit 04 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c446"></span>C446</td>
 <td class="instruction">RES 4,A</td>
-<td class="comment-1" rowspan="1">Clear bit 04 of the flag byte in <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c448"></span>C448</td>
 <td class="instruction">LD ($72B3),A</td>
-<td class="comment-1" rowspan="1">Set the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c44b"></span>C44B</td>
-<td class="instruction">JR <a href="C3DF.html#c42c">ScriptRoutine_TaskThreeSeekBerk_IncRoomAndHeater</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C3DF.html#c42c">ScriptRoutine_TaskThreeSeekBerk_IncRoomAndHeater</a> to continue this routine.</td>
+<td class="instruction">JR <a href="C3DF.html#c42c">MoveMobileFlamer_CloserStep</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C3DF.html#c42c">MoveMobileFlamer_CloserStep</a> to move closer.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c44d"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="C3DF.html">ScriptRoutine_TaskThreeSeekBerk</a>.
+This entry point is used by the routine at <a href="C3DF.html">Script_MoveMobileFlamer</a>.
 </div>
 <div class="paragraph">
-Berk is in an earlier room: at room 02 arm Slimy (<a href="C443.html#c542">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a>); else walk away when bit 03 is set, or run the walk-away script.
+Move away.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_WalkAway</td>
+<td class="asm-label">MoveMobileFlamer_Away</td>
 <td class="address-2"><span id="c44d"></span>C44D</td>
 <td class="instruction">LD A,(IX+$04)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C443.html#c542">MoveMobileFlamer_BlockedAhead</a> if it's already as far away as it can go (depth 02).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c450"></span>C450</td>
 <td class="instruction">CP $02</td>
-<td class="comment-1" rowspan="2">Is the current entity's room index equal to 02? If so, jump to <a href="C443.html#c542">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c452"></span>C452</td>
-<td class="instruction">JP Z,<a href="C443.html#c542">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a></td>
+<td class="instruction">JP Z,<a href="C443.html#c542">MoveMobileFlamer_BlockedAhead</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c455"></span>C455</td>
 <td class="instruction">LD A,(IX+$09)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's direction / state.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C443.html#c462">MoveMobileFlamer_TestBehind</a> if it's already moving away.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c458"></span>C458</td>
 <td class="instruction">BIT 3,A</td>
-<td class="comment-1" rowspan="2">Is bit 03 of the current entity's direction / state set? If so, jump to <a href="C443.html#c462">ScriptRoutine_TaskThreeSeekBerk_TestBehindThenWalk</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c45a"></span>C45A</td>
-<td class="instruction">JR NZ,<a href="C443.html#c462">ScriptRoutine_TaskThreeSeekBerk_TestBehindThenWalk</a></td>
+<td class="instruction">JR NZ,<a href="C443.html#c462">MoveMobileFlamer_TestBehind</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c45c"></span>C45C</td>
 <td class="instruction">LD HL,$C33A</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-three table entry <a href="C2E9.html">C33A</a>.</td>
+<td class="comment-1" rowspan="2">Run the mobile flamer's move-away script (<a href="C2E8.html#c33a">MobileFlamerScript_Away</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c45f"></span>C45F</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c462"></span>
 <div class="comments">
 <div class="paragraph">
-Check what is behind with <a href="F252.html">Test_EntityBehind</a>, then walk back one room toward Berk and refresh the heater.
+See if anything is behind it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_TestBehindThenWalk</td>
+<td class="asm-label">MoveMobileFlamer_TestBehind</td>
 <td class="address-2"><span id="c462"></span>C462</td>
-<td class="instruction">CALL <a href="F252.html">Test_EntityBehind</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F252.html">Test_EntityBehind</a> to look for an entity behind.</td>
+<td class="instruction">CALL <a href="F252.html">Find_EntityOrBerkBehind</a></td>
+<td class="comment-1" rowspan="2">Call <a href="F252.html">Find_EntityOrBerkBehind</a> to look behind it. If there is something there, jump to <a href="C443.html#c476">MoveMobileFlamer_BlockedBehind</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c465"></span>C465</td>
-<td class="instruction">JR NC,<a href="C443.html#c476">ScriptRoutine_TaskThreeSeekBerk_BlockedBehind</a></td>
-<td class="comment-1" rowspan="1">If there is one, jump to <a href="C443.html#c476">ScriptRoutine_TaskThreeSeekBerk_BlockedBehind</a>.</td>
+<td class="instruction">JR NC,<a href="C443.html#c476">MoveMobileFlamer_BlockedBehind</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c467"></span>C467</td>
 <td class="instruction">DEC (IX+$05)</td>
-<td class="comment-1" rowspan="2">Move this entity one character up.</td>
+<td class="comment-1" rowspan="3">Move the mobile flamer one step further away, which is also one character up.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -234,306 +228,289 @@ Check what is behind with <a href="F252.html">Test_EntityBehind</a>, then walk b
 <td class="asm-label"></td>
 <td class="address-1"><span id="c46d"></span>C46D</td>
 <td class="instruction">DEC (IX+$04)</td>
-<td class="comment-1" rowspan="1">Move this entity back one room.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c470"></span>C470</td>
-<td class="instruction">CALL <a href="C635.html">Update_Heater</a></td>
-<td class="comment-1" rowspan="1">Call <a href="C635.html">Update_Heater</a> to update Heater.</td>
+<td class="instruction">CALL <a href="C635.html">Set_MobileFlamerSound</a></td>
+<td class="comment-1" rowspan="1">Call <a href="C635.html">Set_MobileFlamerSound</a> to choose its sound.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c473"></span>C473</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c476"></span>
 <div class="comments">
 <div class="paragraph">
-Something is behind: if it is Berk (type 1F), fling him (<a href="C582.html#c59a">TaskThree_FlingBerkThenNextScript</a>), otherwise arm Slimy at <a href="C443.html#c542">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a>.
+There is something behind the mobile flamer.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_BlockedBehind</td>
+<td class="asm-label">MoveMobileFlamer_BlockedBehind</td>
 <td class="address-2"><span id="c476"></span>C476</td>
 <td class="instruction">CP $1F</td>
-<td class="comment-1" rowspan="2">Is the entity behind Berk himself (type 1F)? If so, jump to <a href="C582.html#c59a">TaskThree_FlingBerkThenNextScript</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C582.html#c59a">MobileFlamerHitsBerk</a> if it's Berk (type 1F).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c478"></span>C478</td>
-<td class="instruction">JP Z,<a href="C582.html#c59a">TaskThree_FlingBerkThenNextScript</a></td>
+<td class="instruction">JP Z,<a href="C582.html#c59a">MobileFlamerHitsBerk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c47b"></span>C47B</td>
-<td class="instruction">JP <a href="C443.html#c542">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C443.html#c542">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a> to continue this routine.</td>
+<td class="instruction">JP <a href="C443.html#c542">MoveMobileFlamer_BlockedAhead</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="C443.html#c542">MoveMobileFlamer_BlockedAhead</a> to go around it.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c47e"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="C3DF.html">ScriptRoutine_TaskThreeSeekBerk</a>.
+This entry point is used by the routine at <a href="C3DF.html">Script_MoveMobileFlamer</a>.
 </div>
 <div class="paragraph">
-Same-room chase: compare Berk's X band (<a href="7303.html">BerkXCoordinateCopy</a>/<a href="7304.html">BerkXExtentCopy</a>) and walk right, left, or stop.
+The mobile flamer is at the same depth as Berk, so go left or right.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_CompareBerkXEdges</td>
+<td class="asm-label">MoveMobileFlamer_SameDepth</td>
 <td class="address-2"><span id="c47e"></span>C47E</td>
 <td class="instruction">LD A,($7303)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's X-coordinate copy (<a href="7303.html">BerkXCoordinateCopy</a>).</td>
+<td class="comment-1" rowspan="5">Jump to <a href="C443.html#c493">MoveMobileFlamer_Right</a> if Berk is to the right (<a href="7303.html">BerkXCoordinateCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c481"></span>C481</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep Berk's X coordinate in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c482"></span>C482</td>
 <td class="instruction">LD A,(IX+$08)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c485"></span>C485</td>
 <td class="instruction">CP C</td>
-<td class="comment-1" rowspan="2">Is this entity's x-extent left of Berk's X-coordinate copy (<a href="7303.html">BerkXCoordinateCopy</a>)? If so, jump to <a href="C443.html#c493">ScriptRoutine_TaskThreeSeekBerk_BuildRightWindow</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c486"></span>C486</td>
-<td class="instruction">JR C,<a href="C443.html#c493">ScriptRoutine_TaskThreeSeekBerk_BuildRightWindow</a></td>
+<td class="instruction">JR C,<a href="C443.html#c493">MoveMobileFlamer_Right</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c488"></span>C488</td>
 <td class="instruction">LD A,($7304)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's X-extent copy (<a href="7304.html">BerkXExtentCopy</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C443.html#c4de">MoveMobileFlamer_Left</a> if he's to the left (<a href="7304.html">BerkXExtentCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c48b"></span>C48B</td>
 <td class="instruction">CP (IX+$07)</td>
-<td class="comment-1" rowspan="2">Is Berk's X-extent copy left of this entity's x (<span class="register">IX</span>+07)? If so, jump to <a href="C443.html#c4de">ScriptRoutine_TaskThreeSeekBerk_BuildLeftWindow</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c48e"></span>C48E</td>
-<td class="instruction">JR C,<a href="C443.html#c4de">ScriptRoutine_TaskThreeSeekBerk_BuildLeftWindow</a></td>
+<td class="instruction">JR C,<a href="C443.html#c4de">MoveMobileFlamer_Left</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c490"></span>C490</td>
-<td class="instruction">JP <a href="C582.html#c59a">TaskThree_FlingBerkThenNextScript</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C582.html#c59a">TaskThree_FlingBerkThenNextScript</a> to finish this handler.</td>
+<td class="instruction">JP <a href="C582.html#c59a">MobileFlamerHitsBerk</a></td>
+<td class="comment-1" rowspan="1">The mobile flamer is touching him, so jump to <a href="C582.html#c59a">MobileFlamerHitsBerk</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c493"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="C3DF.html">ScriptRoutine_TaskThreeSeekBerk</a>.
+This entry point is used by the routine at <a href="C3DF.html">Script_MoveMobileFlamer</a>.
 </div>
 <div class="paragraph">
-Build the right-side Berk window into <a href="C2E4.html#c2e6">C2E6</a> and run the peek script when he sits in that band.
+Move right, unless Berk is at the right distance for a flame.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_BuildRightWindow</td>
+<td class="asm-label">MoveMobileFlamer_Right</td>
 <td class="address-2"><span id="c493"></span>C493</td>
 <td class="instruction">LD A,($7305)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's room-index copy (<a href="7305.html">BerkRoomIndexCopy</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C443.html#c4ba">MoveMobileFlamer_RightWalk</a> if Berk isn't at the same depth (<a href="7305.html">BerkDepthCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c496"></span>C496</td>
 <td class="instruction">CP (IX+$04)</td>
-<td class="comment-1" rowspan="2">Is Berk in the same room as this entity (<span class="register">IX</span>+04)? If not, jump to <a href="C443.html#c4ba">ScriptRoutine_TaskThreeSeekBerk_WalkRight</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c499"></span>C499</td>
-<td class="instruction">JR NZ,<a href="C443.html#c4ba">ScriptRoutine_TaskThreeSeekBerk_WalkRight</a></td>
+<td class="instruction">JR NZ,<a href="C443.html#c4ba">MoveMobileFlamer_RightWalk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c49b"></span>C49B</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> zero? If so, jump to <a href="C443.html#c4ba">ScriptRoutine_TaskThreeSeekBerk_WalkRight</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C443.html#c4ba">MoveMobileFlamer_RightWalk</a> if that depth is 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c49c"></span>C49C</td>
-<td class="instruction">JR Z,<a href="C443.html#c4ba">ScriptRoutine_TaskThreeSeekBerk_WalkRight</a></td>
+<td class="instruction">JR Z,<a href="C443.html#c4ba">MoveMobileFlamer_RightWalk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c49e"></span>C49E</td>
 <td class="instruction">LD A,(IX+$08)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-extent.</td>
+<td class="comment-1" rowspan="6">Work out which columns the flame would reach (<a href="C2E4.html#c2e6">MobileFlamer_FlameColumns</a>), from 03 to 07 characters to the right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4a1"></span>C4A1</td>
 <td class="instruction">ADD A,$03</td>
-<td class="comment-1" rowspan="1">Add 03 to <span class="register">A</span> (adjust a task phase/index).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4a3"></span>C4A3</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the index in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4a4"></span>C4A4</td>
 <td class="instruction">ADD A,$04</td>
-<td class="comment-1" rowspan="1">Add 04 to <span class="register">A</span> (step a coordinate/index).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4a6"></span>C4A6</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">Keep a copy of <span class="register">A</span> in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4a7"></span>C4A7</td>
 <td class="instruction">LD ($C2E6),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in the task-three word (<a href="C2E4.html#c2e6">C2E6</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4ab"></span>C4AB</td>
 <td class="instruction">LD A,($7303)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's X-coordinate copy (<a href="7303.html">BerkXCoordinateCopy</a>).</td>
+<td class="comment-1" rowspan="5">Jump to <a href="C443.html#c4ba">MoveMobileFlamer_RightWalk</a> if Berk's left edge (<a href="7303.html">BerkXCoordinateCopy</a>) isn't in between.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4ae"></span>C4AE</td>
 <td class="instruction">CP B</td>
-<td class="comment-1" rowspan="2">Is Berk's X-coordinate copy (<a href="7303.html">BerkXCoordinateCopy</a>) at or beyond this entity's x-extent? If so, jump to <a href="C443.html#c4ba">ScriptRoutine_TaskThreeSeekBerk_WalkRight</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4af"></span>C4AF</td>
-<td class="instruction">JR NC,<a href="C443.html#c4ba">ScriptRoutine_TaskThreeSeekBerk_WalkRight</a></td>
+<td class="instruction">JR NC,<a href="C443.html#c4ba">MoveMobileFlamer_RightWalk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4b1"></span>C4B1</td>
 <td class="instruction">CP C</td>
-<td class="comment-1" rowspan="2">Is Berk's X-coordinate copy (<a href="7303.html">BerkXCoordinateCopy</a>) left of this entity's x-extent? If so, jump to <a href="C443.html#c4ba">ScriptRoutine_TaskThreeSeekBerk_WalkRight</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4b2"></span>C4B2</td>
-<td class="instruction">JR C,<a href="C443.html#c4ba">ScriptRoutine_TaskThreeSeekBerk_WalkRight</a></td>
+<td class="instruction">JR C,<a href="C443.html#c4ba">MoveMobileFlamer_RightWalk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4b4"></span>C4B4</td>
 <td class="instruction">LD HL,$C35E</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-three table entry <a href="C2E9.html">C35E</a>.</td>
+<td class="comment-1" rowspan="2">Run the mobile flamer's flame-to-the-right script (<a href="C2E8.html#c35e">MobileFlamerScript_FlameRight</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4b7"></span>C4B7</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c4ba"></span>
 <div class="comments">
 <div class="paragraph">
-Walk right toward Berk until the right edge (B6), then arm Slimy or keep stepping.
+Berk isn't close enough for a flame.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_WalkRight</td>
+<td class="asm-label">MoveMobileFlamer_RightWalk</td>
 <td class="address-2"><span id="c4ba"></span>C4BA</td>
 <td class="instruction">LD A,(IX+$08)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C443.html#c529">MoveMobileFlamer_BlockedAtSide</a> if it has gone as far right as it can (B6).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4bd"></span>C4BD</td>
 <td class="instruction">CP $B6</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-extent less than B6? If not, jump to <a href="C443.html#c529">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange06</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4bf"></span>C4BF</td>
-<td class="instruction">JR NC,<a href="C443.html#c529">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange06</a></td>
+<td class="instruction">JR NC,<a href="C443.html#c529">MoveMobileFlamer_BlockedAtSide</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4c1"></span>C4C1</td>
 <td class="instruction">BIT 0,(IX+$09)</td>
-<td class="comment-1" rowspan="2">Is bit 00 of the current entity's direction / state set? If so, jump to <a href="C443.html#c4cd">ScriptRoutine_TaskThreeSeekBerk_TestRightThenIncX</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C443.html#c4cd">MoveMobileFlamer_TestRight</a> if it's already moving right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4c5"></span>C4C5</td>
-<td class="instruction">JR NZ,<a href="C443.html#c4cd">ScriptRoutine_TaskThreeSeekBerk_TestRightThenIncX</a></td>
+<td class="instruction">JR NZ,<a href="C443.html#c4cd">MoveMobileFlamer_TestRight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4c7"></span>C4C7</td>
 <td class="instruction">LD HL,$C31C</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-three table entry <a href="C2E9.html">C31C</a>.</td>
+<td class="comment-1" rowspan="2">Run the mobile flamer's move-right script (<a href="C2E8.html#c31c">MobileFlamerScript_Right</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4ca"></span>C4CA</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c4cd"></span>
 <div class="comments">
 <div class="paragraph">
-If the way on the right is clear (<a href="F391.html">Test_EntityOnRight_AtDepth</a>), step right and refresh the heater.
+See if anything is on its right.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_TestRightThenIncX</td>
+<td class="asm-label">MoveMobileFlamer_TestRight</td>
 <td class="address-2"><span id="c4cd"></span>C4CD</td>
-<td class="instruction">CALL <a href="F391.html">Test_EntityOnRight_AtDepth</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F391.html">Test_EntityOnRight_AtDepth</a> to test whether an entity is on the right.</td>
+<td class="instruction">CALL <a href="F391.html">Find_ObstacleOnRightCloser</a></td>
+<td class="comment-1" rowspan="2">Call <a href="F391.html">Find_ObstacleOnRightCloser</a> to look to the right. If there is something there, jump to <a href="C443.html#c529">MoveMobileFlamer_BlockedAtSide</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4d0"></span>C4D0</td>
-<td class="instruction">JR NC,<a href="C443.html#c529">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange06</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C443.html#c529">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange06</a> if the result did not underflow.</td>
+<td class="instruction">JR NC,<a href="C443.html#c529">MoveMobileFlamer_BlockedAtSide</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4d2"></span>C4D2</td>
 <td class="instruction">INC (IX+$07)</td>
-<td class="comment-1" rowspan="2">Move this entity one character right.</td>
+<td class="comment-1" rowspan="2">Move the mobile flamer right one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -543,209 +520,197 @@ If the way on the right is clear (<a href="F391.html">Test_EntityOnRight_AtDepth
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4d8"></span>C4D8</td>
-<td class="instruction">CALL <a href="C635.html">Update_Heater</a></td>
-<td class="comment-1" rowspan="1">Call <a href="C635.html">Update_Heater</a> to update Heater.</td>
+<td class="instruction">CALL <a href="C635.html">Set_MobileFlamerSound</a></td>
+<td class="comment-1" rowspan="1">Call <a href="C635.html">Set_MobileFlamerSound</a> to choose its sound.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4db"></span>C4DB</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c4de"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="C3DF.html">ScriptRoutine_TaskThreeSeekBerk</a>.
+This entry point is used by the routine at <a href="C3DF.html">Script_MoveMobileFlamer</a>.
 </div>
 <div class="paragraph">
-Build the left-side Berk window into <a href="C2E4.html#c2e6">C2E6</a> and run the peek script when he sits in that band.
+Move left, unless Berk is at the right distance for a flame.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_BuildLeftWindow</td>
+<td class="asm-label">MoveMobileFlamer_Left</td>
 <td class="address-2"><span id="c4de"></span>C4DE</td>
 <td class="instruction">LD A,($7305)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's room-index copy (<a href="7305.html">BerkRoomIndexCopy</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C443.html#c505">MoveMobileFlamer_LeftWalk</a> if Berk isn't at the same depth (<a href="7305.html">BerkDepthCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4e1"></span>C4E1</td>
 <td class="instruction">CP (IX+$04)</td>
-<td class="comment-1" rowspan="2">Is Berk in the same room as this entity (<span class="register">IX</span>+04)? If not, jump to <a href="C443.html#c505">ScriptRoutine_TaskThreeSeekBerk_WalkLeft</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4e4"></span>C4E4</td>
-<td class="instruction">JR NZ,<a href="C443.html#c505">ScriptRoutine_TaskThreeSeekBerk_WalkLeft</a></td>
+<td class="instruction">JR NZ,<a href="C443.html#c505">MoveMobileFlamer_LeftWalk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4e6"></span>C4E6</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> zero? If so, jump to <a href="C443.html#c505">ScriptRoutine_TaskThreeSeekBerk_WalkLeft</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C443.html#c505">MoveMobileFlamer_LeftWalk</a> if that depth is 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4e7"></span>C4E7</td>
-<td class="instruction">JR Z,<a href="C443.html#c505">ScriptRoutine_TaskThreeSeekBerk_WalkLeft</a></td>
+<td class="instruction">JR Z,<a href="C443.html#c505">MoveMobileFlamer_LeftWalk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4e9"></span>C4E9</td>
 <td class="instruction">LD A,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-coordinate.</td>
+<td class="comment-1" rowspan="6">Work out which columns the flame would reach (<a href="C2E4.html#c2e6">MobileFlamer_FlameColumns</a>), from 03 to 06 characters to the left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4ec"></span>C4EC</td>
 <td class="instruction">SUB $03</td>
-<td class="comment-1" rowspan="1">Subtract 03 from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4ee"></span>C4EE</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the delta in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4ef"></span>C4EF</td>
 <td class="instruction">SUB $03</td>
-<td class="comment-1" rowspan="1">Subtract 03 from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4f1"></span>C4F1</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">Keep a copy of <span class="register">A</span> in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4f2"></span>C4F2</td>
 <td class="instruction">LD ($C2E6),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in the task-three word (<a href="C2E4.html#c2e6">C2E6</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4f6"></span>C4F6</td>
 <td class="instruction">LD A,($7304)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's X-extent copy (<a href="7304.html">BerkXExtentCopy</a>).</td>
+<td class="comment-1" rowspan="5">Jump to <a href="C443.html#c505">MoveMobileFlamer_LeftWalk</a> if Berk's right edge (<a href="7304.html">BerkXExtentCopy</a>) isn't in between.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4f9"></span>C4F9</td>
 <td class="instruction">CP B</td>
-<td class="comment-1" rowspan="2">Is Berk's X-extent copy (<a href="7304.html">BerkXExtentCopy</a>) left of the entity's x (<span class="register">IX</span>+07)? If so, jump to <a href="C443.html#c505">ScriptRoutine_TaskThreeSeekBerk_WalkLeft</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4fa"></span>C4FA</td>
-<td class="instruction">JR C,<a href="C443.html#c505">ScriptRoutine_TaskThreeSeekBerk_WalkLeft</a></td>
+<td class="instruction">JR C,<a href="C443.html#c505">MoveMobileFlamer_LeftWalk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4fc"></span>C4FC</td>
 <td class="instruction">CP C</td>
-<td class="comment-1" rowspan="2">Is Berk's X-extent copy (<a href="7304.html">BerkXExtentCopy</a>) at or beyond the entity's x (<span class="register">IX</span>+07)? If so, jump to <a href="C443.html#c505">ScriptRoutine_TaskThreeSeekBerk_WalkLeft</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4fd"></span>C4FD</td>
-<td class="instruction">JR NC,<a href="C443.html#c505">ScriptRoutine_TaskThreeSeekBerk_WalkLeft</a></td>
+<td class="instruction">JR NC,<a href="C443.html#c505">MoveMobileFlamer_LeftWalk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c4ff"></span>C4FF</td>
 <td class="instruction">LD HL,$C344</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-three table entry <a href="C2E9.html">C344</a>.</td>
+<td class="comment-1" rowspan="2">Run the mobile flamer's flame-to-the-left script (<a href="C2E8.html#c344">MobileFlamerScript_FlameLeft</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c502"></span>C502</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c505"></span>
 <div class="comments">
 <div class="paragraph">
-Walk left toward Berk until the left edge (49), then arm Slimy or keep stepping.
+Berk isn't close enough for a flame.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_WalkLeft</td>
+<td class="asm-label">MoveMobileFlamer_LeftWalk</td>
 <td class="address-2"><span id="c505"></span>C505</td>
 <td class="instruction">LD A,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="C443.html#c529">MoveMobileFlamer_BlockedAtSide</a> if it has gone as far left as it can (less than 49).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c508"></span>C508</td>
 <td class="instruction">CP $49</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate less than 49? If so, jump to <a href="C443.html#c529">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange06</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c50a"></span>C50A</td>
-<td class="instruction">JR C,<a href="C443.html#c529">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange06</a></td>
+<td class="instruction">JR C,<a href="C443.html#c529">MoveMobileFlamer_BlockedAtSide</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c50c"></span>C50C</td>
 <td class="instruction">BIT 1,(IX+$09)</td>
-<td class="comment-1" rowspan="2">Is bit 01 of the current entity's direction / state set? If so, jump to <a href="C443.html#c518">ScriptRoutine_TaskThreeSeekBerk_TestLeftThenDecX</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C443.html#c518">MoveMobileFlamer_TestLeft</a> if it's already moving left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c510"></span>C510</td>
-<td class="instruction">JR NZ,<a href="C443.html#c518">ScriptRoutine_TaskThreeSeekBerk_TestLeftThenDecX</a></td>
+<td class="instruction">JR NZ,<a href="C443.html#c518">MoveMobileFlamer_TestLeft</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c512"></span>C512</td>
 <td class="instruction">LD HL,$C326</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-three table entry <a href="C2E9.html">C326</a>.</td>
+<td class="comment-1" rowspan="2">Run the mobile flamer's move-left script (<a href="C2E8.html#c326">MobileFlamerScript_Left</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c515"></span>C515</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c518"></span>
 <div class="comments">
 <div class="paragraph">
-If the way on the left is clear (<a href="F32E.html">Test_EntityOnLeft_AtDepth</a>), step left and refresh the heater.
+See if anything is on its left.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_TestLeftThenDecX</td>
+<td class="asm-label">MoveMobileFlamer_TestLeft</td>
 <td class="address-2"><span id="c518"></span>C518</td>
-<td class="instruction">CALL <a href="F32E.html">Test_EntityOnLeft_AtDepth</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F32E.html">Test_EntityOnLeft_AtDepth</a> to test whether an entity is on the left.</td>
+<td class="instruction">CALL <a href="F32E.html">Find_ObstacleOnLeftCloser</a></td>
+<td class="comment-1" rowspan="2">Call <a href="F32E.html">Find_ObstacleOnLeftCloser</a> to look to the left. If there is something there, jump to <a href="C443.html#c529">MoveMobileFlamer_BlockedAtSide</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c51b"></span>C51B</td>
-<td class="instruction">JR NC,<a href="C443.html#c529">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange06</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="C443.html#c529">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange06</a> if the result did not underflow.</td>
+<td class="instruction">JR NC,<a href="C443.html#c529">MoveMobileFlamer_BlockedAtSide</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c51d"></span>C51D</td>
 <td class="instruction">DEC (IX+$07)</td>
-<td class="comment-1" rowspan="2">Move this entity one character left.</td>
+<td class="comment-1" rowspan="2">Move the mobile flamer left one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -755,162 +720,156 @@ If the way on the left is clear (<a href="F32E.html">Test_EntityOnLeft_AtDepth</
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c523"></span>C523</td>
-<td class="instruction">CALL <a href="C635.html">Update_Heater</a></td>
-<td class="comment-1" rowspan="1">Call <a href="C635.html">Update_Heater</a> to update Heater.</td>
+<td class="instruction">CALL <a href="C635.html">Set_MobileFlamerSound</a></td>
+<td class="comment-1" rowspan="1">Call <a href="C635.html">Set_MobileFlamerSound</a> to choose its sound.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c526"></span>C526</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c529"></span>
 <div class="comments">
 <div class="paragraph">
-Edge / stuck path: arm Slimy with range 06 via <a href="C556.html">Update_Slimy_Creature</a>, then pick a seek or descend script.
+It can't go any further to the left or right, so go around by moving closer or away.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange06</td>
+<td class="asm-label">MoveMobileFlamer_BlockedAtSide</td>
 <td class="address-2"><span id="c529"></span>C529</td>
 <td class="instruction">CP $1F</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate equal to 1F? If so, jump to <a href="C582.html#c59a">TaskThree_FlingBerkThenNextScript</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C582.html#c59a">MobileFlamerHitsBerk</a> if Berk is in the way (type 1F).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c52b"></span>C52B</td>
-<td class="instruction">JP Z,<a href="C582.html#c59a">TaskThree_FlingBerkThenNextScript</a></td>
+<td class="instruction">JP Z,<a href="C582.html#c59a">MobileFlamerHitsBerk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c52e"></span>C52E</td>
 <td class="instruction">LD A,$06</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 06.</td>
+<td class="comment-1" rowspan="2">Call <a href="C556.html">GoAroundObstacle</a> to go around for 02 to 07 steps.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c530"></span>C530</td>
-<td class="instruction">CALL <a href="C556.html">Update_Slimy_Creature</a></td>
-<td class="comment-1" rowspan="1">Call <a href="C556.html">Update_Slimy_Creature</a> to update Slimy Creature.</td>
+<td class="instruction">CALL <a href="C556.html">GoAroundObstacle</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c533"></span>C533</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> zero? If so, jump to <a href="C443.html#c53c">ScriptRoutine_TaskThreeSeekBerk_RunSeekScript</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C443.html#c53c">MoveMobileFlamer_AroundCloser</a> if closer was chosen.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c534"></span>C534</td>
-<td class="instruction">JR Z,<a href="C443.html#c53c">ScriptRoutine_TaskThreeSeekBerk_RunSeekScript</a></td>
+<td class="instruction">JR Z,<a href="C443.html#c53c">MoveMobileFlamer_AroundCloser</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c536"></span>C536</td>
 <td class="instruction">LD HL,$C33A</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-three table entry <a href="C2E9.html">C33A</a>.</td>
+<td class="comment-1" rowspan="2">Run the mobile flamer's move-away script (<a href="C2E8.html#c33a">MobileFlamerScript_Away</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c539"></span>C539</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c53c"></span>
 <div class="comments">
 <div class="paragraph">
-Run the climb/seek script at table entry <a href="C2E9.html">C330</a>.
+Go around by moving closer.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_RunSeekScript</td>
+<td class="asm-label">MoveMobileFlamer_AroundCloser</td>
 <td class="address-2"><span id="c53c"></span>C53C</td>
 <td class="instruction">LD HL,$C330</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-three table entry <a href="C2E9.html">C330</a>.</td>
+<td class="comment-1" rowspan="2">Run the mobile flamer's move-closer script (<a href="C2E8.html#c330">MobileFlamerScript_Closer</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c53f"></span>C53F</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c542"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="C3DF.html">ScriptRoutine_TaskThreeSeekBerk</a>.
+This entry point is used by the routine at <a href="C3DF.html">Script_MoveMobileFlamer</a>.
 </div>
 <div class="paragraph">
-Arm Slimy with range 10 via <a href="C556.html">Update_Slimy_Creature</a>, then pick an approach or walk-left script.
+It can't get any closer or further away, so go around by moving left or right.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</td>
+<td class="asm-label">MoveMobileFlamer_BlockedAhead</td>
 <td class="address-2"><span id="c542"></span>C542</td>
 <td class="instruction">LD A,$10</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 10.</td>
+<td class="comment-1" rowspan="2">Call <a href="C556.html">GoAroundObstacle</a> to go around for 02 to 11 steps.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c544"></span>C544</td>
-<td class="instruction">CALL <a href="C556.html">Update_Slimy_Creature</a></td>
-<td class="comment-1" rowspan="1">Call <a href="C556.html">Update_Slimy_Creature</a> to update the slimy creature.</td>
+<td class="instruction">CALL <a href="C556.html">GoAroundObstacle</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c547"></span>C547</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the random result in <span class="register">A</span> zero? If so, jump to <a href="C443.html#c550">ScriptRoutine_TaskThreeSeekBerk_RunApproachScript</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C443.html#c550">MoveMobileFlamer_AroundRight</a> if right was chosen.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c548"></span>C548</td>
-<td class="instruction">JR Z,<a href="C443.html#c550">ScriptRoutine_TaskThreeSeekBerk_RunApproachScript</a></td>
+<td class="instruction">JR Z,<a href="C443.html#c550">MoveMobileFlamer_AroundRight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c54a"></span>C54A</td>
 <td class="instruction">LD HL,$C326</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-three table entry <a href="C2E9.html">C326</a>.</td>
+<td class="comment-1" rowspan="2">Run the mobile flamer's move-left script (<a href="C2E8.html#c326">MobileFlamerScript_Left</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c54d"></span>C54D</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c550"></span>
 <div class="comments">
 <div class="paragraph">
-Run the walk-right approach script at table entry <a href="C2E9.html">C31C</a>.
+Go around by moving right.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_RunApproachScript</td>
+<td class="asm-label">MoveMobileFlamer_AroundRight</td>
 <td class="address-2"><span id="c550"></span>C550</td>
 <td class="instruction">LD HL,$C31C</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-three table entry <a href="C2E9.html">C31C</a>.</td>
+<td class="comment-1" rowspan="2">Run the mobile flamer's move-right script (<a href="C2E8.html#c31c">MobileFlamerScript_Right</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c553"></span>C553</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -925,7 +884,7 @@ Next: <a href="C556.html">C556</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

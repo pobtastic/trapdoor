@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="BDC3.html">BDC3</a>
 </td>
 </tr>
 </table>
-<div class="description">BD72: Test Thing Upstairs Overlap</div>
+<div class="description">BD72: Test Ghost Touching Berk</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="BC81.html">ScriptRoutine_ThingUpstairsChase</a>.
+Used by the routine at <a href="BC81.html">Script_MoveGhost</a>.
 </div>
 <div class="paragraph">
-Return 01 in <span class="register">A</span> when the Thing Upstairs entity overlaps Berk on X (<a href="7303.html">BerkXCoordinateCopy</a> / <a href="7304.html">BerkXExtentCopy</a>) and the camera-follow entity (<a href="8EF7.html#909b">StateData_Berk</a>) on Y while Berk's room copy is 00. Otherwise return 00.
+Checks whether the ghost overlaps Berk. He's safe at depth 00.
 </div>
 </div>
 <table class="input">
@@ -112,38 +112,35 @@ Return 01 in <span class="register">A</span> when the Thing Upstairs entity over
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of the Thing Upstairs entity's complex state data</td>
+<td class="register-desc">Address of the ghost's state data</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">00 if the ghost is touching Berk</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="bd72"></span>
-<div class="comments">
-<div class="paragraph">
-Horizontal overlap against Berk's X / X-extent copies.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Test_ThingUpstairs_Overlap</td>
+<td class="asm-label">Test_GhostTouchingBerk</td>
 <td class="address-2"><span id="bd72"></span>BD72</td>
 <td class="instruction">LD A,($7304)</td>
-<td class="comment-1" rowspan="1">Load Berk's X-extent copy (<a href="7304.html">BerkXExtentCopy</a>) into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="4">Return if the ghost is to the right of Berk (<a href="7304.html">BerkXExtentCopy</a>), or only just touching him.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd75"></span>BD75</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Step that right edge back by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd76"></span>BD76</td>
 <td class="instruction">CP (IX+$07)</td>
-<td class="comment-1" rowspan="2">Is Berk's right edge left of the Thing Upstairs entity's left edge (<span class="register">IX</span>+07)? If so, no overlap, so return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -154,13 +151,12 @@ Horizontal overlap against Berk's X / X-extent copies.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd7a"></span>BD7A</td>
 <td class="instruction">LD A,($7303)</td>
-<td class="comment-1" rowspan="1">Load Berk's X-coordinate copy (<a href="7303.html">BerkXCoordinateCopy</a>) into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Return if the ghost is to the left of Berk (<a href="7303.html">BerkXCoordinateCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd7d"></span>BD7D</td>
 <td class="instruction">CP (IX+$08)</td>
-<td class="comment-1" rowspan="2">Is Berk's left edge at or beyond the Thing Upstairs entity's right edge (<span class="register">IX</span>+08)? If so, no overlap, so return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -168,38 +164,28 @@ Horizontal overlap against Berk's X / X-extent copies.
 <td class="instruction">RET NC</td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="bd81"></span>
-<div class="comments">
-<div class="paragraph">
-Vertical overlap against the camera-follow entity.
-</div>
-</div>
-</td>
-</tr>
-<tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd81"></span>BD81</td>
 <td class="instruction">LD A,(IX+$06)</td>
-<td class="comment-1" rowspan="1">Load the Thing Upstairs entity's y-extent (bottom edge) into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Fetch the bottom of the ghost.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd84"></span>BD84</td>
 <td class="instruction">LD IY,$909B</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the camera-follow entity (<a href="8EF7.html#909b">StateData_Berk</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at Berk (<a href="8EF7.html#909b">StateData_Berk</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd88"></span>BD88</td>
 <td class="instruction">LD C,(IY+$06)</td>
-<td class="comment-1" rowspan="1">Load the camera-follow entity's y-extent into <span class="register">C</span>.</td>
+<td class="comment-1" rowspan="1">Fetch the bottom of Berk.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd8b"></span>BD8B</td>
 <td class="instruction">CP (IY+$05)</td>
-<td class="comment-1" rowspan="2">Is the Thing Upstairs entity's bottom above the camera-follow entity's top (<span class="register">IY</span>+05)? If so, no overlap, so return.</td>
+<td class="comment-1" rowspan="2">Return if the ghost is above him.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -210,13 +196,12 @@ Vertical overlap against the camera-follow entity.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd8f"></span>BD8F</td>
 <td class="instruction">LD A,(IX+$05)</td>
-<td class="comment-1" rowspan="1">Load the Thing Upstairs entity's y-coordinate (top edge) into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="5">Return if the ghost is below him, or level with his feet.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd92"></span>BD92</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="2">Advance that top edge by two.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -227,7 +212,6 @@ Vertical overlap against the camera-follow entity.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd94"></span>BD94</td>
 <td class="instruction">CP C</td>
-<td class="comment-1" rowspan="2">Is that raised top at or below the camera-follow entity's bottom in <span class="register">C</span>? If so, no overlap, so return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -235,37 +219,26 @@ Vertical overlap against the camera-follow entity.
 <td class="instruction">RET NC</td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="bd96"></span>
-<div class="comments">
-<div class="paragraph">
-Accept only when Berk's room copy is 00.
-</div>
-</div>
-</td>
-</tr>
-<tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd96"></span>BD96</td>
 <td class="instruction">LD A,($7305)</td>
-<td class="comment-1" rowspan="1">Load Berk's room-index copy (<a href="7305.html">BerkRoomIndexCopy</a>) into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="BD72.html#bd9e">Test_GhostTouchingBerk_Touching</a> if Berk isn't at depth 00 (<a href="7305.html">BerkDepthCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd99"></span>BD99</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is Berk in room 00? If not, jump to <a href="BD72.html#bd9e">Test_ThingUpstairs_Overlap_NoMatch</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd9a"></span>BD9A</td>
-<td class="instruction">JR NZ,<a href="BD72.html#bd9e">Test_ThingUpstairs_Overlap_NoMatch</a></td>
+<td class="instruction">JR NZ,<a href="BD72.html#bd9e">Test_GhostTouchingBerk_Touching</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bd9c"></span>BD9C</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 01 as a successful overlap result.</td>
+<td class="comment-1" rowspan="1">Berk is safe, so return a value other than 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -278,16 +251,16 @@ Accept only when Berk's room copy is 00.
 <span id="bd9e"></span>
 <div class="comments">
 <div class="paragraph">
-No Thing Upstairs overlap (wrong room or miss): return 00 in <span class="register">A</span>.
+The ghost is touching Berk.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_ThingUpstairs_Overlap_NoMatch</td>
+<td class="asm-label">Test_GhostTouchingBerk_Touching</td>
 <td class="address-2"><span id="bd9e"></span>BD9E</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> as a false / no-match result.</td>
+<td class="comment-1" rowspan="1">Return 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -300,25 +273,24 @@ No Thing Upstairs overlap (wrong room or miss): return 00 in <span class="regist
 <span id="bda0"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="BC12.html">Update_ThingUpstairs_Entity</a>.
+This entry point is used by the routine at <a href="BC12.html">Update_Ghost</a>.
 </div>
 <div class="paragraph">
-Entry from <a href="BC12.html">Update_ThingUpstairs_Entity</a> when slot 20 is not Thing Upstairs: maybe arm the Thing Upstairs script/sound.
+<a href="BC12.html">Update_Ghost</a> jumps here when the ghost isn't out. While the trap door is open there is a one in 3C chance in each frame that it appears.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_ThingUpstairs_Entity_ArmSpawn</td>
+<td class="asm-label">Start_Ghost</td>
 <td class="address-2"><span id="bda0"></span>BDA0</td>
 <td class="instruction">LD A,($72B3)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Return if the trap door is closed (bit 01 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bda3"></span>BDA3</td>
 <td class="instruction">BIT 1,A</td>
-<td class="comment-1" rowspan="2">Is "trap door is open / trap door event armed" (bit 01 of <a href="72B3.html">GameEventFlags</a>) set? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -329,19 +301,17 @@ Entry from <a href="BC12.html">Update_ThingUpstairs_Entity</a> when slot 20 is n
 <td class="asm-label"></td>
 <td class="address-1"><span id="bda6"></span>BDA6</td>
 <td class="instruction">LD A,$3C</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with random maximum 3C.</td>
+<td class="comment-1" rowspan="4">Call <a href="EAE5.html">Get_RandomNumber</a> to pick a random number from 00 to 3B, and return unless it's 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bda8"></span>BDA8</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdab"></span>BDAB</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is that random value zero? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -364,49 +334,45 @@ Entry from <a href="BC12.html">Update_ThingUpstairs_Entity</a> when slot 20 is n
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdad"></span>BDAD</td>
 <td class="instruction">LD A,$88</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 88.</td>
+<td class="comment-1" rowspan="2">Call <a href="F8F9.html">Set_PendingSound</a> to choose sound 08, whatever else is waiting.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdaf"></span>BDAF</td>
-<td class="instruction">CALL <a href="F8F9.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F8F9.html">Queue_Sound</a> to queue a sound effect.</td>
+<td class="instruction">CALL <a href="F8F9.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdb2"></span>BDB2</td>
 <td class="instruction">LD HL,$72B3</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="2">Lock the trap door while the ghost comes through it (bit 04 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdb5"></span>BDB5</td>
 <td class="instruction">SET 4,(HL)</td>
-<td class="comment-1" rowspan="1">Set "task-two / upstairs event latch" (bit 04 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdb7"></span>BDB7</td>
 <td class="instruction">LD HL,$BBE0</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the Thing Upstairs script (<a href="B9A5.html#bbe0">BBE0</a>).</td>
+<td class="comment-1" rowspan="2">Point the ghost's script (<a href="72D9.html">Pointer_GhostScriptPosition</a>) at <a href="B9A5.html#bbe0">GhostScript_LeaveTrapDoor</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdba"></span>BDBA</td>
 <td class="instruction">LD ($72D9),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in <a href="72D9.html">Pointer_ThingUpstairsScriptPosition</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdbd"></span>BDBD</td>
 <td class="instruction">LD A,$22</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 22.</td>
+<td class="comment-1" rowspan="2">Bring out the ghost (type 22).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdbf"></span>BDBF</td>
 <td class="instruction">LD ($9001),A</td>
-<td class="comment-1" rowspan="1">Store <span class="register">A</span> in complex entity slot 20's type (<a href="8EF7.html#9001">StateData_Complex_20</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -427,7 +393,7 @@ Next: <a href="BDC3.html">BDC3</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

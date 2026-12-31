@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="61545.html">61545</a>
 </td>
 </tr>
 </table>
-<div class="description">61460: Script Routine: (4) Move entity up one character</div>
+<div class="description">61460: Script Routine: (4) Move Away</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Shift the current entity one character up.
+Moves the entity one step further away, along with anything that it's carrying or pushing. This also moves them up one character.
 </div>
 </div>
 <table class="input">
@@ -108,89 +108,90 @@ Shift the current entity one character up.
 <th colspan="2">Input</th>
 </tr>
 <tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+<tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the entity's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_MoveUp</td>
+<td class="asm-label">Script_MoveAway</td>
 <td class="address-2"><span id="61460"></span>61460</td>
 <td class="instruction">LD A,(IX+6)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="61460.html#61473">Script_MoveAway_TestDepth</a> if it hasn't gone as far up as it can yet (y-extent 27).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61463"></span>61463</td>
 <td class="instruction">CP 27</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 27? If not, jump to <a href="61460.html#61473">ScriptRoutine_MoveUp_AfterCeilingExit</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61465"></span>61465</td>
-<td class="instruction">JR NZ,<a href="61460.html#61473">ScriptRoutine_MoveUp_AfterCeilingExit</a></td>
+<td class="instruction">JR NZ,<a href="61460.html#61473">Script_MoveAway_TestDepth</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61467"></span>61467</td>
 <td class="instruction">LD HL,47565</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's left-facing idle script (<a href="47525.html">47565</a>).</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html#60464">Run_Script_ProcessWord</a> to run Berk's facing-away idle script (<a href="47525.html#47565">BerkScript_IdleAway</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61470"></span>61470</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61473"></span>
 <div class="comments">
 <div class="paragraph">
-Past the ceiling band: optionally step back one room, then move up.
+At the very back, only the height changes.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_MoveUp_AfterCeilingExit</td>
+<td class="asm-label">Script_MoveAway_TestDepth</td>
 <td class="address-2"><span id="61473"></span>61473</td>
 <td class="instruction">LD A,(IX+4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="61460.html#61483">Script_MoveAway_MoveUp</a> if it's already as far back as it can go (depth 0).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61476"></span>61476</td>
 <td class="instruction">CP 0</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 0? If so, jump to <a href="61460.html#61483">ScriptRoutine_MoveUp_DecY</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61478"></span>61478</td>
-<td class="instruction">JR Z,<a href="61460.html#61483">ScriptRoutine_MoveUp_DecY</a></td>
+<td class="instruction">JR Z,<a href="61460.html#61483">Script_MoveAway_MoveUp</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61480"></span>61480</td>
 <td class="instruction">DEC (IX+4)</td>
-<td class="comment-1" rowspan="1">Move this entity back one room.</td>
+<td class="comment-1" rowspan="1">Move this entity one step further away.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61483"></span>
 <div class="comments">
 <div class="paragraph">
-Move the entity (and any carried partner) one character up.
+From here on, <span class="register">A</span> holds the depth that the entity started at.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_MoveUp_DecY</td>
+<td class="asm-label">Script_MoveAway_MoveUp</td>
 <td class="address-2"><span id="61483"></span>61483</td>
 <td class="instruction">DEC (IX+5)</td>
-<td class="comment-1" rowspan="2">Move this entity one character up.</td>
+<td class="comment-1" rowspan="2">Move this entity up one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -201,51 +202,51 @@ Move the entity (and any carried partner) one character up.
 <td class="asm-label"></td>
 <td class="address-1"><span id="61489"></span>61489</td>
 <td class="instruction">BIT 4,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is bit 4 of flags byte 3 (<span class="register">IX</span>+3) set? If not, jump to <a href="61460.html#61515">ScriptRoutine_MoveUp_CheckHoldingLock</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="61460.html#61515">Script_MoveAway_TestPushing</a> if it isn't carrying anything (bit 4 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61493"></span>61493</td>
-<td class="instruction">JR Z,<a href="61460.html#61515">ScriptRoutine_MoveUp_CheckHoldingLock</a></td>
+<td class="instruction">JR Z,<a href="61460.html#61515">Script_MoveAway_TestPushing</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61495"></span>61495</td>
 <td class="instruction">LD IY,(29356)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the current-entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the held entity (<a href="29356.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61499"></span>61499</td>
 <td class="instruction">CP 0</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 0? If so, jump to <a href="61460.html#61506">ScriptRoutine_MoveUp_DecHeldY</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="61460.html#61506">Script_MoveAway_MoveHeldUp</a> if the entity started at the very back.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61501"></span>61501</td>
-<td class="instruction">JR Z,<a href="61460.html#61506">ScriptRoutine_MoveUp_DecHeldY</a></td>
+<td class="instruction">JR Z,<a href="61460.html#61506">Script_MoveAway_MoveHeldUp</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61503"></span>61503</td>
 <td class="instruction">DEC (IY+4)</td>
-<td class="comment-1" rowspan="1">Decrease the referenced entity's room index.</td>
+<td class="comment-1" rowspan="1">Move the held entity one step further away too.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61506"></span>
 <div class="comments">
 <div class="paragraph">
-Move the carried entity one character up to match Berk.
+The held entity stays level with whoever is holding it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_MoveUp_DecHeldY</td>
+<td class="asm-label">Script_MoveAway_MoveHeldUp</td>
 <td class="address-2"><span id="61506"></span>61506</td>
 <td class="instruction">DEC (IY+5)</td>
-<td class="comment-1" rowspan="2">Move the referenced entity one character up.</td>
+<td class="comment-1" rowspan="2">Move the held entity up one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -255,74 +256,74 @@ Move the carried entity one character up to match Berk.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61512"></span>61512</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61515"></span>
 <div class="comments">
 <div class="paragraph">
-If a linked camera-follow partner is locked (bit 3), clear the lock and lift it too.
+The entity isn't carrying anything, but it could be pushing something.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_MoveUp_CheckHoldingLock</td>
+<td class="asm-label">Script_MoveAway_TestPushing</td>
 <td class="address-2"><span id="61515"></span>61515</td>
 <td class="instruction">BIT 3,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is bit 3 of flags byte 3 (<span class="register">IX</span>+3) set? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if it isn't pushing (bit 3 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61519"></span>61519</td>
-<td class="instruction">JP Z,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61522"></span>61522</td>
 <td class="instruction">RES 3,(IX+3)</td>
-<td class="comment-1" rowspan="1">Reset bit 3 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">This is the end of the push, so reset that.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61526"></span>61526</td>
 <td class="instruction">LD IY,(37031)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> from the camera-follow entity's extra-state pointer (<a href="36585.html#36595">37031</a> = <a href="36599.html#37019">StateData_Berk</a>+12).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the entity being pushed, from Berk's extra state (<a href="36599.html#37019">37031</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61530"></span>61530</td>
 <td class="instruction">CP 0</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 0? If so, jump to <a href="61460.html#61537">ScriptRoutine_MoveUp_DecLinkedY</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="61460.html#61537">Script_MoveAway_MovePushedUp</a> if Berk started at the very back.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61532"></span>61532</td>
-<td class="instruction">JR Z,<a href="61460.html#61537">ScriptRoutine_MoveUp_DecLinkedY</a></td>
+<td class="instruction">JR Z,<a href="61460.html#61537">Script_MoveAway_MovePushedUp</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61534"></span>61534</td>
 <td class="instruction">DEC (IY+4)</td>
-<td class="comment-1" rowspan="1">Decrease the referenced entity's room index.</td>
+<td class="comment-1" rowspan="1">Move the entity being pushed one step further away too.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61537"></span>
 <div class="comments">
 <div class="paragraph">
-Move the linked partner one character up, then clear its pointer and thud.
+It moves up in the same way.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_MoveUp_DecLinkedY</td>
+<td class="asm-label">Script_MoveAway_MovePushedUp</td>
 <td class="address-2"><span id="61537"></span>61537</td>
 <td class="instruction">DEC (IY+5)</td>
-<td class="comment-1" rowspan="2">Move the referenced entity one character up.</td>
+<td class="comment-1" rowspan="2">Move the entity being pushed up one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -332,15 +333,15 @@ Move the linked partner one character up, then clear its pointer and thud.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61543"></span>61543</td>
-<td class="instruction">JR <a href="61545.html#61624">ScriptRoutine_Move_ClearLinkedAndThud</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="61545.html#61624">ScriptRoutine_Move_ClearLinkedAndThud</a> to continue this routine.</td>
+<td class="instruction">JR <a href="61545.html#61624">Script_MoveCloser_FinishPushing</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="61545.html#61624">Script_MoveCloser_FinishPushing</a> to finish pushing it.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/40733.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/40733.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -359,7 +360,7 @@ Next: <a href="61545.html">61545</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

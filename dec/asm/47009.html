@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -103,7 +103,7 @@ Next: <a href="47091.html">47091</a>
 Used by the routine at <a href="46144.html">Update_Berk_ReadControls</a>.
 </div>
 <div class="paragraph">
-Continue the down-control handler: bit tests, interact calls and script launches.
+The rest of the routine at <a href="46144.html">Update_Berk_ReadControls</a>. The first part steps Berk sideways until he's lined up with whatever he's trying to use.
 </div>
 </div>
 </td>
@@ -113,16 +113,16 @@ Continue the down-control handler: bit tests, interact calls and script launches
 <span id="47009"></span>
 <div class="comments">
 <div class="paragraph">
-Skip ahead to <a href="47009.html#47028">Berk_ReadControls_DownPartT</a> when the carry flag is clear.
+The carry flag from <a href="47091.html">Test_BerkLinedUp</a> shows which side of it he's on.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_DownBranch</td>
+<td class="asm-label">Berk_ReadControls_DownLineUp</td>
 <td class="address-2"><span id="47009"></span>47009</td>
-<td class="instruction">JR NC,<a href="47009.html#47028">Berk_ReadControls_DownPartT</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="47009.html#47028">Berk_ReadControls_DownPartT</a> if the previous compare did not take carry.</td>
+<td class="instruction">JR NC,<a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a> if Berk is too far left.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -132,29 +132,28 @@ Skip ahead to <a href="47009.html#47028">Berk_ReadControls_DownPartT</a> when th
 This entry point is used by the routine at <a href="46144.html">Update_Berk_ReadControls</a>.
 </div>
 <div class="paragraph">
-Test direction/state bit 1; otherwise continue the active script.
+Berk is too far right.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_DownBitTest</td>
+<td class="asm-label">Berk_ReadControls_DownWalkLeft</td>
 <td class="address-2"><span id="47011"></span>47011</td>
 <td class="instruction">BIT 1,(IX+9)</td>
-<td class="comment-1" rowspan="1">Is bit 1 of the current entity's direction / state set?.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to carry on with his script if he's already walking left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47015"></span>47015</td>
-<td class="instruction">JP NZ,<a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="instruction">JP NZ,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="47018"></span>
 <div class="comments">
 <div class="paragraph">
-Walk left when the bit test passed.
+Start walking left.
 </div>
 </div>
 </td>
@@ -163,19 +162,18 @@ Walk left when the bit test passed.
 <td class="asm-label"></td>
 <td class="address-1"><span id="47018"></span>47018</td>
 <td class="instruction">SET 2,(IX+3)</td>
-<td class="comment-1" rowspan="1">Set bit 2 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">Note that he's stepping sideways (bit 2 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47022"></span>47022</td>
 <td class="instruction">LD HL,47747</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's walk-left script (<a href="47525.html#47747">BerkScript_WalkLeft</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's walk-left script (<a href="47525.html#47747">BerkScript_WalkLeft</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47025"></span>47025</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -185,40 +183,48 @@ Walk left when the bit test passed.
 This entry point is used by the routine at <a href="46144.html">Update_Berk_ReadControls</a>.
 </div>
 <div class="paragraph">
-Shared down-branch: continue the active script if Berk is already walking right, else start walking right.
+Berk is too far left.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_DownPartT</td>
+<td class="asm-label">Berk_ReadControls_DownWalkRight</td>
 <td class="address-2"><span id="47028"></span>47028</td>
 <td class="instruction">BIT 0,(IX+9)</td>
-<td class="comment-1" rowspan="1">Is bit 1 of the current entity's direction / state set?.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to carry on with his script if he's already walking right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47032"></span>47032</td>
-<td class="instruction">JP NZ,<a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="instruction">JP NZ,<a href="60462.html">Run_Script</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="47035"></span>
+<div class="comments">
+<div class="paragraph">
+Start walking right.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47035"></span>47035</td>
 <td class="instruction">SET 2,(IX+3)</td>
-<td class="comment-1" rowspan="1">Set bit 2 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">Note that he's stepping sideways (bit 2 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47039"></span>47039</td>
 <td class="instruction">LD HL,47735</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's walk-right script (<a href="47525.html#47735">BerkScript_WalkRight</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's walk-right script (<a href="47525.html#47735">BerkScript_WalkRight</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47042"></span>47042</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -228,92 +234,85 @@ Shared down-branch: continue the active script if Berk is already walking right,
 This entry point is used by the routine at <a href="46144.html">Update_Berk_ReadControls</a>.
 </div>
 <div class="paragraph">
-Choose interact vs continue from the referenced entity's y-extent.
+Berk can pick up what's in front of him, unless he's still on his way between the levels.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_DownPartU</td>
+<td class="asm-label">Berk_ReadControls_DownTestHeight</td>
 <td class="address-2"><span id="47045"></span>47045</td>
 <td class="instruction">LD A,(IX+6)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="47009.html#47057">Berk_ReadControls_DownPickUp</a> if he's on the upper level (y-extent 27).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47048"></span>47048</td>
 <td class="instruction">CP 27</td>
-<td class="comment-1" rowspan="1">Is the y-extent equal to 27?.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47050"></span>47050</td>
-<td class="instruction">JR Z,<a href="47009.html#47057">Berk_ReadControls_DownPartV</a></td>
-<td class="comment-1" rowspan="1">If so, jump to <a href="47009.html#47057">Berk_ReadControls_DownPartV</a>.</td>
+<td class="instruction">JR Z,<a href="47009.html#47057">Berk_ReadControls_DownPickUp</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47052"></span>47052</td>
 <td class="instruction">CP 35</td>
-<td class="comment-1" rowspan="1">Is the y-extent less than 35?.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to carry on with his script if he's between the levels (y-extent less than 35).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47054"></span>47054</td>
-<td class="instruction">JP C,<a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">If so, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="instruction">JP C,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="47057"></span>
 <div class="comments">
 <div class="paragraph">
-Interact, then either abort or make the collided entity the held one and pick it up.
+Line up with the entity, then pick it up.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_DownPartV</td>
+<td class="asm-label">Berk_ReadControls_DownPickUp</td>
 <td class="address-2"><span id="47057"></span>47057</td>
-<td class="instruction">CALL <a href="47091.html">Berk_Interact_With_Entity</a></td>
-<td class="comment-1" rowspan="1">Call <a href="47091.html">Berk_Interact_With_Entity</a> to let Berk interact with an entity.</td>
+<td class="instruction">CALL <a href="47091.html">Test_BerkLinedUp</a></td>
+<td class="comment-1" rowspan="3">Call <a href="47091.html">Test_BerkLinedUp</a> to see if Berk is lined up. If he's too far right, jump to <a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a>. If he's too far left, jump to <a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47060"></span>47060</td>
-<td class="instruction">JR C,<a href="47009.html#47011">Berk_ReadControls_DownBitTest</a></td>
-<td class="comment-1" rowspan="1">If carry is set, jump to <a href="47009.html#47011">Berk_ReadControls_DownBitTest</a>.</td>
+<td class="instruction">JR C,<a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47062"></span>47062</td>
-<td class="instruction">JR NZ,<a href="47009.html#47028">Berk_ReadControls_DownPartT</a></td>
-<td class="comment-1" rowspan="1">If not zero, jump to <a href="47009.html#47028">Berk_ReadControls_DownPartT</a>.</td>
+<td class="instruction">JR NZ,<a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47064"></span>47064</td>
 <td class="instruction">LD BC,(29354)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with the last-collided entity pointer (<a href="29354.html">Pointer_LastCollidedEntity</a>).</td>
+<td class="comment-1" rowspan="2">Store it as the entity he's holding (<a href="29356.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47068"></span>47068</td>
 <td class="instruction">LD (29356),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in the current-entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47072"></span>47072</td>
 <td class="instruction">LD HL,47647</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's forward-facing pick-up script (<a href="47525.html#47647">BerkScript_PickUpForwards</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's forward-facing pick-up script (<a href="47525.html#47647">BerkScript_PickUpForwards</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47075"></span>47075</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -323,40 +322,37 @@ Interact, then either abort or make the collided entity the held one and pick it
 This entry point is used by the routine at <a href="46144.html">Update_Berk_ReadControls</a>.
 </div>
 <div class="paragraph">
-Open trap door (type 65) in front of Berk: walk into it using <a href="47525.html#47965">BerkScript_WalkForwardsIntoTrapDoor</a>.
+The open trap door is in front of Berk, and he's about to walk into it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_DownPartW</td>
+<td class="asm-label">Berk_ReadControls_DownWalkIntoTrapDoor</td>
 <td class="address-2"><span id="47078"></span>47078</td>
-<td class="instruction">CALL <a href="47091.html">Berk_Interact_With_Entity</a></td>
-<td class="comment-1" rowspan="1">Call <a href="47091.html">Berk_Interact_With_Entity</a> to let Berk interact with an entity.</td>
+<td class="instruction">CALL <a href="47091.html">Test_BerkLinedUp</a></td>
+<td class="comment-1" rowspan="3">Call <a href="47091.html">Test_BerkLinedUp</a> to see if Berk is lined up. If he's too far right, jump to <a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a>. If he's too far left, jump to <a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47081"></span>47081</td>
-<td class="instruction">JR C,<a href="47009.html#47011">Berk_ReadControls_DownBitTest</a></td>
-<td class="comment-1" rowspan="1">If carry is set, jump to <a href="47009.html#47011">Berk_ReadControls_DownBitTest</a>.</td>
+<td class="instruction">JR C,<a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47083"></span>47083</td>
-<td class="instruction">JR NZ,<a href="47009.html#47028">Berk_ReadControls_DownPartT</a></td>
-<td class="comment-1" rowspan="1">If not zero, jump to <a href="47009.html#47028">Berk_ReadControls_DownPartT</a>.</td>
+<td class="instruction">JR NZ,<a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47085"></span>47085</td>
 <td class="instruction">LD HL,47965</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's walk-forwards-into-trap-door script (<a href="47525.html#47965">BerkScript_WalkForwardsIntoTrapDoor</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's walk-forwards-into-trap-door script (<a href="47525.html#47965">BerkScript_WalkForwardsIntoTrapDoor</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47088"></span>47088</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -371,7 +367,7 @@ Next: <a href="47091.html">47091</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

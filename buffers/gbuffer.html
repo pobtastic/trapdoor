@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="GameStatusBuffer">
 <table class="header">
@@ -94,10 +94,10 @@
 <td class="map-g"><span id="72a3"></span><a href="../asm/72A3.html">72A3</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72A3.html">Copy Length: Entity State Data</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72A3.html">Saved Entities Length</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Byte count used when copying entity state data during initialisation / room changes.
+How many bytes the entities use. <a href="../asm/AFA9.html">Backup_Entity_And_Game_State</a> sets this when it saves them, and <a href="../asm/AB31.html">Initialise_Entity_Data</a> uses it to restore them for a new game.
 </div>
 </div>
 </td>
@@ -106,10 +106,10 @@ Byte count used when copying entity state data during initialisation / room chan
 <td class="map-g"><span id="72a5"></span><a href="../asm/72A5.html">72A5</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72A5.html">Copy Length: Game State</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72A5.html">Saved Game State Length</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Byte count used when copying game-state data during initialisation / room changes.
+How many bytes the game state uses. <a href="../asm/AFA9.html">Backup_Entity_And_Game_State</a> sets this when it saves it, and <a href="../asm/AB31.html">Initialise_Entity_Data</a> uses it to restore it for a new game.
 </div>
 </div>
 </td>
@@ -118,10 +118,10 @@ Byte count used when copying game-state data during initialisation / room change
 <td class="map-g"><span id="72a7"></span><a href="../asm/72A7.html">72A7</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72A7.html">Pointer: Entity State Backup End</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72A7.html">Pointer: Saved Game State</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-End pointer for the entity-state backup region used by copy routines.
+Where the saved game state starts, which is just after the saved entities (<a href="../asm/FA0E.html">Buffer_SavedGame</a>).
 </div>
 </div>
 </td>
@@ -133,7 +133,7 @@ End pointer for the entity-state backup region used by copy routines.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72A9.html">Flag: Learner Berk Mode</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Set by the main menu (<a href="../asm/F43D.html">MainMenu_ChooseLearnerOrSuper</a>): 00 = Super Berk, 01 = Learner Berk. <a href="../asm/DE19.html">Print_StatusMessages</a> uses this to choose the rating message at <a href="../asm/DDB4.html">Messaging_TooLateIveChangedMyMind</a>.
+Set by the main menu (<a href="../asm/F43D.html">Choose_LearnerOrSuperBerk</a>): 00 = Super Berk, 01 = Learner Berk. <a href="../asm/DE19.html">Print_PlayerRating</a> uses this to choose the message before the rating, which is <a href="../asm/DDF7.html">Messaging_AsASuperberkIRateYouAs</a> or <a href="../asm/DDD5.html">Messaging_AsALearnerIThinkYouAre</a>.
 </div>
 </div>
 </td>
@@ -142,10 +142,10 @@ Set by the main menu (<a href="../asm/F43D.html">MainMenu_ChooseLearnerOrSuper</
 <td class="map-g"><span id="72aa"></span><a href="../asm/72AA.html">72AA</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72AA.html">Pointer: Last Collided Entity</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72AA.html">Pointer: Last Entity Found</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Address of the complex state data for the entity involved in the last collision / interaction check. Written by the collision helpers at <a href="../asm/F25F.html#f2b2">F2B2</a>, <a href="../asm/F2C7.html#f31f">F31F</a>, <a href="../asm/F32E.html#f381">F381</a> and <a href="../asm/F391.html#f3e3">F3E3</a>; read as <span class="register">IX</span> / <span class="register">IY</span> / <span class="register">BC</span> throughout Berk's movement and pick-up / put-down logic.
+The address of whatever was found by the last overlap test (<a href="../asm/F252.html">Find_EntityOrBerkBehind</a>, <a href="../asm/F2C2.html">Find_EntityInFront</a>, <a href="../asm/F32A.html">Find_ObstacleOnLeft</a> or <a href="../asm/F38D.html">Find_ObstacleOnRight</a>).
 </div>
 </div>
 </td>
@@ -154,10 +154,10 @@ Address of the complex state data for the entity involved in the last collision 
 <td class="map-g"><span id="72ac"></span><a href="../asm/72AC.html">72AC</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72AC.html">Pointer: Current Entity</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72AC.html">Pointer: Held Entity</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Address of the complex state data for the entity currently being processed (usually Berk). Often the entity Berk is holding when bit 04 of Berk's flags byte 3 (<span class="register">IX</span>+03) is set.
+The address of the entity that Berk is holding, or is about to pick up. It's only being held while his carrying flag is set (bit 04 of flags byte 3).
 </div>
 </div>
 </td>
@@ -169,7 +169,7 @@ Address of the complex state data for the entity currently being processed (usua
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72AE.html">Current Task Index</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Index of the current Bad Tempered Thing task (meal request).
+The number of the task: worms (01), eggs, slimies, eyeballs, and then the final task (05). 00 means that there's no task at the moment, which is before the first one, between tasks and after the safe has been broken open.
 </div>
 </div>
 </td>
@@ -178,10 +178,10 @@ Index of the current Bad Tempered Thing task (meal request).
 <td class="map-g"><span id="72af"></span><a href="../asm/72AF.html">72AF</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72AF.html">Current Task Phase</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72AF.html">Active Creature</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Phase / sub-step within the current task.
+Which creature is out in the cave, chosen by <a href="../asm/AB95.html">Update_Task</a>. 02, 03 and 04 are the creatures updated by <a href="../asm/BECD.html">Update_Bird</a>, <a href="../asm/C378.html">Update_MobileFlamer</a> and <a href="../asm/CAA7.html">Update_Crusher</a>. 00 means that one hasn't been chosen, 01 is used until the first task is over, and 05 is used in the final task.
 </div>
 </div>
 </td>
@@ -190,10 +190,10 @@ Phase / sub-step within the current task.
 <td class="map-g"><span id="72b0"></span><a href="../asm/72B0.html">72B0</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72B0.html">Dialogue Line Index</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72B0.html">Completed Task Count</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Index of the current dialogue / message line.
+How many tasks have been completed. <a href="../asm/DE19.html#de33">Print_PlayerRating_UseTaskCount</a> uses this to choose the player's rating.
 </div>
 </div>
 </td>
@@ -205,7 +205,7 @@ Index of the current dialogue / message line.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72B1.html">Pointer: Berk Script Position</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Pointer into Berk's current script data stream.
+Berk's place in his script (<a href="../asm/B41A.html">Update_Berk</a>).
 </div>
 </div>
 </td>
@@ -217,34 +217,30 @@ Pointer into Berk's current script data stream.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72B3.html">Game Event Flags</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Cross-cutting event bits for trap door and task state. <table class="default">
+What is happening in the cave. <table class="default">
 <tr>
 <th colspan="1" rowspan="1">Bit</th>
 <th colspan="1" rowspan="1">Meaning</th>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">00</td>
-<td class="centre" colspan="1" rowspan="1">Room / script event raised (set by helpers such as <a href="../asm/EF32.html#ef49">Script_Shared_SetEventBit</a>)</td>
+<td class="centre" colspan="1" rowspan="1">Something is falling (<a href="../asm/B258.html">Drop_Entities</a>)</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">01</td>
-<td class="centre" colspan="1" rowspan="1">Trap door is open / trap door event armed</td>
+<td class="centre" colspan="1" rowspan="1">The trap door is open</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">02</td>
-<td class="centre" colspan="1" rowspan="1">Falling-entity latch (cleared/set by <a href="../asm/B1A9.html">Process_Falling_Entities</a>)</td>
+<td class="centre" colspan="1" rowspan="1">Something has been thrown into the air (<a href="../asm/B1A9.html">Raise_ThrownEntities</a>)</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">03</td>
-<td class="centre" colspan="1" rowspan="1">Object has been offered to the trap (Bad Tempered Thing path)</td>
+<td class="centre" colspan="1" rowspan="1">There is something on the dumb waiter</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">04</td>
-<td class="centre" colspan="1" rowspan="1">Task-two / upstairs event latch</td>
-</tr>
-<tr>
-<td class="centre" colspan="1" rowspan="1">05</td>
-<td class="centre" colspan="1" rowspan="1">Reserved / unused in the observed call sites</td>
+<td class="centre" colspan="1" rowspan="1">The trap door is locked, as something is coming through it</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">06</td>
@@ -252,7 +248,7 @@ Cross-cutting event bits for trap door and task state. <table class="default">
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">07</td>
-<td class="centre" colspan="1" rowspan="1">Task entity script is active</td>
+<td class="centre" colspan="1" rowspan="1">A creature is out in the cave</td>
 </tr>
 </table>
 </div>
@@ -266,34 +262,30 @@ Cross-cutting event bits for trap door and task state. <table class="default">
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72B4.html">Task Status Flags</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Per-task status bits (Drutt / collectible progress and dialogue gates). <table class="default">
+Progress through the tasks. <table class="default">
 <tr>
 <th colspan="1" rowspan="1">Bit</th>
 <th colspan="1" rowspan="1">Meaning</th>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">00</td>
-<td class="centre" colspan="1" rowspan="1">Task progress / dialogue gate</td>
-</tr>
-<tr>
-<td class="centre" colspan="1" rowspan="1">01</td>
-<td class="centre" colspan="1" rowspan="1">Timed Berk event pending</td>
+<td class="centre" colspan="1" rowspan="1">The safe has been broken open, so the game is over</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">04</td>
-<td class="centre" colspan="1" rowspan="1">Drutt collected a type-18 object</td>
+<td class="centre" colspan="1" rowspan="1">The safe has been smashed (type 18)</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">05</td>
-<td class="centre" colspan="1" rowspan="1">Drutt collected a type-1C object</td>
+<td class="centre" colspan="1" rowspan="1">The safe has been opened</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">06</td>
-<td class="centre" colspan="1" rowspan="1">Berk action / eat latch</td>
+<td class="centre" colspan="1" rowspan="1">The safe has been sent down</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">07</td>
-<td class="centre" colspan="1" rowspan="1">Berk script / dialogue busy</td>
+<td class="centre" colspan="1" rowspan="1">Everything has been tidied up</td>
 </tr>
 </table>
 </div>
@@ -307,38 +299,38 @@ Per-task status bits (Drutt / collectible progress and dialogue gates). <table c
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72B5.html">Task Two Flags</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Flags for the "Thing Upstairs" (task two) state machine. <table class="default">
+Flags for the eggs task. <table class="default">
 <tr>
 <th colspan="1" rowspan="1">Bit</th>
 <th colspan="1" rowspan="1">Meaning</th>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">01</td>
-<td class="centre" colspan="1" rowspan="1">Task-two script should advance</td>
+<td class="centre" colspan="1" rowspan="1">Something has hit the bird</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">02</td>
-<td class="centre" colspan="1" rowspan="1">Spawn / random-walk latch for the upstairs helper</td>
+<td class="centre" colspan="1" rowspan="1">The bird has to leave</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">03</td>
-<td class="centre" colspan="1" rowspan="1">Helper entity needs its layout restoring</td>
+<td class="centre" colspan="1" rowspan="1">An egg has landed on the floor</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">04</td>
-<td class="centre" colspan="1" rowspan="1">Task-two helper busy</td>
+<td class="centre" colspan="1" rowspan="1">The eggs are cooked</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">05</td>
-<td class="centre" colspan="1" rowspan="1">Task-two helper secondary latch</td>
+<td class="centre" colspan="1" rowspan="1">The pan is hot</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">06</td>
-<td class="centre" colspan="1" rowspan="1">Task-two room-transition latch</td>
+<td class="centre" colspan="1" rowspan="1">All the eggs are in the pan</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">07</td>
-<td class="centre" colspan="1" rowspan="1">Task-two entity script active</td>
+<td class="centre" colspan="1" rowspan="1">There is an egg in the pan</td>
 </tr>
 </table>
 </div>
@@ -352,46 +344,38 @@ Flags for the "Thing Upstairs" (task two) state machine. <table class="default">
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72B6.html">Task Three Flags</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Flags for the task-three (boiled slimies / feeding) state machine. Bit names below are taken from the Bad Tempered Thing dialogue gates and the stove / put-down writers that set or clear them. <table class="default">
+Flags for the slimies task. <table class="default">
 <tr>
 <th colspan="1" rowspan="1">Bit</th>
-<th colspan="1" rowspan="1">Name</th>
-<th colspan="1" rowspan="1">Set / clear</th>
+<th colspan="1" rowspan="1">Meaning</th>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">00</td>
-<td class="centre" colspan="1" rowspan="1">MobileHeater</td>
-<td class="centre" colspan="1" rowspan="1">no SET/RES site found</td>
+<td class="centre" colspan="1" rowspan="1">Never set, but tested by <a href="../asm/D7D3.html#d921">D921</a></td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">01</td>
-<td class="centre" colspan="1" rowspan="1">Slimies</td>
-<td class="centre" colspan="1" rowspan="1">set by <a href="../asm/F0E3.html#f110">F110</a>; tested by <a href="../asm/D7D3.html#d901">D901</a></td>
+<td class="centre" colspan="1" rowspan="1">Berk has picked up a slimy</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">02</td>
-<td class="centre" colspan="1" rowspan="1">SlimyLoose</td>
-<td class="centre" colspan="1" rowspan="1">set by <a href="../asm/B2AA.html#b401">B401</a> / <a href="../asm/C65C.html#c6fc">C6FC</a>; cleared by <a href="../asm/C63B.html">Update_Stove</a></td>
+<td class="centre" colspan="1" rowspan="1">There is a slimy loose in the cave</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">04</td>
-<td class="centre" colspan="1" rowspan="1">BoilEmUp</td>
-<td class="centre" colspan="1" rowspan="1">set by <a href="../asm/C582.html#c5d2">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</a>; cleared by <a href="../asm/C63B.html">Update_Stove</a>; tested by <a href="../asm/D7D3.html#d927">D927</a></td>
+<td class="centre" colspan="1" rowspan="1">The slimies are boiled</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">05</td>
-<td class="centre" colspan="1" rowspan="1">BoilEmUpLatch</td>
-<td class="centre" colspan="1" rowspan="1">set by <a href="../asm/C582.html#c5d2">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</a>; cleared by <a href="../asm/C63B.html">Update_Stove</a> / <a href="../asm/C378.html#c397">C397</a></td>
+<td class="centre" colspan="1" rowspan="1">The cauldron is hot</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">06</td>
-<td class="centre" colspan="1" rowspan="1">StoveReady</td>
-<td class="centre" colspan="1" rowspan="1">set by <a href="../asm/C63B.html">Update_Stove</a> when <a href="../asm/72BE.html">StoveTick</a> reaches 04</td>
+<td class="centre" colspan="1" rowspan="1">All the slimies are in the cauldron</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">07</td>
-<td class="centre" colspan="1" rowspan="1">StoveUpdated</td>
-<td class="centre" colspan="1" rowspan="1">set by <a href="../asm/C63B.html">Update_Stove</a>; tested by <a href="../asm/C582.html#c5d2">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</a></td>
+<td class="centre" colspan="1" rowspan="1">There is a slimy in the cauldron</td>
 </tr>
 </table>
 </div>
@@ -402,21 +386,21 @@ Flags for the task-three (boiled slimies / feeding) state machine. Bit names bel
 <td class="map-g"><span id="72b8"></span><a href="../asm/72B8.html">72B8</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72B8.html">Task One / Collision Flags</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72B8.html">Task One Flags</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Flag byte for task-one progress messages (<a href="../asm/E24E.html">Table_TaskProgressMessagePointers</a>) and the type-08 / type-0B collision latch at <a href="../asm/D446.html">Check_Entity_Collision</a>. <table class="default">
+Flags for the worms task. <table class="default">
 <tr>
 <th colspan="1" rowspan="1">Bit</th>
 <th colspan="1" rowspan="1">Meaning</th>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">06</td>
-<td class="centre" colspan="1" rowspan="1">Third consecutive <a href="../asm/D446.html">Check_Entity_Collision</a> collision (cleared by <a href="../asm/ECDB.html#edb8">EDB8</a>)</td>
+<td class="centre" colspan="1" rowspan="1">All the worms are in the can</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">07</td>
-<td class="centre" colspan="1" rowspan="1">Collision seen this check (<a href="../asm/D446.html">Check_Entity_Collision</a>)</td>
+<td class="centre" colspan="1" rowspan="1">There is a worm in the can</td>
 </tr>
 </table>
 </div>
@@ -427,37 +411,37 @@ Flag byte for task-one progress messages (<a href="../asm/E24E.html">Table_TaskP
 <td class="map-g"><span id="72b9"></span><a href="../asm/72B9.html">72B9</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72B9.html">Entity Interaction Flag</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72B9.html">Task Four Flags</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Cross-cutting interaction bits for crushers, ghosts and hazards. Meanings below are from observed writers/readers only. <table class="default">
+Flags for the eyeballs task. <table class="default">
 <tr>
 <th colspan="1" rowspan="1">Bit</th>
 <th colspan="1" rowspan="1">Meaning</th>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">01</td>
-<td class="centre" colspan="1" rowspan="1">Set by <a href="../asm/B2AA.html#b34b">B34B</a>; tested by <a href="../asm/D7D3.html#d93e">D93E</a></td>
+<td class="centre" colspan="1" rowspan="1">A seed has been planted</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">02</td>
-<td class="centre" colspan="1" rowspan="1">Set/cleared by <a href="../asm/CBCE.html">ScriptRoutine_TaskFourTickOfferItem</a>; tested by <a href="../asm/D7D3.html#d95c">D95C</a> to gate dialogue</td>
+<td class="centre" colspan="1" rowspan="1">The juice missed the bottle (<a href="../asm/CBCE.html">Script_CrushEyeball</a>)</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">03</td>
-<td class="centre" colspan="1" rowspan="1">Set by <a href="../asm/CE4B.html#cebd">Update_Ghosts_RetriggerBit3</a>; tested and cleared by <a href="../asm/CE4B.html">Update_Ghosts</a></td>
+<td class="centre" colspan="1" rowspan="1">There is a plant to grow (<a href="../asm/CE4B.html">Update_Plants</a>)</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">04</td>
-<td class="centre" colspan="1" rowspan="1">Set by <a href="../asm/CF1E.html">Update_Crusher</a>; tested by <a href="../asm/D7D3.html#d944">D944</a> to gate dialogue</td>
+<td class="centre" colspan="1" rowspan="1">An eyeball has been put in the vat, for Boney's hints</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">06</td>
-<td class="centre" colspan="1" rowspan="1">Set by <a href="../asm/CF1E.html">Update_Crusher</a> when <a href="../asm/72C2.html">SharedTick</a> reaches 03; no BIT reader found</td>
+<td class="centre" colspan="1" rowspan="1">The vat has had all the eyeballs</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">07</td>
-<td class="centre" colspan="1" rowspan="1">Set by <a href="../asm/CF1E.html">Update_Crusher</a> on every crusher update; no BIT reader found</td>
+<td class="centre" colspan="1" rowspan="1">An eyeball has been put in the vat, for the Thing Upstairs</td>
 </tr>
 </table>
 </div>
@@ -468,25 +452,29 @@ Cross-cutting interaction bits for crushers, ghosts and hazards. Meanings below 
 <td class="map-g"><span id="72ba"></span><a href="../asm/72BA.html">72BA</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72BA.html">Trap Door Flags</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72BA.html">Weight Flags</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Animation and interaction bits for the trap door itself. <table class="default">
+Flags for the weight and its lever. <table class="default">
 <tr>
 <th colspan="1" rowspan="1">Bit</th>
 <th colspan="1" rowspan="1">Meaning</th>
 </tr>
 <tr>
+<td class="centre" colspan="1" rowspan="1">00</td>
+<td class="centre" colspan="1" rowspan="1">The position of the weight's lever (<a href="../asm/AFDC.html#b005">B005</a>)</td>
+</tr>
+<tr>
 <td class="centre" colspan="1" rowspan="1">01</td>
-<td class="centre" colspan="1" rowspan="1">Weight-chain layout swap pending</td>
+<td class="centre" colspan="1" rowspan="1">Change the weight back to its normal picture</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">02</td>
-<td class="centre" colspan="1" rowspan="1">Drutt is mid trap door animation</td>
+<td class="centre" colspan="1" rowspan="1">The weight has squashed something</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">03</td>
-<td class="centre" colspan="1" rowspan="1">Stops Berk from pulling the lever at <a href="../asm/B92C.html#b990">Berk_WalkRight_WeightChainLever</a></td>
+<td class="centre" colspan="1" rowspan="1">Never set, but would stop Berk from pulling the lever (<a href="../asm/B92C.html#b990">Berk_WalkRight_WeightChainLever</a>)</td>
 </tr>
 </table>
 </div>
@@ -497,10 +485,10 @@ Animation and interaction bits for the trap door itself. <table class="default">
 <td class="map-g"><span id="72bb"></span><a href="../asm/72BB.html">72BB</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72BB.html">Drutt Animation Counter</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72BB.html">Weight Fall Speed</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Frame counter driving Drutt's animation.
+How many characters the weight falls in the next frame (<a href="../asm/B034.html">Update_Weight</a>), or 00 when it isn't falling.
 </div>
 </div>
 </td>
@@ -509,10 +497,10 @@ Frame counter driving Drutt's animation.
 <td class="map-g"><span id="72bc"></span><a href="../asm/72BC.html">72BC</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72BC.html">Collectible Counter</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72BC.html">Worm Timer</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Count of collectible eyeballs gathered so far.
+The timer of the worm which is being moved (<a href="../asm/D45B.html">Update_Worms</a>). Bit 07 is set while the worm is looking for Drutt.
 </div>
 </div>
 </td>
@@ -521,10 +509,10 @@ Count of collectible eyeballs gathered so far.
 <td class="map-g"><span id="72bd"></span><a href="../asm/72BD.html">72BD</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72BD.html">Collision Scratch Byte</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72BD.html">Worms In Can Count</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Byte used by collision / collectible helpers (<a href="../asm/D446.html">Check_Entity_Collision</a>, <a href="../asm/D7D3.html">Update_Bad_Tempered_Thing_Dialogue</a>) to remember a room index or entity field across a call.
+How many worms are in the can. <a href="../asm/D446.html">Count_WormInCan</a> adds one, and <a href="../asm/ECDB.html#edb1">EDB1</a> takes one off when a worm is tipped out.
 </div>
 </div>
 </td>
@@ -533,10 +521,10 @@ Byte used by collision / collectible helpers (<a href="../asm/D446.html">Check_E
 <td class="map-g"><span id="72be"></span><a href="../asm/72BE.html">72BE</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72BE.html">Stove Tick</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72BE.html">Slimies In Cauldron Count</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-How many times <a href="../asm/C63B.html">Update_Stove</a> Update Stove has run this boil cycle. On the fourth call that routine sets StoveReady (bit 06 of <a href="../asm/72B6.html">TaskThreeFlags</a>).
+How many slimies have been put in the cauldron (<a href="../asm/C63B.html">Count_SlimyInCauldron</a>).
 </div>
 </div>
 </td>
@@ -545,10 +533,10 @@ How many times <a href="../asm/C63B.html">Update_Stove</a> Update Stove has run 
 <td class="map-g"><span id="72bf"></span><a href="../asm/72BF.html">72BF</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72BF.html">Room Transition Flag</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72BF.html">Eggs In Pan Count</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Non-zero while a room transition is in progress.
+How many eggs have landed in the pan (<a href="../asm/C06E.html">Add_EggToPan</a>).
 </div>
 </div>
 </td>
@@ -557,10 +545,10 @@ Non-zero while a room transition is in progress.
 <td class="map-g"><span id="72c0"></span><a href="../asm/72C0.html">72C0</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C0.html">Entity Spawn Timer</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C0.html">Eggs Laid Count</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Countdown / tick used when spawning transient entities.
+How many eggs the bird has laid (<a href="../asm/C027.html">Script_LayEgg</a>). It leaves after 04 of them.
 </div>
 </div>
 </td>
@@ -569,10 +557,10 @@ Countdown / tick used when spawning transient entities.
 <td class="map-g"><span id="72c1"></span><a href="../asm/72C1.html">72C1</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C1.html">Animation Frame Counter</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C1.html">Bottle Fill Count</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Shared animation frame counter for scripted entities.
+How many crushed eyeballs are in the bottle (<a href="../asm/CBCE.html">Script_CrushEyeball</a>). The task needs 03.
 </div>
 </div>
 </td>
@@ -581,10 +569,10 @@ Shared animation frame counter for scripted entities.
 <td class="map-g"><span id="72c2"></span><a href="../asm/72C2.html">72C2</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C2.html">Shared Tick</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C2.html">Eyeballs In Vat Count</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-One-byte counter shared by <a href="../asm/CF1E.html">Update_Crusher</a> (increments on each crusher update) and script routine <a href="../asm/CBCE.html">ScriptRoutine_TaskFourTickOfferItem</a> (decrements toward zero). Not a pure frame counter: <a href="../asm/CF1E.html">Update_Crusher</a> advances it once per crusher call, and when the value reaches 03 that routine also sets bits 06 and 07 of <a href="../asm/72B9.html">EntityInteractionFlag</a>.
+How many eyeballs are in the vat. <a href="../asm/CF1E.html">Count_EyeballInVat</a> adds one, and <a href="../asm/CBCE.html">Script_CrushEyeball</a> takes one off when the crusher crushes it.
 </div>
 </div>
 </td>
@@ -593,10 +581,10 @@ One-byte counter shared by <a href="../asm/CF1E.html">Update_Crusher</a> (increm
 <td class="map-g"><span id="72c3"></span><a href="../asm/72C3.html">72C3</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C3.html">Task Three Timer</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C3.html">Cauldron Heat</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Countdown timer for task-three creature behaviour.
+How hot the cauldron is. Each flame adds 32 (<a href="../asm/C582.html#c5d2">HeatCauldron</a>), and <a href="../asm/C378.html">Update_MobileFlamer</a> cools it down.
 </div>
 </div>
 </td>
@@ -605,10 +593,10 @@ Countdown timer for task-three creature behaviour.
 <td class="map-g"><span id="72c4"></span><a href="../asm/72C4.html">72C4</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C4.html">Stove / Heater State</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C4.html">Pan Heat</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-State of the stove / heater prop.
+How hot the pan is (<a href="../asm/C095.html">Update_Pan</a>). The eggs cook at 32, and the pan is too hot to hold at C8.
 </div>
 </div>
 </td>
@@ -617,10 +605,10 @@ State of the stove / heater prop.
 <td class="map-g"><span id="72c5"></span><a href="../asm/72C5.html">72C5</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C5.html">Message Trigger</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C5.html">Type Of Entity Sent Up</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Latch that triggers the next on-screen message.
+The type of whatever Berk has sent up on the dumb waiter (<a href="../asm/ADA1.html#ae5d">AE5D</a>). Used by <a href="../asm/E286.html#e2b7">E2B7</a> to choose a message.
 </div>
 </div>
 </td>
@@ -629,10 +617,10 @@ Latch that triggers the next on-screen message.
 <td class="map-g"><span id="72c6"></span><a href="../asm/72C6.html">72C6</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C6.html">Frame Counter</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C6.html">Task Timer Frame Counter</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Global frame counter advanced by the main loop.
+How many frames are left until the next step of the task timer (<a href="../asm/AB95.html#ac48">Update_Task_Timer</a>).
 </div>
 </div>
 </td>
@@ -641,10 +629,10 @@ Global frame counter advanced by the main loop.
 <td class="map-g"><span id="72c7"></span><a href="../asm/72C7.html">72C7</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C7.html">Bad Tempered Thing State</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C7.html">Boney's State</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-State flags for the Bad Tempered Thing.
+What has just happened to Boney (<a href="../asm/D7D3.html">Update_BoneySpeech</a>). 00 means that he has been picked up, so he gives a hint. 02 to 08 are the numbers of his messages at <a href="../asm/DD42.html#dd54">DD54</a>, FE means that he has just said one, and FF means that he has nothing to say.
 </div>
 </div>
 </td>
@@ -653,10 +641,10 @@ State flags for the Bad Tempered Thing.
 <td class="map-g"><span id="72c8"></span><a href="../asm/72C8.html">72C8</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C8.html">Berk Action Lock</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C8.html">First Task Started Flag</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Lock that prevents Berk starting a new action until cleared.
+Set to 01 by <a href="../asm/AB95.html#abdf">ABDF</a> when the first task starts. The first task is always the same, and the others are chosen at random.
 </div>
 </div>
 </td>
@@ -668,7 +656,7 @@ Lock that prevents Berk starting a new action until cleared.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72C9.html">Task Selection Table</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Bit 07 marks a task slot as used. Task 05 is chosen separately at <a href="../asm/AB95.html#ac10">AC10</a>.
+The tasks which <a href="../asm/AB95.html">Update_Task</a> can choose from. Bit 07 is set once a task has been used. The final task (05) is chosen separately, at <a href="../asm/AB95.html#ac10">AC10</a>.
 </div>
 </div>
 </td>
@@ -677,10 +665,10 @@ Bit 07 marks a task slot as used. Task 05 is chosen separately at <a href="../as
 <td class="map-g"><span id="72ce"></span><a href="../asm/72CE.html">72CE</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72CE.html">Timed Event Latch</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72CE.html">Dumb Waiter Step</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Non-zero while a timed Drutt / trap door script is armed. Set to 01 by <a href="../asm/F1DF.html">ScriptRoutine_StartDruttScript</a>, written from an entity type at <a href="../asm/ADA1.html#aded">ADED</a>, cleared by <a href="../asm/ADA1.html">Update_Timed_Events</a>, and tested by <a href="../asm/AB95.html#ac48">Update_Berk_State_ActiveTaskFrameTick</a> / <a href="../asm/B92C.html#b973">B973</a> before those paths run.
+How far the dumb waiter is through its trip (<a href="../asm/ADA1.html">Update_DumbWaiter</a>), or 00 when it isn't moving. <a href="../asm/F1DF.html">Script_StartDumbWaiter</a> sets it to 01 when Berk pulls the lever.
 </div>
 </div>
 </td>
@@ -689,10 +677,10 @@ Non-zero while a timed Drutt / trap door script is armed. Set to 01 by <a href="
 <td class="map-g"><span id="72cf"></span><a href="../asm/72CF.html">72CF</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72CF.html">Pointer: Active Script Cursor</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72CF.html">Pointer: Current Script Position</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Live script-data cursor while a task / entity script runs. Task updaters copy their dedicated script position (<a href="../asm/72D1.html">Pointer_TaskThreeScriptPosition</a> / <a href="../asm/72D3.html">Pointer_DruttScriptPosition</a> / <a href="../asm/72D5.html">Pointer_TaskTwoScriptPosition</a> / <a href="../asm/72D7.html">Pointer_TaskFourScriptPosition</a> / <a href="../asm/72D9.html">Pointer_ThingUpstairsScriptPosition</a> / <a href="../asm/72B1.html">Pointer_BerkScriptPosition</a>) here, call the shared runner, then write the (possibly advanced) cursor back.
+The place in the script which is being run (<a href="../asm/EC2E.html">Run_Script</a>). Each creature keeps its own copy, e.g. <a href="../asm/72D1.html">Pointer_MobileFlamerScriptPosition</a> for the mobile flamer, which is copied here and back again.
 </div>
 </div>
 </td>
@@ -701,10 +689,10 @@ Live script-data cursor while a task / entity script runs. Task updaters copy th
 <td class="map-g"><span id="72d1"></span><a href="../asm/72D1.html">72D1</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72D1.html">Pointer: Task Three Script Position</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72D1.html">Pointer: Mobile Flamer Script Position</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Pointer into task-three script data.
+The mobile flamer's place in its script (<a href="../asm/C2E8.html">Data_MobileFlamerScripts</a>).
 </div>
 </div>
 </td>
@@ -716,7 +704,7 @@ Pointer into task-three script data.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72D3.html">Pointer: Drutt Script Position</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Pointer into Drutt script data.
+Drutt's place in his script (<a href="../asm/CF44.html">Data_DruttScripts</a>).
 </div>
 </div>
 </td>
@@ -725,10 +713,10 @@ Pointer into Drutt script data.
 <td class="map-g"><span id="72d5"></span><a href="../asm/72D5.html">72D5</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72D5.html">Pointer: Task Two Script Position</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72D5.html">Pointer: Bird Script Position</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Pointer into task-two script data.
+The bird's place in its script (<a href="../asm/BE6D.html">Data_BirdScripts</a>).
 </div>
 </div>
 </td>
@@ -737,10 +725,10 @@ Pointer into task-two script data.
 <td class="map-g"><span id="72d7"></span><a href="../asm/72D7.html">72D7</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72D7.html">Pointer: Task Four Script Position</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72D7.html">Pointer: Crusher Script Position</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Pointer into task-four script data.
+The crusher's place in its script (<a href="../asm/CA23.html">Data_CrusherScripts</a>).
 </div>
 </div>
 </td>
@@ -749,10 +737,10 @@ Pointer into task-four script data.
 <td class="map-g"><span id="72d9"></span><a href="../asm/72D9.html">72D9</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72D9.html">Pointer: Thing Upstairs Script Position</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72D9.html">Pointer: Ghost Script Position</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Script cursor for complex entity slot 20 when its type is 22. Written by <a href="../asm/BD72.html#bdba">BDBA</a> / <a href="../asm/BC12.html#bc2b">BC2B</a>; read by <a href="../asm/BC12.html#bc1f">BC1F</a>.
+The ghost's place in its script (<a href="../asm/B9A5.html#bbe0">GhostScript_LeaveTrapDoor</a>).
 </div>
 </div>
 </td>
@@ -761,10 +749,10 @@ Script cursor for complex entity slot 20 when its type is 22. Written by <a href
 <td class="map-g"><span id="72db"></span><a href="../asm/72DB.html">72DB</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72DB.html">Pointer: Berk Held Entity</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72DB.html">Bonus</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Pointer to the entity Berk is currently holding.
+The bonus for the current task. It counts down while the task is being played, and what is left is paid into the score one point at a time by <a href="../asm/AECC.html#aee1">Pay_Bonus_Loop</a>.
 </div>
 </div>
 </td>
@@ -785,10 +773,10 @@ Current score.
 <td class="map-g"><span id="72df"></span><a href="../asm/72DF.html">72DF</a></td>
 <td class="map-length">9</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72DF.html">Collectible Slot State</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72DF.html">Worm Script Positions And Timers</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Three 3-byte records used by <a href="../asm/D45B.html">Update_Collectibles</a> Update Collectibles. Each record is a script-position word plus a per-slot counter; <a href="../asm/D45B.html">Update_Collectibles</a> walks the table, copies a record through <a href="../asm/72CF.html">Pointer_ActiveScriptCursor</a> / <a href="../asm/72BC.html">CollectibleCounter</a>, calls <a href="../asm/D48E.html">Collect_Entity</a>, then writes the updated values back.
+Three bytes for each of the three worms (<a href="../asm/D45B.html">Update_Worms</a>). The first two are its place in the worm scripts at <a href="../asm/D234.html#d3c8">WormScript_KeepStill</a>, and the third is its timer.
 </div>
 </div>
 </td>
@@ -797,10 +785,10 @@ Three 3-byte records used by <a href="../asm/D45B.html">Update_Collectibles</a> 
 <td class="map-g"><span id="72e8"></span><a href="../asm/72E8.html">72E8</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72E8.html">Saved Room Index</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72E8.html">Saved Depth</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Room index of the container that Berk is emptying, remembered by <a href="../asm/ECDB.html#ed36">ED36</a>. Also used by <a href="../asm/AFA9.html#afc5">AFC5</a> as the exclusive end address when measuring the <a href="../asm/72AE.html">CurrentTaskIndex</a>…<a href="../asm/72DF.html">72E7</a> game-state backup length into <a href="../asm/72A5.html">CopyLength_GameState</a>.
+The depth of the container that Berk is emptying (<a href="../asm/ECDB.html#ed36">ED36</a>), but nothing reads it. <a href="../asm/AFA9.html#afc5">AFC5</a> only uses the address, as the end of the game state to back up.
 </div>
 </div>
 </td>
@@ -812,7 +800,7 @@ Room index of the container that Berk is emptying, remembered by <a href="../asm
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72E9.html">Held Entity Y-Extent</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Y-extent to restore onto a held entity. Written by <a href="../asm/B440.html#b6d8">B6D8</a> as the collision partner's y−01 during Berk's put-down / pick-up probe; read and cleared by <a href="../asm/F13E.html">ScriptRoutine_PutDown</a> when applying the held entity's new y / y-extent.
+Where the bottom of the held entity will be when it's put down on top of something (<a href="../asm/B440.html#b6d8">B6D8</a>), or 00 to put it on the floor (<a href="../asm/F13E.html">Script_PutDownHeldEntity</a>).
 </div>
 </div>
 </td>
@@ -821,10 +809,10 @@ Y-extent to restore onto a held entity. Written by <a href="../asm/B440.html#b6d
 <td class="map-g"><span id="72ea"></span><a href="../asm/72EA.html">72EA</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72EA.html">Display Buffer Select Flag</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72EA.html">Current Display Buffer Flag</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Selects which display buffer is active when swapping primary / secondary.
+Which display buffer is the current one: <a href="../asm/63A0.html">PrimaryDisplayBuffer</a> (00) or <a href="../asm/6B20.html">SecondaryDisplayBuffer</a> (01). They swap over after every frame (<a href="../asm/AAB3.html#ab10">AB10</a>).
 </div>
 </div>
 </td>
@@ -833,10 +821,10 @@ Selects which display buffer is active when swapping primary / secondary.
 <td class="map-g"><span id="72eb"></span><a href="../asm/72EB.html">72EB</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72EB.html">Message Colour</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72EB.html">Current Task's Flags</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Attribute used when printing messages.
+A copy of the flags for the current task, made by <a href="../asm/E25E.html#e27e">E27E</a>. Used by <a href="../asm/E286.html#e2d0">Print_Message_TestFlags</a> to choose a message.
 </div>
 </div>
 </td>
@@ -848,7 +836,7 @@ Attribute used when printing messages.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72EC.html">Container Emptying Delay</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Short countdown used by <a href="../asm/ECDB.html">ScriptRoutine_EmptyContainer</a> while Berk empties a container. Set to 01–02 at <a href="../asm/ECDB.html#ed9b">ED9B</a> after something falls out; while non-zero, <a href="../asm/ECDB.html#ed19">ED19</a> decrements it and nothing else falls out.
+How long to wait before the next thing falls out of the container that Berk is emptying (<a href="../asm/ECDB.html">Script_EmptyHeldContainer</a>).
 </div>
 </div>
 </td>
@@ -860,7 +848,7 @@ Short countdown used by <a href="../asm/ECDB.html">ScriptRoutine_EmptyContainer<
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72ED.html">Held Entity Width</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Width in characters of the last entity picked up. Written by <a href="../asm/F0E3.html">ScriptRoutine_PickUp</a> and used to position the held entity, and by <a href="../asm/E954.html">GraphicLayoutRoutine_JumpUsingCarriedWidth</a> to choose a graphic layout.
+How wide the held entity is, less one character (<a href="../asm/F0E3.html#f11c">Script_PickUpEntity_SetPosition</a>).
 </div>
 </div>
 </td>
@@ -872,7 +860,7 @@ Width in characters of the last entity picked up. Written by <a href="../asm/F0E
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72EE.html">Held Entity Height</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Height in characters of the last entity picked up. Written by <a href="../asm/F0E3.html">ScriptRoutine_PickUp</a> and used by <a href="../asm/F13E.html">ScriptRoutine_PutDown</a> to rest the entity on the floor when it is put down.
+How tall the held entity is, less one character (<a href="../asm/F0E3.html#f11c">Script_PickUpEntity_SetPosition</a>).
 </div>
 </div>
 </td>
@@ -884,7 +872,7 @@ Height in characters of the last entity picked up. Written by <a href="../asm/F0
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72F0.html">Task Timer</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Task timer. Incremented at <a href="../asm/AB95.html#ac65">AC65</a>. <a href="../asm/AB95.html#ac69">AC69</a> compares it with A0 for the timeout path. <a href="../asm/AB95.html#aca2">Update_Berk_State_AttrStripFromSeed</a> also reads it for the status attribute strip. Reset to 00 at <a href="../asm/AD47.html#ad48">AD48</a>. Not the pseudo-random seed at <a href="../asm/EAE2.html">RandomSeedScratch</a>.
+How much of the time for the task has gone. <a href="../asm/AB95.html#ac62">AC62</a> adds to this, and the time runs out at A0 (<a href="../asm/AB95.html#ac69">AC69</a>). It also sets the colour of the bar at the bottom of the screen (<a href="../asm/AB95.html#aca2">Update_Task_BarColour</a>).
 </div>
 </div>
 </td>
@@ -893,10 +881,10 @@ Task timer. Incremented at <a href="../asm/AB95.html#ac65">AC65</a>. <a href="..
 <td class="map-g"><span id="72f1"></span><a href="../asm/72F1.html">72F1</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72F1.html">Task Progress Repeat Count</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72F1.html">Number Of Extra Bonuses</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Cleared at <a href="../asm/E286.html#e2a4">E2A4</a> and loaded at <a href="../asm/E286.html#e2c6">E2C6</a> from the byte at the address the message stream names. <a href="../asm/ADA1.html#ae6a">AE6A</a> returns if it is zero. Otherwise each pass of the loop at <a href="../asm/ADA1.html#aeaf">Update_Timed_Events_HeldCountdownStep</a> sets the bonus at <a href="../asm/72DB.html">Pointer_BerkHeldEntity</a>, reprints it and calls <a href="../asm/AECC.html">Handle_Berk_Action</a>.
+How many extra bonuses to pay for what was sent up, e.g. one for each worm. <a href="../asm/E286.html#e2ca">E2CA</a> sets it from the message, and if it's 00 then the task isn't complete (<a href="../asm/ADA1.html#ae6a">AE6A</a>).
 </div>
 </div>
 </td>
@@ -908,7 +896,7 @@ Cleared at <a href="../asm/E286.html#e2a4">E2A4</a> and loaded at <a href="../as
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72F2.html">Game Tick Counter</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Game tick counter.
+How many frames are left to wait before the next task starts (<a href="../asm/AB95.html#abc0">Update_Task_Wait</a>).
 </div>
 </div>
 </td>
@@ -920,7 +908,7 @@ Game tick counter.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72F3.html">High Score</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-High score.
+The high score (<a href="../asm/F6A6.html">Update_HighScore</a>). Like the score, this leaves out the last two zeros.
 </div>
 </div>
 </td>
@@ -932,7 +920,7 @@ High score.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72F5.html">Pointer: Current Display Buffer</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Pointer to the current display-buffer base used while drawing layouts.
+Which display buffer is being drawn in (<a href="../asm/E73F.html">Process_Layout</a>), either <a href="../asm/63A0.html">PrimaryDisplayBuffer</a> or <a href="../asm/6B20.html">SecondaryDisplayBuffer</a>.
 </div>
 </div>
 </td>
@@ -941,10 +929,10 @@ Pointer to the current display-buffer base used while drawing layouts.
 <td class="map-g"><span id="72f7"></span><a href="../asm/72F7.html">72F7</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72F7.html">Stored Drawing Coordinates</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72F7.html">Base Position</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Base x/y character coordinates used while processing graphic layout data (<span class="register">H</span> = x, <span class="register">L</span> = y).
+Where the layout which is being drawn starts, so that it can go back there (<a href="../asm/E866.html">Layout_EndLayout</a>). The low byte is the row, and the high byte is the column.
 </div>
 </div>
 </td>
@@ -956,7 +944,7 @@ Base x/y character coordinates used while processing graphic layout data (<span 
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72F9.html">Pointer: Current Character Set</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Pointer to the character set currently used for text output.
+The address of the character set used by <a href="../asm/EB67.html">Print_Character</a>.
 </div>
 </div>
 </td>
@@ -965,10 +953,10 @@ Pointer to the character set currently used for text output.
 <td class="map-g"><span id="72fb"></span><a href="../asm/72FB.html">72FB</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72FB.html">Pointer: Camera Room Origin</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72FB.html">Camera Edges</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Pointer to the camera room origin used while drawing.
+The x-coordinates of the left and right edges of what the camera can see. They are 20 characters apart.
 </div>
 </div>
 </td>
@@ -977,10 +965,10 @@ Pointer to the camera room origin used while drawing.
 <td class="map-g"><span id="72fd"></span><a href="../asm/72FD.html">72FD</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72FD.html">Pointer: Script Loop Restart</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72FD.html">Pointer: Script Loop Start</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Script-data address saved by <a href="../asm/EC53.html">ScriptRoutine_StartScriptLoop</a> so <a href="../asm/EC61.html">ScriptRoutine_EndScriptLoop</a> (End Script Loop) can reload <span class="register">HL</span> and repeat the body while <a href="../asm/7301.html">ScriptLoopCounter</a> remains non-zero.
+Where the current script loop starts (<a href="../asm/EC53.html">Script_StartLoop</a>).
 </div>
 </div>
 </td>
@@ -992,7 +980,7 @@ Script-data address saved by <a href="../asm/EC53.html">ScriptRoutine_StartScrip
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/72FF.html">Pointer: Graphic Layout Loop Start</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Saved position in graphic layout data at the start of a loop (opcodes EE / EF).
+Where the current layout loop starts (<a href="../asm/E7F9.html">Layout_StartLoop</a>).
 </div>
 </div>
 </td>
@@ -1004,7 +992,7 @@ Saved position in graphic layout data at the start of a loop (opcodes EE / EF).
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/7301.html">Script Loop Counter</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Remaining iterations for a script-level loop. Loaded from the operand of <a href="../asm/EC53.html">ScriptRoutine_StartScriptLoop</a>; decremented by <a href="../asm/EC61.html">ScriptRoutine_EndScriptLoop</a> until it hits zero.
+How many times the current script loop has left to run (<a href="../asm/EC61.html">Script_EndLoop</a>).
 </div>
 </div>
 </td>
@@ -1016,7 +1004,7 @@ Remaining iterations for a script-level loop. Loaded from the operand of <a href
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/7302.html">Graphic Layout Loop Counter</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Remaining iterations for the current graphic layout loop (opcodes EE / EF).
+How many times the current layout loop has left to run (<a href="../asm/E808.html">Layout_EndLoop</a>).
 </div>
 </div>
 </td>
@@ -1028,7 +1016,7 @@ Remaining iterations for the current graphic layout loop (opcodes EE / EF).
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/7303.html">Berk X Coordinate Copy</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Copy of Berk's X coordinate used by camera-follow logic.
+A copy of Berk's left edge (<a href="../asm/B41A.html#b424">B424</a>).
 </div>
 </div>
 </td>
@@ -1040,7 +1028,7 @@ Copy of Berk's X coordinate used by camera-follow logic.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/7304.html">Berk X-Extent Copy</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Copy of the camera-follow entity's x-extent (<span class="register">IX</span>+08), written by <a href="../asm/B41A.html">Update_Berk_Controller</a> alongside <a href="../asm/7303.html">BerkXCoordinateCopy</a>. Not a Y coordinate.
+A copy of Berk's right edge (<a href="../asm/B41A.html#b42a">B42A</a>).
 </div>
 </div>
 </td>
@@ -1049,10 +1037,10 @@ Copy of the camera-follow entity's x-extent (<span class="register">IX</span>+08
 <td class="map-g"><span id="7305"></span><a href="../asm/7305.html">7305</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/7305.html">Berk Room Index Copy</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/7305.html">Berk Depth Copy</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Copy of Berk's room index used by camera-follow logic.
+A copy of Berk's depth (<a href="../asm/B41A.html#b41e">B41E</a>), from 00 at the back to 05 at the front.
 </div>
 </div>
 </td>
@@ -1061,10 +1049,10 @@ Copy of Berk's room index used by camera-follow logic.
 <td class="map-g"><span id="7306"></span><a href="../asm/7306.html">7306</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/7306.html">Current Graphic Set Index</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/7306.html">Current Graphic Set</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Index of the graphic set currently selected by graphic layout opcode F4. Written into the display buffer with each tile; <a href="../asm/E9EF.html">Blit_DisplayBufferRow</a> looks up the set base in <a href="../asm/730B.html">Table_GraphicSetAddresses</a>.
+The graphic set which tiles are being drawn from (<a href="../asm/E83E.html">Layout_SetGraphicSet</a>). It is stored in the display buffer with each tile.
 </div>
 </div>
 </td>
@@ -1076,7 +1064,7 @@ Index of the graphic set currently selected by graphic layout opcode F4. Written
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/7307.html">Current Text Attribute</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Attribute applied when printing menu / HUD text.
+The colour used by <a href="../asm/EB67.html">Print_Character</a>.
 </div>
 </div>
 </td>
@@ -1088,7 +1076,7 @@ Attribute applied when printing menu / HUD text.
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/7308.html">Current Attribute</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Attribute byte currently selected by graphic layout opcode F2. Written into the display buffer with each tile; 00 means "use the attribute from the graphic data".
+The attribute for every tile in a layout (<a href="../asm/E835.html">Layout_SetCurrentAttribute</a>), or 00 if each tile has its own.
 </div>
 </div>
 </td>
@@ -1100,7 +1088,7 @@ Attribute byte currently selected by graphic layout opcode F2. Written into the 
 <div class="map-entry-title-11"><a class="map-entry-title" href="../asm/7309.html">Pending Sound Index</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Sound index queued by <a href="../asm/F8F9.html">Queue_Sound</a> for <a href="../asm/F9AF.html">Play_QueuedSound</a> (00 = idle). Bit 07 marks a force-queue from <a href="../asm/F8F9.html">Queue_Sound</a>.
+The sound which <a href="../asm/F9AF.html">Play_PendingSound</a> plays next, or 00 if there isn't one. Bit 07 is set if it replaces any other sound (<a href="../asm/F8F9.html">Set_PendingSound</a>).
 </div>
 </div>
 </td>
@@ -1109,10 +1097,10 @@ Sound index queued by <a href="../asm/F8F9.html">Queue_Sound</a> for <a href="..
 <td class="map-g"><span id="730a"></span><a href="../asm/730A.html">730A</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/730A.html">Camera Follow Delay</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/730A.html">Camera Delay</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Camera-follow delay countdown.
+How many frames the camera has to stay where it is (<a href="../asm/F1F3.html">Move_Camera</a>), so that Berk can be seen flying off the screen (<a href="../asm/EA73.html">Fling_Berk</a>).
 </div>
 </div>
 </td>
@@ -1121,10 +1109,10 @@ Camera-follow delay countdown.
 <td class="map-g"><span id="ace2"></span><a href="../asm/ACE2.html">ACE2</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/ACE2.html">Pointer: Berk Script Table Base</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/ACE2.html">Pointer: Random Table Base</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Saved base address of the Berk script table while <a href="../asm/ACE4.html">Start_Berk_Script</a> walks a random entry. Written on entry to <a href="../asm/ACE4.html">Start_Berk_Script</a> and reloaded when a candidate row is rejected.
+Start of the table which <a href="../asm/ACE4.html">Pick_RandomTableEntry</a> is picking from.
 </div>
 </div>
 </td>
@@ -1133,10 +1121,10 @@ Saved base address of the Berk script table while <a href="../asm/ACE4.html">Sta
 <td class="map-g"><span id="afd9"></span><a href="../asm/AFD9.html">AFD9</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/AFD9.html">Temporary Entity Pointer</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/AFD9.html">Pointer: Entity Under Weight</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Pointer used by Drutt / trap door animation routines.
+Address of the entity which the weight has just hit (<a href="../asm/B034.html">Update_Weight</a>).
 </div>
 </div>
 </td>
@@ -1145,10 +1133,10 @@ Pointer used by Drutt / trap door animation routines.
 <td class="map-g"><span id="afdb"></span><a href="../asm/AFDB.html">AFDB</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/AFDB.html">Drutt: Saved Entity Type</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/AFDB.html">Squashed Entity Type</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Entity type remembered while Drutt's trap door animation runs (<a href="../asm/B034.html">Update_Drutt</a>).
+Type of the entity which the weight has just hit (<a href="../asm/B034.html">Update_Weight</a>).
 </div>
 </div>
 </td>
@@ -1157,10 +1145,22 @@ Entity type remembered while Drutt's trap door animation runs (<a href="../asm/B
 <td class="map-g"><span id="b01d"></span><a href="../asm/B01D.html">B01D</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/B01D.html">Drutt: Saved Animation State</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/B01D.html">Weight Drop Height</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Secondary state byte for Drutt's trap door animation (<a href="../asm/B01E.html">Reset_Trap_Door_Animation_State</a> / <a href="../asm/B034.html">Update_Drutt</a>).
+How far down the weight was when it was dropped (<a href="../asm/B01E.html">Drop_Weight</a>). <a href="../asm/B034.html#b0f6">B0F6</a> uses this to decide what happens to the safe.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="c2e4"></span><a href="../asm/C2E4.html">C2E4</a></td>
+<td class="map-length">4</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/C2E4.html">Mobile Flamer Variables</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+When the mobile flamer next heads for Berk, how quickly the cauldron cools down, and how far the flame reaches.
 </div>
 </div>
 </td>
@@ -1169,22 +1169,34 @@ Secondary state byte for Drutt's trap door animation (<a href="../asm/B01E.html"
 <td class="map-g"><span id="cf35"></span><a href="../asm/CF35.html">CF35</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/CF35.html">Temporary Entity Pointer</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/CF35.html">Pointer: Nearest Worm</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Pointer used while updating miscellaneous entities.
+Address of the worm which Drutt is chasing. Found by <a href="../asm/D074.html">Script_PickDruttMove</a> and used by <a href="../asm/D1FE.html">Script_DruttEatsWorm</a>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="map-g"><span id="d965"></span><a href="../asm/D965.html">D965</a></td>
-<td class="map-length">12</td>
+<td class="map-g"><span id="d7cd"></span><a href="../asm/D7CD.html">D7CD</a></td>
+<td class="map-length">6</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/D965.html">Table: Bad Tempered Thing Dialogue</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/D7CD.html">Boney's Speech Flag</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Per-task dialogue pointers indexed by <a href="../asm/D971.html#d983">Update_Bad_Tempered_Thing_Dialogue_IndexTable</a>. Task 00 skips this table and uses <a href="../asm/D67D.html#d7cd">D7CD</a> instead.
+Bit 00 is set while Boney is part of the way through saying something (<a href="../asm/D7D3.html">Update_BoneySpeech</a>).
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="dd9f"></span><a href="../asm/DD9F.html">DD9F</a></td>
+<td class="map-length">4</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/DD9F.html">Message Letter Movement</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Which way a big letter is moved by one pixel (<a href="../asm/E376.html#e3b0">E3B0</a>): left (00), right (01), up (02) or down (03). Any other value keeps it still.
 </div>
 </div>
 </td>
@@ -1193,10 +1205,10 @@ Per-task dialogue pointers indexed by <a href="../asm/D971.html#d983">Update_Bad
 <td class="map-g"><span id="ea6c"></span><a href="../asm/EA6C.html">EA6C</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/EA6C.html">Border / Speaker State</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/EA6C.html">Border Colour</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Current border colour and EAR bit. Written by <a href="../asm/EA6D.html">Set_BorderSpeakerState</a>; read by <a href="../asm/F9AF.html">Play_QueuedSound</a> before each speaker toggle.
+The last value which was sent to the border by <a href="../asm/EA6D.html">Set_Border</a>. <a href="../asm/F9AF.html">Play_PendingSound</a> uses it to keep the border the same colour while it plays a sound.
 </div>
 </div>
 </td>
@@ -1205,10 +1217,34 @@ Current border colour and EAR bit. Written by <a href="../asm/EA6D.html">Set_Bor
 <td class="map-g"><span id="eae2"></span><a href="../asm/EAE2.html">EAE2</a></td>
 <td class="map-length">3</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/EAE2.html">Random Seed Scratch</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/EAE2.html">Random Number Seed</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Three-byte scratch written by game start and read by the pseudo-random routine.
+The last random number from <a href="../asm/EAE5.html">Get_RandomNumber</a>, which the next one is made from.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="eb1f"></span><a href="../asm/EB1F.html">EB1F</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/EB1F.html">Leading Zeros Flag</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+This is 00 until the first digit which isn't zero has been written, so that <a href="../asm/EB41.html">Convert_Digit</a> uses spaces instead of zeros before it.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="efb0"></span><a href="../asm/EFB0.html">EFB0</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/EFB0.html">Push Direction</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Which way things are being pushed (<a href="../asm/EFB1.html#efd3">Script_MoveRight_PushEntities</a>): 81 for right, or 82 for left.
 </div>
 </div>
 </td>
@@ -1217,10 +1253,10 @@ Three-byte scratch written by game start and read by the pseudo-random routine.
 <td class="map-g"><span id="f5f8"></span><a href="../asm/F5F8.html">F5F8</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/F5F8.html">Control Input Bitmap</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/F5F8.html">Controls</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Player control bits, written by <a href="../asm/F603.html">Read_PlayerControls</a>. <table class="default">
+Which controls are being pressed (<a href="../asm/F603.html">Read_Controls</a>). <table class="default">
 <tr>
 <th colspan="1" rowspan="1">Bit</th>
 <th colspan="1" rowspan="1">Meaning</th>
@@ -1235,27 +1271,23 @@ Player control bits, written by <a href="../asm/F603.html">Read_PlayerControls</
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">02</td>
-<td class="centre" colspan="1" rowspan="1">Down (forward)</td>
+<td class="centre" colspan="1" rowspan="1">Down, or closer</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">03</td>
-<td class="centre" colspan="1" rowspan="1">Up (back)</td>
+<td class="centre" colspan="1" rowspan="1">Up, or further away</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">04</td>
-<td class="centre" colspan="1" rowspan="1">Fire (pick up / put down / interact)</td>
+<td class="centre" colspan="1" rowspan="1">Drop, which also picks things up</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">05</td>
-<td class="centre" colspan="1" rowspan="1">Secondary fire / alternate action (keyboard &#84; by default)</td>
+<td class="centre" colspan="1" rowspan="1">Tip</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">06</td>
-<td class="centre" colspan="1" rowspan="1">Pause (keyboard &#72; by default; special-cased in <a href="../asm/F603.html">Read_PlayerControls</a>)</td>
-</tr>
-<tr>
-<td class="centre" colspan="1" rowspan="1">07</td>
-<td class="centre" colspan="1" rowspan="1">Unused</td>
+<td class="centre" colspan="1" rowspan="1">Hold, which pauses the game and is never stored here</td>
 </tr>
 </table>
 </div>
@@ -1266,10 +1298,22 @@ Player control bits, written by <a href="../asm/F603.html">Read_PlayerControls</
 <td class="map-g"><span id="f5f9"></span><a href="../asm/F5F9.html">F5F9</a></td>
 <td class="map-length">2</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/F5F9.html">Pointer: Control Key Definition Cursor</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/F5F9.html">Key Position</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Pointer into <a href="../asm/F5FB.html">Table_ControlKeyCodes</a> used while redefine-keys walks the control table.
+Where to print the next key while the player is redefining them (<a href="../asm/F51D.html#f553">Choose_Controls_Redefine</a>).
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="f5fb"></span><a href="../asm/F5FB.html">F5FB</a></td>
+<td class="map-length">7</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/F5FB.html">Key Definitions</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+The key for each control, in the same order as the bits at <a href="../asm/F5F8.html">Controls</a>.
 </div>
 </div>
 </td>
@@ -1278,17 +1322,41 @@ Pointer into <a href="../asm/F5FB.html">Table_ControlKeyCodes</a> used while red
 <td class="map-g"><span id="f602"></span><a href="../asm/F602.html">F602</a></td>
 <td class="map-length">1</td>
 <td class="map-g-desc">
-<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/F602.html">Flag: Kempston Joystick Enabled</a></div>
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/F602.html">Joystick Flag</a></div>
 <div class="map-entry-desc">
 <div class="paragraph">
-Non-zero to read Kempston (1F) in <a href="../asm/F603.html">Read_PlayerControls</a>; zero to use the keyboard table at <a href="../asm/F5FB.html">Table_ControlKeyCodes</a>.
+Whether the player has chosen a Kempston joystick (01) or the keyboard (00).
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="f740"></span><a href="../asm/F740.html">F740</a></td>
+<td class="map-length">1</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/F740.html">Last Logo Colour</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+The random number for the colour of the last logo (<a href="../asm/F70A.html">Colour_Logos</a>), so that the next one can be different.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="map-g"><span id="fc84"></span><a href="../asm/FC84.html">FC84</a></td>
+<td class="map-length">12</td>
+<td class="map-g-desc">
+<div class="map-entry-title-11"><a class="map-entry-title" href="../asm/FC84.html">Menu Music State</a></div>
+<div class="map-entry-desc">
+<div class="paragraph">
+Where the menu music has got to. Channel one plays notes and drums, and channel two plays notes. While channel one is playing a drum, the note in channel two is how the drum sounds instead.
 </div>
 </div>
 </td>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

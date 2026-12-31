@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -100,10 +100,10 @@ Next: <a href="EE30.html">EE30</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="EDD5.html">ScriptRoutine_OpenTrapDoor</a>.
+Used by the routine at <a href="EDD5.html">Script_OpenTrapDoor</a>.
 </div>
 <div class="paragraph">
-Open the trap door: queue a sound, switch the lever graphic layout to open facing right, and update the related scenery entity types.
+Opens the trap door, and throws anything which is on it into the air. It won't open if something heavy is on it.
 </div>
 </div>
 </td>
@@ -127,37 +127,35 @@ Open the trap door: queue a sound, switch the lever graphic layout to open facin
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="edfc"></span>EDFC</td>
-<td class="instruction">CALL <a href="EE30.html">Check_EntitiesNearTrapDoor</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EE30.html">Check_EntitiesNearTrapDoor</a> to check whether entities require the trap door to open.</td>
+<td class="instruction">CALL <a href="EE30.html">Throw_EntitiesOnTrapDoor</a></td>
+<td class="comment-1" rowspan="2">Call <a href="EE30.html">Throw_EntitiesOnTrapDoor</a> to see to whatever is on the trap door. If it can't open, jump to <a href="EDF8.html#ee2b">Open_TrapDoor_Finish</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="edff"></span>EDFF</td>
-<td class="instruction">JP NC,<a href="EDF8.html#ee2b">TrapDoor_RestoreAndReturn</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EDF8.html#ee2b">TrapDoor_RestoreAndReturn</a> to continue if no open is required.</td>
+<td class="instruction">JP NC,<a href="EDF8.html#ee2b">Open_TrapDoor_Finish</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee02"></span>EE02</td>
 <td class="instruction">LD HL,$72B3</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EDF8.html#ee2b">Open_TrapDoor_Finish</a> if the trap door is locked (bit 04 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee05"></span>EE05</td>
 <td class="instruction">BIT 4,(HL)</td>
-<td class="comment-1" rowspan="2">Is "task-two / upstairs event latch" (bit 04 of <a href="72B3.html">GameEventFlags</a>) set? If so, jump to <a href="EDF8.html#ee2b">TrapDoor_RestoreAndReturn</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee07"></span>EE07</td>
-<td class="instruction">JR NZ,<a href="EDF8.html#ee2b">TrapDoor_RestoreAndReturn</a></td>
+<td class="instruction">JR NZ,<a href="EDF8.html#ee2b">Open_TrapDoor_Finish</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee09"></span>EE09</td>
 <td class="instruction">SET 1,(HL)</td>
-<td class="comment-1" rowspan="1">Set "trap door is open / trap door event armed" (bit 01 of <a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="1">Note that the trap door is open (bit 01 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -175,31 +173,29 @@ Open the trap door: queue a sound, switch the lever graphic layout to open facin
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee0b"></span>EE0B</td>
 <td class="instruction">LD A,$05</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with sound index 05.</td>
+<td class="comment-1" rowspan="2">Call <a href="F8F9.html">Set_PendingSound</a> to choose sound 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee0d"></span>EE0D</td>
-<td class="instruction">CALL <a href="F8F9.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F8F9.html">Queue_Sound</a> to queue sound.</td>
+<td class="instruction">CALL <a href="F8F9.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee10"></span>EE10</td>
 <td class="instruction">LD HL,$A7FA</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the lever open, facing right (<a href="A7FA.html">GraphicLayout_LeverOpenRight</a>).</td>
+<td class="comment-1" rowspan="2">Set the lever's layout (<a href="90B7.html#9177">Pointer_TrapDoorLayout</a>) to open (<a href="A7FA.html">GraphicLayout_LeverOpenRight</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee13"></span>EE13</td>
 <td class="instruction">LD ($9177),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the lever layout pointer (<a href="90B7.html#9177">Pointer_TrapDoorLayout</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee16"></span>EE16</td>
 <td class="instruction">LD HL,$EDC3</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the open-trap type list (<a href="EDC3.html">Data_TrapDoorOpenTypes</a>).</td>
+<td class="comment-1" rowspan="1">Use the open types (<a href="EDC3.html">Data_TrapDoorOpenTypes</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -209,68 +205,64 @@ Open the trap door: queue a sound, switch the lever graphic layout to open facin
 This entry point is used by the routine at <a href="EDDB.html">Close_TrapDoor</a>.
 </div>
 <div class="paragraph">
-Rewrite 06 scenery entity types from the open/close type list starting at <a href="8B69.html#8e87">8E87</a>.
+<a href="EDDB.html">Close_TrapDoor</a> also uses this, to close the trap door.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">UpdateTrapDoorEntityTypes</td>
+<td class="asm-label">Open_TrapDoor_SetTypes</td>
 <td class="address-2"><span id="ee19"></span>EE19</td>
 <td class="instruction">LD IX,$8E87</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the simple-entity slot at <a href="8B69.html#8e87">8E87</a>.</td>
+<td class="comment-1" rowspan="2">Point <span class="register">IX</span> at the first part of the trap door (<a href="8B69.html#8e87">StateData_OpenTrapDoorHole</a>). Each record is 000E bytes long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee1d"></span>EE1D</td>
 <td class="instruction">LD DE,$000E</td>
-<td class="comment-1" rowspan="1">Load <span class="register">DE</span> with 000E.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee20"></span>EE20</td>
 <td class="instruction">LD B,$06</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with loop count 06.</td>
+<td class="comment-1" rowspan="1">There are 06 parts.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ee22"></span>
 <div class="comments">
 <div class="paragraph">
-Write one type byte into the current trap door scenery slot and advance.
+Change what each part looks like, and what it does when something touches it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">UpdateTrapDoorEntityTypes_WriteType</td>
+<td class="asm-label">Open_TrapDoor_SetTypes_Loop</td>
 <td class="address-2"><span id="ee22"></span>EE22</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the next type byte.</td>
+<td class="comment-1" rowspan="3">Set the type of this part from the list, and move on to the next type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee23"></span>EE23</td>
 <td class="instruction">LD (IX+$00),A</td>
-<td class="comment-1" rowspan="1">Write it to the entity.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee26"></span>EE26</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the trap door script pointer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee27"></span>EE27</td>
 <td class="instruction">ADD IX,DE</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">IX</span> to the next entity.</td>
+<td class="comment-1" rowspan="2">Move on to the next part and jump to <a href="EDF8.html#ee22">Open_TrapDoor_SetTypes_Loop</a> until they are all done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee29"></span>EE29</td>
-<td class="instruction">DJNZ <a href="EDF8.html#ee22">UpdateTrapDoorEntityTypes_WriteType</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="EDF8.html#ee22">UpdateTrapDoorEntityTypes_WriteType</a> if more iterations remain.</td>
+<td class="instruction">DJNZ <a href="EDF8.html#ee22">Open_TrapDoor_SetTypes_Loop</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -280,13 +272,13 @@ Write one type byte into the current trap door scenery slot and advance.
 This entry point is used by the routine at <a href="EDDB.html">Close_TrapDoor</a>.
 </div>
 <div class="paragraph">
-Exit open/close trap door after updating scenery types (or early abort).
+The trap door has been dealt with, or it can't move.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">TrapDoor_RestoreAndReturn</td>
+<td class="asm-label">Open_TrapDoor_Finish</td>
 <td class="address-2"><span id="ee2b"></span>EE2B</td>
 <td class="instruction">POP DE</td>
 <td class="comment-1" rowspan="3">Restore <span class="register">DE</span>, <span class="register">HL</span> and <span class="register">IX</span> from the stack.</td>
@@ -320,7 +312,7 @@ Next: <a href="EE30.html">EE30</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

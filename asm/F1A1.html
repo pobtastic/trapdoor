@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="F1B7.html">F1B7</a>
 </td>
 </tr>
 </table>
-<div class="description">F1A1: Script Routine: (12) Position held entity to the left</div>
+<div class="description">F1A1: Script Routine: (12) Hold Entity On Left</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Place the held entity to the carrier's left.
+Holds the entity on the left-hand side of the one carrying it.
 </div>
 </div>
 <table class="input">
@@ -108,83 +108,81 @@ Place the held entity to the carrier's left.
 <th colspan="2">Input</th>
 </tr>
 <tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+<tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the state data for the entity which is holding it</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_HoldOnLeft</td>
+<td class="asm-label">Script_HoldEntityOnLeft</td>
 <td class="address-2"><span id="f1a1"></span>F1A1</td>
 <td class="instruction">BIT 4,(IX+$03)</td>
-<td class="comment-1" rowspan="2">Is bit 04 of flags byte 3 (<span class="register">IX</span>+03) set? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if it isn't carrying anything (bit 04 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f1a5"></span>F1A5</td>
-<td class="instruction">JP Z,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f1a8"></span>F1A8</td>
 <td class="instruction">LD A,($72ED)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the saved held-entity width from <a href="72ED.html">HeldEntityWidth</a>.</td>
+<td class="comment-1" rowspan="2">Fetch the width of the held entity (<a href="72ED.html">HeldEntityWidth</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f1ab"></span>F1AB</td>
 <td class="instruction">LD D,A</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">A</span> into <span class="register">D</span> as a saved coordinate / value.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f1ac"></span>F1AC</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Round the width up before it is halved.</td>
+<td class="comment-1" rowspan="6">Its middle goes at the left edge of the one carrying it, so take away half of its width.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f1ad"></span>F1AD</td>
 <td class="instruction">SRL A</td>
-<td class="comment-1" rowspan="1">Shift <span class="register">A</span> right logical.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f1af"></span>F1AF</td>
 <td class="instruction">LD E,A</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">A</span> into <span class="register">E</span> as a saved coordinate / value.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f1b0"></span>F1B0</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> to 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f1b1"></span>F1B1</td>
 <td class="instruction">SUB E</td>
-<td class="comment-1" rowspan="1">Subtract <span class="register">E</span> from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f1b2"></span>F1B2</td>
 <td class="instruction">ADD A,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Add the entity byte at offset 07 to <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f1b5"></span>F1B5</td>
-<td class="instruction">JR <a href="F1B7.html#f1cb">ScriptRoutine_HoldOnRight_WriteHeld</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="F1B7.html#f1cb">ScriptRoutine_HoldOnRight_WriteHeld</a> to write the position.</td>
+<td class="instruction">JR <a href="F1B7.html#f1cb">Script_HoldEntityOnRight_SetPosition</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="F1B7.html#f1cb">Script_HoldEntityOnRight_SetPosition</a> to move it there.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/A057.html">Flunky</a></li>
+<li><a href="/flunky/asm/A057.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -203,7 +201,7 @@ Next: <a href="F1B7.html">F1B7</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

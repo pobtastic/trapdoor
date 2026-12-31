@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<title>The Trap Door: Data at 64644</title>
+<title>The Trap Door: Game status buffer entry at 64644</title>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="The Trap Door: Data at 64644. Complete ZX Spectrum RAM disassembly." />
-<meta property="og:title" content="The Trap Door: Data at 64644" />
-<meta property="og:description" content="The Trap Door: Data at 64644. Complete ZX Spectrum RAM disassembly." />
+<meta name="description" content="The Trap Door: Game status buffer entry at 64644. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Trap Door: Game status buffer entry at 64644" />
+<meta property="og:description" content="The Trap Door: Game status buffer entry at 64644. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
 <link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/trapdoor/asm/64644.html" />
@@ -25,9 +25,9 @@
 },
 {
 "@type": "TechArticle",
-"headline": "The Trap Door: Data at 64644",
-"name": "The Trap Door: Data at 64644",
-"description": "The Trap Door: Data at 64644. Complete ZX Spectrum RAM disassembly.",
+"headline": "The Trap Door: Game status buffer entry at 64644",
+"name": "The Trap Door: Game status buffer entry at 64644",
+"description": "The Trap Door: Game status buffer entry at 64644. Complete ZX Spectrum RAM disassembly.",
 "inLanguage": "en",
 "isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
 "author": {
@@ -61,7 +61,7 @@
 ,{
 "@type": "ListItem",
 "position": 3,
-"name": "Data at 64644"
+"name": "Game status buffer entry at 64644"
 ,"item": "https://skoolkit.arcadegeek.co.uk/trapdoor/asm/64644.html"
 }
 ]
@@ -74,13 +74,13 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
-<body class="Asm-b">
+<body class="Asm-g">
 <table class="header">
 <tr>
 <td class="logo"><a href="../index.html"><img alt="logo" src="../../images/logo.png" /></a></td>
-<td class="page-header">Data</td>
+<td class="page-header">Game status buffer</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -94,64 +94,64 @@ Next: <a href="64656.html">64656</a>
 </td>
 </tr>
 </table>
-<div class="description">64644: Menu Music Workspace</div>
+<div class="description">64644: Menu Music State</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Working bytes for the two-channel menu tune. <a href="64644.html">MenuMusic_Workspace</a> and <a href="64644.html#64645">64645</a> hold the latest stream bytes; <a href="64644.html#64646">64646</a> holds the border and speaker output value written to port 254; <a href="64644.html#64647">64647</a>/<a href="64644.html#64649">64649</a> are stream one's cursor and reload address; <a href="64644.html#64651">64651</a>/<a href="64644.html#64653">64653</a> are stream two's; <a href="64644.html#64655">64655</a> holds the shared delay phase.
+Where the menu music has got to. Channel one plays notes and drums, and channel two plays notes. While channel one is playing a drum, the note in channel two is how the drum sounds instead.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">MenuMusic_Workspace</td>
+<td class="asm-label">MenuMusic_CurrentNote_ChannelOne</td>
 <td class="address-1"><span id="64644"></span>64644</td>
 <td class="instruction">DEFB 244</td>
-<td class="comment-1" rowspan="1">Latest byte from music stream one.</td>
+<td class="comment-1" rowspan="1">The current note in channel one.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">MenuMusic_CurrentNote_ChannelTwo</td>
 <td class="address-1"><span id="64645"></span>64645</td>
 <td class="instruction">DEFB 19</td>
-<td class="comment-1" rowspan="1">Latest byte from music stream two.</td>
+<td class="comment-1" rowspan="1">The current note in channel two.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">MenuMusic_BorderColour</td>
 <td class="address-1"><span id="64646"></span>64646</td>
 <td class="instruction">DEFB 0</td>
-<td class="comment-1" rowspan="1">Border and speaker bits for port 254.</td>
+<td class="comment-1" rowspan="1">The colour of the border while the music plays, which is always BLACK.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">Pointer_MenuMusic_ChannelOne</td>
 <td class="address-1"><span id="64647"></span>64647</td>
-<td class="instruction">DEFW 65132</td>
-<td class="comment-1" rowspan="1">Stream one cursor.</td>
+<td class="instruction">DEFW <a href="65083.html#65132">MenuMusic_ChannelOne_InitialPosition</a></td>
+<td class="comment-1" rowspan="1">The position in channel one (<a href="65083.html">MenuMusic_ChannelOne</a>).</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">Pointer_MenuMusic_ChannelOne_Repeat</td>
 <td class="address-1"><span id="64649"></span>64649</td>
-<td class="instruction">DEFW 65100</td>
-<td class="comment-1" rowspan="1">Stream one reload address.</td>
+<td class="instruction">DEFW <a href="65083.html#65100">MenuMusic_ChannelOne_Repeat</a></td>
+<td class="comment-1" rowspan="1">Where channel one repeats from.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">Pointer_MenuMusic_ChannelTwo</td>
 <td class="address-1"><span id="64651"></span>64651</td>
-<td class="instruction">DEFW 65354</td>
-<td class="comment-1" rowspan="1">Stream two cursor.</td>
+<td class="instruction">DEFW <a href="65305.html#65354">MenuMusic_ChannelTwo_InitialPosition</a></td>
+<td class="comment-1" rowspan="1">The position in channel two (<a href="65305.html">MenuMusic_ChannelTwo</a>).</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">Pointer_MenuMusic_ChannelTwo_Repeat</td>
 <td class="address-1"><span id="64653"></span>64653</td>
-<td class="instruction">DEFW 65322</td>
-<td class="comment-1" rowspan="1">Stream two reload address.</td>
+<td class="instruction">DEFW <a href="65305.html#65322">MenuMusic_ChannelTwo_Repeat</a></td>
+<td class="comment-1" rowspan="1">Where channel two repeats from.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">MenuMusic_Speed</td>
 <td class="address-1"><span id="64655"></span>64655</td>
 <td class="instruction">DEFB 232</td>
-<td class="comment-1" rowspan="1">Shared delay phase for both channels.</td>
+<td class="comment-1" rowspan="1">The speed of the music, where a higher number is faster.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -166,7 +166,7 @@ Next: <a href="64656.html">64656</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

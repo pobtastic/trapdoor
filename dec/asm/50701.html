@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,85 +94,78 @@ Next: <a href="50731.html">50731</a>
 </td>
 </tr>
 </table>
-<div class="description">50701: Update Cauldron</div>
+<div class="description">50701: Remove Mobile Flamer</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="45108.html">Update_Drutt</a> and <a href="50098.html">Update_Task_Three_Entity_State</a>.
+Used by the routines at <a href="45108.html">Update_Weight</a> and <a href="50098.html">Move_MobileFlamer</a>.
 </div>
 <div class="paragraph">
-Refresh the cauldron entity after Drutt drops something in, then idle the current task phase.
+Removes the mobile flamer after the weight has squashed it (<a href="45108.html">Update_Weight</a>), or when the trap door is closed before it comes out (<a href="50098.html">Move_MobileFlamer</a>).
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Cauldron</td>
+<td class="asm-label">Remove_MobileFlamer</td>
 <td class="address-2"><span id="50701"></span>50701</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear the current task phase (idle).</td>
+<td class="comment-1" rowspan="2">There is no active creature (<a href="29359.html">ActiveCreature</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50702"></span>50702</td>
 <td class="instruction">LD (29359),A</td>
-<td class="comment-1" rowspan="1">Set the current task phase (<a href="29359.html">CurrentTaskPhase</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50705"></span>50705</td>
 <td class="instruction">LD HL,29363</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="2">It's no longer out in the cave (bit 7 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50708"></span>50708</td>
 <td class="instruction">RES 7,(HL)</td>
-<td class="comment-1" rowspan="1">Clear "task entity script is active" (bit 7 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50710"></span>50710</td>
 <td class="instruction">LD HL,49896</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-three storage (<a href="49892.html#49896">49896</a>).</td>
+<td class="comment-1" rowspan="3">Go back to the start of its script (<a href="49896.html">Data_MobileFlamerScripts</a>), in both <a href="29391.html">Pointer_CurrentScriptPosition</a> and <a href="29393.html">Pointer_MobileFlamerScriptPosition</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50713"></span>50713</td>
 <td class="instruction">LD (29391),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the active script cursor (<a href="29391.html">Pointer_ActiveScriptCursor</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50716"></span>50716</td>
 <td class="instruction">LD (29393),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the task-three script-position pointer (<a href="29393.html">Pointer_TaskThreeScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50719"></span>50719</td>
 <td class="instruction">LD HL,50731</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the 10-byte init template at <a href="50731.html">Data_CauldronInitTemplate</a> (copied into <a href="36599.html#37033">StateData_Complex_32</a>).</td>
+<td class="comment-1" rowspan="4">Copy its starting state (<a href="50731.html">Data_MobileFlamerStartingState</a>) to <a href="36599.html#37033">StateData_MobileFlamer</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50722"></span>50722</td>
 <td class="instruction">LD DE,37033</td>
-<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at the task-three helper entity slot (<a href="36599.html#37033">StateData_Complex_32</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50725"></span>50725</td>
 <td class="instruction">LD BC,10</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with 0010 (bytes to copy into the helper entity slot).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50728"></span>50728</td>
 <td class="instruction">LDIR</td>
-<td class="comment-1" rowspan="1">Copy the block at <span class="register">HL</span> to <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -193,7 +186,7 @@ Next: <a href="50731.html">50731</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="58112.html">58112</a>
 </td>
 </tr>
 </table>
-<div class="description">58105: Skip To Message Marker</div>
+<div class="description">58105: Find Next Message</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="56919.html">Print_MessageString</a> and <a href="57990.html">Print_EncodedMessage</a>.
+Used by the routines at <a href="56919.html">Print_NumberedMessage</a> and <a href="57990.html">Print_Message</a>.
 </div>
 <div class="paragraph">
-Advance <span class="register">HL</span> to the next &#91; message marker (used while skipping encoded fragments).
+Looks for the start of a message.
 </div>
 </div>
 <table class="input">
@@ -112,16 +112,25 @@ Advance <span class="register">HL</span> to the next &#91; message marker (used 
 </tr>
 <tr>
 <td class="register">HL</td>
-<td class="register-desc">Message pointer to advance</td>
+<td class="register-desc">Address to start looking from</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of the start of the message (&#91;)</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Skip_ToMessageMarker</td>
+<td class="asm-label">Find_NextMessage</td>
 <td class="address-2"><span id="58105"></span>58105</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="3">Fetch the next byte. Is it a message marker (&#91;)? If so, return with <span class="register">HL</span> on that marker.</td>
+<td class="comment-1" rowspan="3">Return if this is the start of a message (&#91;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -137,13 +146,12 @@ Advance <span class="register">HL</span> to the next &#91; message marker (used 
 <td class="asm-label"></td>
 <td class="address-1"><span id="58109"></span>58109</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the pointer.</td>
+<td class="comment-1" rowspan="2">Move on to the next byte, and jump to <a href="58105.html">Find_NextMessage</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58110"></span>58110</td>
-<td class="instruction">JR <a href="58105.html#58105">Skip_ToMessageMarker</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="58105.html">Skip_ToMessageMarker</a> to keep scanning.</td>
+<td class="instruction">JR <a href="58105.html#58105">Find_NextMessage</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -158,7 +166,7 @@ Next: <a href="58112.html">58112</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

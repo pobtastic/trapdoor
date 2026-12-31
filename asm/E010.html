@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-t">
 <table class="header">
@@ -100,7 +100,7 @@ Next: <a href="E025.html">E025</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Encoded progress line. Opens with &#91; phase/control byte 00, &#33; / 08 gate, print-control &#96; &#43; starts a new row, ends with &#93;.
+Berk has sent up something other than the worm can.
 </div>
 </div>
 </td>
@@ -108,14 +108,38 @@ Encoded progress line. Opens with &#91; phase/control byte 00, &#33; / 08 gate, 
 <tr>
 <td class="asm-label">Messaging_ACanATinCan</td>
 <td class="address-1"><span id="e010"></span>E010</td>
-<td class="instruction">DEFM "[",$00,"!",$08,$60,"A CAN+A TIN CAN"</td>
-<td class="comment-1" rowspan="1">"[?!?£A CAN+A TIN CAN".</td>
+<td class="instruction">DEFB $5B</td>
+<td class="comment-1" rowspan="1">Start of the message (&#91;).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e011"></span>E011</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Message number.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e012"></span>E012</td>
+<td class="instruction">DEFB $21,$08</td>
+<td class="comment-1" rowspan="1">Skip this message if the worm can (type 08) was sent up.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e014"></span>E014</td>
+<td class="instruction">DEFB $60</td>
+<td class="comment-1" rowspan="1">Start of the text (&#96;).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e015"></span>E015</td>
+<td class="instruction">DEFM "A CAN+A TIN CAN"</td>
+<td class="comment-1" rowspan="1"><img alt="A CAN A TIN CAN" src="../images/message-e015.png" /></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e024"></span>E024</td>
 <td class="instruction">DEFB $5D</td>
-<td class="comment-1" rowspan="1">Terminator (&#93;); ends this encoded message.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -130,7 +154,7 @@ Next: <a href="E025.html">E025</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

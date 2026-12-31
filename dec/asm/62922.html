@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="62954.html">62954</a>
 </td>
 </tr>
 </table>
-<div class="description">62922: Print Control Key Labels</div>
+<div class="description">62922: Print Keys</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="62749.html">MainMenu_SelectOptions</a>.
+Used by the routine at <a href="62749.html">Choose_Controls</a>.
 </div>
 <div class="paragraph">
-Print the control-key characters from <a href="62971.html">Table_ControlKeyCodes</a> into the menu column at 22796 (attribute buffer) using attribute <span class="register">A</span>. <span class="register">B</span> holds how many slots to print (7 for a full refresh, 5 via <a href="62917.html">Print_ControlKeyLabels_Short</a>).
+Prints the keys which are being used, next to what they do.
 </div>
 </div>
 <table class="input">
@@ -112,63 +112,63 @@ Print the control-key characters from <a href="62971.html">Table_ControlKeyCodes
 </tr>
 <tr>
 <td class="register">A</td>
-<td class="register-desc">Attribute value for the labels</td>
+<td class="register-desc">Colour to print them in</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_ControlKeyLabels</td>
+<td class="asm-label">Print_Keys</td>
 <td class="address-2"><span id="62922"></span>62922</td>
 <td class="instruction">LD B,7</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 7 label count.</td>
+<td class="comment-1" rowspan="1">There are 7 keys.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="62924"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="62917.html">Print_ControlKeyLabels_Short</a>.
+This entry point is used by the routine at <a href="62917.html">Hide_Keys</a>.
 </div>
 <div class="paragraph">
-Walk <a href="62971.html">Table_ControlKeyCodes</a> and print each defined key code.
+<a href="62917.html">Hide_Keys</a> also uses this, for fewer keys.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_ControlKeyLabels_WalkTable</td>
+<td class="asm-label">Print_Keys_Start</td>
 <td class="address-2"><span id="62924"></span>62924</td>
 <td class="instruction">LD (29447),A</td>
-<td class="comment-1" rowspan="1">Store <span class="register">A</span> as the current text attribute.</td>
+<td class="comment-1" rowspan="1">Set the colour (<a href="29447.html">CurrentTextAttribute</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62927"></span>62927</td>
 <td class="instruction">LD HL,22796</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the first key's attribute cell (22796 (attribute buffer)).</td>
+<td class="comment-1" rowspan="1">Start at 22796 (attribute buffer).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62930"></span>62930</td>
 <td class="instruction">LD IX,62971</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at <a href="62971.html">Table_ControlKeyCodes</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the first key (<a href="62971.html">KeyDefinitions</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="62934"></span>
 <div class="comments">
 <div class="paragraph">
-Print one control-key label and step down one menu row.
+Print each key in turn.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_ControlKeyLabels_NextKey</td>
+<td class="asm-label">Print_Keys_Loop</td>
 <td class="address-2"><span id="62934"></span>62934</td>
 <td class="instruction">LD E,(IX+0)</td>
-<td class="comment-1" rowspan="3">Fetch this slot's key code into <span class="register">E</span>. Clear <span class="register">D</span>. Call <a href="60263.html">Print_Character</a> to print that character.</td>
+<td class="comment-1" rowspan="3">Call <a href="60263.html">Print_Character</a> to print this key.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -184,13 +184,13 @@ Print one control-key label and step down one menu row.
 <td class="asm-label"></td>
 <td class="address-1"><span id="62942"></span>62942</td>
 <td class="instruction">INC IX</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">IX</span> onto the next slot.</td>
+<td class="comment-1" rowspan="1">Move on to the next key.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62944"></span>62944</td>
 <td class="instruction">LD DE,64</td>
-<td class="comment-1" rowspan="2">Step <span class="register">HL</span> down one menu key-label row (0064).</td>
+<td class="comment-1" rowspan="2">Move down two rows.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -200,14 +200,14 @@ Print one control-key label and step down one menu row.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62948"></span>62948</td>
-<td class="instruction">DJNZ <a href="62922.html#62934">Print_ControlKeyLabels_NextKey</a></td>
-<td class="comment-1" rowspan="1">Loop until <span class="register">B</span> labels are printed.</td>
+<td class="instruction">DJNZ <a href="62922.html#62934">Print_Keys_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="62922.html#62934">Print_Keys_Loop</a> until they are all done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62950"></span>62950</td>
-<td class="instruction">CALL <a href="63242.html">ColourCycle_MainMenuLogo</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63242.html">ColourCycle_MainMenuLogo</a> to colour-cycle the logo (menu acknowledge).</td>
+<td class="instruction">CALL <a href="63242.html">Colour_Logos</a></td>
+<td class="comment-1" rowspan="1">Call <a href="63242.html">Colour_Logos</a> to change the colours of the logos.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -228,7 +228,7 @@ Next: <a href="62954.html">62954</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

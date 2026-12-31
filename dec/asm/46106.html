@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="46144.html">46144</a>
 </td>
 </tr>
 </table>
-<div class="description">46106: Update Berk Controller</div>
+<div class="description">46106: Update Berk</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,82 +103,77 @@ Next: <a href="46144.html">46144</a>
 Used by the routine at <a href="43699.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Copy room/x/x-extent from the camera-follow entity (<a href="36599.html#37019">StateData_Berk</a>) into <a href="29445.html">BerkRoomIndexCopy</a>/<a href="29443.html">BerkXCoordinateCopy</a>/<a href="29444.html">BerkXExtentCopy</a>, then call <a href="46144.html">Update_Berk_ReadControls</a> with that IX.
+Keeps a copy of Berk's position, then uses the controls to choose what he does next.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_Controller</td>
+<td class="asm-label">Update_Berk</td>
 <td class="address-2"><span id="46106"></span>46106</td>
 <td class="instruction">LD IX,37019</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the camera-follow entity (<a href="36599.html#37019">StateData_Berk</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at Berk (<a href="36599.html#37019">StateData_Berk</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46110"></span>46110</td>
 <td class="instruction">LD A,(IX+4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="2">Copy his depth to <a href="29445.html">BerkDepthCopy</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46113"></span>46113</td>
 <td class="instruction">LD (29445),A</td>
-<td class="comment-1" rowspan="1">Set Berk's room-index copy (<a href="29445.html">BerkRoomIndexCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46116"></span>46116</td>
 <td class="instruction">LD A,(IX+7)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-coordinate.</td>
+<td class="comment-1" rowspan="2">Copy his x-coordinate to <a href="29443.html">BerkXCoordinateCopy</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46119"></span>46119</td>
 <td class="instruction">LD (29443),A</td>
-<td class="comment-1" rowspan="1">Set Berk's X-coordinate copy (<a href="29443.html">BerkXCoordinateCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46122"></span>46122</td>
 <td class="instruction">LD A,(IX+8)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-extent.</td>
+<td class="comment-1" rowspan="2">Copy his x-extent to <a href="29444.html">BerkXExtentCopy</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46125"></span>46125</td>
 <td class="instruction">LD (29444),A</td>
-<td class="comment-1" rowspan="1">Set Berk's X-extent copy (<a href="29444.html">BerkXExtentCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46128"></span>46128</td>
 <td class="instruction">LD HL,(29361)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with Berk's script position pointer (<a href="29361.html">Pointer_BerkScriptPosition</a>).</td>
+<td class="comment-1" rowspan="2">Copy Berk's place in his script (<a href="29361.html">Pointer_BerkScriptPosition</a>) to <a href="29391.html">Pointer_CurrentScriptPosition</a>, for the script routines.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46131"></span>46131</td>
 <td class="instruction">LD (29391),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the active script cursor (<a href="29391.html">Pointer_ActiveScriptCursor</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46134"></span>46134</td>
 <td class="instruction">CALL <a href="46144.html">Update_Berk_ReadControls</a></td>
-<td class="comment-1" rowspan="1">Call <a href="46144.html">Update_Berk_ReadControls</a> to read Berk's controls and choose a script.</td>
+<td class="comment-1" rowspan="1">Call <a href="46144.html">Update_Berk_ReadControls</a> to read the controls and run his script.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46137"></span>46137</td>
 <td class="instruction">LD HL,(29391)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the active script cursor (<a href="29391.html">Pointer_ActiveScriptCursor</a>).</td>
+<td class="comment-1" rowspan="2">Copy the new place in his script back to <a href="29361.html">Pointer_BerkScriptPosition</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46140"></span>46140</td>
 <td class="instruction">LD (29361),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in Berk's script position pointer (<a href="29361.html">Pointer_BerkScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -191,7 +186,7 @@ Copy room/x/x-extent from the camera-follow entity (<a href="36599.html#37019">S
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/35911.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/35911.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -210,7 +205,7 @@ Next: <a href="46144.html">46144</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

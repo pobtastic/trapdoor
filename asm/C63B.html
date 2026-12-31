@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,32 +94,22 @@ Next: <a href="C65C.html">C65C</a>
 </td>
 </tr>
 </table>
-<div class="description">C63B: Update Stove</div>
+<div class="description">C63B: Count Slimy In Cauldron</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="B2AA.html">Update_Entity_Slot</a>.
+Used by the routine at <a href="B2AA.html">Drop_Entity</a>.
 </div>
 <div class="paragraph">
-When the collided entity's type is 14 and the current entity's type is 09. Clears SlimyLoose, BoilEmUp and BoilEmUpLatch; raises StoveUpdated; advances <a href="72BE.html">StoveTick</a> (setting StoveReady on the fourth tick); and repoints the cauldron at idle layout <a href="9F9D.html">GraphicLayout_Cauldron</a>.
+Counts a slimy which has landed in the cauldron.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="c63b"></span>
-<div class="comments">
-<div class="paragraph">
-Clear SlimyLoose / BoilEmUp / BoilEmUpLatch; raise StoveUpdated.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Update_Stove</td>
+<td class="asm-label">Count_SlimyInCauldron</td>
 <td class="address-2"><span id="c63b"></span>C63B</td>
 <td class="instruction">PUSH HL</td>
 <td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
@@ -128,98 +118,83 @@ Clear SlimyLoose / BoilEmUp / BoilEmUpLatch; raise StoveUpdated.
 <td class="asm-label"></td>
 <td class="address-1"><span id="c63c"></span>C63C</td>
 <td class="instruction">LD HL,$72B6</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task-three flags (<a href="72B6.html">TaskThreeFlags</a>).</td>
+<td class="comment-1" rowspan="2">There isn't a slimy loose any more (bit 02 of <a href="72B6.html">TaskThreeFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c63f"></span>C63F</td>
 <td class="instruction">RES 2,(HL)</td>
-<td class="comment-1" rowspan="1">Clear SlimyLoose (bit 02 of <a href="72B6.html">TaskThreeFlags</a>. set by <a href="B2AA.html#b401">B401</a> / <a href="C65C.html#c6fc">C6FC</a> tested by <a href="D7D3.html#d907">D907</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c641"></span>C641</td>
 <td class="instruction">RES 4,(HL)</td>
-<td class="comment-1" rowspan="1">Clear BoilEmUp (bit 04 of <a href="72B6.html">TaskThreeFlags</a>. set by <a href="C582.html#c5d2">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</a>. tested by <a href="D7D3.html#d927">D927</a>).</td>
+<td class="comment-1" rowspan="2">The slimies haven't been boiled (bit 04), and the cauldron isn't boiling (bit 05).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c643"></span>C643</td>
 <td class="instruction">RES 5,(HL)</td>
-<td class="comment-1" rowspan="1">Clear BoilEmUpLatch (bit 05 of <a href="72B6.html">TaskThreeFlags</a>. set by <a href="C582.html#c5d2">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</a>. also cleared at <a href="C378.html#c39a">C39A</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c645"></span>C645</td>
 <td class="instruction">SET 7,(HL)</td>
-<td class="comment-1" rowspan="1">Set StoveUpdated (bit 07 of <a href="72B6.html">TaskThreeFlags</a>. tested by <a href="C582.html#c5d2">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</a> before it sets BoilEmUp / BoilEmUpLatch).</td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="c647"></span>
-<div class="comments">
-<div class="paragraph">
-Count another stove tick (<a href="72BE.html">StoveTick</a>); has it reached 04?.
-</div>
-</div>
-</td>
+<td class="comment-1" rowspan="1">There is a slimy in the cauldron (bit 07).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c647"></span>C647</td>
 <td class="instruction">LD A,($72BE)</td>
-<td class="comment-1" rowspan="1">Load the stove tick (<a href="72BE.html">StoveTick</a>) into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Add one to the number of slimies in the cauldron (<a href="72BE.html">SlimiesInCauldronCount</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c64a"></span>C64A</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance the stove tick by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c64b"></span>C64B</td>
 <td class="instruction">LD ($72BE),A</td>
-<td class="comment-1" rowspan="1">Store the stove tick (<a href="72BE.html">StoveTick</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c64e"></span>C64E</td>
 <td class="instruction">CP $04</td>
-<td class="comment-1" rowspan="2">Has the stove tick reached 04? If not, skip to <a href="C63B.html#c654">Update_Stove_IdleLayout</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="C63B.html#c654">Count_SlimyInCauldron_Layout</a> unless that's all 04 of them.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c650"></span>C650</td>
-<td class="instruction">JR NZ,<a href="C63B.html#c654">Update_Stove_IdleLayout</a></td>
+<td class="instruction">JR NZ,<a href="C63B.html#c654">Count_SlimyInCauldron_Layout</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c652"></span>C652</td>
 <td class="instruction">SET 6,(HL)</td>
-<td class="comment-1" rowspan="1">Set StoveReady (bit 06 of <a href="72B6.html">TaskThreeFlags</a>. tested by <a href="D7D3.html#d915">D915</a> / <a href="D7D3.html#d91b">D91B</a>).</td>
+<td class="comment-1" rowspan="1">The cauldron is ready to boil (bit 06).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="c654"></span>
 <div class="comments">
 <div class="paragraph">
-Point the cauldron at its idle layout and return.
+Show the cold cauldron.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Stove_IdleLayout</td>
+<td class="asm-label">Count_SlimyInCauldron_Layout</td>
 <td class="address-2"><span id="c654"></span>C654</td>
 <td class="instruction">LD HL,$9F9D</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the cauldron layout (<a href="9F9D.html">GraphicLayout_Cauldron</a>).</td>
+<td class="comment-1" rowspan="2">Write the cauldron's layout (<a href="9F9D.html">GraphicLayout_Cauldron</a>) to <a href="8EF7.html#9063">906D</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c657"></span>C657</td>
 <td class="instruction">LD ($906D),HL</td>
-<td class="comment-1" rowspan="1">Write that layout into the graphic-layout field of <a href="8EF7.html#9063">StateData_Complex_27</a> (<a href="8EE9.html#8ef3">906D</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -246,7 +221,7 @@ Next: <a href="C65C.html">C65C</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

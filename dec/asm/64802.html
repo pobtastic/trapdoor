@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,31 +94,30 @@ Next: <a href="64832.html">64832</a>
 </td>
 </tr>
 </table>
-<div class="description">64802: Hold Menu Music Silence</div>
+<div class="description">64802: Play Rest</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="64691.html">Play_MenuMusicTick</a>.
+Used by the routine at <a href="64691.html">Play_NextNote</a>.
 </div>
 <div class="paragraph">
-Hold silence while both channel durations are zero, or when <a href="64886.html">Continue_MenuMusicTick</a> takes the clear-carry path into <a href="64802.html#64807">Hold_MenuMusicSilence_Loop</a>. Burns a delay derived from <a href="64644.html#64655">64655</a>, then returns.
+Waits for the length of a note, as neither channel is playing anything.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Hold_MenuMusicSilence</td>
+<td class="asm-label">Play_Rest</td>
 <td class="address-2"><span id="64802"></span>64802</td>
 <td class="instruction">LD A,(64655)</td>
-<td class="comment-1" rowspan="1">Load the delay phase from <a href="64644.html#64655">64655</a>.</td>
+<td class="comment-1" rowspan="3">Work out the length of a note from the speed of the music (<a href="64644.html#64655">MenuMusic_Speed</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64805"></span>64805</td>
 <td class="instruction">CPL</td>
-<td class="comment-1" rowspan="2">Complement it into <span class="register">C</span> as a hold count.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -130,19 +129,19 @@ Hold silence while both channel durations are zero, or when <a href="64886.html"
 <span id="64807"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="64886.html">Continue_MenuMusicTick</a>.
+This entry point is used by the routine at <a href="64886.html">Play_Drum</a>.
 </div>
 <div class="paragraph">
-Timed silent hold used by <a href="64886.html">Continue_MenuMusicTick</a> and the expired-duration path.
+<a href="64886.html">Play_Drum</a> also uses this, for the gaps in a drum.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Hold_MenuMusicSilence_Loop</td>
+<td class="asm-label">Play_Rest_Start</td>
 <td class="address-2"><span id="64807"></span>64807</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="2">Stash <span class="register">BC</span> and <span class="register">AF</span> on the stack.</td>
+<td class="comment-1" rowspan="2">Stash the length and <span class="register">AF</span> on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -153,35 +152,33 @@ Timed silent hold used by <a href="64886.html">Continue_MenuMusicTick</a> and th
 <td class="asm-label"></td>
 <td class="address-1"><span id="64809"></span>64809</td>
 <td class="instruction">LD B,0</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">B</span> for the inner burn count.</td>
+<td class="comment-1" rowspan="1">Each part of the rest is 0256 loops long.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="64811"></span>
 <div class="comments">
 <div class="paragraph">
-Burn cycles for one silent-hold iteration.
+Nothing here has any effect, as it only shifts part of the ROM.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Hold_MenuMusicSilence_Burn</td>
+<td class="asm-label">Play_Rest_Loop</td>
 <td class="address-2"><span id="64811"></span>64811</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
+<td class="comment-1" rowspan="8">Use up some time, and jump to <a href="64802.html#64811">Play_Rest_Loop</a> until this part is done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64812"></span>64812</td>
 <td class="instruction">LD HL,0</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at 0000.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64815"></span>64815</td>
 <td class="instruction">SRA (HL)</td>
-<td class="comment-1" rowspan="3">Burn cycles with three <code>SRA (HL)</code> pads.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -197,37 +194,33 @@ Burn cycles for one silent-hold iteration.
 <td class="asm-label"></td>
 <td class="address-1"><span id="64821"></span>64821</td>
 <td class="instruction">NOP</td>
-<td class="comment-1" rowspan="1">Timing pad.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64822"></span>64822</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64823"></span>64823</td>
-<td class="instruction">DJNZ <a href="64802.html#64811">Hold_MenuMusicSilence_Burn</a></td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">B</span> and loop to <a href="64802.html#64811">Hold_MenuMusicSilence_Burn</a> while the burn count remains.</td>
+<td class="instruction">DJNZ <a href="64802.html#64811">Play_Rest_Loop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64825"></span>64825</td>
 <td class="instruction">DEC C</td>
-<td class="comment-1" rowspan="1">Decrease the hold count in <span class="register">C</span>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="64802.html#64811">Play_Rest_Loop</a> until the whole rest is done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64826"></span>64826</td>
-<td class="instruction">JP NZ,<a href="64802.html#64811">Hold_MenuMusicSilence_Burn</a></td>
-<td class="comment-1" rowspan="1">If the hold count remains, jump to <a href="64802.html#64811">Hold_MenuMusicSilence_Burn</a>.</td>
+<td class="instruction">JP NZ,<a href="64802.html#64811">Play_Rest_Loop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64829"></span>64829</td>
 <td class="instruction">POP AF</td>
-<td class="comment-1" rowspan="2">Restore <span class="register">AF</span> and <span class="register">BC</span> from the stack.</td>
+<td class="comment-1" rowspan="2">Restore <span class="register">AF</span> and the length from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -253,7 +246,7 @@ Next: <a href="64832.html">64832</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

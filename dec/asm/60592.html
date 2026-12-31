@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,145 +94,141 @@ Next: <a href="60635.html">60635</a>
 </td>
 </tr>
 </table>
-<div class="description">60592: Script Routine: (32) Turn held container upright</div>
+<div class="description">60592: Script Routine: (32) Turn Held Container Upright</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Show the container that Berk is holding the right way up again.
+Shows the container that Berk is holding the right way up again.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TurnContainerUpright</td>
+<td class="asm-label">Script_TurnHeldContainerUpright</td>
 <td class="address-2"><span id="60592"></span>60592</td>
 <td class="instruction">LD IY,(29356)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the held entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the held entity (<a href="29356.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60596"></span>60596</td>
 <td class="instruction">LD (IY+2),2</td>
-<td class="comment-1" rowspan="1">Write 2 to the held entity's flags byte 2.</td>
+<td class="comment-1" rowspan="1">It's no longer being tipped, so things can go in it again (bit 1 of flags byte 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60600"></span>60600</td>
 <td class="instruction">LD A,(IY+0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the held entity's type.</td>
+<td class="comment-1" rowspan="1">Fetch its type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60603"></span>60603</td>
 <td class="instruction">CP 5</td>
-<td class="comment-1" rowspan="2">Is it the yellow cup (type 5)? If so, jump to <a href="60592.html#60620">ScriptRoutine_TurnContainerUpright_YellowCup</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60592.html#60620">Script_TurnHeldContainerUpright_YellowCup</a> if it's the yellow cup (type 5).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60605"></span>60605</td>
-<td class="instruction">JR Z,<a href="60592.html#60620">ScriptRoutine_TurnContainerUpright_YellowCup</a></td>
+<td class="instruction">JR Z,<a href="60592.html#60620">Script_TurnHeldContainerUpright_YellowCup</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60607"></span>60607</td>
 <td class="instruction">CP 3</td>
-<td class="comment-1" rowspan="2">Is it the basket (type 3)? If so, jump to <a href="60592.html#60625">ScriptRoutine_TurnContainerUpright_Basket</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60592.html#60625">Script_TurnHeldContainerUpright_Basket</a> if it's the basket (type 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60609"></span>60609</td>
-<td class="instruction">JR Z,<a href="60592.html#60625">ScriptRoutine_TurnContainerUpright_Basket</a></td>
+<td class="instruction">JR Z,<a href="60592.html#60625">Script_TurnHeldContainerUpright_Basket</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60611"></span>60611</td>
 <td class="instruction">CP 16</td>
-<td class="comment-1" rowspan="2">Is it the seed box (type 16)? If so, jump to <a href="60592.html#60630">ScriptRoutine_TurnContainerUpright_SeedBox</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60592.html#60630">Script_TurnHeldContainerUpright_SeedBox</a> if it's the seed box (type 16).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60613"></span>60613</td>
-<td class="instruction">JR Z,<a href="60592.html#60630">ScriptRoutine_TurnContainerUpright_SeedBox</a></td>
+<td class="instruction">JR Z,<a href="60592.html#60630">Script_TurnHeldContainerUpright_SeedBox</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60615"></span>60615</td>
 <td class="instruction">LD BC,40354</td>
-<td class="comment-1" rowspan="1">Otherwise, point <span class="register">BC</span> at the worm can layout <a href="40354.html">GraphicLayout_WormCan</a>.</td>
+<td class="comment-1" rowspan="2">It has to be the worm can, so jump to <a href="60530.html#60575">Script_TiltHeldContainer_SetWormCan</a> to use its upright layout (<a href="40354.html">GraphicLayout_WormCan</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60618"></span>60618</td>
-<td class="instruction">JR <a href="60530.html#60575">Script_Container_StoreWormCanLayout</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60530.html#60575">Script_Container_StoreWormCanLayout</a> to store the worm can's layout.</td>
+<td class="instruction">JR <a href="60530.html#60575">Script_TiltHeldContainer_SetWormCan</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60620"></span>
 <div class="comments">
 <div class="paragraph">
-Turn the yellow cup upright using layout <a href="40297.html">GraphicLayout_YellowCup</a>.
+Berk is holding the yellow cup.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TurnContainerUpright_YellowCup</td>
+<td class="asm-label">Script_TurnHeldContainerUpright_YellowCup</td>
 <td class="address-2"><span id="60620"></span>60620</td>
 <td class="instruction">LD BC,40297</td>
-<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at yellow cup layout <a href="40297.html">GraphicLayout_YellowCup</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60530.html#60565">Script_TiltHeldContainer_SetYellowCup</a> to use its upright layout (<a href="40297.html">GraphicLayout_YellowCup</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60623"></span>60623</td>
-<td class="instruction">JR <a href="60530.html#60565">Script_Container_StoreYellowCupLayout</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60530.html#60565">Script_Container_StoreYellowCupLayout</a> to store the yellow cup's layout.</td>
+<td class="instruction">JR <a href="60530.html#60565">Script_TiltHeldContainer_SetYellowCup</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60625"></span>
 <div class="comments">
 <div class="paragraph">
-Turn the basket upright using layout <a href="40207.html">GraphicLayout_Basket</a>.
+Berk is holding the basket.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TurnContainerUpright_Basket</td>
+<td class="asm-label">Script_TurnHeldContainerUpright_Basket</td>
 <td class="address-2"><span id="60625"></span>60625</td>
 <td class="instruction">LD BC,40207</td>
-<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at basket layout <a href="40207.html">GraphicLayout_Basket</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60530.html#60555">Script_TiltHeldContainer_SetBasket</a> to use its upright layout (<a href="40207.html">GraphicLayout_Basket</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60628"></span>60628</td>
-<td class="instruction">JR <a href="60530.html#60555">Script_Container_StoreBasketLayout</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60530.html#60555">Script_Container_StoreBasketLayout</a> to store the basket's layout.</td>
+<td class="instruction">JR <a href="60530.html#60555">Script_TiltHeldContainer_SetBasket</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="60630"></span>
 <div class="comments">
 <div class="paragraph">
-Turn the seed box upright using layout <a href="41279.html">GraphicLayout_SeedBox</a>.
+Berk is holding the seed box.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TurnContainerUpright_SeedBox</td>
+<td class="asm-label">Script_TurnHeldContainerUpright_SeedBox</td>
 <td class="address-2"><span id="60630"></span>60630</td>
 <td class="instruction">LD BC,41279</td>
-<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at seed box layout <a href="41279.html">GraphicLayout_SeedBox</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60530.html#60585">Script_TiltHeldContainer_SetSeedBox</a> to use its upright layout (<a href="41279.html">GraphicLayout_SeedBox</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60633"></span>60633</td>
-<td class="instruction">JR <a href="60530.html#60585">Script_Container_StoreSeedBoxLayout</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60530.html#60585">Script_Container_StoreSeedBoxLayout</a> to store the seed box's layout.</td>
+<td class="instruction">JR <a href="60530.html#60585">Script_TiltHeldContainer_SetSeedBox</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -247,7 +243,7 @@ Next: <a href="60635.html">60635</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

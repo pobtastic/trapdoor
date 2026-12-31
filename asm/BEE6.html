@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,193 +94,198 @@ Next: <a href="BF77.html">BF77</a>
 </td>
 </tr>
 </table>
-<div class="description">BEE6: Update Task Two Entity State</div>
+<div class="description">BEE6: Move Bird</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="BECD.html">Update_Task_Two_Entities</a>.
+Used by the routine at <a href="BECD.html">Update_Bird</a>.
 </div>
 <div class="paragraph">
-Restore the upstairs helper if needed, then either start/stop its script from the game event flags or pick the next wandering script.
+Brings the bird out of the trap door, and makes it lay an egg each time something is thrown at it.
 </div>
 </div>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">IX</td>
+<td class="register-desc">Address of the bird's state data</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_TaskTwoEntityState</td>
+<td class="asm-label">Move_Bird</td>
 <td class="address-2"><span id="bee6"></span>BEE6</td>
 <td class="instruction">LD HL,$72B5</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task-two flags (<a href="72B5.html">TaskTwoFlags</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task two flags (<a href="72B5.html">TaskTwoFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bee9"></span>BEE9</td>
 <td class="instruction">LD A,($72AE)</td>
-<td class="comment-1" rowspan="1">Fetch the current task index (<a href="72AE.html">CurrentTaskIndex</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="BEE6.html#bef6">Move_Bird_TestBrokenEgg</a> if this is task 02 (<a href="72AE.html">CurrentTaskIndex</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="beec"></span>BEEC</td>
 <td class="instruction">CP $02</td>
-<td class="comment-1" rowspan="2">Is task two itself active (index 02)? If so, skip the spawn latch at <a href="BEE6.html#bef6">Update_TaskTwo_CheckHelperRestore</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="beee"></span>BEEE</td>
-<td class="instruction">JR Z,<a href="BEE6.html#bef6">Update_TaskTwo_CheckHelperRestore</a></td>
+<td class="instruction">JR Z,<a href="BEE6.html#bef6">Move_Bird_TestBrokenEgg</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bef0"></span>BEF0</td>
 <td class="instruction">BIT 1,(HL)</td>
-<td class="comment-1" rowspan="2">Is the task-two "advance script" bit already set (bit 01)? If so, skip the spawn latch.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="BEE6.html#bef6">Move_Bird_TestBrokenEgg</a> if the bird hasn't been hit (bit 01).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bef2"></span>BEF2</td>
-<td class="instruction">JR Z,<a href="BEE6.html#bef6">Update_TaskTwo_CheckHelperRestore</a></td>
+<td class="instruction">JR Z,<a href="BEE6.html#bef6">Move_Bird_TestBrokenEgg</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bef4"></span>BEF4</td>
 <td class="instruction">SET 2,(HL)</td>
-<td class="comment-1" rowspan="1">Otherwise arm the spawn / random-walk latch (set bit 02).</td>
+<td class="comment-1" rowspan="1">The eggs aren't needed in the other tasks, so make the bird leave (bit 02).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bef6"></span>
 <div class="comments">
 <div class="paragraph">
-Handle helper restore: rewrite the upstairs helper layout when bit 03 is set.
+A broken egg is only shown for a moment.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_TaskTwo_CheckHelperRestore</td>
+<td class="asm-label">Move_Bird_TestBrokenEgg</td>
 <td class="address-2"><span id="bef6"></span>BEF6</td>
 <td class="instruction">BIT 3,(HL)</td>
-<td class="comment-1" rowspan="2">Does the helper need its layout restoring (bit 03)? If not, select the entity at <a href="BEE6.html#bf07">Update_TaskTwo_SelectEntity</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="BEE6.html#bf07">Move_Bird_TestTrapDoor</a> if no egg has landed on the floor (bit 03).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bef8"></span>BEF8</td>
-<td class="instruction">JR Z,<a href="BEE6.html#bf07">Update_TaskTwo_SelectEntity</a></td>
+<td class="instruction">JR Z,<a href="BEE6.html#bf07">Move_Bird_TestTrapDoor</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="befa"></span>BEFA</td>
 <td class="instruction">RES 3,(HL)</td>
-<td class="comment-1" rowspan="1">Clear the restore latch.</td>
+<td class="comment-1" rowspan="1">Note that this has been dealt with.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="befc"></span>BEFC</td>
 <td class="instruction">LD HL,$9DB3</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at spawned-helper layout <a href="9DB3.html">GraphicLayout_WhiteOrb</a>.</td>
+<td class="comment-1" rowspan="2">Change the egg's layout (<a href="8EF7.html#8fd7">8FE1</a>) back to a whole egg (<a href="9DB3.html">GraphicLayout_Egg</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="beff"></span>BEFF</td>
 <td class="instruction">LD ($8FE1),HL</td>
-<td class="comment-1" rowspan="1">Write that layout into the helper's record (<a href="8EE9.html#8ef3">8FE1</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf02"></span>BF02</td>
 <td class="instruction">LD HL,$8FD7</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the spawned-helper entity (<a href="8EF7.html#8fd7">StateData_Complex_17</a>).</td>
+<td class="comment-1" rowspan="2">Hide the egg (bit 07 of its type at <a href="8EF7.html#8fd7">StateData_Egg</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf05"></span>BF05</td>
 <td class="instruction">SET 7,(HL)</td>
-<td class="comment-1" rowspan="1">Mark that helper active (set bit 07 of its type/flags byte).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bf07"></span>
 <div class="comments">
 <div class="paragraph">
-Handle start/stop: use game event flags to run or halt the upstairs helper script.
+Until the bird is out, what it does depends on the trap door.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_TaskTwo_SelectEntity</td>
+<td class="asm-label">Move_Bird_TestTrapDoor</td>
 <td class="address-2"><span id="bf07"></span>BF07</td>
 <td class="instruction">LD IX,$8FE5</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the upstairs helper entity (<a href="8EF7.html#8fe5">StateData_Complex_18</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the bird (<a href="8EF7.html#8fe5">StateData_Bird</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf0b"></span>BF0B</td>
 <td class="instruction">LD HL,($72CF)</td>
-<td class="comment-1" rowspan="1">Keep the temporary script pointer in <span class="register">HL</span> (<a href="72CF.html">Pointer_ActiveScriptCursor</a>).</td>
+<td class="comment-1" rowspan="1">Fetch the bird's place in its script (<a href="72CF.html">Pointer_CurrentScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf0e"></span>BF0E</td>
 <td class="instruction">LD A,($72B3)</td>
-<td class="comment-1" rowspan="1">Fetch the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="BEE6.html#bf50">Move_Bird_TestHit</a> if the bird is out in the cave (bit 07 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf11"></span>BF11</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is a task entity script marked active (bit 07)? If not, take the wander branch at <a href="BEE6.html#bf50">Update_TaskTwo_ScriptBranch</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf13"></span>BF13</td>
-<td class="instruction">JR NZ,<a href="BEE6.html#bf50">Update_TaskTwo_ScriptBranch</a></td>
+<td class="instruction">JR NZ,<a href="BEE6.html#bf50">Move_Bird_TestHit</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf15"></span>BF15</td>
 <td class="instruction">BIT 7,(IX+$00)</td>
-<td class="comment-1" rowspan="2">Is this helper already running (bit 07 of its type)? If not, decide whether to stop it at <a href="BEE6.html#bf21">Update_TaskTwo_StopEntity</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="BEE6.html#bf21">Move_Bird_Wait</a> if the bird is hidden (bit 07 of its type).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf19"></span>BF19</td>
-<td class="instruction">JR NZ,<a href="BEE6.html#bf21">Update_TaskTwo_StopEntity</a></td>
+<td class="instruction">JR NZ,<a href="BEE6.html#bf21">Move_Bird_Wait</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf1b"></span>BF1B</td>
 <td class="instruction">BIT 1,A</td>
-<td class="comment-1" rowspan="2">Is the trap door open (game event bit 01)? If so, (re)start the helper at <a href="BEE6.html#bf2b">Update_TaskTwo_StartEntity</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="BEE6.html#bf2b">Move_Bird_Reset</a> if the trap door has been closed (bit 01).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf1d"></span>BF1D</td>
-<td class="instruction">JR Z,<a href="BEE6.html#bf2b">Update_TaskTwo_StartEntity</a></td>
+<td class="instruction">JR Z,<a href="BEE6.html#bf2b">Move_Bird_Reset</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf1f"></span>BF1F</td>
-<td class="instruction">JR <a href="BEE6.html#bf50">Update_TaskTwo_ScriptBranch</a></td>
-<td class="comment-1" rowspan="1">Otherwise wander at <a href="BEE6.html#bf50">Update_TaskTwo_ScriptBranch</a>.</td>
+<td class="instruction">JR <a href="BEE6.html#bf50">Move_Bird_TestHit</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="BEE6.html#bf50">Move_Bird_TestHit</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bf21"></span>
 <div class="comments">
 <div class="paragraph">
-Stop the upstairs helper when the trap is open but the helper was not running.
+The bird waits below for the trap door to be opened.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_TaskTwo_StopEntity</td>
+<td class="asm-label">Move_Bird_Wait</td>
 <td class="address-2"><span id="bf21"></span>BF21</td>
 <td class="instruction">BIT 1,A</td>
-<td class="comment-1" rowspan="2">Is the trap door open? If not, leave the helper alone and return.</td>
+<td class="comment-1" rowspan="2">Return if the trap door is closed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -291,65 +296,62 @@ Stop the upstairs helper when the trap is open but the helper was not running.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf24"></span>BF24</td>
 <td class="instruction">RES 7,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Clear the helper's "running" type bit.</td>
+<td class="comment-1" rowspan="1">Show the bird.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf28"></span>BF28</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Advance its current script at <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bf2b"></span>
 <div class="comments">
 <div class="paragraph">
-Start the upstairs helper: clear the task latch and publish script <a href="BE6D.html">Data_BirdScripts</a>.
+The bird has gone, or the trap door was closed before it came out. Another creature can be chosen now.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_TaskTwo_StartEntity</td>
+<td class="asm-label">Move_Bird_Reset</td>
 <td class="address-2"><span id="bf2b"></span>BF2B</td>
 <td class="instruction">SET 7,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Mark the helper running (set bit 07 of its type).</td>
+<td class="comment-1" rowspan="1">Hide the bird.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf2f"></span>BF2F</td>
 <td class="instruction">LD HL,$72B3</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="2">It's no longer out in the cave.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf32"></span>BF32</td>
 <td class="instruction">RES 7,(HL)</td>
-<td class="comment-1" rowspan="1">Clear "task entity script active" (bit 07).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf34"></span>BF34</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> so the task phase can reset.</td>
+<td class="comment-1" rowspan="2">There is no active creature (<a href="72AF.html">ActiveCreature</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf35"></span>BF35</td>
 <td class="instruction">LD ($72AF),A</td>
-<td class="comment-1" rowspan="1">Clear the current task phase (<a href="72AF.html">CurrentTaskPhase</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf38"></span>BF38</td>
 <td class="instruction">LD HL,$BE6D</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the bird scripts (<a href="BE6D.html">Data_BirdScripts</a>).</td>
+<td class="comment-1" rowspan="2">Go back to the start of the bird's script (<a href="BE6D.html">Data_BirdScripts</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf3b"></span>BF3B</td>
 <td class="instruction">LD ($72CF),HL</td>
-<td class="comment-1" rowspan="1">Publish it through the active script cursor (<a href="72CF.html">Pointer_ActiveScriptCursor</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -362,163 +364,153 @@ Start the upstairs helper: clear the task latch and publish script <a href="BE6D
 <span id="bf3f"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="BFBF.html">ScriptRoutine_TaskTwoRiseOnEvent</a>.
+This entry point is used by the routine at <a href="BFBF.html">Script_MoveBirdDown</a>.
 </div>
 <div class="paragraph">
-Shared entry used by script routine <a href="BFBF.html">ScriptRoutine_TaskTwoRiseOnEvent</a> when the helper reaches column 27: clear the upstairs event latch and restart.
+The bird has flown back down through the trap door.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_TaskTwo_ClearTrapFlags</td>
+<td class="asm-label">Move_Bird_Gone</td>
 <td class="address-2"><span id="bf3f"></span>BF3F</td>
 <td class="instruction">LD HL,$72B3</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="2">Unlock the trap door (bit 04 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf42"></span>BF42</td>
 <td class="instruction">RES 4,(HL)</td>
-<td class="comment-1" rowspan="1">Clear the task-two / upstairs event latch (bit 04).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf44"></span>BF44</td>
 <td class="instruction">LD A,$28</td>
-<td class="comment-1" rowspan="1">Load a fresh game-tick delay of 28 frames.</td>
+<td class="comment-1" rowspan="2">Wait for 28 frames before the next creature (<a href="72F2.html">GameTickCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf46"></span>BF46</td>
 <td class="instruction">LD ($72F2),A</td>
-<td class="comment-1" rowspan="1">Store it in the game tick counter (<a href="72F2.html">GameTickCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf49"></span>BF49</td>
 <td class="instruction">LD HL,$72B5</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task-two flags (<a href="72B5.html">TaskTwoFlags</a>).</td>
+<td class="comment-1" rowspan="2">The bird can stay the next time it comes out.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf4c"></span>BF4C</td>
 <td class="instruction">RES 2,(HL)</td>
-<td class="comment-1" rowspan="1">Clear the spawn / random-walk latch (bit 02).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf4e"></span>BF4E</td>
-<td class="instruction">JR <a href="BEE6.html#bf2b">Update_TaskTwo_StartEntity</a></td>
-<td class="comment-1" rowspan="1">Restart the helper at <a href="BEE6.html#bf2b">Update_TaskTwo_StartEntity</a>.</td>
+<td class="instruction">JR <a href="BEE6.html#bf2b">Move_Bird_Reset</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="BEE6.html#bf2b">Move_Bird_Reset</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bf50"></span>
 <div class="comments">
 <div class="paragraph">
-Handle wander: pick the next bird script when no start/stop event is pending.
+The bird lays an egg when it has been hit.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_TaskTwo_ScriptBranch</td>
+<td class="asm-label">Move_Bird_TestHit</td>
 <td class="address-2"><span id="bf50"></span>BF50</td>
 <td class="instruction">LD A,($72B5)</td>
-<td class="comment-1" rowspan="1">Fetch the task-two flags (<a href="72B5.html">TaskTwoFlags</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if the bird hasn't been hit (bit 01 of <a href="72B5.html">TaskTwoFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf53"></span>BF53</td>
 <td class="instruction">BIT 1,A</td>
-<td class="comment-1" rowspan="2">Is "advance script" still set (bit 01)? If so, just step the current script at <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf55"></span>BF55</td>
-<td class="instruction">JP Z,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf58"></span>BF58</td>
 <td class="instruction">RES 1,A</td>
-<td class="comment-1" rowspan="1">Clear that advance bit.</td>
+<td class="comment-1" rowspan="2">Note that this has been dealt with.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf5a"></span>BF5A</td>
 <td class="instruction">LD ($72B5),A</td>
-<td class="comment-1" rowspan="1">Write the updated task-two flags back.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf5d"></span>BF5D</td>
 <td class="instruction">BIT 2,A</td>
-<td class="comment-1" rowspan="2">Is the spawn / random-walk latch set (bit 02)? If not, use the alternate script at <a href="BEE6.html#bf71">Update_TaskTwo_AltScript</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="BEE6.html#bf71">Move_Bird_Leave</a> if it's time for the bird to leave (bit 02).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf5f"></span>BF5F</td>
-<td class="instruction">JR NZ,<a href="BEE6.html#bf71">Update_TaskTwo_AltScript</a></td>
+<td class="instruction">JR NZ,<a href="BEE6.html#bf71">Move_Bird_Leave</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf61"></span>BF61</td>
 <td class="instruction">LD A,$18</td>
-<td class="comment-1" rowspan="1">Load random range base 18 for a wander destination.</td>
+<td class="comment-1" rowspan="4">Call <a href="EAE5.html">Get_RandomNumber</a> to pick how far the bird flies before it lays the egg (<a href="BE6D.html#be9b">BirdScript_LayEgg_Distance</a>), from 16 to 2D.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf63"></span>BF63</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf66"></span>BF66</td>
 <td class="instruction">ADD A,$16</td>
-<td class="comment-1" rowspan="1">Bias it into the bird script table (16+<span class="register">A</span>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf68"></span>BF68</td>
 <td class="instruction">LD ($BE9B),A</td>
-<td class="comment-1" rowspan="1">Poke that index into task-two storage at <a href="BE6D.html#be9b">BE9B</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf6b"></span>BF6B</td>
 <td class="instruction">LD HL,$BE91</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the wander script (<a href="BE6D.html#be91">BirdScript_Wander</a>).</td>
+<td class="comment-1" rowspan="2">Run the bird's lay-an-egg script (<a href="BE6D.html#be91">BirdScript_LayEgg</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf6e"></span>BF6E</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Run it via <a href="EC2E.html#ec30">ScriptInstruction</a>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bf71"></span>
 <div class="comments">
 <div class="paragraph">
-Wander without the spawn latch: run the alternate bird script (<a href="BE6D.html#bec1">BirdScript_AltWander</a>).
+The bird won't lay any more eggs.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_TaskTwo_AltScript</td>
+<td class="asm-label">Move_Bird_Leave</td>
 <td class="address-2"><span id="bf71"></span>BF71</td>
 <td class="instruction">LD HL,$BEC1</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the alternate bird script (<a href="BE6D.html#bec1">BirdScript_AltWander</a>).</td>
+<td class="comment-1" rowspan="2">Run the bird's leaving script (<a href="BE6D.html#bec1">BirdScript_Leave</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf74"></span>BF74</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Run it via <a href="EC2E.html#ec30">ScriptInstruction</a>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -533,7 +525,7 @@ Next: <a href="BF77.html">BF77</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

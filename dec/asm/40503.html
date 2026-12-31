@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-b">
 <table class="header">
@@ -100,7 +100,7 @@ Next: <a href="40545.html">40545</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Bullet. Used as Drutt's live layout at <a href="36599.html">StateData_Drutt</a> (script data <a href="53812.html">Data_DruttScriptAnim</a>).
+The bullet (<a href="36599.html">StateData_Bullet</a>). It starts off in the basket, and is one of Boney's hints for the eggs task (<a href="56170.html">Messaging_Bullet</a>).
 </div>
 </div>
 </td>
@@ -129,15 +129,13 @@ Bullet. Used as Drutt's live layout at <a href="36599.html">StateData_Drutt</a> 
 <td class="asm-label"></td>
 <td class="address-1"><span id="40505"></span>40505</td>
 <td class="instruction">DEFB 88,71,32</td>
-<td class="comment-1" rowspan="1">Draw tile 88 with INK: WHITE,
-PAPER: BLACK (71) and move down by 1&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 88 with INK:WHITE, PAPER:BLACK (BRIGHT) (71) and move down by 1&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="40508"></span>40508</td>
 <td class="instruction">DEFB 0,63,33</td>
-<td class="comment-1" rowspan="1">Draw tile 0 with INK: WHITE,
-PAPER: WHITE (63) and move right by 1.</td>
+<td class="comment-1" rowspan="1">Draw tile 0 with INK:WHITE, PAPER:WHITE (63) and move right by 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -150,7 +148,7 @@ PAPER: WHITE (63) and move right by 1.</td>
 <span id="40512"></span>
 <div class="comments">
 <div class="paragraph">
-Weight chain wrapper used when Drutt catches the weight. Nests <a href="40545.html">GraphicLayout_WeightChain</a> (the same chain) with catch-path attributes. Pointed from the Drutt catch path at <a href="45108.html#45192">45192</a>. <table class="">
+The weight squashing the mobile flamer (<a href="45108.html#45192">45192</a>). <table class="">
 <tr>
 <td class="" colspan="1" rowspan="1"><img alt="layout-9e40" src="../../images/scr/layout-9e40.png" /></td>
 </tr>
@@ -160,7 +158,7 @@ Weight chain wrapper used when Drutt catches the weight. Nests <a href="40545.ht
 </td>
 </tr>
 <tr>
-<td class="asm-label">GraphicLayout_WeightChainWrapper</td>
+<td class="asm-label">GraphicLayout_WeightSquashingMobileFlamer</td>
 <td class="address-1"><span id="40512"></span>40512</td>
 <td class="instruction">DEFB 251,97,158</td>
 <td class="comment-1" rowspan="1">Process the nested layout at <a href="40545.html">GraphicLayout_WeightChain</a>, then return to the base coordinates.</td>
@@ -169,19 +167,21 @@ Weight chain wrapper used when Drutt catches the weight. Nests <a href="40545.ht
 <td class="asm-label"></td>
 <td class="address-1"><span id="40515"></span>40515</td>
 <td class="instruction">DEFB 242,2</td>
-<td class="comment-1" rowspan="1">Set the current attribute to INK: RED,
-PAPER: BLACK (2).</td>
+<td class="comment-1" rowspan="1">Set the current attribute to INK:RED, PAPER:BLACK (2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="40517"></span>40517</td>
 <td class="instruction">DEFB 248,77,158</td>
-<td class="comment-1" rowspan="1">Jump to the layout at <a href="40503.html#40525">GraphicLayout_WeightChainWrapper_Body</a>.</td>
+<td class="comment-1" rowspan="1">Jump to the layout at <a href="40503.html#40525">GraphicLayout_SquashedCreature</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="40520"></span>
 <div class="comments">
+<div class="paragraph">
+The weight squashing anything else (<a href="45108.html#45184">45184</a>).
+</div>
 <div class="paragraph">
 <table class="">
 <tr>
@@ -193,7 +193,7 @@ PAPER: BLACK (2).</td>
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">GraphicLayout_WeightSquashingCreature</td>
 <td class="address-1"><span id="40520"></span>40520</td>
 <td class="instruction">DEFB 251,97,158</td>
 <td class="comment-1" rowspan="1">Process the nested layout at <a href="40545.html">GraphicLayout_WeightChain</a>, then return to the base coordinates.</td>
@@ -202,16 +202,14 @@ PAPER: BLACK (2).</td>
 <td class="asm-label"></td>
 <td class="address-1"><span id="40523"></span>40523</td>
 <td class="instruction">DEFB 242,7</td>
-<td class="comment-1" rowspan="1">Set the current attribute to INK: WHITE,
-PAPER: BLACK (7).</td>
+<td class="comment-1" rowspan="1">Set the current attribute to INK:WHITE, PAPER:BLACK (7).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="40525"></span>
 <div class="comments">
 <div class="paragraph">
-Weight-chain body (attribute INK: RED,
-PAPER: BLACK (2)); origin lowered for the FA +17 move. <table class="">
+What is left of the creature under the weight. This uses the same tiles as the broken egg (<a href="40384.html">GraphicLayout_BrokenEgg</a>). <table class="">
 <tr>
 <td class="" colspan="1" rowspan="1"><img alt="layout-9e4d" src="../../images/scr/layout-9e4d.png" /></td>
 </tr>
@@ -221,7 +219,7 @@ PAPER: BLACK (2)); origin lowered for the FA +17 move. <table class="">
 </td>
 </tr>
 <tr>
-<td class="asm-label">GraphicLayout_WeightChainWrapper_Body</td>
+<td class="asm-label">GraphicLayout_SquashedCreature</td>
 <td class="address-1"><span id="40525"></span>40525</td>
 <td class="instruction">DEFB 250,17,1</td>
 <td class="comment-1" rowspan="1">Move the cursor by 1 horizontally and 17 vertically.</td>
@@ -293,7 +291,7 @@ Next: <a href="40545.html">40545</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -103,7 +103,7 @@ Next: <a href="AB31.html">AB31</a>
 Used by the routine at <a href="72A0.html">Alias_GameStart</a>.
 </div>
 <div class="paragraph">
-Relocate the menu-music code, show the main menu, set up a new game, then enter the main loop.
+Relocates the menu-music code, shows the main menu, sets up a new game, then enters the main loop.
 </div>
 </div>
 </td>
@@ -118,31 +118,28 @@ Relocate the menu-music code, show the main menu, set up a new game, then enter 
 <td class="asm-label"></td>
 <td class="address-1"><span id="aab4"></span>AAB4</td>
 <td class="instruction">LD HL,$6F04</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="6F04.html">MenuMusicSource</a>.</td>
+<td class="comment-1" rowspan="4">Copy the menu music code from <a href="6F04.html">MenuMusicSource</a> to <a href="FC6C.html">Play_MenuMusic</a> (0393 bytes).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aab7"></span>AAB7</td>
 <td class="instruction">LD DE,$FC6C</td>
-<td class="comment-1" rowspan="1"><span class="register">DE</span>=<a href="FC6C.html">Seed_MenuMusicAndWaitForKey</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aaba"></span>AABA</td>
 <td class="instruction">LD BC,$0393</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with 0393 (menu-music source copy length).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aabd"></span>AABD</td>
 <td class="instruction">LDIR</td>
-<td class="comment-1" rowspan="1">Copy the menu-music source to <a href="FC6C.html">Seed_MenuMusicAndWaitForKey</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aabf"></span>AABF</td>
-<td class="instruction">CALL <a href="FC6C.html">Seed_MenuMusicAndWaitForKey</a></td>
-<td class="comment-1" rowspan="1">Call <a href="FC6C.html">Seed_MenuMusicAndWaitForKey</a> to seed the menu music and wait for a key.</td>
+<td class="instruction">CALL <a href="FC6C.html">Play_MenuMusic</a></td>
+<td class="comment-1" rowspan="1">Call <a href="FC6C.html">Play_MenuMusic</a> to play the menu music and wait for a key.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -152,7 +149,7 @@ Relocate the menu-music code, show the main menu, set up a new game, then enter 
 This entry point is used by the routine at <a href="AAAB.html">GameRestart</a>.
 </div>
 <div class="paragraph">
-Seed RNG from <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C78.html">FRAMES</a>, run the main menu, initialise a new game, then tick the world.
+Seed the random numbers from <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C78.html">FRAMES</a>, so that they depend on how long the player took, then show the menu and start a game.
 </div>
 </div>
 </td>
@@ -161,7 +158,7 @@ Seed RNG from <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies
 <td class="asm-label">GameStart_MainLoopEntry</td>
 <td class="address-2"><span id="aac2"></span>AAC2</td>
 <td class="instruction">LD A,($5C78)</td>
-<td class="comment-1" rowspan="2">Fetch <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C78.html">FRAMES</a>, then seed the random scratch byte (<a href="EAE2.html">RandomSeedScratch</a>).</td>
+<td class="comment-1" rowspan="2">Copy <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C78.html">FRAMES</a> to the random number seed (<a href="EAE2.html">RandomNumberSeed</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -185,7 +182,7 @@ Seed RNG from <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies
 <span id="aace"></span>
 <div class="comments">
 <div class="paragraph">
-Per-frame update: controls, camera, Berk, task entities, Drutt, physics, messaging, blit.
+Everything from here to the end of the loop happens once per frame.
 </div>
 </div>
 </td>
@@ -193,21 +190,21 @@ Per-frame update: controls, camera, Berk, task entities, Drutt, physics, messagi
 <tr>
 <td class="asm-label">GameStart_FrameLoop</td>
 <td class="address-2"><span id="aace"></span>AACE</td>
-<td class="instruction">CALL <a href="F603.html">Read_PlayerControls</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F603.html">Read_PlayerControls</a> to read the player controls into <a href="F5F8.html">ControlInputBitmap</a>.</td>
+<td class="instruction">CALL <a href="F603.html">Read_Controls</a></td>
+<td class="comment-1" rowspan="1">Call <a href="F603.html">Read_Controls</a> to read the controls into <a href="F5F8.html">Controls</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aad1"></span>AAD1</td>
-<td class="instruction">CALL <a href="F1F3.html">Update_CameraFollow</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F1F3.html">Update_CameraFollow</a> to update the camera follow.</td>
+<td class="instruction">CALL <a href="F1F3.html">Move_Camera</a></td>
+<td class="comment-1" rowspan="1">Call <a href="F1F3.html">Move_Camera</a> to update the camera follow.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="aad4"></span>
 <div class="comments">
 <div class="paragraph">
-Update Berk's task/idle state and drive him from the control bitmap.
+Update the current task and Berk.
 </div>
 </div>
 </td>
@@ -215,21 +212,21 @@ Update Berk's task/idle state and drive him from the control bitmap.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aad4"></span>AAD4</td>
-<td class="instruction">CALL <a href="AB95.html">Update_Berk_State</a></td>
-<td class="comment-1" rowspan="1">Call <a href="AB95.html">Update_Berk_State</a> to update Berk's state.</td>
+<td class="instruction">CALL <a href="AB95.html">Update_Task</a></td>
+<td class="comment-1" rowspan="1">Call <a href="AB95.html">Update_Task</a> to update the current task.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aad7"></span>AAD7</td>
-<td class="instruction">CALL <a href="B41A.html">Update_Berk_Controller</a></td>
-<td class="comment-1" rowspan="1">Call <a href="B41A.html">Update_Berk_Controller</a> to update Berk's controller.</td>
+<td class="instruction">CALL <a href="B41A.html">Update_Berk</a></td>
+<td class="comment-1" rowspan="1">Call <a href="B41A.html">Update_Berk</a> to update Berk.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="aada"></span>
 <div class="comments">
 <div class="paragraph">
-Tick the current Thing Upstairs task entities (tasks two–four) plus the Thing Upstairs entity.
+Update the creatures and the other things which move by themselves.
 </div>
 </div>
 </td>
@@ -237,39 +234,39 @@ Tick the current Thing Upstairs task entities (tasks two–four) plus the Thing 
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aada"></span>AADA</td>
-<td class="instruction">CALL <a href="BECD.html">Update_Task_Two_Entities</a></td>
-<td class="comment-1" rowspan="1">Call <a href="BECD.html">Update_Task_Two_Entities</a> to update task-two entities.</td>
+<td class="instruction">CALL <a href="BECD.html">Update_Bird</a></td>
+<td class="comment-1" rowspan="1">Call <a href="BECD.html">Update_Bird</a> to update the pan and the bird.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aadd"></span>AADD</td>
-<td class="instruction">CALL <a href="C378.html">Update_Task_Three_Entities</a></td>
-<td class="comment-1" rowspan="1">Call <a href="C378.html">Update_Task_Three_Entities</a> to update task-three entities.</td>
+<td class="instruction">CALL <a href="C378.html">Update_MobileFlamer</a></td>
+<td class="comment-1" rowspan="1">Call <a href="C378.html">Update_MobileFlamer</a> to update the slimies, the cauldron and the mobile flamer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aae0"></span>AAE0</td>
-<td class="instruction">CALL <a href="CAA7.html">Update_Task_Four_Entities</a></td>
-<td class="comment-1" rowspan="1">Call <a href="CAA7.html">Update_Task_Four_Entities</a> to update task-four entities.</td>
+<td class="instruction">CALL <a href="CAA7.html">Update_Crusher</a></td>
+<td class="comment-1" rowspan="1">Call <a href="CAA7.html">Update_Crusher</a> to update the plants and the crusher.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aae3"></span>AAE3</td>
-<td class="instruction">CALL <a href="BC12.html">Update_ThingUpstairs_Entity</a></td>
-<td class="comment-1" rowspan="1">Call <a href="BC12.html">Update_ThingUpstairs_Entity</a> to update the Thing Upstairs entity.</td>
+<td class="instruction">CALL <a href="BC12.html">Update_Ghost</a></td>
+<td class="comment-1" rowspan="1">Call <a href="BC12.html">Update_Ghost</a> to update the ghost.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aae6"></span>AAE6</td>
-<td class="instruction">CALL <a href="CF37.html">Update_Miscellaneous_Entities</a></td>
-<td class="comment-1" rowspan="1">Call <a href="CF37.html">Update_Miscellaneous_Entities</a> to update miscellaneous entities.</td>
+<td class="instruction">CALL <a href="CF37.html">Update_WormsAndDrutt</a></td>
+<td class="comment-1" rowspan="1">Call <a href="CF37.html">Update_WormsAndDrutt</a> to update the worms and Drutt.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="aae9"></span>
 <div class="comments">
 <div class="paragraph">
-Advance timed events, Drutt, falling entities and Bad Tempered Thing dialogue.
+Update the dumb waiter, the weight, anything which is falling and the dialogue.
 </div>
 </div>
 </td>
@@ -277,26 +274,26 @@ Advance timed events, Drutt, falling entities and Bad Tempered Thing dialogue.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aae9"></span>AAE9</td>
-<td class="instruction">CALL <a href="ADA1.html">Update_Timed_Events</a></td>
-<td class="comment-1" rowspan="1">Call <a href="ADA1.html">Update_Timed_Events</a> to update timed events.</td>
+<td class="instruction">CALL <a href="ADA1.html">Update_DumbWaiter</a></td>
+<td class="comment-1" rowspan="1">Call <a href="ADA1.html">Update_DumbWaiter</a> to update the dumb waiter.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aaec"></span>AAEC</td>
-<td class="instruction">CALL <a href="B034.html">Update_Drutt</a></td>
-<td class="comment-1" rowspan="1">Call <a href="B034.html">Update_Drutt</a> to update Drutt.</td>
+<td class="instruction">CALL <a href="B034.html">Update_Weight</a></td>
+<td class="comment-1" rowspan="1">Call <a href="B034.html">Update_Weight</a> to update the weight.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aaef"></span>AAEF</td>
-<td class="instruction">CALL <a href="B258.html">Process_Special_Entity_Flags</a></td>
-<td class="comment-1" rowspan="1">Call <a href="B258.html">Process_Special_Entity_Flags</a> to process special entity flags.</td>
+<td class="instruction">CALL <a href="B258.html">Drop_Entities</a></td>
+<td class="comment-1" rowspan="1">Call <a href="B258.html">Drop_Entities</a> to drop anything which is falling.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aaf2"></span>AAF2</td>
-<td class="instruction">CALL <a href="B1A9.html">Process_Falling_Entities</a></td>
-<td class="comment-1" rowspan="1">Call <a href="B1A9.html">Process_Falling_Entities</a> to process falling entities.</td>
+<td class="instruction">CALL <a href="B1A9.html">Raise_ThrownEntities</a></td>
+<td class="comment-1" rowspan="1">Call <a href="B1A9.html">Raise_ThrownEntities</a> to raise anything which has been thrown into the air.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -307,21 +304,21 @@ Advance timed events, Drutt, falling entities and Bad Tempered Thing dialogue.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aaf8"></span>AAF8</td>
-<td class="instruction">CALL <a href="D7D3.html">Update_Bad_Tempered_Thing_Dialogue</a></td>
-<td class="comment-1" rowspan="1">Call <a href="D7D3.html">Update_Bad_Tempered_Thing_Dialogue</a> to update Bad Tempered Thing dialogue.</td>
+<td class="instruction">CALL <a href="D7D3.html">Update_BoneySpeech</a></td>
+<td class="comment-1" rowspan="1">Call <a href="D7D3.html">Update_BoneySpeech</a> to update what Boney is saying.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="aafb"></span>AAFB</td>
-<td class="instruction">CALL <a href="AF7F.html">Check_Task_Completion</a></td>
-<td class="comment-1" rowspan="1">Call <a href="AF7F.html">Check_Task_Completion</a> to check task completion.</td>
+<td class="instruction">CALL <a href="AF7F.html">Check_EverythingIsTidy</a></td>
+<td class="comment-1" rowspan="1">Call <a href="AF7F.html">Check_EverythingIsTidy</a> to check whether everything has been tidied up.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="aafe"></span>
 <div class="comments">
 <div class="paragraph">
-Clear, populate and blit the display buffers, then play any queued sound.
+Draw the frame, then play any sound which is waiting.
 </div>
 </div>
 </td>
@@ -335,27 +332,27 @@ Clear, populate and blit the display buffers, then play any queued sound.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab01"></span>AB01</td>
-<td class="instruction">CALL <a href="E6DB.html">PopulateDisplayBuffer_VisibleEntities</a></td>
-<td class="comment-1" rowspan="1">Call <a href="E6DB.html">PopulateDisplayBuffer_VisibleEntities</a> to populate the display buffer for visible entities.</td>
+<td class="instruction">CALL <a href="E6DB.html">Draw_Entities</a></td>
+<td class="comment-1" rowspan="1">Call <a href="E6DB.html">Draw_Entities</a> to populate the display buffer for visible entities.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab04"></span>AB04</td>
-<td class="instruction">CALL <a href="E991.html">Blit_DisplayBuffer</a></td>
-<td class="comment-1" rowspan="1">Call <a href="E991.html">Blit_DisplayBuffer</a> to blit the display buffer to the screen.</td>
+<td class="instruction">CALL <a href="E991.html">Draw_DisplayBuffer</a></td>
+<td class="comment-1" rowspan="1">Call <a href="E991.html">Draw_DisplayBuffer</a> to blit the display buffer to the screen.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab07"></span>AB07</td>
-<td class="instruction">CALL <a href="F9AF.html">Play_QueuedSound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F9AF.html">Play_QueuedSound</a> to play any queued sound.</td>
+<td class="instruction">CALL <a href="F9AF.html">Play_PendingSound</a></td>
+<td class="comment-1" rowspan="1">Call <a href="F9AF.html">Play_PendingSound</a> to play it.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ab0a"></span>
 <div class="comments">
 <div class="paragraph">
-Flip the double-buffer select and continue unless the camera-follow entity has been cleared (death).
+Swap the display buffers, so that the next frame is drawn in the other one.
 </div>
 </div>
 </td>
@@ -364,50 +361,48 @@ Flip the double-buffer select and continue unless the camera-follow entity has b
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab0a"></span>AB0A</td>
 <td class="instruction">LD HL,$63A0</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at display buffer A (<a href="63A0.html">PrimaryDisplayBuffer</a>).</td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at <a href="63A0.html">PrimaryDisplayBuffer</a> and <span class="register">DE</span> at <a href="6B20.html">SecondaryDisplayBuffer</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab0d"></span>AB0D</td>
 <td class="instruction">LD DE,$6B20</td>
-<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at display buffer B (<a href="6B20.html">SecondaryDisplayBuffer</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab10"></span>AB10</td>
 <td class="instruction">LD A,($72EA)</td>
-<td class="comment-1" rowspan="1">Fetch the display-buffer select flag (<a href="72EA.html">DisplayBufferSelectFlag</a>).</td>
+<td class="comment-1" rowspan="1">Fetch the display buffer select flag (<a href="72EA.html">CurrentDisplayBufferFlag</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab13"></span>AB13</td>
 <td class="instruction">XOR %00000001</td>
-<td class="comment-1" rowspan="1">Toggle bit 00 of <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Flip bit 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab15"></span>AB15</td>
 <td class="instruction">LD ($72EA),A</td>
-<td class="comment-1" rowspan="1">Store it back at <a href="72EA.html">DisplayBufferSelectFlag</a>.</td>
+<td class="comment-1" rowspan="1">Write it back to *<a href="72EA.html">CurrentDisplayBufferFlag</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab18"></span>AB18</td>
 <td class="instruction">JR Z,<a href="AAB3.html#ab1b">GameStart_StoreBufferPointer</a></td>
-<td class="comment-1" rowspan="1">If it is now zero, keep <span class="register">HL</span> = buffer A at <a href="AAB3.html#ab1b">GameStart_StoreBufferPointer</a>.</td>
+<td class="comment-1" rowspan="2">Use the second buffer if the flag is now set.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab1a"></span>AB1A</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="1">Otherwise swap so <span class="register">HL</span> = buffer B.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ab1b"></span>
 <div class="comments">
 <div class="paragraph">
-Remember the active display buffer, then loop another frame while the camera-follow entity is still alive.
+Remember which buffer to use, then carry on until Berk is gone.
 </div>
 </div>
 </td>
@@ -422,7 +417,7 @@ Remember the active display buffer, then loop another frame while the camera-fol
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab1e"></span>AB1E</td>
 <td class="instruction">LD A,($909B)</td>
-<td class="comment-1" rowspan="3">Fetch the camera-follow entity type (<a href="8EF7.html#909b">StateData_Berk</a>). Is the camera-follow entity still active? If so, jump to <a href="AAB3.html#aace">GameStart_FrameLoop</a> for another frame.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="AAB3.html#aace">GameStart_FrameLoop</a> for the next frame if Berk is still in the game (his type at <a href="8EF7.html#909b">StateData_Berk</a> is non-zero).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -439,7 +434,7 @@ Remember the active display buffer, then loop another frame while the camera-fol
 <span id="ab25"></span>
 <div class="comments">
 <div class="paragraph">
-Death / end-of-life: print the death line, blit, show ratings, restart.
+Berk is gone, so tell the player, show the rating and start again.
 </div>
 </div>
 </td>
@@ -453,14 +448,14 @@ Death / end-of-life: print the death line, blit, show ratings, restart.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab28"></span>AB28</td>
-<td class="instruction">CALL <a href="E991.html">Blit_DisplayBuffer</a></td>
-<td class="comment-1" rowspan="1">Call <a href="E991.html">Blit_DisplayBuffer</a> to blit the display buffer to the screen.</td>
+<td class="instruction">CALL <a href="E991.html">Draw_DisplayBuffer</a></td>
+<td class="comment-1" rowspan="1">Call <a href="E991.html">Draw_DisplayBuffer</a> to blit the display buffer to the screen.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ab2b"></span>AB2B</td>
-<td class="instruction">CALL <a href="DE19.html">Print_StatusMessages</a></td>
-<td class="comment-1" rowspan="1">Call <a href="DE19.html">Print_StatusMessages</a> to print status / rating messages.</td>
+<td class="instruction">CALL <a href="DE19.html">Print_PlayerRating</a></td>
+<td class="comment-1" rowspan="1">Call <a href="DE19.html">Print_PlayerRating</a> to print the player's rating.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -473,7 +468,7 @@ Death / end-of-life: print the death line, blit, show ratings, restart.
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/882B.html">Flunky</a></li>
+<li><a href="/flunky/asm/882B.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -492,7 +487,7 @@ Next: <a href="AB31.html">AB31</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

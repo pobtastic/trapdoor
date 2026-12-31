@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Facts">
 <table class="header">
@@ -84,27 +84,31 @@
 </tr>
 </table>
 <ul class="contents">
-<li><a href="#musicEn">Leftover "@Music.en"</a></li>
-<li><a href="#trapdoorHeader">Tape header remnant</a></li>
+<li><a href="#musicEn">Leftover "Music.en"</a></li>
+<li><a href="#trapdoorHeader">Tape Header Remnant</a></li>
 <li><a href="#yourre">YOUR'RE</a></li>
 <li><a href="#learnerSuper">Learner Berk / Super Berk</a></li>
+<li><a href="#unusedHints">Hints Boney Never Gives</a></li>
+<li><a href="#carryingBug">Berk's Arm</a></li>
+<li><a href="#unusedSound">Unused Sound</a></li>
+<li><a href="#unusedCode">Unused Code</a></li>
 </ul>
 <div><span id="musicEn"></span></div>
 <div class="box box-1">
-<div class="box-title">Leftover "@Music.en"</div>
+<div class="box-title">Leftover "Music.en"</div>
 <div class="paragraph">
-The nine bytes at <a href="../asm/29326.html">Leftover_MusicEn</a> to 29334 are the leftover filename
-<code>@Music.en</code> at the end of the menu-music source block
-(<a href="../asm/28420.html">MenuMusicSource</a>). <a href="../asm/43699.html">GameStart</a> copies those bytes to 65526 with the rest of the block.
-Nothing in the game prints or otherwise uses the string.
+The menu music (<a href="../asm/28420.html">MenuMusicSource</a>) ends with <code>Music.en</code>, at
+<a href="../asm/29326.html">29327</a>. It comes straight after the byte which marks the end of
+channel two. <a href="../asm/43699.html">GameStart</a> copies it to <a href="../asm/65305.html#65526">65527</a> with the rest of the music,
+but nothing in the game uses it.
 </div>
 </div>
 <div><span id="trapdoorHeader"></span></div>
 <div class="box box-2">
-<div class="box-title">Tape header remnant</div>
+<div class="box-title">Tape Header Remnant</div>
 <div class="paragraph">
-<a href="../asm/24421.html">TapeHeaderRemnant</a> to 24430 hold the ten-character tape header name
-<code>TRAPDOOR</code> (padded with spaces) left by the loader. The bytes sit
+<a href="../asm/24421.html">TapeHeaderRemnant</a> to 24430 hold <code>TRAPDOOR</code> followed by two spaces, which
+makes it ten characters long, the same as a name in a tape header. The bytes sit
 in otherwise unused memory between the system variables and the display
 buffers.
 </div>
@@ -113,8 +117,8 @@ buffers.
 <div class="box box-1">
 <div class="box-title">YOUR'RE</div>
 <div class="paragraph">
-The Bad Tempered Thing aside at <a href="../asm/56585.html">Messaging_YourreOnYourOwn</a> stores
-<code>YOUR'RE ON YOUR OWN</code>. That is presumably meant to read
+Boney's hint at <a href="../asm/56583.html">Messaging_YourreOnYourOwn</a> is stored as
+<code>YOUR'RE ON YOUR OWN</code>. It should read
 <code>YOU'RE ON YOUR OWN</code>. The typo is in the original game, so the
 bytes are left exactly as they are.
 </div>
@@ -123,14 +127,61 @@ bytes are left exactly as they are.
 <div class="box box-2">
 <div class="box-title">Learner Berk / Super Berk</div>
 <div class="paragraph">
-<a href="../asm/29353.html">Flag_LearnerBerkMode</a> is the Learner Berk mode flag. The main-menu chooser at <a href="../asm/62525.html">MainMenu_ChooseLearnerOrSuper</a>
+<a href="../asm/29353.html">Flag_LearnerBerkMode</a> is the Learner Berk mode flag. The main-menu chooser at <a href="../asm/62525.html">Choose_LearnerOrSuperBerk</a>
 writes 0 for Super Berk (&#83;) or 1 for Learner Berk (&#76;).
-Readers include <a href="../asm/43925.html#44039">44039</a>, <a href="../asm/43925.html#44117">44117</a>, <a href="../asm/43925.html#44157">44157</a>, <a href="../asm/44449.html#44722">44722</a>, <a href="../asm/44860.html#44894">44894</a>, <a href="../asm/48146.html">Update_ThingUpstairs_Entity</a> and
-<a href="../asm/56857.html">Print_StatusMessages</a>.
+Readers include <a href="../asm/43925.html#44039">44039</a>, <a href="../asm/43925.html#44117">44117</a>, <a href="../asm/43925.html#44157">44157</a>, <a href="../asm/44449.html#44722">44722</a>, <a href="../asm/44860.html#44894">44894</a>, <a href="../asm/48146.html">Update_Ghost</a> and
+<a href="../asm/56857.html">Print_PlayerRating</a>.
+</div>
+</div>
+<div><span id="unusedHints"></span></div>
+<div class="box box-1">
+<div class="box-title">Hints Boney Never Gives</div>
+<div class="paragraph">
+Boney has three hints for the slimies task which he never gives:
+<ul class="">
+<li>"BOIL'EM UP !" (<a href="../asm/56364.html">Messaging_BoilEmUp</a>)</li>
+<li>"FLAME ?" (<a href="../asm/56379.html">Messaging_Flame</a>)</li>
+<li>"HE LIKES THEM HOT" (<a href="../asm/56387.html">Messaging_HeLikesThemHot</a>)</li>
+</ul>
+</div>
+<div class="paragraph">
+<a href="../asm/55251.html#55578">Pick_SlimiesHint_TestSlimies</a> only moves on to them if bit 0 of <a href="../asm/29366.html">TaskThreeFlags</a> is set, and nothing in the
+game ever sets it. Once all of the slimies are in the cauldron, he never gets
+past "MOBILE HEATER" and "THE STOVE'S NO HELP", even after they have been
+boiled.
+</div>
+</div>
+<div><span id="carryingBug"></span></div>
+<div class="box box-2">
+<div class="box-title">Berk's Arm</div>
+<div class="paragraph">
+Berk's arm moves up and down as he walks to the left. It was meant to keep still
+while he's carrying something, but <a href="../asm/59737.html">Layout_JumpIfBerkCarrying</a> checks the wrong byte. The flag it
+needs is in the next one, so his arm always moves.
+</div>
+</div>
+<div><span id="unusedSound"></span></div>
+<div class="box box-1">
+<div class="box-title">Unused Sound</div>
+<div class="paragraph">
+There are 20 sound effects in the table at <a href="../asm/63759.html">SoundData</a>, but the game never plays
+sound 3. You can hear it on the <a href="../sound/sounds.html#sound-03">Sounds</a> page.
+</div>
+</div>
+<div><span id="unusedCode"></span></div>
+<div class="box box-2">
+<div class="box-title">Unused Code</div>
+<div class="paragraph">
+Two pieces of code can't be reached, as the instruction before each one always
+jumps past it or goes back:
+<ul class="">
+<li><a href="../asm/44399.html#44432">44432</a> turns the play area red, and then waits for about half a second</li>
+<li><a href="../asm/60192.html#60195">60195</a> would make the numbers start with zeros instead of spaces</li>
+</ul>
 </div>
 </div>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="CBC3.html">CBC3</a>
 </td>
 </tr>
 </table>
-<div class="description">CB44: Script Routine: (4B) Task-four entity action</div>
+<div class="description">CB44: Script Routine: (4B) Crusher Jumps</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Nudge the task-four creature one character toward its target.
+Moves the crusher sideways while it's in the air. It goes backwards and forwards between jump positions 00 and 0B. The trap door is position 04.
 </div>
 </div>
 <table class="input">
@@ -109,383 +109,364 @@ Nudge the task-four creature one character toward its target.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the crusher's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourStepToward</td>
+<td class="asm-label">Script_CrusherJumps</td>
 <td class="address-2"><span id="cb44"></span>CB44</td>
 <td class="instruction">LD A,(IX+$0D)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's extra state.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="CB44.html#cb52">Script_CrusherJumps_TestInVat</a> if the crusher didn't miss the bottle (bit 04 of its last byte).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb47"></span>CB47</td>
 <td class="instruction">BIT 4,A</td>
-<td class="comment-1" rowspan="2">Is bit 04 of the current entity's extra state set? If not, jump to <a href="CB44.html#cb52">ScriptRoutine_TaskFourStepToward_RequireExtraBit2</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb49"></span>CB49</td>
-<td class="instruction">JR Z,<a href="CB44.html#cb52">ScriptRoutine_TaskFourStepToward_RequireExtraBit2</a></td>
+<td class="instruction">JR Z,<a href="CB44.html#cb52">Script_CrusherJumps_TestInVat</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb4b"></span>CB4B</td>
 <td class="instruction">RES 4,A</td>
-<td class="comment-1" rowspan="1">Clear bit 04 of the flag byte in <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="2">Note that this has been dealt with.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb4d"></span>CB4D</td>
 <td class="instruction">LD (IX+$0D),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's extra state.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb50"></span>CB50</td>
-<td class="instruction">JR <a href="CB44.html#cb57">ScriptRoutine_TaskFourStepToward_MaybeNegateDelta</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="CB44.html#cb57">ScriptRoutine_TaskFourStepToward_MaybeNegateDelta</a> to continue this routine.</td>
+<td class="instruction">JR <a href="CB44.html#cb57">Script_CrusherJumps_TestEnds</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="CB44.html#cb57">Script_CrusherJumps_TestEnds</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cb52"></span>
 <div class="comments">
 <div class="paragraph">
-Require extra-state bit 02 before stepping; otherwise bail to the next script.
+The crusher jumps straight up and down while it's in the vat.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourStepToward_RequireExtraBit2</td>
+<td class="asm-label">Script_CrusherJumps_TestInVat</td>
 <td class="address-2"><span id="cb52"></span>CB52</td>
 <td class="instruction">BIT 2,A</td>
-<td class="comment-1" rowspan="2">Is bit 02 of the current entity's extra state set? If so, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if the crusher is in the vat (bit 02).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb54"></span>CB54</td>
-<td class="instruction">JP NZ,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cb57"></span>
 <div class="comments">
 <div class="paragraph">
-At extra-state ends (0B or 00), reverse the signed step via <a href="CB44.html#cbb8">ScriptRoutine_TaskFourStepToward_NegateDirection</a>.
+Turn round at either end.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourStepToward_MaybeNegateDelta</td>
+<td class="asm-label">Script_CrusherJumps_TestEnds</td>
 <td class="address-2"><span id="cb57"></span>CB57</td>
 <td class="instruction">LD A,(IX+$0C)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's extra state.</td>
+<td class="comment-1" rowspan="3">Call <a href="CB44.html#cbb8">TurnCrusherRound</a> to turn the crusher round if it's at position 0B.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb5a"></span>CB5A</td>
 <td class="instruction">CP $0B</td>
-<td class="comment-1" rowspan="2">Is the current entity's extra state equal to 0B? If so, call <a href="CB44.html#cbb8">ScriptRoutine_TaskFourStepToward_NegateDirection</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb5c"></span>CB5C</td>
-<td class="instruction">CALL Z,<a href="CB44.html#cbb8">ScriptRoutine_TaskFourStepToward_NegateDirection</a></td>
+<td class="instruction">CALL Z,<a href="CB44.html#cbb8">TurnCrusherRound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb5f"></span>CB5F</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> zero? If so, call <a href="CB44.html#cbb8">ScriptRoutine_TaskFourStepToward_NegateDirection</a>.</td>
+<td class="comment-1" rowspan="2">Call <a href="CB44.html#cbb8">TurnCrusherRound</a> to turn it round if it's at position 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb60"></span>CB60</td>
-<td class="instruction">CALL Z,<a href="CB44.html#cbb8">ScriptRoutine_TaskFourStepToward_NegateDirection</a></td>
+<td class="instruction">CALL Z,<a href="CB44.html#cbb8">TurnCrusherRound</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cb63"></span>
 <div class="comments">
 <div class="paragraph">
-Apply the signed step: grow or shrink extra state, then rewrite X / X-extent.
+<a href="CB44.html#cbb6">CBB6</a> also comes here, to jump over the vat.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourStepToward_ApplySignedStep</td>
+<td class="asm-label">Script_CrusherJumps_Move</td>
 <td class="address-2"><span id="cb63"></span>CB63</td>
 <td class="instruction">LD C,(IX+$09)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with the current entity's direction / state.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="CB44.html#cb6d">Script_CrusherJumps_Left</a> if the crusher is jumping left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb66"></span>CB66</td>
 <td class="instruction">BIT 7,C</td>
-<td class="comment-1" rowspan="2">Is bit 07 of the direction/state in <span class="register">C</span> set (negative delta)? If so, jump to <a href="CB44.html#cb6d">ScriptRoutine_TaskFourStepToward_DecExtraState</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb68"></span>CB68</td>
-<td class="instruction">JR NZ,<a href="CB44.html#cb6d">ScriptRoutine_TaskFourStepToward_DecExtraState</a></td>
+<td class="instruction">JR NZ,<a href="CB44.html#cb6d">Script_CrusherJumps_Left</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb6a"></span>CB6A</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance the current entity's extra state by one.</td>
+<td class="comment-1" rowspan="1">Move on to the next position.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb6b"></span>CB6B</td>
-<td class="instruction">JR <a href="CB44.html#cb6e">ScriptRoutine_TaskFourStepToward_WriteCoordsAndFlags</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="CB44.html#cb6e">ScriptRoutine_TaskFourStepToward_WriteCoordsAndFlags</a> to continue this routine.</td>
+<td class="instruction">JR <a href="CB44.html#cb6e">Script_CrusherJumps_Store</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="CB44.html#cb6e">Script_CrusherJumps_Store</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cb6d"></span>
 <div class="comments">
 <div class="paragraph">
-Negative delta path: shrink extra state before rewriting coordinates.
+The crusher is jumping left.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourStepToward_DecExtraState</td>
+<td class="asm-label">Script_CrusherJumps_Left</td>
 <td class="address-2"><span id="cb6d"></span>CB6D</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Step the current entity's extra state back by one.</td>
+<td class="comment-1" rowspan="1">Go back to the last position.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cb6e"></span>
 <div class="comments">
 <div class="paragraph">
-Commit the stepped X band, clear latch bit 04, and at X=6C raise it and maybe reverse.
+Move the crusher by the distance of one jump.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourStepToward_WriteCoordsAndFlags</td>
+<td class="asm-label">Script_CrusherJumps_Store</td>
 <td class="address-2"><span id="cb6e"></span>CB6E</td>
 <td class="instruction">LD (IX+$0C),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's extra state.</td>
+<td class="comment-1" rowspan="1">Store the new position.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb71"></span>CB71</td>
 <td class="instruction">LD A,C</td>
-<td class="comment-1" rowspan="1">Copy the saved count/flag from <span class="register">C</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="6">Add the distance to the crusher's left and right edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb72"></span>CB72</td>
 <td class="instruction">ADD A,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Add the current entity's x-coordinate to <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb75"></span>CB75</td>
 <td class="instruction">LD (IX+$07),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's x-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb78"></span>CB78</td>
 <td class="instruction">LD A,C</td>
-<td class="comment-1" rowspan="1">Copy the saved count/flag from <span class="register">C</span> into <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb79"></span>CB79</td>
 <td class="instruction">ADD A,(IX+$08)</td>
-<td class="comment-1" rowspan="1">Add the current entity's x-extent to <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb7c"></span>CB7C</td>
 <td class="instruction">LD (IX+$08),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's x-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb7f"></span>CB7F</td>
 <td class="instruction">LD A,($72B3)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Unlock the trap door (bit 04 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb82"></span>CB82</td>
 <td class="instruction">RES 4,A</td>
-<td class="comment-1" rowspan="1">Clear bit 04 of the flag byte in <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb84"></span>CB84</td>
 <td class="instruction">LD ($72B3),A</td>
-<td class="comment-1" rowspan="1">Set the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb87"></span>CB87</td>
 <td class="instruction">LD A,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if the crusher isn't over the trap door (left edge at 6C).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb8a"></span>CB8A</td>
 <td class="instruction">CP $6C</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate equal to 6C? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb8c"></span>CB8C</td>
-<td class="instruction">JP NZ,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb8f"></span>CB8F</td>
 <td class="instruction">LD A,($72B3)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Lock the trap door again.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb92"></span>CB92</td>
 <td class="instruction">SET 4,A</td>
-<td class="comment-1" rowspan="1">Set bit 04 of game event flags.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb94"></span>CB94</td>
 <td class="instruction">LD ($72B3),A</td>
-<td class="comment-1" rowspan="1">Set the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb97"></span>CB97</td>
 <td class="instruction">BIT 1,A</td>
-<td class="comment-1" rowspan="2">Is bit 01 of game event flags set? If not, jump to <a href="CB44.html#cba1">ScriptRoutine_TaskFourStepToward_MatchCreatureThenRetrace</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="CB44.html#cba1">Script_CrusherJumps_TestVat</a> if the trap door is closed (bit 01).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb99"></span>CB99</td>
-<td class="instruction">JR Z,<a href="CB44.html#cba1">ScriptRoutine_TaskFourStepToward_MatchCreatureThenRetrace</a></td>
+<td class="instruction">JR Z,<a href="CB44.html#cba1">Script_CrusherJumps_TestVat</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb9b"></span>CB9B</td>
 <td class="instruction">LD HL,$CA9B</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-four script entry <a href="CA23.html#ca9b">CA9B</a>.</td>
+<td class="comment-1" rowspan="2">Run the crusher's fall-through-the-trap-door script (<a href="CA23.html#ca9b">CrusherScript_FallThroughTrapDoor</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cb9e"></span>CB9E</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cba1"></span>
 <div class="comments">
 <div class="paragraph">
-At the turnaround X, retrace only when aligned with the vat (<a href="8EF7.html#9071">StateData_Complex_28</a>) in room 03.
+The crusher won't land in a vat which is standing on the trap door.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourStepToward_MatchCreatureThenRetrace</td>
+<td class="asm-label">Script_CrusherJumps_TestVat</td>
 <td class="address-2"><span id="cba1"></span>CBA1</td>
 <td class="instruction">LD IY,$9071</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the vat entity at <a href="8EF7.html#9071">StateData_Complex_28</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the vat (<a href="8EF7.html#9071">StateData_Vat</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cba5"></span>CBA5</td>
 <td class="instruction">LD A,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if it isn't at the same place as the crusher.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cba8"></span>CBA8</td>
 <td class="instruction">CP (IY+$07)</td>
-<td class="comment-1" rowspan="2">Does this entity's x match the referenced entity's x (<span class="register">IY</span>+07)? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbab"></span>CBAB</td>
-<td class="instruction">JP NZ,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbae"></span>CBAE</td>
 <td class="instruction">LD A,(IY+$04)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if it isn't at depth 03.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbb1"></span>CBB1</td>
 <td class="instruction">CP $03</td>
-<td class="comment-1" rowspan="2">Is referenced entity's room index equal to 03? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbb3"></span>CBB3</td>
-<td class="instruction">JP NZ,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbb6"></span>CBB6</td>
-<td class="instruction">JR <a href="CB44.html#cb63">ScriptRoutine_TaskFourStepToward_ApplySignedStep</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="CB44.html#cb63">ScriptRoutine_TaskFourStepToward_ApplySignedStep</a> to continue this routine.</td>
+<td class="instruction">JR <a href="CB44.html#cb63">Script_CrusherJumps_Move</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="CB44.html#cb63">Script_CrusherJumps_Move</a> to move on by one more jump.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cbb8"></span>
 <div class="comments">
 <div class="paragraph">
-Negate the stored direction / step delta so the entity walks the other way.
+Turn the crusher round.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourStepToward_NegateDirection</td>
+<td class="asm-label">TurnCrusherRound</td>
 <td class="address-2"><span id="cbb8"></span>CBB8</td>
 <td class="instruction">PUSH AF</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">AF</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the jump position on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbb9"></span>CBB9</td>
 <td class="instruction">LD A,(IX+$09)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's direction / state.</td>
+<td class="comment-1" rowspan="3">Reverse the distance for each jump.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbbc"></span>CBBC</td>
 <td class="instruction">NEG</td>
-<td class="comment-1" rowspan="1">Negate <span class="register">A</span> (flip a delta/direction).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbbe"></span>CBBE</td>
 <td class="instruction">LD (IX+$09),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's direction / state.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cbc1"></span>CBC1</td>
 <td class="instruction">POP AF</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">AF</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the jump position from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -506,7 +487,7 @@ Next: <a href="CBC3.html">CBC3</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

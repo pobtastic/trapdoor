@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,35 +94,25 @@ Next: <a href="F5F8.html">F5F8</a>
 </td>
 </tr>
 </table>
-<div class="description">F5EA: Pulse Menu Timing</div>
+<div class="description">F5EA: Wait For Key Release</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="F51D.html">MainMenu_SelectOptions</a>.
+Used by the routine at <a href="F51D.html">Choose_Controls</a>.
 </div>
 <div class="paragraph">
-Pulse the menu by briefly inverting the key-scan wait at <a href="FC78.html#fc80">FC80</a> The normal opcode there is <code>JR Z</code> (28), which loops at <a href="FC78.html#fc79">Wait_KeyWithMenuMusic_Loop</a> while <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/028E.html">KEY_SCAN</a> reports no key; writing <code>JR NZ</code> (20) inverts that sense for one <a href="FC78.html">Wait_KeyWithMenuMusic</a> tick so the highlight flashes, then 28 is restored.
+Plays the menu music until no keys are being pressed. This changes <a href="FC78.html">Wait_KeyWithMenuMusic</a> for a moment, so that it waits for the opposite of what it normally does.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="f5ea"></span>
-<div class="comments">
-<div class="paragraph">
-Patch <a href="FC78.html#fc80">FC80</a> to <code>JR NZ</code>, wait one tick, then restore <code>JR Z</code>.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Pulse_MenuTiming</td>
+<td class="asm-label">Wait_KeyRelease</td>
 <td class="address-2"><span id="f5ea"></span>F5EA</td>
 <td class="instruction">LD A,$20</td>
-<td class="comment-1" rowspan="2">Write 20 (<code>JR NZ</code>) over the opcode at <a href="FC78.html#fc80">FC80</a>.</td>
+<td class="comment-1" rowspan="2">Change the instruction at <a href="FC78.html#fc80">Wait_KeyWithMenuMusic_TestKeys</a> to <code>JR NZ</code>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -133,13 +123,13 @@ Patch <a href="FC78.html#fc80">FC80</a> to <code>JR NZ</code>, wait one tick, th
 <td class="asm-label"></td>
 <td class="address-1"><span id="f5ef"></span>F5EF</td>
 <td class="instruction">CALL <a href="FC78.html">Wait_KeyWithMenuMusic</a></td>
-<td class="comment-1" rowspan="1">Call <a href="FC78.html">Wait_KeyWithMenuMusic</a> for one inverted wait tick.</td>
+<td class="comment-1" rowspan="1">Call <a href="FC78.html">Wait_KeyWithMenuMusic</a> to play the music until the keys have been released.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f5f2"></span>F5F2</td>
 <td class="instruction">LD A,$28</td>
-<td class="comment-1" rowspan="2">Write 28 (<code>JR Z</code>) back to <a href="FC78.html#fc80">FC80</a>.</td>
+<td class="comment-1" rowspan="2">Change the instruction back to <code>JR Z</code>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -165,7 +155,7 @@ Next: <a href="F5F8.html">F5F8</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

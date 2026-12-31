@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="62471.html">62471</a>
 </td>
 </tr>
 </table>
-<div class="description">62447: Display And Handle Main Menu</div>
+<div class="description">62447: Main Menu</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,7 +103,7 @@ Next: <a href="62471.html">62471</a>
 Used by the routine at <a href="43699.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Draw the title logo, print the controls/score stream via <a href="62571.html">Print_ControlsMenu</a> (which resumes at <a href="62749.html">MainMenu_SelectOptions</a>). When CONTINUE returns, clear again, colour-cycle the logo, print <a href="62471.html">Messaging_MainMenu</a> ("CHOOSE to be / LEARNER BERK / SUPER BERK"), then continue on to <a href="62525.html">MainMenu_ChooseLearnerOrSuper</a>.
+Shows the controls menu, and then lets the player choose between Learner Berk and Super Berk.
 </div>
 </div>
 </td>
@@ -119,57 +119,54 @@ Draw the title logo, print the controls/score stream via <a href="62571.html">Pr
 </tr>
 </table>
 </div>
-<div class="paragraph">
-First pass: logo + controls menu (returns via <a href="62749.html">MainMenu_SelectOptions</a> / CONTINUE).
-</div>
 </div>
 </td>
 </tr>
 <tr>
 <td class="asm-label">MainMenu</td>
 <td class="address-2"><span id="62447"></span>62447</td>
-<td class="instruction">CALL <a href="62548.html">Draw_MenuBackground</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62548.html">Draw_MenuBackground</a> to clear the menu attribute block.</td>
+<td class="instruction">CALL <a href="62548.html">Clear_Menu</a></td>
+<td class="comment-1" rowspan="1">Call <a href="62548.html">Clear_Menu</a> to clear the middle of the screen.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62450"></span>62450</td>
-<td class="instruction">CALL <a href="63190.html">Draw_MainMenuLogo</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63190.html">Draw_MainMenuLogo</a> to draw the main-menu logo.</td>
+<td class="instruction">CALL <a href="63190.html">Draw_Logos</a></td>
+<td class="comment-1" rowspan="1">Call <a href="63190.html">Draw_Logos</a> to draw the logos on both sides.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62453"></span>62453</td>
-<td class="instruction">CALL <a href="62571.html">Print_ControlsMenu</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62571.html">Print_ControlsMenu</a> to print the controls/score stream and handle options.</td>
+<td class="instruction">CALL <a href="62571.html">ControlsMenu</a></td>
+<td class="comment-1" rowspan="1">Call <a href="62571.html">ControlsMenu</a> to show the controls menu. This returns when the player chooses to continue.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="62456"></span>
 <div class="comments">
 <div class="paragraph">
-Second pass (after CONTINUE): refresh, colour-cycle, print the Learner/Super chooser.
+The logos stay where they are, but the controls are replaced by the choice of Berk.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">MainMenu_ChoosePass</td>
+<td class="asm-label">MainMenu_ChooseBerk</td>
 <td class="address-1"><span id="62456"></span>62456</td>
-<td class="instruction">CALL <a href="62548.html">Draw_MenuBackground</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62548.html">Draw_MenuBackground</a> to clear the menu attribute block again.</td>
+<td class="instruction">CALL <a href="62548.html">Clear_Menu</a></td>
+<td class="comment-1" rowspan="1">Call <a href="62548.html">Clear_Menu</a> to clear the middle of the screen.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62459"></span>62459</td>
-<td class="instruction">CALL <a href="63242.html">ColourCycle_MainMenuLogo</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63242.html">ColourCycle_MainMenuLogo</a> to colour-cycle the logo.</td>
+<td class="instruction">CALL <a href="63242.html">Colour_Logos</a></td>
+<td class="comment-1" rowspan="1">Call <a href="63242.html">Colour_Logos</a> to change the colours of the logos.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62462"></span>62462</td>
 <td class="instruction">LD HL,15360</td>
-<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/15616.html">CHARSET</a>-256 then store it as the current character set.</td>
+<td class="comment-1" rowspan="2">Use <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/15616.html">CHARSET</a>-256 as the character set (<a href="29433.html">Pointer_CurrentCharacterSet</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -180,13 +177,13 @@ Second pass (after CONTINUE): refresh, colour-cycle, print the Learner/Super cho
 <td class="asm-label"></td>
 <td class="address-1"><span id="62468"></span>62468</td>
 <td class="instruction">CALL <a href="44399.html">Print_Menu_Strings</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44399.html">Print_Menu_Strings</a> to print the inline chooser stream at <a href="62471.html">Messaging_MainMenu</a>.</td>
+<td class="comment-1" rowspan="1">Call <a href="44399.html">Print_Menu_Strings</a> to print the text at <a href="62471.html">Messaging_MainMenu</a>. This carries on from the end of the text, at <a href="62525.html">Choose_LearnerOrSuperBerk</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
-Continue on to <a href="62525.html">MainMenu_ChooseLearnerOrSuper</a>.
+Continue on to <a href="62525.html">Choose_LearnerOrSuperBerk</a>.
 </div>
 </div>
 </td>
@@ -204,7 +201,7 @@ Next: <a href="62471.html">62471</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

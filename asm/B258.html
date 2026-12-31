@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="B2AA.html">B2AA</a>
 </td>
 </tr>
 </table>
-<div class="description">B258: Process Special Entity Flags</div>
+<div class="description">B258: Drop Entities</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,13 +103,13 @@ Next: <a href="B2AA.html">B2AA</a>
 Used by the routine at <a href="AAB3.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Process Special Entity Flags walking the entity tables at <a href="8B69.html">StateData_SimpleEntities</a> / <a href="8EE9.html">StateData_Boney</a>.
+Moves everything which is falling, either onto the floor or through the trap door.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Process_Special_Entity_Flags</td>
+<td class="asm-label">Drop_Entities</td>
 <td class="address-2"><span id="b258"></span>B258</td>
 <td class="instruction">LD HL,$72B3</td>
 <td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
@@ -118,7 +118,7 @@ Process Special Entity Flags walking the entity tables at <a href="8B69.html">St
 <td class="asm-label"></td>
 <td class="address-1"><span id="b25b"></span>B25B</td>
 <td class="instruction">BIT 0,(HL)</td>
-<td class="comment-1" rowspan="2">Is "room / script event raised" (bit 00 of <a href="72B3.html">GameEventFlags</a>) set? If not, return.</td>
+<td class="comment-1" rowspan="2">Return if nothing is falling (bit 00 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -129,41 +129,39 @@ Process Special Entity Flags walking the entity tables at <a href="8B69.html">St
 <td class="asm-label"></td>
 <td class="address-1"><span id="b25e"></span>B25E</td>
 <td class="instruction">RES 0,(HL)</td>
-<td class="comment-1" rowspan="1">Clear "room / script event raised" (bit 00 of <a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="1">Reset that for now. It is set again if anything is still falling.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b260"></span>B260</td>
 <td class="instruction">LD DE,$000E</td>
-<td class="comment-1" rowspan="1">Each entity record is 000E bytes long, then load that length into <span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">Point <span class="register">IX</span> at the first complex entity (<a href="8EE9.html">StateData_Boney</a>). Each record is 000E bytes long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b263"></span>B263</td>
 <td class="instruction">LD IX,$8EE9</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at Boney's complex entity state (<a href="8EE9.html">StateData_Boney</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="b267"></span>
 <div class="comments">
 <div class="paragraph">
-Scan the entities: those falling through the trap door move down while y &lt; 28, then are removed. Others may get an entity-slot update.
+Falling through the trap door is dealt with here. <a href="B2AA.html">Drop_Entity</a> does everything else.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Process_Special_Entity_Flags_Scan</td>
+<td class="asm-label">Drop_Entities_Loop</td>
 <td class="address-2"><span id="b267"></span>B267</td>
 <td class="instruction">LD A,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type for the type test.</td>
+<td class="comment-1" rowspan="3">Return at the end of the complex entities (type 32).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b26a"></span>B26A</td>
 <td class="instruction">CP $32</td>
-<td class="comment-1" rowspan="2">Is the current entity's entity type equal to 32? If so, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -174,66 +172,64 @@ Scan the entities: those falling through the trap door move down while y &lt; 28
 <td class="asm-label"></td>
 <td class="address-1"><span id="b26d"></span>B26D</td>
 <td class="instruction">BIT 5,(IX+$02)</td>
-<td class="comment-1" rowspan="2">Is the entity falling through the trap door (bit 05 of flags byte 2)? If not, jump to <a href="B258.html#b298">Process_Special_Entity_Flags_TryUpdateSlot</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="B258.html#b298">Drop_Entities_TestFalling</a> if this entity isn't falling through the trap door (bit 05 of flags byte 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b271"></span>B271</td>
-<td class="instruction">JR Z,<a href="B258.html#b298">Process_Special_Entity_Flags_TryUpdateSlot</a></td>
+<td class="instruction">JR Z,<a href="B258.html#b298">Drop_Entities_TestFalling</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b273"></span>B273</td>
 <td class="instruction">LD A,(IX+$05)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="B258.html#b288">Drop_Entities_ThroughTrapDoor</a> if its top can still be seen (y-coordinate less than 28).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b276"></span>B276</td>
 <td class="instruction">CP $28</td>
-<td class="comment-1" rowspan="2">Is the current entity's y-coordinate less than 28? If so, jump to <a href="B258.html#b288">Process_Special_Entity_Flags_FallThroughTrapDoor</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b278"></span>B278</td>
-<td class="instruction">JR C,<a href="B258.html#b288">Process_Special_Entity_Flags_FallThroughTrapDoor</a></td>
+<td class="instruction">JR C,<a href="B258.html#b288">Drop_Entities_ThroughTrapDoor</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b27a"></span>B27A</td>
 <td class="instruction">LD (IX+$00),$00</td>
-<td class="comment-1" rowspan="1">Write 00 to the current entity's entity type.</td>
+<td class="comment-1" rowspan="1">It has gone, so remove it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b27e"></span>B27E</td>
 <td class="instruction">RES 7,(IX+$01)</td>
-<td class="comment-1" rowspan="1">Reset bit 07 of the current entity's flags byte 1.</td>
+<td class="comment-1" rowspan="2">Reset both of its falling flags.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b282"></span>B282</td>
 <td class="instruction">RES 5,(IX+$02)</td>
-<td class="comment-1" rowspan="1">Reset bit 05 of the current entity's flags byte 2.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b286"></span>B286</td>
-<td class="instruction">JR <a href="B258.html#b2a6">Process_Special_Entity_Flags_Branch</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="B258.html#b2a6">Process_Special_Entity_Flags_Branch</a> to finish this special-flag entity.</td>
+<td class="instruction">JR <a href="B258.html#b2a6">Drop_Entities_Next</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="B258.html#b2a6">Drop_Entities_Next</a> for the next entity.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="b288"></span>
 <div class="comments">
 <div class="paragraph">
-Move the falling entity down two characters and keep the room/script event latched.
+It is still going down.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Process_Special_Entity_Flags_FallThroughTrapDoor</td>
+<td class="asm-label">Drop_Entities_ThroughTrapDoor</td>
 <td class="address-2"><span id="b288"></span>B288</td>
 <td class="instruction">INC (IX+$05)</td>
 <td class="comment-1" rowspan="4">Move this entity two characters down.</td>
@@ -257,73 +253,72 @@ Move the falling entity down two characters and keep the room/script event latch
 <td class="asm-label"></td>
 <td class="address-1"><span id="b294"></span>B294</td>
 <td class="instruction">SET 0,(HL)</td>
-<td class="comment-1" rowspan="1">Set "room / script event raised" (bit 00 of <a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="1">Note that something is still falling.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b296"></span>B296</td>
-<td class="instruction">JR <a href="B258.html#b2a6">Process_Special_Entity_Flags_Branch</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="B258.html#b2a6">Process_Special_Entity_Flags_Branch</a> to finish this special-flag entity.</td>
+<td class="instruction">JR <a href="B258.html#b2a6">Drop_Entities_Next</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="B258.html#b2a6">Drop_Entities_Next</a> for the next entity.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="b298"></span>
 <div class="comments">
 <div class="paragraph">
-When bit 07 is set, call <a href="B2AA.html">Update_Entity_Slot</a> to update the entity slot (once or twice).
+Entities fall two characters each frame, unless they land after the first.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Process_Special_Entity_Flags_TryUpdateSlot</td>
+<td class="asm-label">Drop_Entities_TestFalling</td>
 <td class="address-2"><span id="b298"></span>B298</td>
 <td class="instruction">BIT 7,(IX+$01)</td>
-<td class="comment-1" rowspan="2">Is bit 07 of the current entity's flags byte 1 set? If not, jump to <a href="B258.html#b2a6">Process_Special_Entity_Flags_Branch</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="B258.html#b2a6">Drop_Entities_Next</a> if this entity isn't falling (bit 07 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b29c"></span>B29C</td>
-<td class="instruction">JR Z,<a href="B258.html#b2a6">Process_Special_Entity_Flags_Branch</a></td>
+<td class="instruction">JR Z,<a href="B258.html#b2a6">Drop_Entities_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b29e"></span>B29E</td>
-<td class="instruction">CALL <a href="B2AA.html">Update_Entity_Slot</a></td>
-<td class="comment-1" rowspan="2">Call <a href="B2AA.html">Update_Entity_Slot</a> to update Entity Slot? If so, jump to <a href="B258.html#b2a6">Process_Special_Entity_Flags_Branch</a>.</td>
+<td class="instruction">CALL <a href="B2AA.html">Drop_Entity</a></td>
+<td class="comment-1" rowspan="2">Call <a href="B2AA.html">Drop_Entity</a> to move it down. If it has landed, jump to <a href="B258.html#b2a6">Drop_Entities_Next</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b2a1"></span>B2A1</td>
-<td class="instruction">JR C,<a href="B258.html#b2a6">Process_Special_Entity_Flags_Branch</a></td>
+<td class="instruction">JR C,<a href="B258.html#b2a6">Drop_Entities_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b2a3"></span>B2A3</td>
-<td class="instruction">CALL <a href="B2AA.html">Update_Entity_Slot</a></td>
-<td class="comment-1" rowspan="1">Call <a href="B2AA.html">Update_Entity_Slot</a> to update Entity Slot.</td>
+<td class="instruction">CALL <a href="B2AA.html">Drop_Entity</a></td>
+<td class="comment-1" rowspan="1">Call <a href="B2AA.html">Drop_Entity</a> to move it down again.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="b2a6"></span>
 <div class="comments">
 <div class="paragraph">
-Advance to the next entity and continue the special-flag scan.
+This entity is done.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Process_Special_Entity_Flags_Branch</td>
+<td class="asm-label">Drop_Entities_Next</td>
 <td class="address-2"><span id="b2a6"></span>B2A6</td>
 <td class="instruction">ADD IX,DE</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">IX</span> to the next entity record.</td>
+<td class="comment-1" rowspan="2">Move on to the next entity and jump to <a href="B258.html#b267">Drop_Entities_Loop</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b2a8"></span>B2A8</td>
-<td class="instruction">JR <a href="B258.html#b267">Process_Special_Entity_Flags_Scan</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="B258.html#b267">Process_Special_Entity_Flags_Scan</a> to advance to the next special-flag entity.</td>
+<td class="instruction">JR <a href="B258.html#b267">Drop_Entities_Loop</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -338,7 +333,7 @@ Next: <a href="B2AA.html">B2AA</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

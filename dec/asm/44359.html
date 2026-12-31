@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,137 +94,151 @@ Next: <a href="44399.html">44399</a>
 </td>
 </tr>
 </table>
-<div class="description">44359: Reset Text Position</div>
+<div class="description">44359: Reset Task Timer</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="43925.html">Update_Berk_State</a> and <a href="44449.html">Update_Timed_Events</a>.
+Used by the routines at <a href="43925.html">Update_Task</a> and <a href="44449.html">Update_DumbWaiter</a>.
 </div>
 <div class="paragraph">
-Reset the status/menu text cursor to the glyph bitmap at <a href="44311.html">Data_MenuGlyphBitmaps</a>.
+Resets the task timer, and draws it as an empty bar.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Reset_Text_Position</td>
+<td class="asm-label">Reset_TaskTimer</td>
 <td class="address-2"><span id="44359"></span>44359</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> ready to reset the task timer.</td>
+<td class="comment-1" rowspan="2">Write 0 to the task timer (<a href="29424.html">TaskTimer</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44360"></span>44360</td>
 <td class="instruction">LD (29424),A</td>
-<td class="comment-1" rowspan="1">Set the task timer (<a href="29424.html">TaskTimer</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44363"></span>44363</td>
 <td class="instruction">LD HL,44311</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the menu glyph bitmaps (<a href="44311.html">Data_MenuGlyphBitmaps</a>).</td>
+<td class="comment-1" rowspan="2">Use the glyphs at <a href="44311.html">Graphics_MenuGlyphs</a> as the character set (<a href="29433.html">Pointer_CurrentCharacterSet</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44366"></span>44366</td>
 <td class="instruction">LD (29433),HL</td>
-<td class="comment-1" rowspan="1">Write the pointer in <span class="register">HL</span> to the temporary screen pointer (<a href="29433.html">Pointer_CurrentCharacterSet</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44369"></span>44369</td>
 <td class="instruction">CALL <a href="44399.html">Print_Menu_Strings</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44399.html">Print_Menu_Strings</a> to print Menu Strings.</td>
+<td class="comment-1" rowspan="1">Call <a href="44399.html">Print_Menu_Strings</a> to print the picture beside the bar.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44372"></span>
+<div class="comments">
+<div class="paragraph">
+The text stream printed by the call above. <a href="44399.html">Print_Menu_Strings</a> pops its return address to find it.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44372"></span>44372</td>
-<td class="instruction">AND C</td>
-<td class="comment-1" rowspan="1">Mask <span class="register">A</span> with <span class="register">B</span>.</td>
+<td class="instruction">DEFB 161</td>
+<td class="comment-1" rowspan="1">Attribute-file address low byte (161).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44373"></span>44373</td>
-<td class="instruction">LD E,D</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">D</span> into <span class="register">E</span> (build a pointer/offset).</td>
+<td class="instruction">DEFB 90</td>
+<td class="comment-1" rowspan="1">Attribute-file address high byte (90).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44374"></span>44374</td>
-<td class="instruction">LD (HL),B</td>
-<td class="comment-1" rowspan="1">Write the loop counter through the pointer in <span class="register">HL</span>.</td>
+<td class="instruction">DEFB 112</td>
+<td class="comment-1" rowspan="1">Text attribute (INK:BLACK, PAPER:YELLOW (BRIGHT)).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44375"></span>44375</td>
-<td class="instruction">LD BC,770</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with 770 as a room/position constant.</td>
+<td class="instruction">DEFB 1,2,3</td>
+<td class="comment-1" rowspan="1">Glyphs 1 to 3 from <a href="44311.html">Graphics_MenuGlyphs</a>: <img alt="status-glyphs" src="../../images/udgs/status-glyphs.png" />.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44378"></span>44378</td>
-<td class="instruction">LD E,L</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">L</span> into <span class="register">E</span> (build a pointer/offset).</td>
+<td class="instruction">DEFB 93</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44379"></span>
+<div class="comments">
+<div class="paragraph">
+The text printer comes back here.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44379"></span>44379</td>
 <td class="instruction">LD A,2</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 2.</td>
+<td class="comment-1" rowspan="2">Set the text attribute (<a href="29447.html">CurrentTextAttribute</a>) to INK:RED, PAPER:BLACK.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44381"></span>44381</td>
 <td class="instruction">LD (29447),A</td>
-<td class="comment-1" rowspan="1">Set the temporary room/state byte (<a href="29447.html">CurrentTextAttribute</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44384"></span>44384</td>
 <td class="instruction">LD HL,23204</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at attribute-file address 23204 (attribute buffer).</td>
+<td class="comment-1" rowspan="3">Print glyph 0 in 20 characters from 23204 (attribute buffer).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44387"></span>44387</td>
 <td class="instruction">LD B,20</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 20 as a loop counter.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44389"></span>44389</td>
 <td class="instruction">LD DE,0</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">DE</span> (zero offset).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44392"></span>
 <div class="comments">
 <div class="paragraph">
-Print the status/menu glyph run across the attribute strip at 23204 (attribute buffer).
+Clear each character of the bar.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Reset_Text_Position_PrintLoop</td>
+<td class="asm-label">Reset_TaskTimer_Loop</td>
 <td class="address-2"><span id="44392"></span>44392</td>
 <td class="instruction">CALL <a href="60263.html">Print_Character</a></td>
-<td class="comment-1" rowspan="1">Call <a href="60263.html">Print_Character</a> to print Character.</td>
+<td class="comment-1" rowspan="1">Call <a href="60263.html">Print_Character</a> to print the glyph.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44395"></span>44395</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance 23204 (attribute buffer) by one byte.</td>
+<td class="comment-1" rowspan="2">Move right and jump to <a href="44359.html#44392">Reset_TaskTimer_Loop</a> until the bar is empty.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44396"></span>44396</td>
-<td class="instruction">DJNZ <a href="44359.html#44392">Reset_Text_Position_PrintLoop</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="44359.html#44392">Reset_Text_Position_PrintLoop</a> if more iterations remain.</td>
+<td class="instruction">DJNZ <a href="44359.html#44392">Reset_TaskTimer_Loop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -245,7 +259,7 @@ Next: <a href="44399.html">44399</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

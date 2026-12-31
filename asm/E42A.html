@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-b">
 <table class="header">
@@ -94,19 +94,19 @@ Next: <a href="E6DB.html">E6DB</a>
 </td>
 </tr>
 </table>
-<div class="description">E42A: Font: Message Characters</div>
+<div class="description">E42A: Font</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Double-height message font used by <a href="E300.html">Paint_MessageBuffer</a> and <a href="E376.html">Draw_MessageCharacter</a>. Each glyph is 0010 bytes: an 0008-byte top half then an 0008-byte bottom half, matching the plot order at <a href="E376.html#e3b8">E3B8</a> and <a href="E376.html#e3c0">E3C0</a>. 002B glyphs run from <a href="E42A.html">Font_MessageCharacters</a> through E6D9; <a href="E42A.html#e6da">E6DA</a> is a pad 00 before <a href="E6DB.html">PopulateDisplayBuffer_VisibleEntities</a>. <a href="E376.html#e399">E399</a> maps ASCII codes from &#48; upward to glyph slot (ASCII code minus 30); <a href="E376.html#e39f">Draw_MessageCharacter_FullStop</a> through <a href="E376.html#e3ab">Draw_MessageCharacter_Apostrophe</a> override full stop, comma, apostrophe and exclamation mark onto half-indices 14, 16, 18 and 1A (slots 0A through 0D), and space (&#32;) keeps half-index 20 (slot 10).
+The font for messages (<a href="E300.html">Show_Message</a>). Each character is two rows high, with 08 bytes for the top half followed by 08 bytes for the bottom half. It starts at "0", and the punctuation comes after "9" (<a href="E376.html#e385">E385</a>).
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Font_MessageCharacters</td>
+<td class="asm-label">Font</td>
 <td class="address-1"><span id="e42a"></span>E42A</td>
 <td class="instruction">DEFB $00,$00,$00,$3C,$7E,$66,$66,$66</td>
 <td class="comment-1" rowspan="2">Character 00 (&#48;): <table class="">
@@ -754,7 +754,7 @@ Double-height message font used by <a href="E300.html">Paint_MessageBuffer</a> a
 <td class="asm-label"></td>
 <td class="address-1"><span id="e6da"></span>E6DA</td>
 <td class="instruction">DEFB $00</td>
-<td class="comment-1" rowspan="1">Pad byte (00) before <a href="E6DB.html">PopulateDisplayBuffer_VisibleEntities</a>.</td>
+<td class="comment-1" rowspan="1">The last pixel row, as the font is used from one byte further on (<a href="E300.html#e304">E304</a>).</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -769,7 +769,7 @@ Next: <a href="E6DB.html">E6DB</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

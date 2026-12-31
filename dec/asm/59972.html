@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -103,7 +103,7 @@ Next: <a href="59986.html">59986</a>
 Used by the routine at <a href="43699.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Clear the current display buffer.
+Clears the current display buffer, ready for the next frame.
 </div>
 </div>
 </td>
@@ -112,62 +112,56 @@ Clear the current display buffer.
 <td class="asm-label">Clear_DisplayBuffer</td>
 <td class="address-2"><span id="59972"></span>59972</td>
 <td class="instruction">LD HL,(29429)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the current display-buffer pointer (<a href="29429.html">Pointer_CurrentDisplayBuffer</a>).</td>
+<td class="comment-1" rowspan="2">Clear 1920 bytes from the start of the current buffer (<a href="29429.html">Pointer_CurrentDisplayBuffer</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59975"></span>59975</td>
 <td class="instruction">LD BC,1919</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with 1919.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="59978"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="59964.html">Clear_BothDisplayBuffers</a>.
+This entry point is used by the routine at <a href="59964.html">Clear_DisplayBuffers</a>.
 </div>
 <div class="paragraph">
-Shared zero-fill used to clear one or both display buffers.
+<a href="59964.html#59970">59970</a> also comes here, to clear both buffers.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Fill_MemoryWithZero</td>
+<td class="asm-label">Clear_DisplayBuffer_Clear</td>
 <td class="address-2"><span id="59978"></span>59978</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> to 0.</td>
+<td class="comment-1" rowspan="6">Write 0 to the first byte, and then copy it over the rest.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59979"></span>59979</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1">Set the byte at <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59980"></span>59980</td>
 <td class="instruction">LD D,H</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">HL</span> to <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59981"></span>59981</td>
 <td class="instruction">LD E,L</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">HL</span> to <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59982"></span>59982</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1">Advance the clear-attributes destination by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59983"></span>59983</td>
 <td class="instruction">LDIR</td>
-<td class="comment-1" rowspan="1">Copy bytes from *<span class="register">HL</span> to *<span class="register">DE</span> until <span class="register">BC</span> is zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -180,7 +174,7 @@ Shared zero-fill used to clear one or both display buffers.
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/37748.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/37748.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -199,7 +193,7 @@ Next: <a href="59986.html">59986</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

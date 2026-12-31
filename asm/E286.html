@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="E2F9.html">E2F9</a>
 </td>
 </tr>
 </table>
-<div class="description">E286: Print Encoded Message</div>
+<div class="description">E286: Print Message</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="DDA3.html">Print_TooLateTaskFeedback</a>, <a href="DE19.html">Print_StatusMessages</a>, <a href="DE57.html">Print_MessageString</a>, <a href="DFB5.html">Print_DeathMessage</a>, <a href="DFDD.html">Print_TaskProgressIntro</a> and <a href="DFF3.html">Print_WagesMessage</a>.
+Used by the routines at <a href="DDA3.html">Print_TooLateMessage</a>, <a href="DE19.html">Print_PlayerRating</a>, <a href="DE57.html">Print_NumberedMessage</a>, <a href="DFB5.html">Print_DeathMessage</a>, <a href="DFDD.html">Print_NotTidyMessage</a> and <a href="DFF3.html">Print_WagesMessage</a>.
 </div>
 <div class="paragraph">
-Print one &#91;…&#93; encoded message at <span class="register">HL</span>. First runs a short border/sound flash, then filters control bytes into the display buffer at <a href="63A0.html">PrimaryDisplayBuffer</a> and jumps to <a href="E300.html">Paint_MessageBuffer</a> to paint it. Control bytes before &#96; gate fragments by <a href="72C5.html">MessageTrigger</a> / <a href="72EB.html">MessageColour</a>; &#43; starts a new row; &#36; marks an alternate fragment.
+Prints a message in big letters across the middle of the screen, with a sound to go with it. If there is a list of messages, this uses the first one which passes all of its tests.
 </div>
 </div>
 <table class="input">
@@ -112,7 +112,7 @@ Print one &#91;…&#93; encoded message at <span class="register">HL</span>. Fir
 </tr>
 <tr>
 <td class="register">HL</td>
-<td class="register-desc">Address of an encoded message (starts at &#91;)</td>
+<td class="register-desc">Address of the message</td>
 </tr>
 </table>
 </td>
@@ -122,49 +122,82 @@ Print one &#91;…&#93; encoded message at <span class="register">HL</span>. Fir
 <span id="e286"></span>
 <div class="comments">
 <div class="paragraph">
-Flash / click 0A times before decoding.
+These are the control codes in a message. <table class="default">
+<tr>
+<th colspan="1" rowspan="1">Code</th>
+<th colspan="1" rowspan="1">Meaning</th>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">&#91;</td>
+<td class="centre" colspan="1" rowspan="1">Start of a message, followed by its number</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">&#33;</td>
+<td class="centre" colspan="1" rowspan="1">Skip this message if the type in the next byte was sent up</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">&#41;</td>
+<td class="centre" colspan="1" rowspan="1">The next word is the address of the number of extra bonuses</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">&#96;</td>
+<td class="centre" colspan="1" rowspan="1">Start of the text</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">&#43;</td>
+<td class="centre" colspan="1" rowspan="1">Start a new line</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">&#36;</td>
+<td class="centre" colspan="1" rowspan="1">Carry on with the message whose number is in the next byte</td>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1">&#93;</td>
+<td class="centre" colspan="1" rowspan="1">End of the message</td>
+</tr>
+</table> Any other byte before the text is a test of the task's flags, which skips the message if any of those bits are set.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_EncodedMessage</td>
+<td class="asm-label">Print_Message</td>
 <td class="address-2"><span id="e286"></span>E286</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the address of the message on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e287"></span>E287</td>
 <td class="instruction">LD B,$0A</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 0A flash iterations.</td>
+<td class="comment-1" rowspan="1">There are 0A notes.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="e289"></span>
 <div class="comments">
 <div class="paragraph">
-Flash the border and click sound 0A for each of 0A iterations before decoding.
+Play the notes, each with a random length.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_EncodedMessage_FlashLoop</td>
+<td class="asm-label">Print_Message_PlayNote</td>
 <td class="address-2"><span id="e289"></span>E289</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">BC</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the note counter on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e28a"></span>E28A</td>
 <td class="instruction">LD A,$10</td>
-<td class="comment-1" rowspan="4">Pick a pseudo-random flash/sound parameter via <a href="EAE5.html">PseudoRandom</a> and store it at <a href="F90F.html">F958</a>.</td>
+<td class="comment-1" rowspan="4">Call <a href="EAE5.html">Get_RandomNumber</a> to pick the number of pulses, from 14 to 23, and write it into the sound data at <a href="F90F.html">F958</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e28c"></span>E28C</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -192,42 +225,43 @@ Flash the border and click sound 0A for each of 0A iterations before decoding.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e294"></span>E294</td>
 <td class="instruction">LD A,$0A</td>
-<td class="comment-1" rowspan="3">Play sound effect 0A via <a href="F8F9.html">Queue_Sound</a> / <a href="F9AF.html">Play_QueuedSound</a>.</td>
+<td class="comment-1" rowspan="2">Call <a href="F8F9.html">Set_PendingSound</a> to choose sound 0A.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e296"></span>E296</td>
-<td class="instruction">CALL <a href="F8F9.html">Queue_Sound</a></td>
+<td class="instruction">CALL <a href="F8F9.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e299"></span>E299</td>
-<td class="instruction">CALL <a href="F9AF.html">Play_QueuedSound</a></td>
+<td class="instruction">CALL <a href="F9AF.html">Play_PendingSound</a></td>
+<td class="comment-1" rowspan="1">Call <a href="F9AF.html">Play_PendingSound</a> to play it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e29c"></span>E29C</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">BC</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the note counter from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e29d"></span>E29D</td>
-<td class="instruction">DJNZ <a href="E286.html#e289">Print_EncodedMessage_FlashLoop</a></td>
-<td class="comment-1" rowspan="1">Loop until the flash sequence is done.</td>
+<td class="instruction">DJNZ <a href="E286.html#e289">Print_Message_PlayNote</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E286.html#e289">Print_Message_PlayNote</a> until all the notes have been played.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e29f"></span>E29F</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the address of the message from the stack.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="e2a0"></span>
 <div class="comments">
 <div class="paragraph">
-Decode the selected fragment into the buffer at <a href="63A0.html">PrimaryDisplayBuffer</a>.
+The text is copied to the display buffer first, as nothing else is being drawn.
 </div>
 </div>
 </td>
@@ -242,7 +276,7 @@ Decode the selected fragment into the buffer at <a href="63A0.html">PrimaryDispl
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2a4"></span>E2A4</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="2">Clear <span class="register">A</span>, then clear the task progress repeat count (<a href="72F1.html">TaskProgressRepeatCount</a>).</td>
+<td class="comment-1" rowspan="2">Start with no extra bonuses (<a href="72F1.html">NumberOfExtraBonuses</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -254,94 +288,92 @@ Decode the selected fragment into the buffer at <a href="63A0.html">PrimaryDispl
 <span id="e2a8"></span>
 <div class="comments">
 <div class="paragraph">
-Resume after a skipped fragment by stepping onto the next encoded block.
+<span class="register">HL</span> points at the start of a message.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_EncodedMessage_NextFrag</td>
+<td class="asm-label">Print_Message_Start</td>
 <td class="address-2"><span id="e2a8"></span>E2A8</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance past the previous message fragment.</td>
+<td class="comment-1" rowspan="1">Move on to the message number, which gets skipped.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="e2a9"></span>
 <div class="comments">
 <div class="paragraph">
-Scan the encoded stream for &#96; text-start, trigger, indirect, or mask controls.
+See what the message needs.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_EncodedMessage_Scan</td>
+<td class="asm-label">Print_Message_NextTest</td>
 <td class="address-2"><span id="e2a9"></span>E2A9</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the message pointer by one.</td>
+<td class="comment-1" rowspan="2">Fetch the next byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2aa"></span>E2AA</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the next control/text byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2ab"></span>E2AB</td>
 <td class="instruction">CP $60</td>
-<td class="comment-1" rowspan="2">Is it the text-start marker (&#96;)? If not, try the other controls at <a href="E286.html#e2b2">Print_EncodedMessage_CheckTrigger</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="E286.html#e2b2">Print_Message_TestType</a> if it isn't the start of the text (&#96;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2ad"></span>E2AD</td>
-<td class="instruction">JR NZ,<a href="E286.html#e2b2">Print_EncodedMessage_CheckTrigger</a></td>
+<td class="instruction">JR NZ,<a href="E286.html#e2b2">Print_Message_TestType</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2af"></span>E2AF</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance past &#96;.</td>
+<td class="comment-1" rowspan="1">Move on to the text.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2b0"></span>E2B0</td>
-<td class="instruction">JR <a href="E286.html#e2db">Print_EncodedMessage_CopyText</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="E286.html#e2db">Print_EncodedMessage_CopyText</a> to copy literal text into the buffer.</td>
+<td class="instruction">JR <a href="E286.html#e2db">Print_Message_CopyText</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E286.html#e2db">Print_Message_CopyText</a> to copy it.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="e2b2"></span>
 <div class="comments">
 <div class="paragraph">
-Gate this fragment on the message trigger in <a href="72C5.html">MessageTrigger</a> matching &#33;'s key.
+A message can be for when Berk has sent up the wrong thing.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_EncodedMessage_CheckTrigger</td>
+<td class="asm-label">Print_Message_TestType</td>
 <td class="address-2"><span id="e2b2"></span>E2B2</td>
 <td class="instruction">CP $21</td>
-<td class="comment-1" rowspan="2">Is it a trigger gate (&#33;)? If not, try the indirect-load control at <a href="E286.html#e2c2">Print_EncodedMessage_CheckIndirect</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="E286.html#e2c2">Print_Message_TestBonus</a> if it isn't a test of what was sent up (&#33;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2b4"></span>E2B4</td>
-<td class="instruction">JR NZ,<a href="E286.html#e2c2">Print_EncodedMessage_CheckIndirect</a></td>
+<td class="instruction">JR NZ,<a href="E286.html#e2c2">Print_Message_TestBonus</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2b6"></span>E2B6</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance onto the trigger key.</td>
+<td class="comment-1" rowspan="4">Jump to <a href="E286.html#e2a9">Print_Message_NextTest</a> to carry on with this message if this isn't what was sent up (<a href="72C5.html">TypeOfEntitySentUp</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2b7"></span>E2B7</td>
 <td class="instruction">LD A,($72C5)</td>
-<td class="comment-1" rowspan="3">Fetch the message trigger (<a href="72C5.html">MessageTrigger</a>). Does it match this fragment's key? If not, keep scanning at <a href="E286.html#e2a9">Print_EncodedMessage_Scan</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -351,45 +383,46 @@ Gate this fragment on the message trigger in <a href="72C5.html">MessageTrigger<
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2bb"></span>E2BB</td>
-<td class="instruction">JR NZ,<a href="E286.html#e2a9">Print_EncodedMessage_Scan</a></td>
+<td class="instruction">JR NZ,<a href="E286.html#e2a9">Print_Message_NextTest</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2bd"></span>E2BD</td>
-<td class="instruction">CALL <a href="E2F9.html">Skip_ToMessageMarker</a></td>
-<td class="comment-1" rowspan="2">Call <a href="E2F9.html">Skip_ToMessageMarker</a> to skip to the next &#91; then continue with the next fragment at <a href="E286.html#e2a8">Print_EncodedMessage_NextFrag</a>.</td>
+<td class="instruction">CALL <a href="E2F9.html">Find_NextMessage</a></td>
+<td class="comment-1" rowspan="1">Call <a href="E2F9.html">Find_NextMessage</a> to find the next message.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2c0"></span>E2C0</td>
-<td class="instruction">JR <a href="E286.html#e2a8">Print_EncodedMessage_NextFrag</a></td>
+<td class="instruction">JR <a href="E286.html#e2a8">Print_Message_Start</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E286.html#e2a8">Print_Message_Start</a> to try it.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="e2c2"></span>
 <div class="comments">
 <div class="paragraph">
-Indirect-load one byte into <a href="72F1.html">TaskProgressRepeatCount</a> from the address that follows &#41;.
+The task is complete if there is at least one extra bonus. It stays set if this message gets skipped.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_EncodedMessage_CheckIndirect</td>
+<td class="asm-label">Print_Message_TestBonus</td>
 <td class="address-2"><span id="e2c2"></span>E2C2</td>
 <td class="instruction">CP $29</td>
-<td class="comment-1" rowspan="2">Is it an indirect-load control (&#41;)? If not, treat it as a mask byte at <a href="E286.html#e2d0">Print_EncodedMessage_CheckMask</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="E286.html#e2d0">Print_Message_TestFlags</a> if it isn't the number of extra bonuses (&#41;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2c4"></span>E2C4</td>
-<td class="instruction">JR NZ,<a href="E286.html#e2d0">Print_EncodedMessage_CheckMask</a></td>
+<td class="instruction">JR NZ,<a href="E286.html#e2d0">Print_Message_TestFlags</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2c6"></span>E2C6</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="7">Fetch the address word, read that byte into <a href="72F1.html">TaskProgressRepeatCount</a>, and continue scanning at <a href="E286.html#e2a9">Print_EncodedMessage_Scan</a>.</td>
+<td class="comment-1" rowspan="4">Fetch the address of the number.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -410,6 +443,7 @@ Indirect-load one byte into <a href="72F1.html">TaskProgressRepeatCount</a> from
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2ca"></span>E2CA</td>
 <td class="instruction">LD A,(BC)</td>
+<td class="comment-1" rowspan="2">Copy the number to <a href="72F1.html">NumberOfExtraBonuses</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -419,23 +453,24 @@ Indirect-load one byte into <a href="72F1.html">TaskProgressRepeatCount</a> from
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2ce"></span>E2CE</td>
-<td class="instruction">JR <a href="E286.html#e2a9">Print_EncodedMessage_Scan</a></td>
+<td class="instruction">JR <a href="E286.html#e2a9">Print_Message_NextTest</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E286.html#e2a9">Print_Message_NextTest</a> to carry on with this message.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="e2d0"></span>
 <div class="comments">
 <div class="paragraph">
-Keep the fragment only when its mask ANDs non-zero with the colour mask in <a href="72EB.html">MessageColour</a>.
+This must be a test of the task's flags.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_EncodedMessage_CheckMask</td>
+<td class="asm-label">Print_Message_TestFlags</td>
 <td class="address-2"><span id="e2d0"></span>E2D0</td>
 <td class="instruction">LD A,($72EB)</td>
-<td class="comment-1" rowspan="3">Fetch the message colour/mask (<a href="72EB.html">MessageColour</a>). AND with this fragment's mask byte. If nothing matches, skip to <a href="E286.html#e2a9">Print_EncodedMessage_Scan</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="E286.html#e2a9">Print_Message_NextTest</a> to carry on with this message if none of these bits are set in the task's flags (<a href="72EB.html">CurrentTaskFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -445,34 +480,35 @@ Keep the fragment only when its mask ANDs non-zero with the colour mask in <a hr
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2d4"></span>E2D4</td>
-<td class="instruction">JR Z,<a href="E286.html#e2a9">Print_EncodedMessage_Scan</a></td>
+<td class="instruction">JR Z,<a href="E286.html#e2a9">Print_Message_NextTest</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2d6"></span>E2D6</td>
-<td class="instruction">CALL <a href="E2F9.html">Skip_ToMessageMarker</a></td>
-<td class="comment-1" rowspan="2">Call <a href="E2F9.html">Skip_ToMessageMarker</a> to skip to the next &#91; then continue with the next fragment at <a href="E286.html#e2a8">Print_EncodedMessage_NextFrag</a>.</td>
+<td class="instruction">CALL <a href="E2F9.html">Find_NextMessage</a></td>
+<td class="comment-1" rowspan="1">Call <a href="E2F9.html">Find_NextMessage</a> to find the next message.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2d9"></span>E2D9</td>
-<td class="instruction">JR <a href="E286.html#e2a8">Print_EncodedMessage_NextFrag</a></td>
+<td class="instruction">JR <a href="E286.html#e2a8">Print_Message_Start</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E286.html#e2a8">Print_Message_Start</a> to try it.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="e2db"></span>
 <div class="comments">
 <div class="paragraph">
-Copy literal characters into <a href="63A0.html">PrimaryDisplayBuffer</a> until &#93; (or a &#36; alternate).
+This is the right message.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_EncodedMessage_CopyText</td>
+<td class="asm-label">Print_Message_CopyText</td>
 <td class="address-2"><span id="e2db"></span>E2DB</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="6">Fetch the next text byte. Store it in the display buffer through <span class="register">IX</span>. Advance the buffer pointer. Advance the message pointer. Is it an alternate-fragment marker (&#36;)? If so, handle it at <a href="E286.html#e2ec">Print_EncodedMessage_SkipAlternate</a>.</td>
+<td class="comment-1" rowspan="2">Copy a character to the display buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -483,6 +519,7 @@ Copy literal characters into <a href="63A0.html">PrimaryDisplayBuffer</a> until 
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2df"></span>E2DF</td>
 <td class="instruction">INC IX</td>
+<td class="comment-1" rowspan="2">Move on to the next one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -493,43 +530,45 @@ Copy literal characters into <a href="63A0.html">PrimaryDisplayBuffer</a> until 
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2e2"></span>E2E2</td>
 <td class="instruction">CP $24</td>
+<td class="comment-1" rowspan="2">Jump to <a href="E286.html#e2ec">Print_Message_Join</a> if another message comes after this one (&#36;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2e4"></span>E2E4</td>
-<td class="instruction">JR Z,<a href="E286.html#e2ec">Print_EncodedMessage_SkipAlternate</a></td>
+<td class="instruction">JR Z,<a href="E286.html#e2ec">Print_Message_Join</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2e6"></span>E2E6</td>
 <td class="instruction">CP $5D</td>
-<td class="comment-1" rowspan="3">Is it the message terminator (&#93;)? If so, jump to <a href="E300.html">Paint_MessageBuffer</a> to paint the buffer. Otherwise keep copying at <a href="E286.html#e2db">Print_EncodedMessage_CopyText</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="E300.html">Show_Message</a> to show it if that was the end of the message (&#93;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2e8"></span>E2E8</td>
-<td class="instruction">JR Z,<a href="E300.html">Paint_MessageBuffer</a></td>
+<td class="instruction">JR Z,<a href="E300.html">Show_Message</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2ea"></span>E2EA</td>
-<td class="instruction">JR <a href="E286.html#e2db">Print_EncodedMessage_CopyText</a></td>
+<td class="instruction">JR <a href="E286.html#e2db">Print_Message_CopyText</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E286.html#e2db">Print_Message_CopyText</a> to copy the next character.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="e2ec"></span>
 <div class="comments">
 <div class="paragraph">
-Take the &#36; alternate key and search for the matching &#91; fragment.
+Find the other message.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_EncodedMessage_SkipAlternate</td>
+<td class="asm-label">Print_Message_Join</td>
 <td class="address-2"><span id="e2ec"></span>E2EC</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="2">Fetch the alternate key byte, then keep it in <span class="register">C</span>.</td>
+<td class="comment-1" rowspan="2">Fetch the number of the other message.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -541,21 +580,22 @@ Take the &#36; alternate key and search for the matching &#91; fragment.
 <span id="e2ee"></span>
 <div class="comments">
 <div class="paragraph">
-Walk successive &#91; markers until the alternate key matches, then resume at <a href="E286.html#e2a9">Print_EncodedMessage_Scan</a>.
+Look for the start of the message with that number.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_EncodedMessage_SkipAlternateLoop</td>
+<td class="asm-label">Print_Message_FindJoined</td>
 <td class="address-2"><span id="e2ee"></span>E2EE</td>
-<td class="instruction">CALL <a href="E2F9.html">Skip_ToMessageMarker</a></td>
-<td class="comment-1" rowspan="5">Call <a href="E2F9.html">Skip_ToMessageMarker</a> to find the next &#91;. Step onto the key after that marker. Fetch it. Does it match the alternate key? If not, keep searching at <a href="E286.html#e2ee">Print_EncodedMessage_SkipAlternateLoop</a>.</td>
+<td class="instruction">CALL <a href="E2F9.html">Find_NextMessage</a></td>
+<td class="comment-1" rowspan="1">Call <a href="E2F9.html">Find_NextMessage</a> to find the next message.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2f1"></span>E2F1</td>
 <td class="instruction">INC HL</td>
+<td class="comment-1" rowspan="4">Jump to <a href="E286.html#e2ee">Print_Message_FindJoined</a> if this isn't the right number.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -570,13 +610,13 @@ Walk successive &#91; markers until the alternate key matches, then resume at <a
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2f4"></span>E2F4</td>
-<td class="instruction">JR NZ,<a href="E286.html#e2ee">Print_EncodedMessage_SkipAlternateLoop</a></td>
+<td class="instruction">JR NZ,<a href="E286.html#e2ee">Print_Message_FindJoined</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e2f6"></span>E2F6</td>
-<td class="instruction">JP <a href="E286.html#e2a9">Print_EncodedMessage_Scan</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="E286.html#e2a9">Print_EncodedMessage_Scan</a> to resume scanning after the chosen alternate.</td>
+<td class="instruction">JP <a href="E286.html#e2a9">Print_Message_NextTest</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E286.html#e2a9">Print_Message_NextTest</a> to add it to the text.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -591,7 +631,7 @@ Next: <a href="E2F9.html">E2F9</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

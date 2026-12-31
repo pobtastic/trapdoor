@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-b">
 <table class="header">
@@ -100,7 +100,7 @@ Next: <a href="9208.html">9208</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Room scenery and fixture state records (000E bytes each, terminated by FF at <a href="90B7.html#9207">9207</a>). These are not included in the <a href="AFA9.html">Backup_Entity_And_Game_State</a> backup. Field names match <a href="8B69.html">StateData_SimpleEntities</a>: flags byte 1 at <a href="F2C7.html#f2ea">F2EA</a>, flags byte 2 at <a href="B1A9.html#b1be">B1BE</a>, flags byte 3 at <a href="B440.html">Update_Berk_ReadControls</a>, room and position at <a href="E6DB.html#e6e4">PopulateDisplayBuffer_VisibleEntitiesContinue</a>, <a href="E71D.html">Process_GraphicLayoutData_Entity</a>, <a href="F2C7.html#f2fa">F2FA</a>, <a href="F2C7.html#f301">F301</a> and <a href="F2C7.html#f30f">F30F</a>, direction and state at <a href="B2AA.html#b344">B344</a> and <a href="B440.html#b617">Update_Berk_Movement_And_Script_PartA</a>, and layout at <span class="register">IX</span>+0A. <a href="EDDB.html">Close_TrapDoor</a> and <a href="EDF8.html">Open_TrapDoor</a> write the lever layout word at <a href="90B7.html#9177">Pointer_TrapDoorLayout</a> when the trap door closes and opens, and <a href="AFDC.html">ScriptRoutine_AnimateTrapDoorBerk</a> and <a href="B01E.html">Reset_Trap_Door_Animation_State</a> write the lever layout word at <a href="90B7.html#91af">Pointer_AnimatingSceneryLayout</a>.
+The rest of the scenery, which isn't backed up by <a href="AFA9.html">Backup_Entity_And_Game_State</a>. The fields are the same as those at <a href="8B69.html">StateData_SimpleEntities</a>. <a href="EDDB.html">Close_TrapDoor</a> and <a href="EDF8.html">Open_TrapDoor</a> change the layout of the trap door's lever (<a href="90B7.html#9177">Pointer_TrapDoorLayout</a>), and <a href="AFDC.html">Script_RaiseWeight</a> and <a href="B01E.html">Drop_Weight</a> change the one for the weight (<a href="90B7.html#91af">Pointer_WeightLeverLayout</a>).
 </div>
 </div>
 </td>
@@ -110,7 +110,7 @@ Room scenery and fixture state records (000E bytes each, terminated by FF at <a 
 <span id="90b7"></span>
 <div class="comments">
 <div class="paragraph">
-Door frame variant (type 32, room 01, layout <a href="A5E9.html">GraphicLayout_DoorFrameVariant</a>).
+Green stone pillar (type 32, depth 01, layout <a href="A5E9.html">GraphicLayout_AlternativeGreenStonePillar</a>).
 </div>
 </div>
 </td>
@@ -143,7 +143,7 @@ Door frame variant (type 32, room 01, layout <a href="A5E9.html">GraphicLayout_D
 <td class="asm-label"></td>
 <td class="address-1"><span id="90bb"></span>90BB</td>
 <td class="instruction">DEFB $01</td>
-<td class="comment-1" rowspan="1">Room: 01.</td>
+<td class="comment-1" rowspan="1">Depth: 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -178,8 +178,8 @@ Door frame variant (type 32, room 01, layout <a href="A5E9.html">GraphicLayout_D
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="90c1"></span>90C1</td>
-<td class="instruction">DEFW <a href="A5E9.html">GraphicLayout_DoorFrameVariant</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="A5E9.html">GraphicLayout_DoorFrameVariant</a>.</td>
+<td class="instruction">DEFW <a href="A5E9.html">GraphicLayout_AlternativeGreenStonePillar</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="A5E9.html">GraphicLayout_AlternativeGreenStonePillar</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -192,7 +192,7 @@ Door frame variant (type 32, room 01, layout <a href="A5E9.html">GraphicLayout_D
 <span id="90c5"></span>
 <div class="comments">
 <div class="paragraph">
-Door frame (type 35, room 01, layout <a href="A5B6.html">GraphicLayout_DoorFrame</a>).
+Green stone pillar on the upper level (type 35, depth 01, layout <a href="A5B6.html">GraphicLayout_GreenStonePillar</a>).
 </div>
 </div>
 </td>
@@ -225,7 +225,7 @@ Door frame (type 35, room 01, layout <a href="A5B6.html">GraphicLayout_DoorFrame
 <td class="asm-label"></td>
 <td class="address-1"><span id="90c9"></span>90C9</td>
 <td class="instruction">DEFB $01</td>
-<td class="comment-1" rowspan="1">Room: 01.</td>
+<td class="comment-1" rowspan="1">Depth: 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -260,8 +260,8 @@ Door frame (type 35, room 01, layout <a href="A5B6.html">GraphicLayout_DoorFrame
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="90cf"></span>90CF</td>
-<td class="instruction">DEFW <a href="A5B6.html">GraphicLayout_DoorFrame</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="A5B6.html">GraphicLayout_DoorFrame</a>.</td>
+<td class="instruction">DEFW <a href="A5B6.html">GraphicLayout_GreenStonePillar</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="A5B6.html">GraphicLayout_GreenStonePillar</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -274,7 +274,7 @@ Door frame (type 35, room 01, layout <a href="A5B6.html">GraphicLayout_DoorFrame
 <span id="90d3"></span>
 <div class="comments">
 <div class="paragraph">
-Door frame (type 35, room 01, layout <a href="A5B6.html">GraphicLayout_DoorFrame</a>).
+Green stone pillar on the upper level (type 35, depth 01, layout <a href="A5B6.html">GraphicLayout_GreenStonePillar</a>).
 </div>
 </div>
 </td>
@@ -307,7 +307,7 @@ Door frame (type 35, room 01, layout <a href="A5B6.html">GraphicLayout_DoorFrame
 <td class="asm-label"></td>
 <td class="address-1"><span id="90d7"></span>90D7</td>
 <td class="instruction">DEFB $01</td>
-<td class="comment-1" rowspan="1">Room: 01.</td>
+<td class="comment-1" rowspan="1">Depth: 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -342,8 +342,8 @@ Door frame (type 35, room 01, layout <a href="A5B6.html">GraphicLayout_DoorFrame
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="90dd"></span>90DD</td>
-<td class="instruction">DEFW <a href="A5B6.html">GraphicLayout_DoorFrame</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="A5B6.html">GraphicLayout_DoorFrame</a>.</td>
+<td class="instruction">DEFW <a href="A5B6.html">GraphicLayout_GreenStonePillar</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="A5B6.html">GraphicLayout_GreenStonePillar</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -356,7 +356,7 @@ Door frame (type 35, room 01, layout <a href="A5B6.html">GraphicLayout_DoorFrame
 <span id="90e1"></span>
 <div class="comments">
 <div class="paragraph">
-Shared tile (type 35, room 01, layout <a href="A272.html">GraphicLayout_SharedScenery</a>).
+Edge of the upper level, which isn't drawn (type 35, depth 01, layout <a href="A272.html">GraphicLayout_Nothing</a>).
 </div>
 </div>
 </td>
@@ -389,7 +389,7 @@ Shared tile (type 35, room 01, layout <a href="A272.html">GraphicLayout_SharedSc
 <td class="asm-label"></td>
 <td class="address-1"><span id="90e5"></span>90E5</td>
 <td class="instruction">DEFB $01</td>
-<td class="comment-1" rowspan="1">Room: 01.</td>
+<td class="comment-1" rowspan="1">Depth: 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -424,8 +424,8 @@ Shared tile (type 35, room 01, layout <a href="A272.html">GraphicLayout_SharedSc
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="90eb"></span>90EB</td>
-<td class="instruction">DEFW <a href="A272.html">GraphicLayout_SharedScenery</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="A272.html">GraphicLayout_SharedScenery</a>.</td>
+<td class="instruction">DEFW <a href="A272.html">GraphicLayout_Nothing</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="A272.html">GraphicLayout_Nothing</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -438,7 +438,7 @@ Shared tile (type 35, room 01, layout <a href="A272.html">GraphicLayout_SharedSc
 <span id="90ef"></span>
 <div class="comments">
 <div class="paragraph">
-Long platform (type 3E, room 01, layout <a href="A6BB.html">GraphicLayout_LongPlatform</a>).
+Upper level ledge (type 3E, depth 01, layout <a href="A6BB.html">GraphicLayout_UpperLevelLedge</a>).
 </div>
 </div>
 </td>
@@ -471,7 +471,7 @@ Long platform (type 3E, room 01, layout <a href="A6BB.html">GraphicLayout_LongPl
 <td class="asm-label"></td>
 <td class="address-1"><span id="90f3"></span>90F3</td>
 <td class="instruction">DEFB $01</td>
-<td class="comment-1" rowspan="1">Room: 01.</td>
+<td class="comment-1" rowspan="1">Depth: 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -506,8 +506,8 @@ Long platform (type 3E, room 01, layout <a href="A6BB.html">GraphicLayout_LongPl
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="90f9"></span>90F9</td>
-<td class="instruction">DEFW <a href="A6BB.html">GraphicLayout_LongPlatform</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="A6BB.html">GraphicLayout_LongPlatform</a>.</td>
+<td class="instruction">DEFW <a href="A6BB.html">GraphicLayout_UpperLevelLedge</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="A6BB.html">GraphicLayout_UpperLevelLedge</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -520,7 +520,7 @@ Long platform (type 3E, room 01, layout <a href="A6BB.html">GraphicLayout_LongPl
 <span id="90fd"></span>
 <div class="comments">
 <div class="paragraph">
-Door frame variant (type 35, room 01, layout <a href="A5E9.html">GraphicLayout_DoorFrameVariant</a>).
+Green stone pillar on the upper level (type 35, depth 01, layout <a href="A5E9.html">GraphicLayout_AlternativeGreenStonePillar</a>).
 </div>
 </div>
 </td>
@@ -553,7 +553,7 @@ Door frame variant (type 35, room 01, layout <a href="A5E9.html">GraphicLayout_D
 <td class="asm-label"></td>
 <td class="address-1"><span id="9101"></span>9101</td>
 <td class="instruction">DEFB $01</td>
-<td class="comment-1" rowspan="1">Room: 01.</td>
+<td class="comment-1" rowspan="1">Depth: 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -588,8 +588,8 @@ Door frame variant (type 35, room 01, layout <a href="A5E9.html">GraphicLayout_D
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="9107"></span>9107</td>
-<td class="instruction">DEFW <a href="A5E9.html">GraphicLayout_DoorFrameVariant</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="A5E9.html">GraphicLayout_DoorFrameVariant</a>.</td>
+<td class="instruction">DEFW <a href="A5E9.html">GraphicLayout_AlternativeGreenStonePillar</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="A5E9.html">GraphicLayout_AlternativeGreenStonePillar</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -602,7 +602,7 @@ Door frame variant (type 35, room 01, layout <a href="A5E9.html">GraphicLayout_D
 <span id="910b"></span>
 <div class="comments">
 <div class="paragraph">
-Long platform (type 3E, room 01, layout <a href="A6BB.html">GraphicLayout_LongPlatform</a>).
+Upper level ledge (type 3E, depth 01, layout <a href="A6BB.html">GraphicLayout_UpperLevelLedge</a>).
 </div>
 </div>
 </td>
@@ -635,7 +635,7 @@ Long platform (type 3E, room 01, layout <a href="A6BB.html">GraphicLayout_LongPl
 <td class="asm-label"></td>
 <td class="address-1"><span id="910f"></span>910F</td>
 <td class="instruction">DEFB $01</td>
-<td class="comment-1" rowspan="1">Room: 01.</td>
+<td class="comment-1" rowspan="1">Depth: 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -670,8 +670,8 @@ Long platform (type 3E, room 01, layout <a href="A6BB.html">GraphicLayout_LongPl
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="9115"></span>9115</td>
-<td class="instruction">DEFW <a href="A6BB.html">GraphicLayout_LongPlatform</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="A6BB.html">GraphicLayout_LongPlatform</a>.</td>
+<td class="instruction">DEFW <a href="A6BB.html">GraphicLayout_UpperLevelLedge</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="A6BB.html">GraphicLayout_UpperLevelLedge</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -684,7 +684,7 @@ Long platform (type 3E, room 01, layout <a href="A6BB.html">GraphicLayout_LongPl
 <span id="9119"></span>
 <div class="comments">
 <div class="paragraph">
-Green arch top (type 32, room 01, layout <a href="A46C.html">GraphicLayout_GreenArchTop</a>).
+Green arch top (type 32, depth 01, layout <a href="A46C.html">GraphicLayout_GreenArchTop</a>).
 </div>
 </div>
 </td>
@@ -717,7 +717,7 @@ Green arch top (type 32, room 01, layout <a href="A46C.html">GraphicLayout_Green
 <td class="asm-label"></td>
 <td class="address-1"><span id="911d"></span>911D</td>
 <td class="instruction">DEFB $01</td>
-<td class="comment-1" rowspan="1">Room: 01.</td>
+<td class="comment-1" rowspan="1">Depth: 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -766,7 +766,7 @@ Green arch top (type 32, room 01, layout <a href="A46C.html">GraphicLayout_Green
 <span id="9127"></span>
 <div class="comments">
 <div class="paragraph">
-Long platform (type 3E, room 01, layout <a href="A6BB.html">GraphicLayout_LongPlatform</a>).
+Upper level ledge (type 3E, depth 01, layout <a href="A6BB.html">GraphicLayout_UpperLevelLedge</a>).
 </div>
 </div>
 </td>
@@ -799,7 +799,7 @@ Long platform (type 3E, room 01, layout <a href="A6BB.html">GraphicLayout_LongPl
 <td class="asm-label"></td>
 <td class="address-1"><span id="912b"></span>912B</td>
 <td class="instruction">DEFB $01</td>
-<td class="comment-1" rowspan="1">Room: 01.</td>
+<td class="comment-1" rowspan="1">Depth: 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -834,8 +834,8 @@ Long platform (type 3E, room 01, layout <a href="A6BB.html">GraphicLayout_LongPl
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="9131"></span>9131</td>
-<td class="instruction">DEFW <a href="A6BB.html">GraphicLayout_LongPlatform</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="A6BB.html">GraphicLayout_LongPlatform</a>.</td>
+<td class="instruction">DEFW <a href="A6BB.html">GraphicLayout_UpperLevelLedge</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="A6BB.html">GraphicLayout_UpperLevelLedge</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -848,7 +848,7 @@ Long platform (type 3E, room 01, layout <a href="A6BB.html">GraphicLayout_LongPl
 <span id="9135"></span>
 <div class="comments">
 <div class="paragraph">
-Green arch top (type 32, room 01, layout <a href="A46C.html">GraphicLayout_GreenArchTop</a>).
+Green arch top (type 32, depth 01, layout <a href="A46C.html">GraphicLayout_GreenArchTop</a>).
 </div>
 </div>
 </td>
@@ -881,7 +881,7 @@ Green arch top (type 32, room 01, layout <a href="A46C.html">GraphicLayout_Green
 <td class="asm-label"></td>
 <td class="address-1"><span id="9139"></span>9139</td>
 <td class="instruction">DEFB $01</td>
-<td class="comment-1" rowspan="1">Room: 01.</td>
+<td class="comment-1" rowspan="1">Depth: 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -930,7 +930,7 @@ Green arch top (type 32, room 01, layout <a href="A46C.html">GraphicLayout_Green
 <span id="9143"></span>
 <div class="comments">
 <div class="paragraph">
-Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_VerticalColumn</a>).
+White stone pillar (type 33, depth 05, layout <a href="A61C.html">GraphicLayout_WhiteStonePillar</a>).
 </div>
 </div>
 </td>
@@ -963,7 +963,7 @@ Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <td class="asm-label"></td>
 <td class="address-1"><span id="9147"></span>9147</td>
 <td class="instruction">DEFB $05</td>
-<td class="comment-1" rowspan="1">Room: 05.</td>
+<td class="comment-1" rowspan="1">Depth: 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -998,8 +998,8 @@ Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="914d"></span>914D</td>
-<td class="instruction">DEFW <a href="A61C.html">GraphicLayout_VerticalColumn</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="A61C.html">GraphicLayout_VerticalColumn</a>.</td>
+<td class="instruction">DEFW <a href="A61C.html">GraphicLayout_WhiteStonePillar</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="A61C.html">GraphicLayout_WhiteStonePillar</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1012,7 +1012,7 @@ Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <span id="9151"></span>
 <div class="comments">
 <div class="paragraph">
-Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_VerticalColumn</a>).
+White stone pillar (type 33, depth 05, layout <a href="A61C.html">GraphicLayout_WhiteStonePillar</a>).
 </div>
 </div>
 </td>
@@ -1045,7 +1045,7 @@ Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <td class="asm-label"></td>
 <td class="address-1"><span id="9155"></span>9155</td>
 <td class="instruction">DEFB $05</td>
-<td class="comment-1" rowspan="1">Room: 05.</td>
+<td class="comment-1" rowspan="1">Depth: 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1080,8 +1080,8 @@ Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="915b"></span>915B</td>
-<td class="instruction">DEFW <a href="A61C.html">GraphicLayout_VerticalColumn</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="A61C.html">GraphicLayout_VerticalColumn</a>.</td>
+<td class="instruction">DEFW <a href="A61C.html">GraphicLayout_WhiteStonePillar</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="A61C.html">GraphicLayout_WhiteStonePillar</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1094,7 +1094,7 @@ Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <span id="915f"></span>
 <div class="comments">
 <div class="paragraph">
-Vertical column (type 32, room 05, layout <a href="A61C.html">GraphicLayout_VerticalColumn</a>).
+White stone pillar (type 32, depth 05, layout <a href="A61C.html">GraphicLayout_WhiteStonePillar</a>).
 </div>
 </div>
 </td>
@@ -1127,7 +1127,7 @@ Vertical column (type 32, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <td class="asm-label"></td>
 <td class="address-1"><span id="9163"></span>9163</td>
 <td class="instruction">DEFB $05</td>
-<td class="comment-1" rowspan="1">Room: 05.</td>
+<td class="comment-1" rowspan="1">Depth: 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1162,8 +1162,8 @@ Vertical column (type 32, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="9169"></span>9169</td>
-<td class="instruction">DEFW <a href="A61C.html">GraphicLayout_VerticalColumn</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="A61C.html">GraphicLayout_VerticalColumn</a>.</td>
+<td class="instruction">DEFW <a href="A61C.html">GraphicLayout_WhiteStonePillar</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="A61C.html">GraphicLayout_WhiteStonePillar</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1176,13 +1176,13 @@ Vertical column (type 32, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <span id="916d"></span>
 <div class="comments">
 <div class="paragraph">
-Trap door lever closed facing right (type 39, room 05, layout <a href="A809.html">GraphicLayout_LeverClosedRight</a>).
+Trap door's lever (type 39, depth 05, layout <a href="A809.html">GraphicLayout_LeverClosedRight</a>).
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">StateData_TrapDoorScenery</td>
+<td class="asm-label">StateData_TrapDoorLever</td>
 <td class="address-1"><span id="916d"></span>916D</td>
 <td class="instruction">DEFB $39</td>
 <td class="comment-1" rowspan="1">Type: 39.</td>
@@ -1209,7 +1209,7 @@ Trap door lever closed facing right (type 39, room 05, layout <a href="A809.html
 <td class="asm-label"></td>
 <td class="address-1"><span id="9171"></span>9171</td>
 <td class="instruction">DEFB $05</td>
-<td class="comment-1" rowspan="1">Room: 05.</td>
+<td class="comment-1" rowspan="1">Depth: 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1258,13 +1258,13 @@ Trap door lever closed facing right (type 39, room 05, layout <a href="A809.html
 <span id="917b"></span>
 <div class="comments">
 <div class="paragraph">
-White arch (type 65, room 05, layout <a href="A508.html">GraphicLayout_WhiteArch</a>).
+White arch (type 65, depth 05, layout <a href="A508.html">GraphicLayout_WhiteArch</a>).
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">StateData_ScenerySecondary</td>
+<td class="asm-label">StateData_WhiteArch</td>
 <td class="address-1"><span id="917b"></span>917B</td>
 <td class="instruction">DEFB $65</td>
 <td class="comment-1" rowspan="1">Type: 65.</td>
@@ -1291,7 +1291,7 @@ White arch (type 65, room 05, layout <a href="A508.html">GraphicLayout_WhiteArch
 <td class="asm-label"></td>
 <td class="address-1"><span id="917f"></span>917F</td>
 <td class="instruction">DEFB $05</td>
-<td class="comment-1" rowspan="1">Room: 05.</td>
+<td class="comment-1" rowspan="1">Depth: 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1340,7 +1340,7 @@ White arch (type 65, room 05, layout <a href="A508.html">GraphicLayout_WhiteArch
 <span id="9189"></span>
 <div class="comments">
 <div class="paragraph">
-Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_VerticalColumn</a>).
+White stone pillar (type 33, depth 05, layout <a href="A61C.html">GraphicLayout_WhiteStonePillar</a>).
 </div>
 </div>
 </td>
@@ -1373,7 +1373,7 @@ Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <td class="asm-label"></td>
 <td class="address-1"><span id="918d"></span>918D</td>
 <td class="instruction">DEFB $05</td>
-<td class="comment-1" rowspan="1">Room: 05.</td>
+<td class="comment-1" rowspan="1">Depth: 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1408,8 +1408,8 @@ Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="9193"></span>9193</td>
-<td class="instruction">DEFW <a href="A61C.html">GraphicLayout_VerticalColumn</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="A61C.html">GraphicLayout_VerticalColumn</a>.</td>
+<td class="instruction">DEFW <a href="A61C.html">GraphicLayout_WhiteStonePillar</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="A61C.html">GraphicLayout_WhiteStonePillar</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1422,7 +1422,7 @@ Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <span id="9197"></span>
 <div class="comments">
 <div class="paragraph">
-Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_VerticalColumn</a>).
+White stone pillar (type 33, depth 05, layout <a href="A61C.html">GraphicLayout_WhiteStonePillar</a>).
 </div>
 </div>
 </td>
@@ -1455,7 +1455,7 @@ Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <td class="asm-label"></td>
 <td class="address-1"><span id="919b"></span>919B</td>
 <td class="instruction">DEFB $05</td>
-<td class="comment-1" rowspan="1">Room: 05.</td>
+<td class="comment-1" rowspan="1">Depth: 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1490,8 +1490,8 @@ Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="91a1"></span>91A1</td>
-<td class="instruction">DEFW <a href="A61C.html">GraphicLayout_VerticalColumn</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="A61C.html">GraphicLayout_VerticalColumn</a>.</td>
+<td class="instruction">DEFW <a href="A61C.html">GraphicLayout_WhiteStonePillar</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="A61C.html">GraphicLayout_WhiteStonePillar</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1504,13 +1504,13 @@ Vertical column (type 33, room 05, layout <a href="A61C.html">GraphicLayout_Vert
 <span id="91a5"></span>
 <div class="comments">
 <div class="paragraph">
-Trap door lever closed facing left (type 3B, room 05, layout <a href="A827.html">GraphicLayout_LeverClosedLeft</a>).
+Weight's lever (type 3B, depth 05, layout <a href="A827.html">GraphicLayout_LeverClosedLeft</a>).
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">StateData_AnimatingScenery</td>
+<td class="asm-label">StateData_WeightLever</td>
 <td class="address-1"><span id="91a5"></span>91A5</td>
 <td class="instruction">DEFB $3B</td>
 <td class="comment-1" rowspan="1">Type: 3B.</td>
@@ -1537,7 +1537,7 @@ Trap door lever closed facing left (type 3B, room 05, layout <a href="A827.html"
 <td class="asm-label"></td>
 <td class="address-1"><span id="91a9"></span>91A9</td>
 <td class="instruction">DEFB $05</td>
-<td class="comment-1" rowspan="1">Room: 05.</td>
+<td class="comment-1" rowspan="1">Depth: 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1570,7 +1570,7 @@ Trap door lever closed facing left (type 3B, room 05, layout <a href="A827.html"
 <td class="comment-1" rowspan="1">Direction / state: 00.</td>
 </tr>
 <tr>
-<td class="asm-label">Pointer_AnimatingSceneryLayout</td>
+<td class="asm-label">Pointer_WeightLeverLayout</td>
 <td class="address-1"><span id="91af"></span>91AF</td>
 <td class="instruction">DEFW <a href="A827.html">GraphicLayout_LeverClosedLeft</a></td>
 <td class="comment-1" rowspan="1">Layout: <a href="A827.html">GraphicLayout_LeverClosedLeft</a>.</td>
@@ -1586,7 +1586,7 @@ Trap door lever closed facing left (type 3B, room 05, layout <a href="A827.html"
 <span id="91b3"></span>
 <div class="comments">
 <div class="paragraph">
-Green scenery strip (type 32, room 01, layout <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a>).
+Swamp surface (type 32, depth 01, layout <a href="AA28.html">GraphicLayout_SwampSurface</a>).
 </div>
 </div>
 </td>
@@ -1619,7 +1619,7 @@ Green scenery strip (type 32, room 01, layout <a href="AA28.html">GraphicLayout_
 <td class="asm-label"></td>
 <td class="address-1"><span id="91b7"></span>91B7</td>
 <td class="instruction">DEFB $01</td>
-<td class="comment-1" rowspan="1">Room: 01.</td>
+<td class="comment-1" rowspan="1">Depth: 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1654,8 +1654,8 @@ Green scenery strip (type 32, room 01, layout <a href="AA28.html">GraphicLayout_
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="91bd"></span>91BD</td>
-<td class="instruction">DEFW <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a>.</td>
+<td class="instruction">DEFW <a href="AA28.html">GraphicLayout_SwampSurface</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="AA28.html">GraphicLayout_SwampSurface</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1668,7 +1668,7 @@ Green scenery strip (type 32, room 01, layout <a href="AA28.html">GraphicLayout_
 <span id="91c1"></span>
 <div class="comments">
 <div class="paragraph">
-Green scenery strip (type 32, room 02, layout <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a>).
+Swamp surface (type 32, depth 02, layout <a href="AA28.html">GraphicLayout_SwampSurface</a>).
 </div>
 </div>
 </td>
@@ -1701,7 +1701,7 @@ Green scenery strip (type 32, room 02, layout <a href="AA28.html">GraphicLayout_
 <td class="asm-label"></td>
 <td class="address-1"><span id="91c5"></span>91C5</td>
 <td class="instruction">DEFB $02</td>
-<td class="comment-1" rowspan="1">Room: 02.</td>
+<td class="comment-1" rowspan="1">Depth: 02.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1736,8 +1736,8 @@ Green scenery strip (type 32, room 02, layout <a href="AA28.html">GraphicLayout_
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="91cb"></span>91CB</td>
-<td class="instruction">DEFW <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a>.</td>
+<td class="instruction">DEFW <a href="AA28.html">GraphicLayout_SwampSurface</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="AA28.html">GraphicLayout_SwampSurface</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1750,7 +1750,7 @@ Green scenery strip (type 32, room 02, layout <a href="AA28.html">GraphicLayout_
 <span id="91cf"></span>
 <div class="comments">
 <div class="paragraph">
-Green scenery strip (type 32, room 03, layout <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a>).
+Swamp surface (type 32, depth 03, layout <a href="AA28.html">GraphicLayout_SwampSurface</a>).
 </div>
 </div>
 </td>
@@ -1783,7 +1783,7 @@ Green scenery strip (type 32, room 03, layout <a href="AA28.html">GraphicLayout_
 <td class="asm-label"></td>
 <td class="address-1"><span id="91d3"></span>91D3</td>
 <td class="instruction">DEFB $03</td>
-<td class="comment-1" rowspan="1">Room: 03.</td>
+<td class="comment-1" rowspan="1">Depth: 03.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1818,8 +1818,8 @@ Green scenery strip (type 32, room 03, layout <a href="AA28.html">GraphicLayout_
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="91d9"></span>91D9</td>
-<td class="instruction">DEFW <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a>.</td>
+<td class="instruction">DEFW <a href="AA28.html">GraphicLayout_SwampSurface</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="AA28.html">GraphicLayout_SwampSurface</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1832,7 +1832,7 @@ Green scenery strip (type 32, room 03, layout <a href="AA28.html">GraphicLayout_
 <span id="91dd"></span>
 <div class="comments">
 <div class="paragraph">
-Green scenery strip (type 32, room 04, layout <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a>).
+Swamp surface (type 32, depth 04, layout <a href="AA28.html">GraphicLayout_SwampSurface</a>).
 </div>
 </div>
 </td>
@@ -1865,7 +1865,7 @@ Green scenery strip (type 32, room 04, layout <a href="AA28.html">GraphicLayout_
 <td class="asm-label"></td>
 <td class="address-1"><span id="91e1"></span>91E1</td>
 <td class="instruction">DEFB $04</td>
-<td class="comment-1" rowspan="1">Room: 04.</td>
+<td class="comment-1" rowspan="1">Depth: 04.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1900,8 +1900,8 @@ Green scenery strip (type 32, room 04, layout <a href="AA28.html">GraphicLayout_
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="91e7"></span>91E7</td>
-<td class="instruction">DEFW <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a>.</td>
+<td class="instruction">DEFW <a href="AA28.html">GraphicLayout_SwampSurface</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="AA28.html">GraphicLayout_SwampSurface</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1914,7 +1914,7 @@ Green scenery strip (type 32, room 04, layout <a href="AA28.html">GraphicLayout_
 <span id="91eb"></span>
 <div class="comments">
 <div class="paragraph">
-Green scenery strip (type 32, room 05, layout <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a>).
+Swamp surface (type 32, depth 05, layout <a href="AA28.html">GraphicLayout_SwampSurface</a>).
 </div>
 </div>
 </td>
@@ -1947,7 +1947,7 @@ Green scenery strip (type 32, room 05, layout <a href="AA28.html">GraphicLayout_
 <td class="asm-label"></td>
 <td class="address-1"><span id="91ef"></span>91EF</td>
 <td class="instruction">DEFB $05</td>
-<td class="comment-1" rowspan="1">Room: 05.</td>
+<td class="comment-1" rowspan="1">Depth: 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1982,8 +1982,8 @@ Green scenery strip (type 32, room 05, layout <a href="AA28.html">GraphicLayout_
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="91f5"></span>91F5</td>
-<td class="instruction">DEFW <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="AA28.html">GraphicLayout_GreenSceneryStrip</a>.</td>
+<td class="instruction">DEFW <a href="AA28.html">GraphicLayout_SwampSurface</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="AA28.html">GraphicLayout_SwampSurface</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1996,7 +1996,7 @@ Green scenery strip (type 32, room 05, layout <a href="AA28.html">GraphicLayout_
 <span id="91f9"></span>
 <div class="comments">
 <div class="paragraph">
-Scenery strip (type 32, room 05, layout <a href="A8F6.html#a921">A921</a>).
+Red strip at the bottom of the Swamp (type 32, depth 05, layout <a href="A921.html">GraphicLayout_SwampBottom</a>).
 </div>
 </div>
 </td>
@@ -2029,7 +2029,7 @@ Scenery strip (type 32, room 05, layout <a href="A8F6.html#a921">A921</a>).
 <td class="asm-label"></td>
 <td class="address-1"><span id="91fd"></span>91FD</td>
 <td class="instruction">DEFB $05</td>
-<td class="comment-1" rowspan="1">Room: 05.</td>
+<td class="comment-1" rowspan="1">Depth: 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -2064,8 +2064,8 @@ Scenery strip (type 32, room 05, layout <a href="A8F6.html#a921">A921</a>).
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="9203"></span>9203</td>
-<td class="instruction">DEFW <a href="A8F6.html#a921">$A921</a></td>
-<td class="comment-1" rowspan="1">Layout: <a href="A8F6.html#a921">A921</a>.</td>
+<td class="instruction">DEFW <a href="A921.html">GraphicLayout_SwampBottom</a></td>
+<td class="comment-1" rowspan="1">Layout: <a href="A921.html">GraphicLayout_SwampBottom</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -2092,7 +2092,7 @@ Next: <a href="9208.html">9208</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

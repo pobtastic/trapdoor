@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="52344.html">52344</a>
 </td>
 </tr>
 </table>
-<div class="description">52307: Script Routine: (73) Task-four entity action</div>
+<div class="description">52307: Script Routine: (73) Raise Crusher</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Raise the task-four creature one character.
+Moves the crusher up. If it has just made the vat pour, this also puts the vat back to normal.
 </div>
 </div>
 <table class="input">
@@ -109,81 +109,75 @@ Raise the task-four creature one character.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the crusher's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourRaiseY</td>
+<td class="asm-label">Script_RaiseCrusher</td>
 <td class="address-2"><span id="52307"></span>52307</td>
 <td class="instruction">LD A,(IX+5)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-coordinate.</td>
+<td class="comment-1" rowspan="6">Move the crusher up 4 characters.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52310"></span>52310</td>
 <td class="instruction">SUB 4</td>
-<td class="comment-1" rowspan="1">Subtract 4 from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52312"></span>52312</td>
 <td class="instruction">LD (IX+5),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's y-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52315"></span>52315</td>
 <td class="instruction">LD A,(IX+6)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52318"></span>52318</td>
 <td class="instruction">SUB 4</td>
-<td class="comment-1" rowspan="1">Subtract 4 from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52320"></span>52320</td>
 <td class="instruction">LD (IX+6),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's y-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52323"></span>52323</td>
 <td class="instruction">BIT 3,(IX+13)</td>
-<td class="comment-1" rowspan="2">Is bit 3 of the current entity's extra state set? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if the vat isn't pouring (bit 3 of the crusher's last byte).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52327"></span>52327</td>
-<td class="instruction">JP Z,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52330"></span>52330</td>
 <td class="instruction">RES 3,(IX+13)</td>
-<td class="comment-1" rowspan="1">Reset bit 3 of the current entity's extra state.</td>
+<td class="comment-1" rowspan="1">Note that it has stopped.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52334"></span>52334</td>
 <td class="instruction">LD BC,41355</td>
-<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at the vat layout (<a href="41355.html">GraphicLayout_Vat</a>).</td>
+<td class="comment-1" rowspan="2">Change the vat's layout (<a href="36599.html#36977">36987</a>) back to <a href="41355.html">GraphicLayout_Vat</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52337"></span>52337</td>
 <td class="instruction">LD (36987),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in the inactive complex-entity slot fields at <a href="36585.html#36595">36987</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="52341"></span>52341</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -198,7 +192,7 @@ Next: <a href="52344.html">52344</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

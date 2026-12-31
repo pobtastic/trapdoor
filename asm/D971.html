@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,112 +94,114 @@ Next: <a href="DA23.html">DA23</a>
 </td>
 </tr>
 </table>
-<div class="description">D971: Continue Bad Tempered Thing Dialogue</div>
+<div class="description">D971: Say Boney's Hint</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="D7D3.html">Update_Bad_Tempered_Thing_Dialogue</a>.
+Used by the routine at <a href="D7D3.html">Update_BoneySpeech</a>.
 </div>
 <div class="paragraph">
-Continuation of <a href="D7D3.html">Update_Bad_Tempered_Thing_Dialogue</a> after the dialogue table at <a href="D965.html">Data_BadTemperedThingDialogue</a>.
+Finds the hint which was picked by <a href="D7D3.html">Update_BoneySpeech</a>, and starts saying it. Boney doesn't give the same hint every time.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">B</td>
+<td class="register-desc">The number of the hint</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Continue_Bad_Tempered_Thing_Dialogue</td>
+<td class="asm-label">Say_BoneyHint</td>
 <td class="address-2"><span id="d971"></span>D971</td>
 <td class="instruction">LD A,($72AE)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current task index (<a href="72AE.html">CurrentTaskIndex</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="D971.html#d983">Say_BoneyHint_FindTask</a> if there's a task at the moment (<a href="72AE.html">CurrentTaskIndex</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d974"></span>D974</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> zero? If not, jump to <a href="D971.html#d983">Update_Bad_Tempered_Thing_Dialogue_IndexTable</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d975"></span>D975</td>
-<td class="instruction">JR NZ,<a href="D971.html#d983">Update_Bad_Tempered_Thing_Dialogue_IndexTable</a></td>
+<td class="instruction">JR NZ,<a href="D971.html#d983">Say_BoneyHint_FindTask</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d977"></span>D977</td>
 <td class="instruction">LD HL,$D7CD</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Bad Tempered Thing dialogue bytes (<a href="D67D.html#d7cd">D7CD</a>).</td>
+<td class="comment-1" rowspan="2">Note that he's speaking now (<a href="D7CD.html">BoneySpeechFlag</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d97a"></span>D97A</td>
 <td class="instruction">SET 0,(HL)</td>
-<td class="comment-1" rowspan="1">Mark this Bad Tempered Thing aside as already shown (bit 00 of <a href="D67D.html#d7cd">D7CD</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d97c"></span>D97C</td>
 <td class="instruction">LD HL,$DA66</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Messaging: Task Menu Options (<a href="DA66.html">Messaging_WhatNext</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the messages for when there's no task (<a href="DA66.html">Messaging_WhatNext</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d97f"></span>D97F</td>
 <td class="instruction">LD A,$06</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 06.</td>
+<td class="comment-1" rowspan="1">There are 06 of them.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d981"></span>D981</td>
-<td class="instruction">JR <a href="D971.html#d9ae">Update_Bad_Tempered_Thing_Dialogue_Hit</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="D971.html#d9ae">Update_Bad_Tempered_Thing_Dialogue_Hit</a> to pick a random dialogue variant.</td>
+<td class="instruction">JR <a href="D971.html#d9ae">Say_BoneyHint_PickRandom</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="D971.html#d9ae">Say_BoneyHint_PickRandom</a> to pick one at random.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d983"></span>
 <div class="comments">
 <div class="paragraph">
-Index the per-task dialogue table at <a href="D965.html">Data_BadTemperedThingDialogue</a> by the current task.
+Find the hints for this task.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Bad_Tempered_Thing_Dialogue_IndexTable</td>
+<td class="asm-label">Say_BoneyHint_FindTask</td>
 <td class="address-2"><span id="d983"></span>D983</td>
 <td class="instruction">ADD A,A</td>
-<td class="comment-1" rowspan="1">Double <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="9">Fetch where they start from the table at <a href="D965.html">Table_BoneyHints</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d984"></span>D984</td>
 <td class="instruction">LD E,A</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">A</span> into <span class="register">E</span> for later use.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d985"></span>D985</td>
 <td class="instruction">LD D,$00</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">D</span> (high byte of a pointer/offset).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d987"></span>D987</td>
 <td class="instruction">LD HL,$D965</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the dialogue table (<a href="D965.html">Data_BadTemperedThingDialogue</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d98a"></span>D98A</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1">Add the offset in <span class="register">DE</span> to the pointer in <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d98b"></span>D98B</td>
 <td class="instruction">LD E,(HL)</td>
-<td class="comment-1" rowspan="3">Fetch the dialogue pointer into <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -215,446 +217,427 @@ Index the per-task dialogue table at <a href="D965.html">Data_BadTemperedThingDi
 <td class="asm-label"></td>
 <td class="address-1"><span id="d98e"></span>D98E</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="1">Swap the destination and source pointers in <span class="register">DE</span>/<span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d98f"></span>
 <div class="comments">
 <div class="paragraph">
-Skip join markers (&#38;) and walk <span class="register">B</span> fragments to the gated line.
+Hints which are joined together by &#38; count as one.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Bad_Tempered_Thing_Dialogue_SkipJoinMarkers</td>
+<td class="asm-label">Say_BoneyHint_FindHint</td>
 <td class="address-2"><span id="d98f"></span>D98F</td>
-<td class="instruction">CALL <a href="DA23.html">Advance_DialogueCharacter</a></td>
-<td class="comment-1" rowspan="1">Call <a href="DA23.html">Advance_DialogueCharacter</a> to advance Dialogue Character.</td>
+<td class="instruction">CALL <a href="DA23.html">Skip_BoneyMessage</a></td>
+<td class="comment-1" rowspan="1">Call <a href="DA23.html">Skip_BoneyMessage</a> to skip to the next message.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d992"></span>D992</td>
 <td class="instruction">CP $26</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 26? If so, jump to <a href="D971.html#d98f">Update_Bad_Tempered_Thing_Dialogue_SkipJoinMarkers</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="D971.html#d98f">Say_BoneyHint_FindHint</a> if it's joined to the last one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d994"></span>D994</td>
-<td class="instruction">JR Z,<a href="D971.html#d98f">Update_Bad_Tempered_Thing_Dialogue_SkipJoinMarkers</a></td>
+<td class="instruction">JR Z,<a href="D971.html#d98f">Say_BoneyHint_FindHint</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d996"></span>D996</td>
-<td class="instruction">DJNZ <a href="D971.html#d98f">Update_Bad_Tempered_Thing_Dialogue_SkipJoinMarkers</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="D971.html#d98f">Update_Bad_Tempered_Thing_Dialogue_SkipJoinMarkers</a> if more iterations remain.</td>
+<td class="instruction">DJNZ <a href="D971.html#d98f">Say_BoneyHint_FindHint</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="D971.html#d98f">Say_BoneyHint_FindHint</a> until the right hint is reached.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d998"></span>
 <div class="comments">
 <div class="paragraph">
-If the gate byte is non-zero, decrement it and fall back to a random aside; else start Part A.
+Each message starts with a counter. The message is only used when this has reached 00.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Bad_Tempered_Thing_Dialogue_GateByteOrAside</td>
+<td class="asm-label">Say_BoneyHint_TestCounter</td>
 <td class="address-2"><span id="d998"></span>D998</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the byte at <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="D971.html#d9ba">Say_BoneyHint_SetCounter</a> if this message can be used.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d999"></span>D999</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> zero? If so, jump to <a href="D971.html#d9ba">Update_Bad_Tempered_Thing_Dialogue_PartA</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d99a"></span>D99A</td>
-<td class="instruction">JR Z,<a href="D971.html#d9ba">Update_Bad_Tempered_Thing_Dialogue_PartA</a></td>
+<td class="instruction">JR Z,<a href="D971.html#d9ba">Say_BoneyHint_SetCounter</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d99c"></span>D99C</td>
 <td class="instruction">DEC (HL)</td>
-<td class="comment-1" rowspan="1">Decrease the counter/flag byte at <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="1">Take one off its counter.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d99d"></span>D99D</td>
-<td class="instruction">CALL <a href="DA23.html">Advance_DialogueCharacter</a></td>
-<td class="comment-1" rowspan="1">Call <a href="DA23.html">Advance_DialogueCharacter</a> to advance Dialogue Character.</td>
+<td class="instruction">CALL <a href="DA23.html">Skip_BoneyMessage</a></td>
+<td class="comment-1" rowspan="1">Call <a href="DA23.html">Skip_BoneyMessage</a> to skip to the next message.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9a0"></span>D9A0</td>
 <td class="instruction">CP $26</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 26? If so, jump to <a href="D971.html#d998">Update_Bad_Tempered_Thing_Dialogue_GateByteOrAside</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="D971.html#d998">Say_BoneyHint_TestCounter</a> to try that instead if it's joined to this one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9a2"></span>D9A2</td>
-<td class="instruction">JR Z,<a href="D971.html#d998">Update_Bad_Tempered_Thing_Dialogue_GateByteOrAside</a></td>
+<td class="instruction">JR Z,<a href="D971.html#d998">Say_BoneyHint_TestCounter</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9a4"></span>D9A4</td>
 <td class="instruction">LD HL,$D7CD</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Bad Tempered Thing dialogue bytes (<a href="D67D.html#d7cd">D7CD</a>).</td>
+<td class="comment-1" rowspan="2">Note that he's speaking now (<a href="D7CD.html">BoneySpeechFlag</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9a7"></span>D9A7</td>
 <td class="instruction">SET 0,(HL)</td>
-<td class="comment-1" rowspan="1">Set bit 00 of <a href="D67D.html#d7cd">D7CD</a> (aside-already-shown).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9a9"></span>D9A9</td>
 <td class="instruction">LD HL,$DD1C</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="DD09.html#dd1c">DD1C</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the messages which don't help (<a href="DD07.html#dd1c">DD1C</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9ac"></span>D9AC</td>
 <td class="instruction">LD A,$04</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 04.</td>
+<td class="comment-1" rowspan="1">There are 04 of them.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d9ae"></span>
 <div class="comments">
 <div class="paragraph">
-Pick a random aside variant and skip that many fragments before printing.
+Pick one of the messages at random.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Bad_Tempered_Thing_Dialogue_Hit</td>
+<td class="asm-label">Say_BoneyHint_PickRandom</td>
 <td class="address-2"><span id="d9ae"></span>D9AE</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
+<td class="comment-1" rowspan="3">Call <a href="EAE5.html">Get_RandomNumber</a> to pick the number of the message, from 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9b1"></span>D9B1</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Turn the random roll into a 01-based skip count.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9b2"></span>D9B2</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">A</span> into <span class="register">B</span> for later use.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d9b3"></span>
 <div class="comments">
 <div class="paragraph">
-Consume the remaining skip count via <a href="DA23.html">Advance_DialogueCharacter</a>, then enter the print setup at <a href="D971.html#d9c2">Update_Bad_Tempered_Thing_Dialogue_PartB</a>.
+Find the message.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Bad_Tempered_Thing_Dialogue_Exit</td>
+<td class="asm-label">Say_BoneyHint_FindRandom</td>
 <td class="address-2"><span id="d9b3"></span>D9B3</td>
-<td class="instruction">CALL <a href="DA23.html">Advance_DialogueCharacter</a></td>
-<td class="comment-1" rowspan="1">Call <a href="DA23.html">Advance_DialogueCharacter</a> to advance Dialogue Character.</td>
+<td class="instruction">CALL <a href="DA23.html">Skip_BoneyMessage</a></td>
+<td class="comment-1" rowspan="1">Call <a href="DA23.html">Skip_BoneyMessage</a> to skip a message.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9b6"></span>D9B6</td>
-<td class="instruction">DJNZ <a href="D971.html#d9b3">Update_Bad_Tempered_Thing_Dialogue_Exit</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="D971.html#d9b3">Update_Bad_Tempered_Thing_Dialogue_Exit</a> if more iterations remain.</td>
+<td class="instruction">DJNZ <a href="D971.html#d9b3">Say_BoneyHint_FindRandom</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="D971.html#d9b3">Say_BoneyHint_FindRandom</a> until the right one is reached.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9b8"></span>D9B8</td>
-<td class="instruction">JR <a href="D971.html#d9c2">Update_Bad_Tempered_Thing_Dialogue_PartB</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="D971.html#d9c2">Update_Bad_Tempered_Thing_Dialogue_PartB</a> to continue Bad Tempered Thing dialogue.</td>
+<td class="instruction">JR <a href="D971.html#d9c2">Say_BoneyMessage</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="D971.html#d9c2">Say_BoneyMessage</a> to start saying it.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d9ba"></span>
 <div class="comments">
 <div class="paragraph">
-Seed a fresh random gate byte (01..03) when the previous gate hit zero.
+This message won't be used again for a while.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Bad_Tempered_Thing_Dialogue_PartA</td>
+<td class="asm-label">Say_BoneyHint_SetCounter</td>
 <td class="address-2"><span id="d9ba"></span>D9BA</td>
 <td class="instruction">LD A,$03</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 03.</td>
+<td class="comment-1" rowspan="4">Call <a href="EAE5.html">Get_RandomNumber</a> to set its counter to between 01 and 03.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9bc"></span>D9BC</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9bf"></span>D9BF</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Turn the random roll into a 01-based gate value.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9c0"></span>D9C0</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1">Set the byte at <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9c1"></span>D9C1</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance past the freshly written gate byte.</td>
+<td class="comment-1" rowspan="1">Move on to the text.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d9c2"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="D7D3.html">Update_Bad_Tempered_Thing_Dialogue</a>.
+This entry point is used by the routine at <a href="D7D3.html">Update_BoneySpeech</a>.
 </div>
 <div class="paragraph">
-Stash the dialogue string pointer and begin measuring the fragment length.
+Centre the text on its line. <a href="D7D3.html#d80d">D80D</a> also comes here.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Bad_Tempered_Thing_Dialogue_PartB</td>
+<td class="asm-label">Say_BoneyMessage</td>
 <td class="address-2"><span id="d9c2"></span>D9C2</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the address of the text on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9c3"></span>D9C3</td>
 <td class="instruction">LD E,$00</td>
-<td class="comment-1" rowspan="1">Load <span class="register">E</span> with 00.</td>
+<td class="comment-1" rowspan="1">Start counting the characters.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d9c5"></span>
 <div class="comments">
 <div class="paragraph">
-Count characters until a fragment (&#91;) or join (&#38;) marker.
+Look for the end of the text.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Bad_Tempered_Thing_Dialogue_PartC</td>
+<td class="asm-label">Say_BoneyMessage_Measure</td>
 <td class="address-2"><span id="d9c5"></span>D9C5</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the byte at <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="D971.html#d9d2">Say_BoneyMessage_Centre</a> if this is the end of the message (&#91;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9c6"></span>D9C6</td>
 <td class="instruction">CP $5B</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 5B? If so, jump to <a href="D971.html#d9d2">Update_Bad_Tempered_Thing_Dialogue_PartD</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9c8"></span>D9C8</td>
-<td class="instruction">JR Z,<a href="D971.html#d9d2">Update_Bad_Tempered_Thing_Dialogue_PartD</a></td>
+<td class="instruction">JR Z,<a href="D971.html#d9d2">Say_BoneyMessage_Centre</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9ca"></span>D9CA</td>
 <td class="instruction">CP $26</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 26? If so, jump to <a href="D971.html#d9d2">Update_Bad_Tempered_Thing_Dialogue_PartD</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="D971.html#d9d2">Say_BoneyMessage_Centre</a> if it's the end of a joined message (&#38;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9cc"></span>D9CC</td>
-<td class="instruction">JR Z,<a href="D971.html#d9d2">Update_Bad_Tempered_Thing_Dialogue_PartD</a></td>
+<td class="instruction">JR Z,<a href="D971.html#d9d2">Say_BoneyMessage_Centre</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9ce"></span>D9CE</td>
 <td class="instruction">INC E</td>
-<td class="comment-1" rowspan="1">Advance the low byte of the pointer/offset in <span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="1">Count this character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9cf"></span>D9CF</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance through the dialogue fragment.</td>
+<td class="comment-1" rowspan="2">Move on to the next one, and jump to <a href="D971.html#d9c5">Say_BoneyMessage_Measure</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9d0"></span>D9D0</td>
-<td class="instruction">JR <a href="D971.html#d9c5">Update_Bad_Tempered_Thing_Dialogue_PartC</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="D971.html#d9c5">Update_Bad_Tempered_Thing_Dialogue_PartC</a> to fetch the next dialogue byte.</td>
+<td class="instruction">JR <a href="D971.html#d9c5">Say_BoneyMessage_Measure</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d9d2"></span>
 <div class="comments">
 <div class="paragraph">
-Compute left padding so the line centres within the 17-character dialogue strip.
+The line is 17 characters wide.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Bad_Tempered_Thing_Dialogue_PartD</td>
+<td class="asm-label">Say_BoneyMessage_Centre</td>
 <td class="address-2"><span id="d9d2"></span>D9D2</td>
 <td class="instruction">LD A,$17</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 17.</td>
+<td class="comment-1" rowspan="3">Work out how many characters are left over. If the text fits, jump to <a href="D971.html#d9d8">Say_BoneyMessage_Position</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9d4"></span>D9D4</td>
 <td class="instruction">SUB E</td>
-<td class="comment-1" rowspan="1">Subtract <span class="register">E</span> from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9d5"></span>D9D5</td>
-<td class="instruction">JR NC,<a href="D971.html#d9d8">Update_Bad_Tempered_Thing_Dialogue_PartE</a></td>
-<td class="comment-1" rowspan="1">If no borrow/miss was signaled, jump to <a href="D971.html#d9d8">Update_Bad_Tempered_Thing_Dialogue_PartE</a>.</td>
+<td class="instruction">JR NC,<a href="D971.html#d9d8">Say_BoneyMessage_Position</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9d7"></span>D9D7</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> to 00.</td>
+<td class="comment-1" rowspan="1">The text is too long, so start at the edge.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d9d8"></span>
 <div class="comments">
 <div class="paragraph">
-Halve that padding, restore the string pointer into <span class="register">IX</span>, and aim <span class="register">HL</span> at 5AC1 (attribute buffer).
+Half of the space goes on the left.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Bad_Tempered_Thing_Dialogue_PartE</td>
+<td class="asm-label">Say_BoneyMessage_Position</td>
 <td class="address-2"><span id="d9d8"></span>D9D8</td>
 <td class="instruction">SRL A</td>
-<td class="comment-1" rowspan="1">Shift the flag/value in <span class="register">A</span> right one bit.</td>
+<td class="comment-1" rowspan="1">Halve the number of characters which are left over.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9da"></span>D9DA</td>
 <td class="instruction">POP IX</td>
-<td class="comment-1" rowspan="1">Pop the dialogue string pointer into <span class="register">IX</span>.</td>
+<td class="comment-1" rowspan="1">Restore the address of the text from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9dc"></span>D9DC</td>
 <td class="instruction">LD HL,$5AC1</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with 5AC1 (attribute buffer).</td>
+<td class="comment-1" rowspan="4">Add this to the start of the line (5AC1 (attribute buffer)).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9df"></span>D9DF</td>
 <td class="instruction">LD E,A</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">A</span> into <span class="register">E</span> for later use.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9e0"></span>D9E0</td>
 <td class="instruction">LD D,$00</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">D</span> (high byte of a pointer/offset).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9e2"></span>D9E2</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1">Add the offset in <span class="register">DE</span> to the pointer in <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d9e3"></span>
 <div class="comments">
 <div class="paragraph">
-Draw each dialogue character via <a href="DA2D.html">Draw_DialogueCharacter</a>, saving the cursor in <a href="D67D.html">D7CE</a> / <a href="D67D.html">D7D0</a>.
+Print one character.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Bad_Tempered_Thing_Dialogue_PartF</td>
+<td class="asm-label">Say_BoneyMessage_Print</td>
 <td class="address-2"><span id="d9e3"></span>D9E3</td>
 <td class="instruction">LD E,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">E</span> with the next dialogue character code from *(<span class="register">IX</span>).</td>
+<td class="comment-1" rowspan="2">Fetch the character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9e6"></span>D9E6</td>
 <td class="instruction">LD D,$00</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">D</span> (high byte of a pointer/offset).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9e8"></span>D9E8</td>
-<td class="instruction">CALL <a href="DA2D.html">Draw_DialogueCharacter</a></td>
-<td class="comment-1" rowspan="1">Call <a href="DA2D.html">Draw_DialogueCharacter</a> to draw Dialogue Character.</td>
+<td class="instruction">CALL <a href="DA2D.html">Print_BoneyCharacter</a></td>
+<td class="comment-1" rowspan="1">Call <a href="DA2D.html">Print_BoneyCharacter</a> to print it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9eb"></span>D9EB</td>
 <td class="instruction">INC IX</td>
-<td class="comment-1" rowspan="1">Advance the dialogue source pointer by one character.</td>
+<td class="comment-1" rowspan="2">Move on to the next character and the next column.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9ed"></span>D9ED</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the attribute-file destination by one column.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9ee"></span>D9EE</td>
 <td class="instruction">LD ($D7CE),IX</td>
-<td class="comment-1" rowspan="1">Store <span class="register">IX</span> in <a href="D67D.html">D7CE</a>.</td>
+<td class="comment-1" rowspan="2">Store both of these for the next frame (<a href="D7CD.html#d7ce">Pointer_BoneySpeechText</a> and <a href="D7CD.html#d7d0">Pointer_BoneySpeechPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9f2"></span>D9F2</td>
 <td class="instruction">LD ($D7D0),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in <a href="D67D.html">D7D0</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9f5"></span>D9F5</td>
 <td class="instruction">LD A,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Fetch the next dialogue byte from *(<span class="register">IX</span>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="D971.html#d9ff">Say_BoneyMessage_Finished</a> if that was the end of the message (&#91;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9f8"></span>D9F8</td>
 <td class="instruction">CP $5B</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 5B? If so, jump to <a href="D971.html#d9ff">Update_Bad_Tempered_Thing_Dialogue_PartG</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9fa"></span>D9FA</td>
-<td class="instruction">JR Z,<a href="D971.html#d9ff">Update_Bad_Tempered_Thing_Dialogue_PartG</a></td>
+<td class="instruction">JR Z,<a href="D971.html#d9ff">Say_BoneyMessage_Finished</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d9fc"></span>D9FC</td>
 <td class="instruction">CP $26</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 26? If not, return.</td>
+<td class="comment-1" rowspan="2">Return unless it was the end of a joined message (&#38;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -666,46 +649,43 @@ Draw each dialogue character via <a href="DA2D.html">Draw_DialogueCharacter</a>,
 <span id="d9ff"></span>
 <div class="comments">
 <div class="paragraph">
-End of line: clear the aside-shown bit, restore Berk's layout, and arm the FE cooldown.
+Boney has finished speaking.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Bad_Tempered_Thing_Dialogue_PartG</td>
+<td class="asm-label">Say_BoneyMessage_Finished</td>
 <td class="address-2"><span id="d9ff"></span>D9FF</td>
 <td class="instruction">LD HL,$D7CD</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Bad Tempered Thing dialogue bytes (<a href="D67D.html#d7cd">D7CD</a>).</td>
+<td class="comment-1" rowspan="2">Note that he isn't speaking now (<a href="D7CD.html">BoneySpeechFlag</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da02"></span>DA02</td>
 <td class="instruction">RES 0,(HL)</td>
-<td class="comment-1" rowspan="1">Clear bit 00 of <a href="D67D.html#d7cd">D7CD</a> (aside-already-shown).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da04"></span>DA04</td>
 <td class="instruction">LD HL,$9C9E</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="9C9E.html">GraphicLayout_Boney</a>.</td>
+<td class="comment-1" rowspan="2">Close his mouth, by changing his layout (<a href="8EE9.html#8ef3">Pointer_BoneyGraphicLayout</a>) to <a href="9C9E.html">GraphicLayout_Boney</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da07"></span>DA07</td>
 <td class="instruction">LD ($8EF3),HL</td>
-<td class="comment-1" rowspan="1">Write that layout pointer to Boney's graphic-layout field (<a href="8EE9.html#8ef3">Pointer_BoneyGraphicLayout</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da0a"></span>DA0A</td>
 <td class="instruction">LD A,($72C7)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the Bad Tempered Thing state (<a href="72C7.html">BadTemperedThingState</a>).</td>
+<td class="comment-1" rowspan="3">Return if that was a hint (<a href="72C7.html">BoneyState</a> is 00).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da0d"></span>DA0D</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> zero? If so, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -716,25 +696,23 @@ End of line: clear the aside-shown bit, restore Berk's layout, and arm the FE co
 <td class="asm-label"></td>
 <td class="address-1"><span id="da0f"></span>DA0F</td>
 <td class="instruction">LD A,$FE</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with FE.</td>
+<td class="comment-1" rowspan="2">Note that he has finished (FE).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da11"></span>DA11</td>
 <td class="instruction">LD ($72C7),A</td>
-<td class="comment-1" rowspan="1">Set the Bad Tempered Thing state (<a href="72C7.html">BadTemperedThingState</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da14"></span>DA14</td>
 <td class="instruction">LD A,$2F</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 2F.</td>
+<td class="comment-1" rowspan="2">Leave the words on the screen for a few more frames, by setting the timer (<a href="D7CD.html#d7d2">BoneySpeechTimer</a>) to 2F.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da16"></span>DA16</td>
 <td class="instruction">LD ($D7D2),A</td>
-<td class="comment-1" rowspan="1">Set the Bad Tempered Thing dialogue state (<a href="D67D.html">D7D2</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -747,31 +725,31 @@ End of line: clear the aside-shown bit, restore Berk's layout, and arm the FE co
 <span id="da1a"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="D7D3.html">Update_Bad_Tempered_Thing_Dialogue</a>.
+This entry point is used by the routine at <a href="D7D3.html">Update_BoneySpeech</a>.
 </div>
 <div class="paragraph">
-Resume a mid-line print from the saved <a href="D67D.html">D7CE</a> / <a href="D67D.html">D7D0</a> cursors.
+Carry on with a message which was started in an earlier frame.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Bad_Tempered_Thing_Dialogue_PartH</td>
+<td class="asm-label">Say_BoneyMessage_CarryOn</td>
 <td class="address-2"><span id="da1a"></span>DA1A</td>
 <td class="instruction">LD IX,($D7CE)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IX</span> from <a href="D67D.html">D7CE</a>.</td>
+<td class="comment-1" rowspan="1">Fetch the address of the next character (<a href="D7CD.html#d7ce">Pointer_BoneySpeechText</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da1e"></span>DA1E</td>
 <td class="instruction">LD HL,($D7D0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> from <a href="D67D.html">D7D0</a>.</td>
+<td class="comment-1" rowspan="1">Fetch where it goes (<a href="D7CD.html#d7d0">Pointer_BoneySpeechPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da21"></span>DA21</td>
-<td class="instruction">JR <a href="D971.html#d9e3">Update_Bad_Tempered_Thing_Dialogue_PartF</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="D971.html#d9e3">Update_Bad_Tempered_Thing_Dialogue_PartF</a> to reload the entity type for dialogue.</td>
+<td class="instruction">JR <a href="D971.html#d9e3">Say_BoneyMessage_Print</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="D971.html#d9e3">Say_BoneyMessage_Print</a> to print it.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -786,7 +764,7 @@ Next: <a href="DA23.html">DA23</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

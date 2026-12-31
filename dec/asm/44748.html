@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,59 +94,56 @@ Next: <a href="44801.html">44801</a>
 </td>
 </tr>
 </table>
-<div class="description">44748: Handle Berk Action</div>
+<div class="description">44748: Pay Bonus</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="43925.html">Update_Berk_State</a> and <a href="44449.html">Update_Timed_Events</a>.
+Used by the routines at <a href="43925.html">Update_Task</a> and <a href="44449.html">Update_DumbWaiter</a>.
 </div>
 <div class="paragraph">
-Flash the status attribute strip, play a stinger, clear messaging attrs, then count down <a href="29403.html">Pointer_BerkHeldEntity</a> / score.
+Highlights the bonus, plays a fanfare, then moves the bonus (<a href="29403.html">Bonus</a>) into the score one point at a time.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Handle_Berk_Action</td>
+<td class="asm-label">Pay_Bonus</td>
 <td class="address-2"><span id="44748"></span>44748</td>
 <td class="instruction">LD HL,23225</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at attribute-file address 23225 (attribute buffer).</td>
+<td class="comment-1" rowspan="2">The bonus is 6 characters wide, and starts at 23225 (attribute buffer).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44751"></span>44751</td>
 <td class="instruction">LD B,6</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 6 as a loop counter.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44753"></span>
 <div class="comments">
 <div class="paragraph">
-Paint the status attribute strip bright, play Berk's action stinger, then clear messaging attrs.
+Highlight the bonus.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Handle_Berk_Action_FillAttributes</td>
+<td class="asm-label">Pay_Bonus_HighlightLoop</td>
 <td class="address-2"><span id="44753"></span>44753</td>
 <td class="instruction">LD (HL),120</td>
-<td class="comment-1" rowspan="1">Write attribute/value 120 through the pointer in <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="3">Write INK:BLACK, PAPER:WHITE (BRIGHT), and jump to <a href="44748.html#44753">Pay_Bonus_HighlightLoop</a> until the whole bonus is highlighted.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44755"></span>44755</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance 23225 (attribute buffer) by one byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44756"></span>44756</td>
-<td class="instruction">DJNZ <a href="44748.html#44753">Handle_Berk_Action_FillAttributes</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="44748.html#44753">Handle_Berk_Action_FillAttributes</a> if more iterations remain.</td>
+<td class="instruction">DJNZ <a href="44748.html#44753">Pay_Bonus_HighlightLoop</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -164,95 +161,87 @@ Paint the status attribute strip bright, play Berk's action stinger, then clear 
 <td class="asm-label"></td>
 <td class="address-1"><span id="44758"></span>44758</td>
 <td class="instruction">LD A,2</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with sound index 2.</td>
+<td class="comment-1" rowspan="3">Play sound 2 (using <a href="63737.html">Set_PendingSound</a> and <a href="63919.html">Play_PendingSound</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44760"></span>44760</td>
-<td class="instruction">CALL <a href="63737.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63737.html">Queue_Sound</a> to queue a sound effect.</td>
+<td class="instruction">CALL <a href="63737.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44763"></span>44763</td>
-<td class="instruction">CALL <a href="63919.html">Play_QueuedSound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63919.html">Play_QueuedSound</a> to play a fanfare / stinger.</td>
+<td class="instruction">CALL <a href="63919.html">Play_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44766"></span>44766</td>
-<td class="instruction">CALL <a href="44440.html">Clear_Messaging_Attributes</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44440.html">Clear_Messaging_Attributes</a> to clear messaging attributes.</td>
+<td class="instruction">CALL <a href="44440.html">Pause</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44440.html">Pause</a> to pause.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44769"></span>
 <div class="comments">
 <div class="paragraph">
-Count down the held-entity pointer and bump the score while <a href="29403.html">Pointer_BerkHeldEntity</a> is non-zero.
+Move the bonus into the score one point at a time, until there is no bonus left.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Handle_Berk_Action_ScoreHeldCountdown</td>
+<td class="asm-label">Pay_Bonus_Loop</td>
 <td class="address-2"><span id="44769"></span>44769</td>
 <td class="instruction">LD HL,(29403)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the pointer to the entity Berk is holding (<a href="29403.html">Pointer_BerkHeldEntity</a>).</td>
+<td class="comment-1" rowspan="4">Jump to <a href="44801.html">Print_ScoreAndBonus</a> if there isn't any bonus left (<a href="29403.html">Bonus</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44772"></span>44772</td>
 <td class="instruction">LD A,H</td>
-<td class="comment-1" rowspan="1">Copy the high byte of the pointer into <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44773"></span>44773</td>
 <td class="instruction">OR L</td>
-<td class="comment-1" rowspan="1">OR <span class="register">L</span> into <span class="register">A</span> to test whether <a href="29403.html">Pointer_BerkHeldEntity</a> is zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44774"></span>44774</td>
-<td class="instruction">JP Z,<a href="44801.html">Initialise_Room_Display</a></td>
-<td class="comment-1" rowspan="1">If the result was zero, jump to <a href="44801.html">Initialise_Room_Display</a>.</td>
+<td class="instruction">JP Z,<a href="44801.html">Print_ScoreAndBonus</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44777"></span>44777</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1">Step pointer to the entity Berk is holding back by one byte.</td>
+<td class="comment-1" rowspan="2">Take one off the bonus.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44778"></span>44778</td>
 <td class="instruction">LD (29403),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the pointer to the entity Berk is holding (<a href="29403.html">Pointer_BerkHeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44781"></span>44781</td>
 <td class="instruction">LD HL,(29405)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the score (<a href="29405.html">Score</a>).</td>
+<td class="comment-1" rowspan="3">Add one to the score (<a href="29405.html">Score</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44784"></span>44784</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance score by one byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44785"></span>44785</td>
 <td class="instruction">LD (29405),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the score (<a href="29405.html">Score</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44788"></span>44788</td>
-<td class="instruction">CALL <a href="44801.html">Initialise_Room_Display</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44801.html">Initialise_Room_Display</a> to initialise the room display.</td>
+<td class="instruction">CALL <a href="44801.html">Print_ScoreAndBonus</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44801.html">Print_ScoreAndBonus</a> to print the score and the bonus.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -270,25 +259,23 @@ Count down the held-entity pointer and bump the score while <a href="29403.html"
 <td class="asm-label"></td>
 <td class="address-1"><span id="44791"></span>44791</td>
 <td class="instruction">LD A,1</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with sound index 1.</td>
+<td class="comment-1" rowspan="3">Play sound 1 (using <a href="63737.html">Set_PendingSound</a> and <a href="63919.html">Play_PendingSound</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44793"></span>44793</td>
-<td class="instruction">CALL <a href="63737.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63737.html">Queue_Sound</a> to queue a sound effect.</td>
+<td class="instruction">CALL <a href="63737.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44796"></span>44796</td>
-<td class="instruction">CALL <a href="63919.html">Play_QueuedSound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63919.html">Play_QueuedSound</a> to play a fanfare / stinger.</td>
+<td class="instruction">CALL <a href="63919.html">Play_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44799"></span>44799</td>
-<td class="instruction">JR <a href="44748.html#44769">Handle_Berk_Action_ScoreHeldCountdown</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="44748.html#44769">Handle_Berk_Action_ScoreHeldCountdown</a> to keep scanning held-entity slots.</td>
+<td class="instruction">JR <a href="44748.html#44769">Pay_Bonus_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="44748.html#44769">Pay_Bonus_Loop</a> to pay the next point.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -303,7 +290,7 @@ Next: <a href="44801.html">44801</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

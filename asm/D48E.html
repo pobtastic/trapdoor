@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="D562.html">D562</a>
 </td>
 </tr>
 </table>
-<div class="description">D48E: Collect Entity</div>
+<div class="description">D48E: Move Worm</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="D45B.html">Update_Collectibles</a>.
+Used by the routine at <a href="D45B.html">Update_Worms</a>.
 </div>
 <div class="paragraph">
-Collect Entity against the complex entity table at <a href="8EE9.html">StateData_Boney</a>.
+Brings a worm out of the trap door, or moves one which is already out.
 </div>
 </div>
 <table class="input">
@@ -111,63 +111,55 @@ Collect Entity against the complex entity table at <a href="8EE9.html">StateData
 <th colspan="2">Input</th>
 </tr>
 <tr>
+<td class="register">BC</td>
+<td class="register-desc">The worm's place in its script</td>
+</tr>
+<tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the worm's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="d48e"></span>
-<div class="comments">
-<div class="paragraph">
-Awards score and clears a collectible when Berk touches it.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Collect_Entity</td>
+<td class="asm-label">Move_Worm</td>
 <td class="address-2"><span id="d48e"></span>D48E</td>
 <td class="instruction">LD DE,($72FB)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">DE</span> with the camera room-origin pointer (<a href="72FB.html">Pointer_CameraRoomOrigin</a>).</td>
+<td class="comment-1" rowspan="1">Fetch the edges of the camera (<a href="72FB.html">CameraEdges</a>), which aren't used.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d492"></span>D492</td>
 <td class="instruction">LD L,C</td>
-<td class="comment-1" rowspan="1">Copy the low byte from <span class="register">C</span> into <span class="register">L</span> (build <span class="register">HL</span>).</td>
+<td class="comment-1" rowspan="2">Copy the script position to <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d493"></span>D493</td>
 <td class="instruction">LD H,B</td>
-<td class="comment-1" rowspan="1">Copy the high byte from <span class="register">B</span> into <span class="register">H</span> (build <span class="register">HL</span>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d494"></span>D494</td>
 <td class="instruction">LD A,($72B3)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="2">Keep the game event flags (<a href="72B3.html">GameEventFlags</a>) in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d497"></span>D497</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">Keep game event flags in <span class="register">B</span> for later.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d498"></span>D498</td>
 <td class="instruction">LD A,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type for the type test.</td>
+<td class="comment-1" rowspan="1">Fetch the type of the worm.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d49b"></span>D49B</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is bit 07 of the current entity's entity type set? If so, return.</td>
+<td class="comment-1" rowspan="2">Return if it's in a container (bit 07).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -178,40 +170,50 @@ Awards score and clears a collectible when Berk touches it.
 <td class="asm-label"></td>
 <td class="address-1"><span id="d49e"></span>D49E</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the current entity's entity type zero? If so, jump to <a href="D48E.html#d4af">Collect_Entity_TypeZeroBit5</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="D48E.html#d4af">Move_Worm_TestReady</a> if this is an unused slot (type 00).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d49f"></span>D49F</td>
-<td class="instruction">JR Z,<a href="D48E.html#d4af">Collect_Entity_TypeZeroBit5</a></td>
+<td class="instruction">JR Z,<a href="D48E.html#d4af">Move_Worm_TestReady</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4a1"></span>D4A1</td>
 <td class="instruction">CP $0B</td>
-<td class="comment-1" rowspan="2">Is the current entity's entity type equal to 0B? If so, jump to <a href="D48E.html#d4c2">Collect_Entity_AsHeld</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="D48E.html#d4c2">Move_Worm_Out</a> if the worm is out in the cave (type 0B).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4a3"></span>D4A3</td>
-<td class="instruction">JR Z,<a href="D48E.html#d4c2">Collect_Entity_AsHeld</a></td>
+<td class="instruction">JR Z,<a href="D48E.html#d4c2">Move_Worm_Out</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="d4a5"></span>
+<div class="comments">
+<div class="paragraph">
+The worm is still coming out (type 0A).
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4a5"></span>D4A5</td>
 <td class="instruction">BIT 1,B</td>
-<td class="comment-1" rowspan="2">Is bit 01 of the loop/flags byte in <span class="register">B</span> set? If so, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if the trap door is still open (bit 01).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4a7"></span>D4A7</td>
-<td class="instruction">JP NZ,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4aa"></span>D4AA</td>
 <td class="instruction">LD (IX+$00),$00</td>
-<td class="comment-1" rowspan="1">Write 00 to the current entity's entity type.</td>
+<td class="comment-1" rowspan="1">The trap door was closed too soon, so remove the worm.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -224,27 +226,27 @@ Awards score and clears a collectible when Berk touches it.
 <span id="d4af"></span>
 <div class="comments">
 <div class="paragraph">
-Empty slot with bit 05 set: under the event latch, become type 0A and clear that bit.
+There isn't a worm in this slot yet.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Collect_Entity_TypeZeroBit5</td>
+<td class="asm-label">Move_Worm_TestReady</td>
 <td class="address-2"><span id="d4af"></span>D4AF</td>
 <td class="instruction">BIT 5,(IX+$03)</td>
-<td class="comment-1" rowspan="2">Is bit 05 of flags byte 3 (<span class="register">IX</span>+03) set? If not, jump to <a href="D48E.html#d518">Collect_Entity_MaybeSetBit5</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="D48E.html#d518">Move_Worm_GetReady</a> if there isn't one waiting below the trap door (bit 05 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4b3"></span>D4B3</td>
-<td class="instruction">JP Z,<a href="D48E.html#d518">Collect_Entity_MaybeSetBit5</a></td>
+<td class="instruction">JP Z,<a href="D48E.html#d518">Move_Worm_GetReady</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4b6"></span>D4B6</td>
 <td class="instruction">BIT 1,B</td>
-<td class="comment-1" rowspan="2">Is bit 01 of the loop/flags byte in <span class="register">B</span> set? If not, return.</td>
+<td class="comment-1" rowspan="2">Return if the trap door is closed (bit 01).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -255,13 +257,13 @@ Empty slot with bit 05 set: under the event latch, become type 0A and clear that
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4b9"></span>D4B9</td>
 <td class="instruction">LD (IX+$00),$0A</td>
-<td class="comment-1" rowspan="1">Write 0A to the current entity's entity type.</td>
+<td class="comment-1" rowspan="1">The worm starts to come out (type 0A).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4bd"></span>D4BD</td>
 <td class="instruction">RES 5,(IX+$03)</td>
-<td class="comment-1" rowspan="1">Reset bit 05 of flags byte 3 (<span class="register">IX</span>+03).</td>
+<td class="comment-1" rowspan="1">It's no longer waiting.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -274,318 +276,318 @@ Empty slot with bit 05 set: under the event latch, become type 0A and clear that
 <span id="d4c2"></span>
 <div class="comments">
 <div class="paragraph">
-Type-0B collectible: score it, branch on flags, or tick its counter / wander script.
+The worm is out in the cave.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Collect_Entity_AsHeld</td>
+<td class="asm-label">Move_Worm_Out</td>
 <td class="address-2"><span id="d4c2"></span>D4C2</td>
 <td class="instruction">LD A,(IX+$01)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's flags byte 1.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="D48E.html#d4d4">Move_Worm_KeepStill</a> if it's on the dumb waiter (bit 06 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4c5"></span>D4C5</td>
 <td class="instruction">BIT 6,A</td>
-<td class="comment-1" rowspan="2">Is bit 06 of the current entity's flags byte 1 set? If so, jump to <a href="D48E.html#d4d4">Collect_Entity_RunScoreScript</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4c7"></span>D4C7</td>
-<td class="instruction">JR NZ,<a href="D48E.html#d4d4">Collect_Entity_RunScoreScript</a></td>
+<td class="instruction">JR NZ,<a href="D48E.html#d4d4">Move_Worm_KeepStill</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4c9"></span>D4C9</td>
 <td class="instruction">AND %10100000</td>
-<td class="comment-1" rowspan="1">Keep only bits 07 and 05 of that flags byte (mask A0).</td>
+<td class="comment-1" rowspan="2">Jump to <a href="D48E.html#d4da">Move_Worm_Dangle</a> if it's being held or falling (bits 05 and 07).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4cb"></span>D4CB</td>
-<td class="instruction">JR NZ,<a href="D48E.html#d4da">Collect_Entity_Branch</a></td>
-<td class="comment-1" rowspan="1">If the result was non-zero, jump to <a href="D48E.html#d4da">Collect_Entity_Branch</a>.</td>
+<td class="instruction">JR NZ,<a href="D48E.html#d4da">Move_Worm_Dangle</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4cd"></span>D4CD</td>
 <td class="instruction">LD A,(IX+$06)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="D48E.html#d4e4">Move_Worm_TestTimer</a> if it's on the floor of the cave (y-extent at least 23).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4d0"></span>D4D0</td>
 <td class="instruction">CP $23</td>
-<td class="comment-1" rowspan="2">Is the current entity's y-extent less than 23? If not, jump to <a href="D48E.html#d4e4">Collect_Entity_TestCounterBit7</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4d2"></span>D4D2</td>
-<td class="instruction">JR NC,<a href="D48E.html#d4e4">Collect_Entity_TestCounterBit7</a></td>
+<td class="instruction">JR NC,<a href="D48E.html#d4e4">Move_Worm_TestTimer</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d4d4"></span>
 <div class="comments">
 <div class="paragraph">
-Run the collectible score script at <a href="D234.html#d3c8">D3C8</a>.
+The worm stays where it is.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Collect_Entity_RunScoreScript</td>
+<td class="asm-label">Move_Worm_KeepStill</td>
 <td class="address-2"><span id="d4d4"></span>D4D4</td>
 <td class="instruction">LD HL,$D3C8</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at collectible/score table data (<a href="D234.html#d3c8">D3C8</a>).</td>
+<td class="comment-1" rowspan="2">Run the worm's keep-still script (<a href="D234.html#d3c8">WormScript_KeepStill</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4d7"></span>D4D7</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d4da"></span>
 <div class="comments">
 <div class="paragraph">
-Flagged type-0B path: clear the counter and run the alternate score script at <a href="D234.html">D416</a>.
+The worm dangles in the air.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Collect_Entity_Branch</td>
+<td class="asm-label">Move_Worm_Dangle</td>
 <td class="address-2"><span id="d4da"></span>D4DA</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear the collectible counter.</td>
+<td class="comment-1" rowspan="2">Reset the worm's timer (<a href="72BC.html">WormTimer</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4db"></span>D4DB</td>
 <td class="instruction">LD ($72BC),A</td>
-<td class="comment-1" rowspan="1">Set the collectible counter (<a href="72BC.html">CollectibleCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4de"></span>D4DE</td>
 <td class="instruction">LD HL,$D416</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at collectible/score table data (<a href="D234.html">D416</a>).</td>
+<td class="comment-1" rowspan="2">Run the worm's dangling script (<a href="D234.html#d416">WormScript_Dangle</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4e1"></span>D4E1</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d4e4"></span>
 <div class="comments">
 <div class="paragraph">
-High collectibles skip scripting while counter bit 07 is set.
+The worm is free to move around. Its timer has bit 07 set while it's looking for Drutt.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Collect_Entity_TestCounterBit7</td>
+<td class="asm-label">Move_Worm_TestTimer</td>
 <td class="address-2"><span id="d4e4"></span>D4E4</td>
 <td class="instruction">LD A,($72BC)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the collectible counter (<a href="72BC.html">CollectibleCounter</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if it's looking for Drutt.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4e7"></span>D4E7</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is bit 07 of collectible counter set? If so, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4e9"></span>D4E9</td>
-<td class="instruction">JP NZ,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="d4ec"></span>
-<div class="comments">
-<div class="paragraph">
-Tick the collectible counter down, or reseed it and launch a wander script when it hits zero.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Collect_Entity_DecCounterOrScript</td>
-<td class="address-2"><span id="d4ec"></span>D4EC</td>
+<td class="asm-label"></td>
+<td class="address-1"><span id="d4ec"></span>D4EC</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is collectible counter zero? If so, jump to <a href="D48E.html#d4f6">Collect_Entity_RandomiseCounterScript</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="D48E.html#d4f6">Move_Worm_LookForDrutt</a> if its timer (<a href="72BC.html">WormTimer</a>) has run out.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4ed"></span>D4ED</td>
-<td class="instruction">JR Z,<a href="D48E.html#d4f6">Collect_Entity_RandomiseCounterScript</a></td>
+<td class="instruction">JR Z,<a href="D48E.html#d4f6">Move_Worm_LookForDrutt</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4ef"></span>D4EF</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Step collectible counter back by one.</td>
+<td class="comment-1" rowspan="2">Count the timer down.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4f0"></span>D4F0</td>
 <td class="instruction">LD ($72BC),A</td>
-<td class="comment-1" rowspan="1">Set the collectible counter (<a href="72BC.html">CollectibleCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4f3"></span>D4F3</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d4f6"></span>
 <div class="comments">
 <div class="paragraph">
-Reseed the counter to 84 plus a random and run the wander script at <a href="D234.html">D3CE</a>.
+It's time to stop and look for Drutt.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Collect_Entity_RandomiseCounterScript</td>
+<td class="asm-label">Move_Worm_LookForDrutt</td>
 <td class="address-2"><span id="d4f6"></span>D4F6</td>
 <td class="instruction">LD A,$06</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 06 as the <a href="EAE5.html">PseudoRandom</a> random maximum.</td>
+<td class="comment-1" rowspan="4">Call <a href="EAE5.html">Get_RandomNumber</a> to pick how long the worm looks for, which is 04 to 09 updates. Bit 07 is also set.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4f8"></span>D4F8</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4fb"></span>D4FB</td>
 <td class="instruction">ADD A,$84</td>
-<td class="comment-1" rowspan="1">Add 84 to <span class="register">A</span> (build a score/message digit address).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d4fd"></span>D4FD</td>
 <td class="instruction">LD ($72BC),A</td>
-<td class="comment-1" rowspan="1">Set the collectible counter (<a href="72BC.html">CollectibleCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d500"></span>D500</td>
 <td class="instruction">LD HL,$D3CE</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at collectible/score table data (<a href="D234.html">D3CE</a>).</td>
+<td class="comment-1" rowspan="2">Run the worm's look-for-Drutt script (<a href="D234.html#d3ce">WormScript_LookForDrutt</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d503"></span>D503</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="routine-comment" colspan="5">
+<span id="d506"></span>
+<div class="comments">
+<div class="paragraph">
+Three places where a worm can come out of the trap door.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Data_WormStartingPlaces</td>
 <td class="address-1"><span id="d506"></span>D506</td>
-<td class="instruction">INC B</td>
-<td class="comment-1" rowspan="1">Advance the collectible-slot counter in <span class="register">B</span>.</td>
+<td class="instruction">DEFB $04</td>
+<td class="comment-1" rowspan="1">Random range added to the x coordinate: 04.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d507"></span>D507</td>
-<td class="instruction">LD L,L</td>
-<td class="comment-1" rowspan="1">Keep <span class="register">L</span> unchanged (alignment byte in the compiled routine).</td>
+<td class="instruction">DEFB $6D</td>
+<td class="comment-1" rowspan="1">X coordinate: 6D.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d508"></span>D508</td>
-<td class="instruction">INC H</td>
-<td class="comment-1" rowspan="1">Advance the high byte of the pointer in <span class="register">HL</span>.</td>
+<td class="instruction">DEFB $24</td>
+<td class="comment-1" rowspan="1">Y coordinate: 24.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d509"></span>D509</td>
-<td class="instruction">LD (BC),A</td>
-<td class="comment-1" rowspan="1">Write the computed score/digit byte through <span class="register">BC</span>.</td>
+<td class="instruction">DEFB $02</td>
+<td class="comment-1" rowspan="1">Depth: 02.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d50a"></span>D50A</td>
-<td class="instruction">LD HL,($05D4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> from 05D4.</td>
+<td class="instruction">DEFW <a href="D234.html#d42a">WormScript_ComeOutBehind</a></td>
+<td class="comment-1" rowspan="1">Script address <a href="D234.html#d42a">WormScript_ComeOutBehind</a>.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="d50c"></span>D50C</td>
+<td class="instruction">DEFB $05</td>
+<td class="comment-1" rowspan="1">Random range added to the x coordinate: 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d50d"></span>D50D</td>
-<td class="instruction">LD L,L</td>
-<td class="comment-1" rowspan="1">Keep <span class="register">L</span> unchanged (alignment byte in the compiled routine).</td>
+<td class="instruction">DEFB $6D</td>
+<td class="comment-1" rowspan="1">X coordinate: 6D.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d50e"></span>D50E</td>
-<td class="instruction">DAA</td>
-<td class="comment-1" rowspan="1">Decimal-adjust <span class="register">A</span> after adding to a score digit.</td>
+<td class="instruction">DEFB $27</td>
+<td class="comment-1" rowspan="1">Y coordinate: 27.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d50f"></span>D50F</td>
-<td class="instruction">INC BC</td>
-<td class="comment-1" rowspan="1">Advance the counter/pointer in <span class="register">BC</span> by one.</td>
+<td class="instruction">DEFB $03</td>
+<td class="comment-1" rowspan="1">Depth: 03.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d510"></span>D510</td>
-<td class="instruction">INC E</td>
-<td class="comment-1" rowspan="1">Advance the low byte of the pointer/offset in <span class="register">DE</span>.</td>
+<td class="instruction">DEFW <a href="D234.html#d41c">WormScript_ComeOutInFront</a></td>
+<td class="comment-1" rowspan="1">Script address <a href="D234.html#d41c">WormScript_ComeOutInFront</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
-<td class="address-1"><span id="d511"></span>D511</td>
-<td class="instruction">CALL NC,$6B00</td>
-<td class="comment-1" rowspan="1">If not below, call <a href="63A0.html#6b00">PrimaryDisplayBuffer_0</a>.</td>
+<td class="address-1"><span id="d512"></span>D512</td>
+<td class="instruction">DEFB $00</td>
+<td class="comment-1" rowspan="1">Random range added to the x coordinate: 00.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="d513"></span>D513</td>
+<td class="instruction">DEFB $6B</td>
+<td class="comment-1" rowspan="1">X coordinate: 6B.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d514"></span>D514</td>
-<td class="instruction">DEC H</td>
-<td class="comment-1" rowspan="1">Step the high byte of the score/table pointer back by one.</td>
+<td class="instruction">DEFB $25</td>
+<td class="comment-1" rowspan="1">Y coordinate: 25.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d515"></span>D515</td>
-<td class="instruction">INC BC</td>
-<td class="comment-1" rowspan="1">Advance the counter/pointer in <span class="register">BC</span> by one.</td>
+<td class="instruction">DEFB $03</td>
+<td class="comment-1" rowspan="1">Depth: 03.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d516"></span>D516</td>
-<td class="instruction">JR C,<a href="D48E.html#d4ec">Collect_Entity_DecCounterOrScript</a></td>
-<td class="comment-1" rowspan="1">If a hit/borrow was signaled, jump to <a href="D48E.html#d4ec">Collect_Entity_DecCounterOrScript</a>.</td>
+<td class="instruction">DEFW <a href="D234.html#d438">WormScript_ComeOutOnLeft</a></td>
+<td class="comment-1" rowspan="1">Script address <a href="D234.html#d438">WormScript_ComeOutOnLeft</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d518"></span>
 <div class="comments">
 <div class="paragraph">
-Idle empty slot: rarely raise bit 05 and copy spawn coordinates from table <a href="D48E.html#d506">D506</a>.
+A worm gets ready while the trap door is closed. There is a one in ten chance of this in each frame.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Collect_Entity_MaybeSetBit5</td>
+<td class="asm-label">Move_Worm_GetReady</td>
 <td class="address-2"><span id="d518"></span>D518</td>
 <td class="instruction">BIT 1,B</td>
-<td class="comment-1" rowspan="2">Is bit 01 of the loop/flags byte in <span class="register">B</span> set? If so, return.</td>
+<td class="comment-1" rowspan="2">Return if the trap door is open.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -596,19 +598,17 @@ Idle empty slot: rarely raise bit 05 and copy spawn coordinates from table <a hr
 <td class="asm-label"></td>
 <td class="address-1"><span id="d51b"></span>D51B</td>
 <td class="instruction">LD A,$0A</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 0A.</td>
+<td class="comment-1" rowspan="4">Call <a href="EAE5.html">Get_RandomNumber</a> to pick a random number up to 09, and return unless it's 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d51d"></span>D51D</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d520"></span>D520</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is 0A zero? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -619,166 +619,151 @@ Idle empty slot: rarely raise bit 05 and copy spawn coordinates from table <a hr
 <td class="asm-label"></td>
 <td class="address-1"><span id="d522"></span>D522</td>
 <td class="instruction">SET 5,(IX+$03)</td>
-<td class="comment-1" rowspan="1">Set bit 05 of flags byte 3 (<span class="register">IX</span>+03).</td>
+<td class="comment-1" rowspan="1">The worm is now waiting below the trap door (bit 05 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d526"></span>D526</td>
 <td class="instruction">LD A,$03</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 03.</td>
+<td class="comment-1" rowspan="8">Call <a href="EAE5.html">Get_RandomNumber</a> to pick one of the three places in the table at <a href="D48E.html#d506">Data_WormStartingPlaces</a>, which are 06 bytes each.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d528"></span>D528</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d52b"></span>D52B</td>
 <td class="instruction">ADD A,A</td>
-<td class="comment-1" rowspan="1">Double 03 (word index).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d52c"></span>D52C</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep 03 in <span class="register">C</span> for later.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d52d"></span>D52D</td>
 <td class="instruction">ADD A,A</td>
-<td class="comment-1" rowspan="1">Double 03 (word index).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d52e"></span>D52E</td>
 <td class="instruction">ADD A,C</td>
-<td class="comment-1" rowspan="1">Add the saved count in <span class="register">C</span> to <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d52f"></span>D52F</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep 03 in <span class="register">C</span> for later.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d530"></span>D530</td>
 <td class="instruction">LD B,$00</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 00 as a loop counter.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d532"></span>D532</td>
 <td class="instruction">LD IY,$D506</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at collectible storage (<a href="D48E.html#d506">D506</a>).</td>
+<td class="comment-1" rowspan="2">Point <span class="register">IY</span> at the place.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d536"></span>D536</td>
 <td class="instruction">ADD IY,BC</td>
-<td class="comment-1" rowspan="1">Add the offset in <span class="register">BC</span> to the entity pointer in <span class="register">IY</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d538"></span>D538</td>
 <td class="instruction">LD A,(IY+$00)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's entity type.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="D48E.html#d541">Move_Worm_SetPosition</a> if the worm can't come out anywhere along this edge.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d53b"></span>D53B</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is referenced entity's entity type zero? If so, jump to <a href="D48E.html#d541">Collect_Entity_CopyIYCoordsToIX</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d53c"></span>D53C</td>
-<td class="instruction">JR Z,<a href="D48E.html#d541">Collect_Entity_CopyIYCoordsToIX</a></td>
+<td class="instruction">JR Z,<a href="D48E.html#d541">Move_Worm_SetPosition</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d53e"></span>D53E</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
+<td class="comment-1" rowspan="1">Call <a href="EAE5.html">Get_RandomNumber</a> to pick how far along.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d541"></span>
 <div class="comments">
 <div class="paragraph">
-Copy the chosen spawn coords / room from <span class="register">IY</span> into this slot and launch its script.
+Copy the place to the worm's state data.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Collect_Entity_CopyIYCoordsToIX</td>
+<td class="asm-label">Move_Worm_SetPosition</td>
 <td class="address-2"><span id="d541"></span>D541</td>
 <td class="instruction">ADD A,(IY+$01)</td>
-<td class="comment-1" rowspan="1">Add the referenced entity's flags byte 1 to <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Set the worm's left and right edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d544"></span>D544</td>
 <td class="instruction">LD (IX+$07),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's x-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d547"></span>D547</td>
 <td class="instruction">LD (IX+$08),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's x-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d54a"></span>D54A</td>
 <td class="instruction">LD A,(IY+$02)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's flags byte 2.</td>
+<td class="comment-1" rowspan="3">Set the worm's top and bottom edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d54d"></span>D54D</td>
 <td class="instruction">LD (IX+$05),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's y-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d550"></span>D550</td>
 <td class="instruction">LD (IX+$06),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's y-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d553"></span>D553</td>
 <td class="instruction">LD A,(IY+$03)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's flags byte 3.</td>
+<td class="comment-1" rowspan="2">Set the worm's depth.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d556"></span>D556</td>
 <td class="instruction">LD (IX+$04),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's room index.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d559"></span>D559</td>
 <td class="instruction">LD L,(IY+$04)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">L</span> with the referenced entity's room index.</td>
+<td class="comment-1" rowspan="2">Fetch the address of the script which brings it out of this side.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d55c"></span>D55C</td>
 <td class="instruction">LD H,(IY+$05)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">H</span> with the referenced entity's y-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d55f"></span>D55F</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">Run_Script_ProcessWord</a> to run it.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -793,7 +778,7 @@ Next: <a href="D562.html">D562</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

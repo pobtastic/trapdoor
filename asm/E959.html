@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,28 +94,37 @@ Next: <a href="E967.html">E967</a>
 </td>
 </tr>
 </table>
-<div class="description">E959: Graphic Layout Routine: (FC) Conditional Jump Or Skip</div>
+<div class="description">E959: Graphic Layout Routine: (FC) Jump If Berk Carrying</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Conditionally jump in the layout, or skip the following address when the test fails.
+Carries on from the address in the next word if Berk is carrying something. <a href="9458.html#94c1">GraphicLayout_BerkWalkingLeft_Arms_SecondFrame</a> uses this to keep his arm still.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">GraphicLayoutRoutine_ConditionalJumpOrSkip</td>
+<td class="routine-comment" colspan="5">
+<span id="e959"></span>
+<div class="comments">
+<div class="paragraph">
+This tests bit 04 of the wrong byte (<a href="8EF7.html#909b">909D</a>), as the one for carrying is in the byte after it. Only <a href="B92C.html#b952">B952</a> sets bit 04 here, and that is for an entity which Berk is pushing, so this never makes the jump.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Layout_JumpIfBerkCarrying</td>
 <td class="address-2"><span id="e959"></span>E959</td>
 <td class="instruction">LD BC,$909B</td>
-<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at the camera-follow entity (<a href="8EF7.html#909b">StateData_Berk</a>).</td>
+<td class="comment-1" rowspan="6">Jump to <a href="E89E.html">Layout_JumpToLayout</a> if Berk is carrying something.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e95c"></span>E95C</td>
 <td class="instruction">INC BC</td>
-<td class="comment-1" rowspan="2">Advance <span class="register">BC</span> past the first two bytes of the camera-follow entity.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -126,31 +135,29 @@ Conditionally jump in the layout, or skip the following address when the test fa
 <td class="asm-label"></td>
 <td class="address-1"><span id="e95e"></span>E95E</td>
 <td class="instruction">LD A,(BC)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> from the byte at <span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e95f"></span>E95F</td>
 <td class="instruction">BIT 4,A</td>
-<td class="comment-1" rowspan="2">Is bit 04 of <span class="register">A</span> set? If so, jump to <a href="E89E.html">GraphicLayoutRoutine_JumpGraphicAddress</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e961"></span>E961</td>
-<td class="instruction">JP NZ,<a href="E89E.html">GraphicLayoutRoutine_JumpGraphicAddress</a></td>
+<td class="instruction">JP NZ,<a href="E89E.html">Layout_JumpToLayout</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e964"></span>E964</td>
-<td class="instruction">JP <a href="E73B.html">Advance_GraphicLayoutPointerByTwo</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="E73B.html">Advance_GraphicLayoutPointerByTwo</a> to advance the graphic layout pointer and continue.</td>
+<td class="instruction">JP <a href="E73B.html">Skip_LayoutBytes</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E73B.html">Skip_LayoutBytes</a> to move past the address, and carry on with the layout.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/9A4A.html">Flunky</a></li>
+<li><a href="/flunky/asm/9A4A.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -169,7 +176,7 @@ Next: <a href="E967.html">E967</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

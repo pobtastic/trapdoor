@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -100,12 +100,25 @@ Next: <a href="EB8C.html">EB8C</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="AD47.html">Reset_Text_Position</a>, <a href="AD6F.html">Print_Menu_Strings</a>, <a href="AF3C.html">Initialise_New_Game</a>, <a href="F51D.html">MainMenu_SelectOptions</a>, <a href="F5CA.html">Print_ControlKeyLabels</a> and <a href="F6D6.html">Draw_MainMenuLogo</a>.
+Used by the routines at <a href="AD47.html">Reset_TaskTimer</a>, <a href="AD6F.html">Print_Menu_Strings</a>, <a href="AF3C.html">Initialise_New_Game</a>, <a href="F51D.html">Choose_Controls</a>, <a href="F5CA.html">Print_Keys</a> and <a href="F6D6.html">Draw_Logos</a>.
 </div>
 <div class="paragraph">
-Print the character code in <span class="register">DE</span> at attribute address <span class="register">HL</span> using the character set at <a href="72F9.html">Pointer_CurrentCharacterSet</a> and attribute <a href="7307.html">CurrentTextAttribute</a>.
+Prints a character in the current font (<a href="72F9.html">Pointer_CurrentCharacterSet</a>) and colour (<a href="7307.html">CurrentTextAttribute</a>).
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">DE</td>
+<td class="register-desc">Character to print</td>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Attribute buffer address to print it at</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
@@ -128,25 +141,23 @@ Print the character code in <span class="register">DE</span> at attribute addres
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb6a"></span>EB6A</td>
 <td class="instruction">LD A,($7307)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current text attribute (<a href="7307.html">CurrentTextAttribute</a>).</td>
+<td class="comment-1" rowspan="2">Write the colour to the attribute buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb6d"></span>EB6D</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1">Set the byte at <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb6e"></span>EB6E</td>
 <td class="instruction">LD A,H</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">H</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="6">Change the high byte of the attribute buffer address into the one for the same place in the screen buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb6f"></span>EB6F</td>
 <td class="instruction">ADD A,A</td>
-<td class="comment-1" rowspan="3">Multiply <span class="register">A</span> by 08 to form the screen-bitmap high byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -162,31 +173,28 @@ Print the character code in <span class="register">DE</span> at attribute addres
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb72"></span>EB72</td>
 <td class="instruction">AND %01011011</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>&amp;=5B.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb74"></span>EB74</td>
 <td class="instruction">LD H,A</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">A</span> into <span class="register">H</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb75"></span>EB75</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the screen buffer address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb76"></span>EB76</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="1">Exchange <span class="register">DE</span> and <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="6">Point <span class="register">HL</span> at the character in the font.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb77"></span>EB77</td>
 <td class="instruction">ADD HL,HL</td>
-<td class="comment-1" rowspan="3">Multiply <span class="register">HL</span> by 08 to index the character glyph.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -202,65 +210,61 @@ Print the character code in <span class="register">DE</span> at attribute addres
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb7a"></span>EB7A</td>
 <td class="instruction">LD DE,($72F9)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">DE</span> with the current character-set pointer (<a href="72F9.html">Pointer_CurrentCharacterSet</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb7e"></span>EB7E</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1"><span class="register">HL</span>+=<span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb7f"></span>EB7F</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">DE</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the screen buffer address from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb80"></span>EB80</td>
 <td class="instruction">LD B,$08</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with loop count 08.</td>
+<td class="comment-1" rowspan="1">There are 08 pixel rows in a character.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="eb82"></span>
 <div class="comments">
 <div class="paragraph">
-Blit 08 pixel rows of the character glyph into the screen bitmap.
+Copy each pixel row in turn.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_CharacterLoop</td>
+<td class="asm-label">Print_Character_Loop</td>
 <td class="address-2"><span id="eb82"></span>EB82</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the next script byte.</td>
+<td class="comment-1" rowspan="2">Copy a pixel row to the screen buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb83"></span>EB83</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1">Set the byte at <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb84"></span>EB84</td>
 <td class="instruction">INC D</td>
-<td class="comment-1" rowspan="1">Advance the high byte of the screen address by one.</td>
+<td class="comment-1" rowspan="2">Move on to the next row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb85"></span>EB85</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the data pointer in <span class="register">HL</span> by one byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eb86"></span>EB86</td>
-<td class="instruction">DJNZ <a href="EB67.html#eb82">Print_CharacterLoop</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="EB67.html#eb82">Print_CharacterLoop</a> if more iterations remain.</td>
+<td class="instruction">DJNZ <a href="EB67.html#eb82">Print_Character_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EB67.html#eb82">Print_Character_Loop</a> until all the rows are done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -297,7 +301,7 @@ Next: <a href="EB8C.html">EB8C</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

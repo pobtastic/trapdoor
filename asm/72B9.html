@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-g">
 <table class="header">
@@ -94,40 +94,40 @@ Next: <a href="72BA.html">72BA</a>
 </td>
 </tr>
 </table>
-<div class="description">72B9: Entity Interaction Flag</div>
+<div class="description">72B9: Task Four Flags</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Cross-cutting interaction bits for crushers, ghosts and hazards. Meanings below are from observed writers/readers only. <table class="default">
+Flags for the eyeballs task. <table class="default">
 <tr>
 <th colspan="1" rowspan="1">Bit</th>
 <th colspan="1" rowspan="1">Meaning</th>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">01</td>
-<td class="centre" colspan="1" rowspan="1">Set by <a href="B2AA.html#b34b">B34B</a>; tested by <a href="D7D3.html#d93e">D93E</a></td>
+<td class="centre" colspan="1" rowspan="1">A seed has been planted</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">02</td>
-<td class="centre" colspan="1" rowspan="1">Set/cleared by <a href="CBCE.html">ScriptRoutine_TaskFourTickOfferItem</a>; tested by <a href="D7D3.html#d95c">D95C</a> to gate dialogue</td>
+<td class="centre" colspan="1" rowspan="1">The juice missed the bottle (<a href="CBCE.html">Script_CrushEyeball</a>)</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">03</td>
-<td class="centre" colspan="1" rowspan="1">Set by <a href="CE4B.html#cebd">Update_Ghosts_RetriggerBit3</a>; tested and cleared by <a href="CE4B.html">Update_Ghosts</a></td>
+<td class="centre" colspan="1" rowspan="1">There is a plant to grow (<a href="CE4B.html">Update_Plants</a>)</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">04</td>
-<td class="centre" colspan="1" rowspan="1">Set by <a href="CF1E.html">Update_Crusher</a>; tested by <a href="D7D3.html#d944">D944</a> to gate dialogue</td>
+<td class="centre" colspan="1" rowspan="1">An eyeball has been put in the vat, for Boney's hints</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">06</td>
-<td class="centre" colspan="1" rowspan="1">Set by <a href="CF1E.html">Update_Crusher</a> when <a href="72C2.html">SharedTick</a> reaches 03; no BIT reader found</td>
+<td class="centre" colspan="1" rowspan="1">The vat has had all the eyeballs</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">07</td>
-<td class="centre" colspan="1" rowspan="1">Set by <a href="CF1E.html">Update_Crusher</a> on every crusher update; no BIT reader found</td>
+<td class="centre" colspan="1" rowspan="1">An eyeball has been put in the vat, for the Thing Upstairs</td>
 </tr>
 </table>
 </div>
@@ -139,13 +139,16 @@ Cross-cutting interaction bits for crushers, ghosts and hazards. Meanings below 
 <span id="72b9"></span>
 <div class="comments">
 <div class="paragraph">
-Bit 01 is set by <a href="B2AA.html#b34b">B34B</a>; tested by <a href="D7D3.html#d93e">D93E</a> to gate Bad Tempered Thing dialogue.
+Bits 01, 02 and 04 choose which hint Boney gives (<a href="D7D3.html#d930">Pick_EyeballsHint</a>).
+</div>
+<div class="paragraph">
+Bits 06 and 07 choose what the Thing Upstairs says (<a href="E286.html#e2d0">Print_Message_TestFlags</a>).
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">EntityInteractionFlag</td>
+<td class="asm-label">TaskFourFlags</td>
 <td class="address-1"><span id="72b9"></span>72B9</td>
 <td class="instruction">DEFB $00</td>
 <td class="comment-0" rowspan="1"></td>
@@ -163,7 +166,7 @@ Next: <a href="72BA.html">72BA</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

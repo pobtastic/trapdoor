@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,53 +94,68 @@ Next: <a href="B1A9.html">B1A9</a>
 </td>
 </tr>
 </table>
-<div class="description">B16E: Update Drutt Animation</div>
+<div class="description">B16E: Find Entity Under Weight</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="B034.html">Update_Drutt</a>.
+Used by the routine at <a href="B034.html">Update_Weight</a>.
 </div>
 <div class="paragraph">
-Update Drutt Animation for Drutt using complex state at <a href="8EF7.html">StateData_Drutt</a>.
+Looks through the complex entities for one which is directly under the weight.
 </div>
 </div>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">IY</td>
+<td class="register-desc">Address of the entity</td>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Type of the entity</td>
+</tr>
+<tr>
+<td class="register">F</td>
+<td class="register-desc">Zero flag set if there isn't one</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_Animation</td>
+<td class="asm-label">Find_EntityUnderWeight</td>
 <td class="address-2"><span id="b16e"></span>B16E</td>
 <td class="instruction">LD IY,$8EE9</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at Boney's complex entity state (<a href="8EE9.html">StateData_Boney</a>).</td>
+<td class="comment-1" rowspan="2">Start from the first complex entity (<a href="8EE9.html">StateData_Boney</a>). Each record is 000E bytes long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b172"></span>B172</td>
 <td class="instruction">LD DE,$000E</td>
-<td class="comment-1" rowspan="1">Each entity record is 000E bytes long, then load that length into <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="b175"></span>
 <div class="comments">
 <div class="paragraph">
-Accept only a live room-03 entity under Drutt's mouth band; otherwise scan on.
+Rule out anything which can't be hit.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_Animation_CheckType</td>
+<td class="asm-label">Find_EntityUnderWeight_Loop</td>
 <td class="address-2"><span id="b175"></span>B175</td>
 <td class="instruction">LD A,(IY+$00)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's entity type.</td>
+<td class="comment-1" rowspan="3">Return if this is the end of the complex entities (type 32).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b178"></span>B178</td>
 <td class="instruction">CP $32</td>
-<td class="comment-1" rowspan="3">Is referenced entity's entity type equal to 32? If so, return? If not, jump to <a href="B16E.html#b1a5">Update_Drutt_Animation_NextEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -150,103 +165,101 @@ Accept only a live room-03 entity under Drutt's mouth band; otherwise scan on.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b17b"></span>B17B</td>
-<td class="instruction">JR NC,<a href="B16E.html#b1a5">Update_Drutt_Animation_NextEntity</a></td>
+<td class="instruction">JR NC,<a href="B16E.html#b1a5">Find_EntityUnderWeight_Next</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="B16E.html#b1a5">Find_EntityUnderWeight_Next</a> if it's part of the scenery (any higher type).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b17d"></span>B17D</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is referenced entity's entity type zero? If so, jump to <a href="B16E.html#b1a5">Update_Drutt_Animation_NextEntity</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="B16E.html#b1a5">Find_EntityUnderWeight_Next</a> if this record is unused.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b17e"></span>B17E</td>
-<td class="instruction">JR Z,<a href="B16E.html#b1a5">Update_Drutt_Animation_NextEntity</a></td>
+<td class="instruction">JR Z,<a href="B16E.html#b1a5">Find_EntityUnderWeight_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b180"></span>B180</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is bit 07 of referenced entity's entity type set? If so, jump to <a href="B16E.html#b1a5">Update_Drutt_Animation_NextEntity</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="B16E.html#b1a5">Find_EntityUnderWeight_Next</a> if it's inside a container (bit 07).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b182"></span>B182</td>
-<td class="instruction">JR NZ,<a href="B16E.html#b1a5">Update_Drutt_Animation_NextEntity</a></td>
+<td class="instruction">JR NZ,<a href="B16E.html#b1a5">Find_EntityUnderWeight_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b184"></span>B184</td>
 <td class="instruction">LD A,(IY+$04)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="B16E.html#b1a5">Find_EntityUnderWeight_Next</a> if it isn't at depth 03, the same as the weight.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b187"></span>B187</td>
 <td class="instruction">CP $03</td>
-<td class="comment-1" rowspan="2">Is referenced entity's room index equal to 03? If not, jump to <a href="B16E.html#b1a5">Update_Drutt_Animation_NextEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b189"></span>B189</td>
-<td class="instruction">JR NZ,<a href="B16E.html#b1a5">Update_Drutt_Animation_NextEntity</a></td>
+<td class="instruction">JR NZ,<a href="B16E.html#b1a5">Find_EntityUnderWeight_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b18b"></span>B18B</td>
 <td class="instruction">LD A,(IY+$07)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's x-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="B16E.html#b1a5">Find_EntityUnderWeight_Next</a> if its left edge is to the left of the weight (AB).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b18e"></span>B18E</td>
 <td class="instruction">CP $AB</td>
-<td class="comment-1" rowspan="2">Is referenced entity's x-coordinate less than AB? If so, jump to <a href="B16E.html#b1a5">Update_Drutt_Animation_NextEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b190"></span>B190</td>
-<td class="instruction">JR C,<a href="B16E.html#b1a5">Update_Drutt_Animation_NextEntity</a></td>
+<td class="instruction">JR C,<a href="B16E.html#b1a5">Find_EntityUnderWeight_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b192"></span>B192</td>
 <td class="instruction">LD A,$B1</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with B1.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="B16E.html#b1a5">Find_EntityUnderWeight_Next</a> if its right edge is to the right of the weight (B1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b194"></span>B194</td>
 <td class="instruction">CP (IY+$08)</td>
-<td class="comment-1" rowspan="2">Is B1 less than the referenced entity's x-extent? If so, jump to <a href="B16E.html#b1a5">Update_Drutt_Animation_NextEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b197"></span>B197</td>
-<td class="instruction">JR C,<a href="B16E.html#b1a5">Update_Drutt_Animation_NextEntity</a></td>
+<td class="instruction">JR C,<a href="B16E.html#b1a5">Find_EntityUnderWeight_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b199"></span>B199</td>
 <td class="instruction">BIT 5,(IY+$01)</td>
-<td class="comment-1" rowspan="2">Is bit 05 of the referenced entity's flags byte 1 set? If so, jump to <a href="B16E.html#b1a5">Update_Drutt_Animation_NextEntity</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="B16E.html#b1a5">Find_EntityUnderWeight_Next</a> if it's being ignored, because it's held or in a container (bit 05 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b19d"></span>B19D</td>
-<td class="instruction">JR NZ,<a href="B16E.html#b1a5">Update_Drutt_Animation_NextEntity</a></td>
+<td class="instruction">JR NZ,<a href="B16E.html#b1a5">Find_EntityUnderWeight_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b19f"></span>B19F</td>
 <td class="instruction">CP $AB</td>
-<td class="comment-1" rowspan="1">Compare B1 with AB.</td>
+<td class="comment-1" rowspan="1">Reset the zero flag, to show that an entity was found.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b1a1"></span>B1A1</td>
 <td class="instruction">LD A,(IY+$00)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's entity type.</td>
+<td class="comment-1" rowspan="1">Fetch its type for the return value.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -259,22 +272,21 @@ Accept only a live room-03 entity under Drutt's mouth band; otherwise scan on.
 <span id="b1a5"></span>
 <div class="comments">
 <div class="paragraph">
-Advance to the next entity and continue the Drutt catchability scan.
+This one isn't under the weight.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_Animation_NextEntity</td>
+<td class="asm-label">Find_EntityUnderWeight_Next</td>
 <td class="address-2"><span id="b1a5"></span>B1A5</td>
 <td class="instruction">ADD IY,DE</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">IY</span> to the next entity record.</td>
+<td class="comment-1" rowspan="2">Move on to the next entity and jump to <a href="B16E.html#b175">Find_EntityUnderWeight_Loop</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b1a7"></span>B1A7</td>
-<td class="instruction">JR <a href="B16E.html#b175">Update_Drutt_Animation_CheckType</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="B16E.html#b175">Update_Drutt_Animation_CheckType</a> to continue the Drutt animation scan.</td>
+<td class="instruction">JR <a href="B16E.html#b175">Find_EntityUnderWeight_Loop</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -289,7 +301,7 @@ Next: <a href="B1A9.html">B1A9</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

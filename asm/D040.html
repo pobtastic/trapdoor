@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,147 +94,136 @@ Next: <a href="D06C.html">D06C</a>
 </td>
 </tr>
 </table>
-<div class="description">D040: Update Vat: Event And Direction</div>
+<div class="description">D040: Bring Drutt Back</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="D012.html">Update_Vat</a>.
+Used by the routine at <a href="D012.html">Update_Drutt</a>.
 </div>
 <div class="paragraph">
-When the vat entity is not type 0C, test game-event / direction bits and either copy the <a href="D036.html">Data_CrusherEntityTemplate</a> template into the crusher slot or randomly set direction bit 00.
+Drutt has gone down the trap door, so this waits for a while, and then brings him back the next time it's open.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">IX</td>
+<td class="register-desc">Address of Drutt's state data</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="d040"></span>
-<div class="comments">
-<div class="paragraph">
-Load game-event flags and test direction bit 00.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Update_Vat_TestEventAndDirBit0</td>
+<td class="asm-label">BringDruttBack</td>
 <td class="address-2"><span id="d040"></span>D040</td>
 <td class="instruction">LD A,($72B3)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="1">Fetch the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d043"></span>D043</td>
 <td class="instruction">BIT 0,(IX+$09)</td>
-<td class="comment-1" rowspan="1">Is bit 00 of the current entity's direction / state set?.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="D040.html#d05d">BringDruttBack_GetReady</a> if Drutt isn't ready to come back.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d047"></span>D047</td>
-<td class="instruction">JR Z,<a href="D040.html#d05d">Update_Vat_RandomSetDirBit0</a></td>
-<td class="comment-1" rowspan="1">If not, jump to <a href="D040.html#d05d">Update_Vat_RandomSetDirBit0</a>.</td>
+<td class="instruction">JR Z,<a href="D040.html#d05d">BringDruttBack_GetReady</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d049"></span>D049</td>
 <td class="instruction">BIT 1,A</td>
-<td class="comment-1" rowspan="1">Is bit 01 of <span class="register">A</span> set?.</td>
+<td class="comment-1" rowspan="2">Return if the trap door is closed (bit 01).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d04b"></span>D04B</td>
 <td class="instruction">RET Z</td>
-<td class="comment-1" rowspan="1">If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d04c"></span>D04C</td>
 <td class="instruction">LD DE,$8FC9</td>
-<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at the crusher entity (<a href="8EF7.html#8fc9">StateData_Complex_16</a>).</td>
+<td class="comment-1" rowspan="4">Copy Drutt's starting state (<a href="D036.html">Data_DruttStartingState</a>) to <a href="8EF7.html#8fc9">StateData_Drutt</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d04f"></span>D04F</td>
 <td class="instruction">LD HL,$D036</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the vat template (<a href="D036.html">Data_CrusherEntityTemplate</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d052"></span>D052</td>
 <td class="instruction">LD BC,$000A</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with length 000A.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d055"></span>D055</td>
 <td class="instruction">LDIR</td>
-<td class="comment-1" rowspan="1">Copy the template into the crusher entity slot.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d057"></span>D057</td>
 <td class="instruction">LD HL,$CF88</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="CF44.html#cf88">DruttScript_Copy</a>.</td>
+<td class="comment-1" rowspan="2">Run Drutt's leap-left script (<a href="CF44.html#cf88">DruttScript_LeapLeft</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d05a"></span>D05A</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d05d"></span>
 <div class="comments">
 <div class="paragraph">
-Randomly set direction bit 00 when bit 01 of <span class="register">A</span> is clear.
+He only gets ready while the trap door is closed. There is a one in 3C chance of this in each frame.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Vat_RandomSetDirBit0</td>
+<td class="asm-label">BringDruttBack_GetReady</td>
 <td class="address-2"><span id="d05d"></span>D05D</td>
 <td class="instruction">BIT 1,A</td>
-<td class="comment-1" rowspan="1">Is bit 01 of <span class="register">A</span> set?.</td>
+<td class="comment-1" rowspan="2">Return if the trap door is open (bit 01).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d05f"></span>D05F</td>
 <td class="instruction">RET NZ</td>
-<td class="comment-1" rowspan="1">If so, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d060"></span>D060</td>
 <td class="instruction">LD A,$3C</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 3C.</td>
+<td class="comment-1" rowspan="4">Call <a href="EAE5.html">Get_RandomNumber</a> to pick a random number from 00 to 3B, and return unless it's 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d062"></span>D062</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d065"></span>D065</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="1">Is <span class="register">A</span> zero?.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d066"></span>D066</td>
 <td class="instruction">RET NZ</td>
-<td class="comment-1" rowspan="1">If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d067"></span>D067</td>
 <td class="instruction">SET 0,(IX+$09)</td>
-<td class="comment-1" rowspan="1">Set bit 00 of the current entity's direction / state.</td>
+<td class="comment-1" rowspan="1">Drutt is ready to come back.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -255,7 +244,7 @@ Next: <a href="D06C.html">D06C</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

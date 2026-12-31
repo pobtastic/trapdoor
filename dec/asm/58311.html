@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="58410.html">58410</a>
 </td>
 </tr>
 </table>
-<div class="description">58311: Plot Message Glyph Half</div>
+<div class="description">58311: Print Half Character</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="58230.html">Draw_MessageCharacter</a>.
+Used by the routine at <a href="58230.html">Print_MessageText</a>.
 </div>
 <div class="paragraph">
-Write one 0008-byte half-glyph from the message font into the screen bitmap under attribute address <span class="register">HL</span>. Applies the roll/shift mode in <a href="56724.html#56735">56735</a> and the inverse shift count in <a href="56724.html">56736</a>.
+Prints the top or bottom half of a big letter.
 </div>
 </div>
 <table class="input">
@@ -111,28 +111,18 @@ Write one 0008-byte half-glyph from the message font into the screen bitmap unde
 <th colspan="2">Input</th>
 </tr>
 <tr>
-<td class="register">HL</td>
-<td class="register-desc">Attribute-file address for this character</td>
+<td class="register">DE</td>
+<td class="register-desc">Entry in the font</td>
 </tr>
 <tr>
-<td class="register">DE</td>
-<td class="register-desc">Glyph half-index (×0008 into <a href="29433.html">Pointer_CurrentCharacterSet</a>)</td>
+<td class="register">HL</td>
+<td class="register-desc">Attribute buffer address to print at</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="58311"></span>
-<div class="comments">
-<div class="paragraph">
-Paint the attribute and resolve the screen and font addresses.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Plot_MessageGlyphHalf</td>
+<td class="asm-label">Print_HalfCharacter</td>
 <td class="address-2"><span id="58311"></span>58311</td>
 <td class="instruction">PUSH DE</td>
 <td class="comment-1" rowspan="3">Stash <span class="register">DE</span>, <span class="register">HL</span> and <span class="register">BC</span> on the stack.</td>
@@ -151,25 +141,23 @@ Paint the attribute and resolve the screen and font addresses.
 <td class="asm-label"></td>
 <td class="address-1"><span id="58314"></span>58314</td>
 <td class="instruction">LD A,(29447)</td>
-<td class="comment-1" rowspan="1">Fetch the current text attribute (<a href="29447.html">CurrentTextAttribute</a>).</td>
+<td class="comment-1" rowspan="3">Write the colour (<a href="29447.html">CurrentTextAttribute</a>) to the attribute buffer, with BRIGHT on.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58317"></span>58317</td>
 <td class="instruction">OR %01000000</td>
-<td class="comment-1" rowspan="1">Force bright (OR 64).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58319"></span>58319</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1">Write it at <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58320"></span>58320</td>
 <td class="instruction">LD A,H</td>
-<td class="comment-1" rowspan="4">Multiply the attribute high byte by 8.</td>
+<td class="comment-1" rowspan="6">Change the high byte of the attribute buffer address into the one for the same place in the screen buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -190,25 +178,23 @@ Paint the attribute and resolve the screen and font addresses.
 <td class="asm-label"></td>
 <td class="address-1"><span id="58324"></span>58324</td>
 <td class="instruction">AND %01011011</td>
-<td class="comment-1" rowspan="1">Keep only the screen-bitmap high bits (mask 91).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58326"></span>58326</td>
 <td class="instruction">LD H,A</td>
-<td class="comment-1" rowspan="1">Write the result back to <span class="register">H</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58327"></span>58327</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the screen buffer address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58328"></span>58328</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="6">Swap so <span class="register">HL</span> holds the glyph index, multiply it by 8, and add the character-set base at <a href="29433.html">Pointer_CurrentCharacterSet</a>.</td>
+<td class="comment-1" rowspan="6">Point <span class="register">HL</span> at the entry in the font (<a href="29433.html">Pointer_CurrentCharacterSet</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -239,14 +225,14 @@ Paint the attribute and resolve the screen and font addresses.
 <td class="asm-label"></td>
 <td class="address-1"><span id="58337"></span>58337</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">DE</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the screen buffer address from the stack.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="58338"></span>
 <div class="comments">
 <div class="paragraph">
-Nudge the font pointer for roll modes 2 / 3.
+To move it up or down, start from a different pixel row in the font.
 </div>
 </div>
 </td>
@@ -255,7 +241,7 @@ Nudge the font pointer for roll modes 2 / 3.
 <td class="asm-label"></td>
 <td class="address-1"><span id="58338"></span>58338</td>
 <td class="instruction">LD A,(56735)</td>
-<td class="comment-1" rowspan="3">Fetch the roll mode (<a href="56724.html#56735">56735</a>). Is it mode 2? If not, try mode 3 at <a href="58311.html#58348">Plot_MessageGlyphHalf_CheckMode3</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="58311.html#58348">Print_HalfCharacter_TestDown</a> unless it moves up (<a href="56735.html">MessageLetterMovement</a> is 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -265,83 +251,84 @@ Nudge the font pointer for roll modes 2 / 3.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58343"></span>58343</td>
-<td class="instruction">JR NZ,<a href="58311.html#58348">Plot_MessageGlyphHalf_CheckMode3</a></td>
+<td class="instruction">JR NZ,<a href="58311.html#58348">Print_HalfCharacter_TestDown</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58345"></span>58345</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the font pointer by one (roll left source).</td>
+<td class="comment-1" rowspan="1">Start one pixel row lower in the font.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58346"></span>58346</td>
-<td class="instruction">JR <a href="58311.html#58353">Plot_MessageGlyphHalf_Rows</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="58311.html#58353">Plot_MessageGlyphHalf_Rows</a> to plot.</td>
+<td class="instruction">JR <a href="58311.html#58353">Print_HalfCharacter_Start</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="58311.html#58353">Print_HalfCharacter_Start</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="58348"></span>
 <div class="comments">
 <div class="paragraph">
-For roll mode 3, step the font pointer back one before plotting the half-glyph.
+It could be moving down instead.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Plot_MessageGlyphHalf_CheckMode3</td>
+<td class="asm-label">Print_HalfCharacter_TestDown</td>
 <td class="address-2"><span id="58348"></span>58348</td>
 <td class="instruction">CP 3</td>
-<td class="comment-1" rowspan="3">Is it mode 3? If not, plot as-is at <a href="58311.html#58353">Plot_MessageGlyphHalf_Rows</a>. Otherwise step the font pointer back by one (roll right source).</td>
+<td class="comment-1" rowspan="2">Jump to <a href="58311.html#58353">Print_HalfCharacter_Start</a> unless it moves down (3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58350"></span>58350</td>
-<td class="instruction">JR NZ,<a href="58311.html#58353">Plot_MessageGlyphHalf_Rows</a></td>
+<td class="instruction">JR NZ,<a href="58311.html#58353">Print_HalfCharacter_Start</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58352"></span>58352</td>
 <td class="instruction">DEC HL</td>
+<td class="comment-1" rowspan="1">Start one pixel row higher in the font.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="58353"></span>
 <div class="comments">
 <div class="paragraph">
-Plot all 8 pixel rows of this half-glyph into the screen bitmap.
+Copy the character to the screen.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Plot_MessageGlyphHalf_Rows</td>
+<td class="asm-label">Print_HalfCharacter_Start</td>
 <td class="address-2"><span id="58353"></span>58353</td>
 <td class="instruction">LD B,8</td>
-<td class="comment-1" rowspan="1">There are 8 pixel rows in a character.</td>
+<td class="comment-1" rowspan="1">There are 8 pixel rows.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="58355"></span>
 <div class="comments">
 <div class="paragraph">
-Build or roll one glyph row using the inverse shift in <a href="56724.html">56736</a> and the mode in <a href="56724.html#56735">56735</a>.
+Copy each pixel row in turn.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Plot_MessageGlyphHalf_RowLoop</td>
+<td class="asm-label">Print_HalfCharacter_Row</td>
 <td class="address-2"><span id="58355"></span>58355</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">BC</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the row counter on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58356"></span>58356</td>
 <td class="instruction">LD A,(56736)</td>
-<td class="comment-1" rowspan="3">Fetch the inverse shift count (<a href="56724.html">56736</a>). Is it zero (no thicken/shift)? If so, take the plain bitmap byte at <a href="58311.html#58365">Plot_MessageGlyphHalf_ShiftBuild</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="58311.html#58365">Print_HalfCharacter_Thicken</a> if it has to be made thicker (<a href="56735.html#56736">MessageLetterThickness</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -351,47 +338,47 @@ Build or roll one glyph row using the inverse shift in <a href="56724.html">5673
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58360"></span>58360</td>
-<td class="instruction">JR NZ,<a href="58311.html#58365">Plot_MessageGlyphHalf_ShiftBuild</a></td>
+<td class="instruction">JR NZ,<a href="58311.html#58365">Print_HalfCharacter_Thicken</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58362"></span>58362</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the plain glyph row into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Fetch the pixel row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58363"></span>58363</td>
-<td class="instruction">JR <a href="58311.html#58382">Plot_MessageGlyphHalf_Roll</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="58311.html#58382">Plot_MessageGlyphHalf_Roll</a> to apply left/right roll.</td>
+<td class="instruction">JR <a href="58311.html#58382">Print_HalfCharacter_Move</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="58311.html#58382">Print_HalfCharacter_Move</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="58365"></span>
 <div class="comments">
 <div class="paragraph">
-Thicken the glyph row by OR-shifting left and right by the count in <a href="56724.html">56736</a>.
+Make the row thicker, by merging in copies of it which are moved further and further to the left and right.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Plot_MessageGlyphHalf_ShiftBuild</td>
+<td class="asm-label">Print_HalfCharacter_Thicken</td>
 <td class="address-2"><span id="58365"></span>58365</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">Keep the shift count in <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="1">Use the thickness as a counter.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58366"></span>58366</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the font address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58367"></span>58367</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="3">Fetch the glyph row. Copy it into <span class="register">L</span>. Mirror it into <span class="register">H</span> for right-shift thickening.</td>
+<td class="comment-1" rowspan="3">Fetch the pixel row, and make two copies of it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -408,90 +395,87 @@ Thicken the glyph row by OR-shifting left and right by the count in <a href="567
 <span id="58370"></span>
 <div class="comments">
 <div class="paragraph">
-OR left- and right-shifted copies into the thickened glyph bitmap.
+Each pass makes the character one pixel thicker.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Plot_MessageGlyphHalf_ShiftLoop</td>
+<td class="asm-label">Print_HalfCharacter_ThickenLoop</td>
 <td class="address-2"><span id="58370"></span>58370</td>
 <td class="instruction">SLA L</td>
-<td class="comment-1" rowspan="1">Shift left into <span class="register">L</span> and OR.</td>
+<td class="comment-1" rowspan="2">Move the first copy left one pixel, and merge it in.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58372"></span>58372</td>
 <td class="instruction">OR L</td>
-<td class="comment-1" rowspan="1">OR in the left-shifted copy.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58373"></span>58373</td>
 <td class="instruction">DEC B</td>
-<td class="comment-1" rowspan="1">Decrease the shift count.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="58311.html#58381">Print_HalfCharacter_ThickenDone</a> if that is thick enough.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58374"></span>58374</td>
-<td class="instruction">JR Z,<a href="58311.html#58381">Plot_MessageGlyphHalf_ShiftDone</a></td>
-<td class="comment-1" rowspan="1">If done, finish at <a href="58311.html#58381">Plot_MessageGlyphHalf_ShiftDone</a>.</td>
+<td class="instruction">JR Z,<a href="58311.html#58381">Print_HalfCharacter_ThickenDone</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58376"></span>58376</td>
 <td class="instruction">SRL H</td>
-<td class="comment-1" rowspan="1">Also shift right into <span class="register">H</span> and OR (thicken both ways).</td>
+<td class="comment-1" rowspan="2">Move the second copy right one pixel, and merge it in.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58378"></span>58378</td>
 <td class="instruction">OR H</td>
-<td class="comment-1" rowspan="1">OR in the right-shifted copy.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58379"></span>58379</td>
-<td class="instruction">DJNZ <a href="58311.html#58370">Plot_MessageGlyphHalf_ShiftLoop</a></td>
-<td class="comment-1" rowspan="1">Loop at <a href="58311.html#58370">Plot_MessageGlyphHalf_ShiftLoop</a>.</td>
+<td class="instruction">DJNZ <a href="58311.html#58370">Print_HalfCharacter_ThickenLoop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="58311.html#58370">Print_HalfCharacter_ThickenLoop</a> until it's thick enough.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="58381"></span>
 <div class="comments">
 <div class="paragraph">
-Finish the thicken pass and continue into the roll/write path.
+The pixel row is thick enough now.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Plot_MessageGlyphHalf_ShiftDone</td>
+<td class="asm-label">Print_HalfCharacter_ThickenDone</td>
 <td class="address-2"><span id="58381"></span>58381</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the font address from the stack.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="58382"></span>
 <div class="comments">
 <div class="paragraph">
-Apply roll mode 0 (left) or 1 (right) before writing the glyph row.
+Now move it left or right.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Plot_MessageGlyphHalf_Roll</td>
+<td class="asm-label">Print_HalfCharacter_Move</td>
 <td class="address-2"><span id="58382"></span>58382</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the built bitmap in <span class="register">C</span>.</td>
+<td class="comment-1" rowspan="1">Keep the pixel row in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58383"></span>58383</td>
 <td class="instruction">LD A,(56735)</td>
-<td class="comment-1" rowspan="3">Fetch the roll mode (<a href="56724.html#56735">56735</a>). Is it mode 0? If not, try mode 1 at <a href="58311.html#58393">Plot_MessageGlyphHalf_RollRight</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="58311.html#58393">Print_HalfCharacter_TestRight</a> unless it moves left (<a href="56735.html">MessageLetterMovement</a> is 0).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -501,91 +485,90 @@ Apply roll mode 0 (left) or 1 (right) before writing the glyph row.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58387"></span>58387</td>
-<td class="instruction">JR NZ,<a href="58311.html#58393">Plot_MessageGlyphHalf_RollRight</a></td>
+<td class="instruction">JR NZ,<a href="58311.html#58393">Print_HalfCharacter_TestRight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58389"></span>58389</td>
 <td class="instruction">SLA C</td>
-<td class="comment-1" rowspan="1">Shift the bitmap left one (roll mode 0).</td>
+<td class="comment-1" rowspan="1">Move it left one pixel.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58391"></span>58391</td>
-<td class="instruction">JR <a href="58311.html#58399">Plot_MessageGlyphHalf_WriteRow</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="58311.html#58399">Plot_MessageGlyphHalf_WriteRow</a> to store.</td>
+<td class="instruction">JR <a href="58311.html#58399">Print_HalfCharacter_WriteRow</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="58311.html#58399">Print_HalfCharacter_WriteRow</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="58393"></span>
 <div class="comments">
 <div class="paragraph">
-Roll the glyph bitmap one bit right for mode 1.
+It could be moving right instead.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Plot_MessageGlyphHalf_RollRight</td>
+<td class="asm-label">Print_HalfCharacter_TestRight</td>
 <td class="address-2"><span id="58393"></span>58393</td>
 <td class="instruction">CP 1</td>
-<td class="comment-1" rowspan="3">Is it mode 1? If not, store as-is at <a href="58311.html#58399">Plot_MessageGlyphHalf_WriteRow</a>. Shift the bitmap right one.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="58311.html#58399">Print_HalfCharacter_WriteRow</a> unless it moves right (1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58395"></span>58395</td>
-<td class="instruction">JR NZ,<a href="58311.html#58399">Plot_MessageGlyphHalf_WriteRow</a></td>
+<td class="instruction">JR NZ,<a href="58311.html#58399">Print_HalfCharacter_WriteRow</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58397"></span>58397</td>
 <td class="instruction">SRL C</td>
+<td class="comment-1" rowspan="1">Move it right one pixel.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="58399"></span>
 <div class="comments">
 <div class="paragraph">
-Write the finished glyph row to the screen and advance to the next pixel row.
+The pixel row is ready.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Plot_MessageGlyphHalf_WriteRow</td>
+<td class="asm-label">Print_HalfCharacter_WriteRow</td>
 <td class="address-2"><span id="58399"></span>58399</td>
 <td class="instruction">LD A,C</td>
-<td class="comment-1" rowspan="1">Write the bitmap row to the screen.</td>
+<td class="comment-1" rowspan="2">Write it to the screen buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58400"></span>58400</td>
 <td class="instruction">LD (DE),A</td>
-<td class="comment-1" rowspan="1">Write the thickened glyph row to the screen.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58401"></span>58401</td>
 <td class="instruction">INC D</td>
-<td class="comment-1" rowspan="1">Move one pixel-row down.</td>
+<td class="comment-1" rowspan="2">Move on to the next row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58402"></span>58402</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the font pointer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58403"></span>58403</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">BC</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the row counter from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="58404"></span>58404</td>
-<td class="instruction">DJNZ <a href="58311.html#58355">Plot_MessageGlyphHalf_RowLoop</a></td>
-<td class="comment-1" rowspan="1">Loop until all 8 rows are plotted.</td>
+<td class="instruction">DJNZ <a href="58311.html#58355">Print_HalfCharacter_Row</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="58311.html#58355">Print_HalfCharacter_Row</a> until all the rows are done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -622,7 +605,7 @@ Next: <a href="58410.html">58410</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,32 +94,22 @@ Next: <a href="D45B.html">D45B</a>
 </td>
 </tr>
 </table>
-<div class="description">D446: Check Entity Collision</div>
+<div class="description">D446: Count Worm In Can</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="B2AA.html">Update_Entity_Slot</a>.
+Used by the routine at <a href="B2AA.html">Drop_Entity</a>.
 </div>
 <div class="paragraph">
-Check Entity Collision against the complex entity table at <a href="8EE9.html">StateData_Boney</a>.
+Counts a worm which has landed in the can.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="d446"></span>
-<div class="comments">
-<div class="paragraph">
-Called from <a href="B2AA.html#b380">B380</a> on a type-08 / type-0B pair: set bit 07 of <a href="72B8.html">TaskOneCollisionFlags</a>, bump <a href="72BD.html">CollisionScratchByte</a>, and on the third bump set bit 06 of <a href="72B8.html">TaskOneCollisionFlags</a> (cleared by <a href="ECDB.html#edb8">EDB8</a>).
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Check_Entity_Collision</td>
+<td class="asm-label">Count_WormInCan</td>
 <td class="address-2"><span id="d446"></span>D446</td>
 <td class="instruction">PUSH HL</td>
 <td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
@@ -128,61 +118,58 @@ Called from <a href="B2AA.html#b380">B380</a> on a type-08 / type-0B pair: set b
 <td class="asm-label"></td>
 <td class="address-1"><span id="d447"></span>D447</td>
 <td class="instruction">LD HL,$72B8</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-one / collision flags (<a href="72B8.html">TaskOneCollisionFlags</a>).</td>
+<td class="comment-1" rowspan="2">There is a worm in the can (bit 07 of <a href="72B8.html">TaskOneFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d44a"></span>D44A</td>
 <td class="instruction">SET 7,(HL)</td>
-<td class="comment-1" rowspan="1">Set bit 07 of <a href="72B8.html">TaskOneCollisionFlags</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d44c"></span>D44C</td>
 <td class="instruction">LD A,($72BD)</td>
-<td class="comment-1" rowspan="1">Load the collision scratch byte (<a href="72BD.html">CollisionScratchByte</a>) into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Add one to the number of worms in the can (<a href="72BD.html">WormsInCanCount</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d44f"></span>D44F</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance that counter by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d450"></span>D450</td>
 <td class="instruction">LD ($72BD),A</td>
-<td class="comment-1" rowspan="1">Store the counter back to <a href="72BD.html">CollisionScratchByte</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d453"></span>D453</td>
 <td class="instruction">CP $03</td>
-<td class="comment-1" rowspan="2">Has <a href="72BD.html">CollisionScratchByte</a> reached 03? If not, jump to <a href="D446.html#d459">Check_Entity_Collision_RestoreReturn</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="D446.html#d459">Count_WormInCan_Finish</a> unless that's all 03 of them.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d455"></span>D455</td>
-<td class="instruction">JR NZ,<a href="D446.html#d459">Check_Entity_Collision_RestoreReturn</a></td>
+<td class="instruction">JR NZ,<a href="D446.html#d459">Count_WormInCan_Finish</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d457"></span>D457</td>
 <td class="instruction">SET 6,(HL)</td>
-<td class="comment-1" rowspan="1">Set bit 06 of <a href="72B8.html">TaskOneCollisionFlags</a>.</td>
+<td class="comment-1" rowspan="1">The can is ready to send up (bit 06).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d459"></span>
 <div class="comments">
 <div class="paragraph">
-Restore <span class="register">HL</span> and return after recording the type-08 / 0B collision.
+The flags are ready.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Check_Entity_Collision_RestoreReturn</td>
+<td class="asm-label">Count_WormInCan_Finish</td>
 <td class="address-2"><span id="d459"></span>D459</td>
 <td class="instruction">POP HL</td>
 <td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
@@ -206,7 +193,7 @@ Next: <a href="D45B.html">D45B</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

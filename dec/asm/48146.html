@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="48175.html">48175</a>
 </td>
 </tr>
 </table>
-<div class="description">48146: Update Thing Upstairs Entity</div>
+<div class="description">48146: Update Ghost</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,16 +103,16 @@ Next: <a href="48175.html">48175</a>
 Used by the routine at <a href="43699.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Drive complex entity slot 32 when its type is 34: copy its script cursor through <a href="29391.html">Pointer_ActiveScriptCursor</a>, run the next instruction, then save the cursor back.
+Moves the ghost, or checks whether one should come out of the trap door. It only appears for Super Berk.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_ThingUpstairs_Entity</td>
+<td class="asm-label">Update_Ghost</td>
 <td class="address-2"><span id="48146"></span>48146</td>
 <td class="instruction">LD A,(29353)</td>
-<td class="comment-1" rowspan="3">Return if Learner Berk mode is set.</td>
+<td class="comment-1" rowspan="3">Return if this is Learner Berk (<a href="29353.html">Flag_LearnerBerkMode</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -128,7 +128,7 @@ Drive complex entity slot 32 when its type is 34: copy its script cursor through
 <td class="asm-label"></td>
 <td class="address-1"><span id="48151"></span>48151</td>
 <td class="instruction">LD A,(36865)</td>
-<td class="comment-1" rowspan="3">Jump to <a href="48498.html#48544">Update_ThingUpstairs_Entity_ArmSpawn</a> unless complex entity slot 32's type (<a href="36599.html#36865">StateData_Complex_20</a>) is 34.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="48498.html#48544">Start_Ghost</a> if the ghost isn't out (type 34 at <a href="36599.html#36865">StateData_Ghost</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -138,13 +138,13 @@ Drive complex entity slot 32 when its type is 34: copy its script cursor through
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="48156"></span>48156</td>
-<td class="instruction">JP NZ,<a href="48498.html#48544">Update_ThingUpstairs_Entity_ArmSpawn</a></td>
+<td class="instruction">JP NZ,<a href="48498.html#48544">Start_Ghost</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="48159"></span>48159</td>
 <td class="instruction">LD HL,(29401)</td>
-<td class="comment-1" rowspan="2">Copy <a href="29401.html">Pointer_ThingUpstairsScriptPosition</a> back to the active script cursor.</td>
+<td class="comment-1" rowspan="2">Fetch the ghost's place in its script (<a href="29401.html">Pointer_GhostScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -154,14 +154,14 @@ Drive complex entity slot 32 when its type is 34: copy its script cursor through
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="48165"></span>48165</td>
-<td class="instruction">CALL <a href="48175.html">Update_ThingUpstairs_Entity_State</a></td>
-<td class="comment-1" rowspan="1">Call <a href="48175.html">Update_ThingUpstairs_Entity_State</a> to update Thing Upstairs Entity State.</td>
+<td class="instruction">CALL <a href="48175.html">Run_GhostScript</a></td>
+<td class="comment-1" rowspan="1">Call <a href="48175.html">Run_GhostScript</a> to run the script.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="48168"></span>48168</td>
 <td class="instruction">LD HL,(29391)</td>
-<td class="comment-1" rowspan="2">Copy the active script cursor to <a href="29401.html">Pointer_ThingUpstairsScriptPosition</a>.</td>
+<td class="comment-1" rowspan="2">Store the ghost's new place in its script (<a href="29401.html">Pointer_GhostScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -187,7 +187,7 @@ Next: <a href="48175.html">48175</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

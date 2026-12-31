@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="D1CC.html">D1CC</a>
 </td>
 </tr>
 </table>
-<div class="description">D1BD: Script Routine: (3F) Vat action</div>
+<div class="description">D1BD: Script Routine: (3F) Move Drutt Up And Left</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Slide the vat one character left when the left side is clear.
+Moves Drutt up, and also left unless part of the scenery is in the way.
 </div>
 </div>
 <table class="input">
@@ -109,54 +109,62 @@ Slide the vat one character left when the left side is clear.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of Drutt's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_VatDecXIfClearLeft</td>
+<td class="asm-label">Script_MoveDruttUpAndLeft</td>
 <td class="address-2"><span id="d1bd"></span>D1BD</td>
-<td class="instruction">CALL <a href="F32A.html">Test_EntityOnLeft</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F32A.html">Test_EntityOnLeft</a> to test whether a solid entity sits on the left.</td>
+<td class="instruction">CALL <a href="F32A.html">Find_ObstacleOnLeft</a></td>
+<td class="comment-1" rowspan="2">Call <a href="F32A.html">Find_ObstacleOnLeft</a> to look to the left. If there is nothing there, jump to <a href="D1BD.html#d1c6">Script_MoveDruttUpAndLeft_Step</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d1c0"></span>D1C0</td>
-<td class="instruction">JR C,<a href="D1BD.html#d1c6">ScriptRoutine_VatDecXIfClearLeft_DecX</a></td>
-<td class="comment-1" rowspan="1">Is the space on the left clear (carry set)? If so, jump to <a href="D1BD.html#d1c6">ScriptRoutine_VatDecXIfClearLeft_DecX</a> to shift left.</td>
+<td class="instruction">JR C,<a href="D1BD.html#d1c6">Script_MoveDruttUpAndLeft_Step</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d1c2"></span>D1C2</td>
 <td class="instruction">CP $32</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 32? If not, jump to <a href="D1CC.html">ScriptRoutine_VatDecY</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="D1CC.html">Script_MoveDruttUp</a> if it's part of the scenery (type 32 or higher).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d1c4"></span>D1C4</td>
-<td class="instruction">JR NC,<a href="D1CC.html">ScriptRoutine_VatDecY</a></td>
+<td class="instruction">JR NC,<a href="D1CC.html">Script_MoveDruttUp</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="d1c6"></span>
 <div class="comments">
 <div class="paragraph">
-Shift the vat one character left when the left side is clear (or close).
+Drutt can move left.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_VatDecXIfClearLeft_DecX</td>
+<td class="asm-label">Script_MoveDruttUpAndLeft_Step</td>
 <td class="address-2"><span id="d1c6"></span>D1C6</td>
 <td class="instruction">DEC (IX+$07)</td>
-<td class="comment-1" rowspan="2">Move this entity one character left.</td>
+<td class="comment-1" rowspan="2">Move Drutt left one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="d1c9"></span>D1C9</td>
 <td class="instruction">DEC (IX+$08)</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="comments">
+<div class="paragraph">
+Continue on to <a href="D1CC.html">Script_MoveDruttUp</a>.
+</div>
+</div>
+</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -171,7 +179,7 @@ Next: <a href="D1CC.html">D1CC</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

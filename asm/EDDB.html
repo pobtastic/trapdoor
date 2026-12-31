@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -100,10 +100,10 @@ Next: <a href="EDF8.html">EDF8</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="B7F3.html">Berk_Interact_With_Entity</a> and <a href="EDCF.html">ScriptRoutine_CloseTrapDoor</a>.
+Used by the routines at <a href="B7F3.html">Test_BerkLinedUp</a> and <a href="EDCF.html">Script_CloseTrapDoor</a>.
 </div>
 <div class="paragraph">
-Close the trap door: queue a sound, switch the lever graphic layout to closed facing right, and update the related scenery entity types.
+Closes the trap door, unless something is coming through it.
 </div>
 </div>
 </td>
@@ -128,24 +128,23 @@ Close the trap door: queue a sound, switch the lever graphic layout to closed fa
 <td class="asm-label"></td>
 <td class="address-1"><span id="eddf"></span>EDDF</td>
 <td class="instruction">LD HL,$72B3</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EDF8.html#ee2b">Open_TrapDoor_Finish</a> if the trap door is locked (bit 04 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ede2"></span>EDE2</td>
 <td class="instruction">BIT 4,(HL)</td>
-<td class="comment-1" rowspan="2">Is "task-two / upstairs event latch" (bit 04 of <a href="72B3.html">GameEventFlags</a>) set? If so, jump to <a href="EDF8.html#ee2b">TrapDoor_RestoreAndReturn</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ede4"></span>EDE4</td>
-<td class="instruction">JR NZ,<a href="EDF8.html#ee2b">TrapDoor_RestoreAndReturn</a></td>
+<td class="instruction">JR NZ,<a href="EDF8.html#ee2b">Open_TrapDoor_Finish</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ede6"></span>EDE6</td>
 <td class="instruction">RES 1,(HL)</td>
-<td class="comment-1" rowspan="1">Clear "trap door is open / trap door event armed" (bit 01 of <a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="1">Note that the trap door is closed (bit 01 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -163,37 +162,34 @@ Close the trap door: queue a sound, switch the lever graphic layout to closed fa
 <td class="asm-label"></td>
 <td class="address-1"><span id="ede8"></span>EDE8</td>
 <td class="instruction">LD A,$06</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with sound index 06.</td>
+<td class="comment-1" rowspan="2">Call <a href="F8F9.html">Set_PendingSound</a> to choose sound 06.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="edea"></span>EDEA</td>
-<td class="instruction">CALL <a href="F8F9.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F8F9.html">Queue_Sound</a> to queue sound.</td>
+<td class="instruction">CALL <a href="F8F9.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eded"></span>EDED</td>
 <td class="instruction">LD HL,$A809</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the lever closed, facing right (<a href="A809.html">GraphicLayout_LeverClosedRight</a>).</td>
+<td class="comment-1" rowspan="2">Set the lever's layout (<a href="90B7.html#9177">Pointer_TrapDoorLayout</a>) to closed (<a href="A809.html">GraphicLayout_LeverClosedRight</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="edf0"></span>EDF0</td>
 <td class="instruction">LD ($9177),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the lever layout pointer (<a href="90B7.html#9177">Pointer_TrapDoorLayout</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="edf3"></span>EDF3</td>
 <td class="instruction">LD HL,$EDC9</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the closed-trap type list (<a href="EDC3.html#edc9">Data_TrapDoorClosedTypes</a>).</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EDF8.html#ee19">Open_TrapDoor_SetTypes</a> to use the closed types (<a href="EDC3.html#edc9">Data_TrapDoorClosedTypes</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="edf6"></span>EDF6</td>
-<td class="instruction">JR <a href="EDF8.html#ee19">UpdateTrapDoorEntityTypes</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EDF8.html#ee19">UpdateTrapDoorEntityTypes</a> to handle the trap door.</td>
+<td class="instruction">JR <a href="EDF8.html#ee19">Open_TrapDoor_SetTypes</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -208,7 +204,7 @@ Next: <a href="EDF8.html">EDF8</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

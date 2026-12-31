@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,82 +94,75 @@ Next: <a href="BC81.html">BC81</a>
 </td>
 </tr>
 </table>
-<div class="description">BC64: Script Routine: (33) Thing Upstairs action</div>
+<div class="description">BC64: Script Routine: (33) Remove Ghost</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Blank the attribute file for the Thing Upstairs scene and reset slot 20.
+The ghost has been given what it wanted, so it disappears.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_ThingUpstairsClearScreen</td>
+<td class="asm-label">Script_RemoveGhost</td>
 <td class="address-2"><span id="bc64"></span>BC64</td>
 <td class="instruction">LD A,$36</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 36.</td>
+<td class="comment-1" rowspan="2">Call <a href="EA52.html">Flash_Screen</a> to flash the screen INK:YELLOW, PAPER:YELLOW.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc66"></span>BC66</td>
-<td class="instruction">CALL <a href="EA52.html">Clear_AttributeFile</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EA52.html">Clear_AttributeFile</a> to clear the attribute file.</td>
+<td class="instruction">CALL <a href="EA52.html">Flash_Screen</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc69"></span>BC69</td>
 <td class="instruction">LD HL,$BDC3</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="BDC3.html">GraphicLayout_Ghost</a>.</td>
+<td class="comment-1" rowspan="2">Write the ghost's layout (<a href="BDC3.html">GraphicLayout_Ghost</a>) to its script at <a href="B9A5.html#bbf4">GhostScript_Move</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc6c"></span>BC6C</td>
 <td class="instruction">LD ($BBF4),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in Thing Upstairs storage at <a href="B9A5.html#bbf4">BBF4</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc6f"></span>BC6F</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear complex entity slot 20's type (empty the slot).</td>
+<td class="comment-1" rowspan="2">Remove the ghost.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc70"></span>BC70</td>
 <td class="instruction">LD ($9001),A</td>
-<td class="comment-1" rowspan="1">Store <span class="register">A</span> in complex entity slot 20's type (<a href="8EF7.html#9001">StateData_Complex_20</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc73"></span>BC73</td>
 <td class="instruction">LD HL,$BC5A</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="BC5A.html">Data_ThingUpstairsEntityTemplate</a>.</td>
+<td class="comment-1" rowspan="5">Copy its starting state (<a href="BC5A.html">Data_GhostStartingState</a>) to <a href="8EF7.html#9001">StateData_Ghost</a>, using <span class="register">DE</span> without changing it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc76"></span>BC76</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">DE</span> on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc77"></span>BC77</td>
 <td class="instruction">LD DE,$9001</td>
-<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at complex entity slot 20 (<a href="8EF7.html#9001">StateData_Complex_20</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc7a"></span>BC7A</td>
 <td class="instruction">LD BC,$000A</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with 000A as a short table length.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bc7d"></span>BC7D</td>
 <td class="instruction">LDIR</td>
-<td class="comment-1" rowspan="1">Copy the block pointed to by <span class="register">HL</span> into the destination at <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -196,7 +189,7 @@ Next: <a href="BC81.html">BC81</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

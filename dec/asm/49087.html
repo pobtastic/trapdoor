@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="49130.html">49130</a>
 </td>
 </tr>
 </table>
-<div class="description">49087: Script Routine: (41) Task-two entity action</div>
+<div class="description">49087: Script Routine: (41) Move Bird Down</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Lift the task-two entity when its matching game-event bit is set.
+Moves the bird down through the trap door, as long as it's open.
 </div>
 </div>
 <table class="input">
@@ -109,95 +109,91 @@ Lift the task-two entity when its matching game-event bit is set.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the bird's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskTwoRiseOnEvent</td>
+<td class="asm-label">Script_MoveBirdDown</td>
 <td class="address-2"><span id="49087"></span>49087</td>
 <td class="instruction">LD A,(29363)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="49087.html#49124">Script_MoveBirdDown_FlyUp</a> if the trap door isn't open (bit 1 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49090"></span>49090</td>
 <td class="instruction">BIT 1,A</td>
-<td class="comment-1" rowspan="2">Is bit 1 of game event flags set? If not, jump to <a href="49087.html#49124">ScriptRoutine_TaskTwoRiseOnEvent_RunStartScript</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49092"></span>49092</td>
-<td class="instruction">JR Z,<a href="49087.html#49124">ScriptRoutine_TaskTwoRiseOnEvent_RunStartScript</a></td>
+<td class="instruction">JR Z,<a href="49087.html#49124">Script_MoveBirdDown_FlyUp</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49094"></span>49094</td>
 <td class="instruction">LD A,(IX+5)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-coordinate.</td>
+<td class="comment-1" rowspan="2">Work out where the top of the bird will be.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49097"></span>49097</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance the current entity's y-coordinate by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49098"></span>49098</td>
 <td class="instruction">CP 39</td>
-<td class="comment-1" rowspan="2">Is the current entity's y-coordinate equal to 39? If so, jump to <a href="48870.html#48959">Update_TaskTwo_ClearTrapFlags</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="48870.html#48959">Move_Bird_Gone</a> if it has gone (39).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49100"></span>49100</td>
-<td class="instruction">JP Z,<a href="48870.html#48959">Update_TaskTwo_ClearTrapFlags</a></td>
+<td class="instruction">JP Z,<a href="48870.html#48959">Move_Bird_Gone</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49103"></span>49103</td>
 <td class="instruction">CP 27</td>
-<td class="comment-1" rowspan="2">Is the current entity's y-coordinate equal to 27? If not, jump to <a href="49087.html#49115">ScriptRoutine_TaskTwoRiseOnEvent_IncY</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="49087.html#49115">Script_MoveBirdDown_Step</a> if it hasn't reached the trap door (27).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49105"></span>49105</td>
-<td class="instruction">JR NZ,<a href="49087.html#49115">ScriptRoutine_TaskTwoRiseOnEvent_IncY</a></td>
+<td class="instruction">JR NZ,<a href="49087.html#49115">Script_MoveBirdDown_Step</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49107"></span>49107</td>
 <td class="instruction">LD A,(29363)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Lock the trap door while the bird goes through it (bit 4).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49110"></span>49110</td>
 <td class="instruction">SET 4,A</td>
-<td class="comment-1" rowspan="1">Set bit 4 of game event flags.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49112"></span>49112</td>
 <td class="instruction">LD (29363),A</td>
-<td class="comment-1" rowspan="1">Set the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="49115"></span>
 <div class="comments">
 <div class="paragraph">
-Keep lowering the rising helper one row, then continue the script.
+The bird has further to go.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskTwoRiseOnEvent_IncY</td>
+<td class="asm-label">Script_MoveBirdDown_Step</td>
 <td class="address-2"><span id="49115"></span>49115</td>
 <td class="instruction">INC (IX+5)</td>
-<td class="comment-1" rowspan="2">Move this entity one character down.</td>
+<td class="comment-1" rowspan="2">Move the bird down one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -207,30 +203,29 @@ Keep lowering the rising helper one row, then continue the script.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49121"></span>49121</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="49124"></span>
 <div class="comments">
 <div class="paragraph">
-Trap closed: restart the rise routine from script <a href="48749.html#48761">BirdScript_RiseLoop</a>.
+The trap door is closed, so the bird has to go back up.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskTwoRiseOnEvent_RunStartScript</td>
+<td class="asm-label">Script_MoveBirdDown_FlyUp</td>
 <td class="address-2"><span id="49124"></span>49124</td>
 <td class="instruction">LD HL,48761</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at bird script data <a href="48749.html#48761">BirdScript_RiseLoop</a>.</td>
+<td class="comment-1" rowspan="2">Run the bird's fly-up script (<a href="48749.html#48761">BirdScript_FlyUp</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49127"></span>49127</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -245,7 +240,7 @@ Next: <a href="49130.html">49130</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

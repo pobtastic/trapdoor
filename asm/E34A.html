@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="E376.html">E376</a>
 </td>
 </tr>
 </table>
-<div class="description">E34A: Centre And Draw Message Row</div>
+<div class="description">E34A: Print Message Line</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="E300.html">Paint_MessageBuffer</a>.
+Used by the routine at <a href="E300.html">Show_Message</a>.
 </div>
 <div class="paragraph">
-Count characters in the current message row (until &#36; &#43; or &#93;), centre that run within 20 columns, then draw it via <a href="E376.html">Draw_MessageCharacter</a>.
+Prints one line of a message, in the middle of the row.
 </div>
 </div>
 <table class="input">
@@ -112,30 +112,29 @@ Count characters in the current message row (until &#36; &#43; or &#93;), centre
 </tr>
 <tr>
 <td class="register">HL</td>
-<td class="register-desc">Attribute-file address for the row</td>
+<td class="register-desc">Attribute buffer address of the start of the row</td>
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Pointer into the decoded message buffer</td>
+<td class="register-desc">Address of the text</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">IX</td>
+<td class="register-desc">Address of the next line</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="e34a"></span>
-<div class="comments">
-<div class="paragraph">
-Count characters until a row or message end, then centre and draw the run.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Centre_AndDrawMessageRow</td>
+<td class="asm-label">Print_MessageLine</td>
 <td class="address-2"><span id="e34a"></span>E34A</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="2">Stash <span class="register">HL</span> and <span class="register">IX</span> on the stack.</td>
+<td class="comment-1" rowspan="2">Stash the address of the row and the address of the text on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -146,144 +145,138 @@ Count characters until a row or message end, then centre and draw the run.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e34d"></span>E34D</td>
 <td class="instruction">LD C,$FF</td>
-<td class="comment-1" rowspan="1">Start the character count at FF (pre-increment).</td>
+<td class="comment-1" rowspan="1">Start counting the characters.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="e34f"></span>
 <div class="comments">
 <div class="paragraph">
-Count characters until &#36; &#43; or &#93; to measure the current message row.
+Find the end of the line.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Centre_AndDrawMessageRow_Count</td>
+<td class="asm-label">Print_MessageLine_Count</td>
 <td class="address-2"><span id="e34f"></span>E34F</td>
 <td class="instruction">INC C</td>
-<td class="comment-1" rowspan="1">Advance the character count.</td>
+<td class="comment-1" rowspan="1">Count this character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e350"></span>E350</td>
 <td class="instruction">LD A,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Fetch the next buffer byte through <span class="register">IX</span>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="E34A.html#e363">Print_MessageLine_Centre</a> if this is the end of the line (&#36;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e353"></span>E353</td>
 <td class="instruction">CP $24</td>
-<td class="comment-1" rowspan="2">Is it &#36; &#43; or &#93; (row/message end)?, then if &#36; stop counting at <a href="E34A.html#e363">Centre_AndDrawMessageRow_Centre</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e355"></span>E355</td>
-<td class="instruction">JR Z,<a href="E34A.html#e363">Centre_AndDrawMessageRow_Centre</a></td>
+<td class="instruction">JR Z,<a href="E34A.html#e363">Print_MessageLine_Centre</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e357"></span>E357</td>
 <td class="instruction">CP $2B</td>
-<td class="comment-1" rowspan="2">Is it a new-row marker (&#43;)? If so, stop counting at <a href="E34A.html#e363">Centre_AndDrawMessageRow_Centre</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="E34A.html#e363">Print_MessageLine_Centre</a> if it's a new line (&#43;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e359"></span>E359</td>
-<td class="instruction">JR Z,<a href="E34A.html#e363">Centre_AndDrawMessageRow_Centre</a></td>
+<td class="instruction">JR Z,<a href="E34A.html#e363">Print_MessageLine_Centre</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e35b"></span>E35B</td>
 <td class="instruction">CP $5D</td>
-<td class="comment-1" rowspan="2">Is it the message terminator (&#93;)? If so, stop counting at <a href="E34A.html#e363">Centre_AndDrawMessageRow_Centre</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="E34A.html#e363">Print_MessageLine_Centre</a> if it's the end of the message (&#93;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e35d"></span>E35D</td>
-<td class="instruction">JR Z,<a href="E34A.html#e363">Centre_AndDrawMessageRow_Centre</a></td>
+<td class="instruction">JR Z,<a href="E34A.html#e363">Print_MessageLine_Centre</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e35f"></span>E35F</td>
 <td class="instruction">INC IX</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">IX</span> to the next buffer byte.</td>
+<td class="comment-1" rowspan="2">Move on to the next character, and jump to <a href="E34A.html#e34f">Print_MessageLine_Count</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e361"></span>E361</td>
-<td class="instruction">JR <a href="E34A.html#e34f">Centre_AndDrawMessageRow_Count</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="E34A.html#e34f">Centre_AndDrawMessageRow_Count</a> to keep counting.</td>
+<td class="instruction">JR <a href="E34A.html#e34f">Print_MessageLine_Count</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="e363"></span>
 <div class="comments">
 <div class="paragraph">
-Centre the counted run within 20 columns and draw it via <a href="E376.html">Draw_MessageCharacter</a>.
+Now it's known how long the line is.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Centre_AndDrawMessageRow_Centre</td>
+<td class="asm-label">Print_MessageLine_Centre</td>
 <td class="address-2"><span id="e363"></span>E363</td>
 <td class="instruction">POP IX</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">IX</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the address of the text from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e365"></span>E365</td>
 <td class="instruction">LD ($DDA1),A</td>
-<td class="comment-1" rowspan="1">Remember the terminator byte in <a href="DD94.html">DDA1</a>.</td>
+<td class="comment-1" rowspan="1">Store how the line ended at <a href="DD9F.html#dda1">MessageLineEnd</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e368"></span>E368</td>
 <td class="instruction">LD A,$20</td>
-<td class="comment-1" rowspan="1">Compute (20−length)/02 as a left-indent.</td>
+<td class="comment-1" rowspan="3">The space on the left is half of what's left over from 20 columns.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e36a"></span>E36A</td>
 <td class="instruction">SUB C</td>
-<td class="comment-1" rowspan="1">Subtract the row width from 20 to get the left pad.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e36b"></span>E36B</td>
 <td class="instruction">SRL A</td>
-<td class="comment-1" rowspan="1">Halve that pad so the row is centred.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e36d"></span>E36D</td>
 <td class="instruction">LD B,$00</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="3">Add this to the address of the row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e36f"></span>E36F</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the indent in <span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e370"></span>E370</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1">Add it to the row's attribute address.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e371"></span>E371</td>
-<td class="instruction">CALL <a href="E376.html">Draw_MessageCharacter</a></td>
-<td class="comment-1" rowspan="1">Call <a href="E376.html">Draw_MessageCharacter</a> to draw the centred row.</td>
+<td class="instruction">CALL <a href="E376.html">Print_MessageText</a></td>
+<td class="comment-1" rowspan="1">Call <a href="E376.html">Print_MessageText</a> to print the text.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e374"></span>E374</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the address of the row from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -304,7 +297,7 @@ Next: <a href="E376.html">E376</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

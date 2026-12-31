@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-b">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="CDC0.html">CDC0</a>
 </td>
 </tr>
 </table>
-<div class="description">CCB9: Data: Task Four Script / Table Residue</div>
+<div class="description">CCB9: Graphic Layouts: Crusher</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Data following script routine <a href="CC8B.html">ScriptRoutine_TaskFourBerkOverlap</a> (not executable code).
+The crusher's layouts, used by its scripts at <a href="CA23.html">Data_CrusherScripts</a>.
 </div>
 </div>
 </td>
@@ -112,7 +112,7 @@ Data following script routine <a href="CC8B.html">ScriptRoutine_TaskFourBerkOver
 <div class="paragraph">
 <table class="">
 <tr>
-<td class="" colspan="1" rowspan="1"><img alt="script-ccb9" src="../images/script-ccb9.png" /></td>
+<td class="" colspan="1" rowspan="1"><img alt="crusher-jumping" src="../images/scr/crusher-jumping.png" /></td>
 </tr>
 </table>
 </div>
@@ -120,13 +120,23 @@ Data following script routine <a href="CC8B.html">ScriptRoutine_TaskFourBerkOver
 </td>
 </tr>
 <tr>
-<td class="asm-label">Data_TaskFourResidue</td>
+<td class="asm-label">GraphicLayouts_Crusher</td>
 <td class="address-1"><span id="ccb9"></span>CCB9</td>
 <td class="instruction">DEFB $FF</td>
 <td class="comment-1" rowspan="1">Load the stored coordinates and return.</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="routine-comment" colspan="5">
+<span id="ccba"></span>
+<div class="comments">
+<div class="paragraph">
+Waiting below the trap door, with the eyes moving up and down.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">GraphicLayout_Crusher_Waiting</td>
 <td class="address-1"><span id="ccba"></span>CCBA</td>
 <td class="instruction">DEFB $FE,$FF,$00</td>
 <td class="comment-1" rowspan="1">Move the cursor by 00 horizontally and -01 vertically, and store as the base coordinates.</td>
@@ -135,12 +145,15 @@ Data following script routine <a href="CC8B.html">ScriptRoutine_TaskFourBerkOver
 <td class="asm-label"></td>
 <td class="address-1"><span id="ccbd"></span>CCBD</td>
 <td class="instruction">DEFB $F3,$00,$04,$C8,$CC,$CE,$CC,$D4,$CC,$CE,$CC</td>
-<td class="comment-1" rowspan="1">Increment the index and jump to one of <a href="CCB9.html#ccc8">CCC8</a>, <a href="CCB9.html#ccce">CCCE</a>, <a href="CCB9.html#ccd4">CCD4</a>, <a href="CCB9.html#ccce">CCCE</a>.</td>
+<td class="comment-1" rowspan="1">Increment the index and jump to one of <a href="CCB9.html#ccc8">GraphicLayout_Crusher_Crouching_EyesDown</a>, <a href="CCB9.html#ccce">GraphicLayout_Crusher_Crouching_EyesHalfway</a>, <a href="CCB9.html#ccd4">GraphicLayout_Crusher_Crouching_EyesUp</a>, <a href="CCB9.html#ccce">GraphicLayout_Crusher_Crouching_EyesHalfway</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ccc8"></span>
 <div class="comments">
+<div class="paragraph">
+Crouching, with the eyes down.
+</div>
 <div class="paragraph">
 <table class="">
 <tr>
@@ -152,21 +165,24 @@ Data following script routine <a href="CC8B.html">ScriptRoutine_TaskFourBerkOver
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">GraphicLayout_Crusher_Crouching_EyesDown</td>
 <td class="address-1"><span id="ccc8"></span>CCC8</td>
 <td class="instruction">DEFB $FB,$EC,$CC</td>
-<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#ccec">CCEC</a>, then return to the base coordinates.</td>
+<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#ccec">GraphicLayout_Crusher_Crouching_Body</a>, then return to the base coordinates.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cccb"></span>CCCB</td>
 <td class="instruction">DEFB $F8,$E5,$CD</td>
-<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#cde5">CDE5</a>.</td>
+<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#cde5">GraphicLayout_Crusher_EyesDown</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ccce"></span>
 <div class="comments">
+<div class="paragraph">
+Crouching, with the eyes halfway up.
+</div>
 <div class="paragraph">
 <table class="">
 <tr>
@@ -178,21 +194,24 @@ Data following script routine <a href="CC8B.html">ScriptRoutine_TaskFourBerkOver
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">GraphicLayout_Crusher_Crouching_EyesHalfway</td>
 <td class="address-1"><span id="ccce"></span>CCCE</td>
 <td class="instruction">DEFB $FB,$EC,$CC</td>
-<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#ccec">CCEC</a>, then return to the base coordinates.</td>
+<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#ccec">GraphicLayout_Crusher_Crouching_Body</a>, then return to the base coordinates.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ccd1"></span>CCD1</td>
 <td class="instruction">DEFB $F8,$01,$CE</td>
-<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#ce01">CE01</a>.</td>
+<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#ce01">GraphicLayout_Crusher_EyesHalfway</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ccd4"></span>
 <div class="comments">
+<div class="paragraph">
+Crouching, with the eyes up.
+</div>
 <div class="paragraph">
 <table class="">
 <tr>
@@ -204,21 +223,24 @@ Data following script routine <a href="CC8B.html">ScriptRoutine_TaskFourBerkOver
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">GraphicLayout_Crusher_Crouching_EyesUp</td>
 <td class="address-1"><span id="ccd4"></span>CCD4</td>
 <td class="instruction">DEFB $FB,$EC,$CC</td>
-<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#ccec">CCEC</a>, then return to the base coordinates.</td>
+<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#ccec">GraphicLayout_Crusher_Crouching_Body</a>, then return to the base coordinates.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ccd7"></span>CCD7</td>
 <td class="instruction">DEFB $F8,$23,$CE</td>
-<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#ce23">CE23</a>.</td>
+<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#ce23">GraphicLayout_Crusher_EyesUp</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ccda"></span>
 <div class="comments">
+<div class="paragraph">
+Legs half stretched, with the eyes down.
+</div>
 <div class="paragraph">
 <table class="">
 <tr>
@@ -230,21 +252,24 @@ Data following script routine <a href="CC8B.html">ScriptRoutine_TaskFourBerkOver
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">GraphicLayout_Crusher_HalfStretched_EyesDown</td>
 <td class="address-1"><span id="ccda"></span>CCDA</td>
 <td class="instruction">DEFB $FB,$06,$CD</td>
-<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#cd06">CD06</a>, then return to the base coordinates.</td>
+<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#cd06">GraphicLayout_Crusher_HalfStretched_Body</a>, then return to the base coordinates.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ccdd"></span>CCDD</td>
 <td class="instruction">DEFB $F8,$E5,$CD</td>
-<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#cde5">CDE5</a>.</td>
+<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#cde5">GraphicLayout_Crusher_EyesDown</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cce0"></span>
 <div class="comments">
+<div class="paragraph">
+Legs half stretched, with the eyes up.
+</div>
 <div class="paragraph">
 <table class="">
 <tr>
@@ -256,21 +281,24 @@ Data following script routine <a href="CC8B.html">ScriptRoutine_TaskFourBerkOver
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">GraphicLayout_Crusher_HalfStretched_EyesUp</td>
 <td class="address-1"><span id="cce0"></span>CCE0</td>
 <td class="instruction">DEFB $FB,$06,$CD</td>
-<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#cd06">CD06</a>, then return to the base coordinates.</td>
+<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#cd06">GraphicLayout_Crusher_HalfStretched_Body</a>, then return to the base coordinates.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cce3"></span>CCE3</td>
 <td class="instruction">DEFB $F8,$23,$CE</td>
-<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#ce23">CE23</a>.</td>
+<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#ce23">GraphicLayout_Crusher_EyesUp</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cce6"></span>
 <div class="comments">
+<div class="paragraph">
+Legs fully stretched, with the eyes up.
+</div>
 <div class="paragraph">
 <table class="">
 <tr>
@@ -282,21 +310,24 @@ Data following script routine <a href="CC8B.html">ScriptRoutine_TaskFourBerkOver
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">GraphicLayout_Crusher_FullyStretched</td>
 <td class="address-1"><span id="cce6"></span>CCE6</td>
 <td class="instruction">DEFB $FB,$38,$CD</td>
-<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#cd38">CD38</a>, then return to the base coordinates.</td>
+<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#cd38">GraphicLayout_Crusher_FullyStretched_Body</a>, then return to the base coordinates.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cce9"></span>CCE9</td>
 <td class="instruction">DEFB $F8,$23,$CE</td>
-<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#ce23">CE23</a>.</td>
+<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#ce23">GraphicLayout_Crusher_EyesUp</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ccec"></span>
 <div class="comments">
+<div class="paragraph">
+Body and legs while crouching.
+</div>
 <div class="paragraph">
 <table class="">
 <tr>
@@ -308,7 +339,7 @@ Data following script routine <a href="CC8B.html">ScriptRoutine_TaskFourBerkOver
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">GraphicLayout_Crusher_Crouching_Body</td>
 <td class="address-1"><span id="ccec"></span>CCEC</td>
 <td class="instruction">DEFB $F4,$04</td>
 <td class="comment-1" rowspan="1">Set the graphic set to <a href="7959.html">04</a>.</td>
@@ -317,60 +348,57 @@ Data following script routine <a href="CC8B.html">ScriptRoutine_TaskFourBerkOver
 <td class="asm-label"></td>
 <td class="address-1"><span id="ccee"></span>CCEE</td>
 <td class="instruction">DEFB $FB,$99,$CD</td>
-<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#cd99">CD99</a>, then return to the base coordinates.</td>
+<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#cd99">GraphicLayout_Crusher_Mouth</a>, then return to the base coordinates.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ccf1"></span>CCF1</td>
 <td class="instruction">DEFB $5B,$06,$25</td>
-<td class="comment-1" rowspan="1">Draw tile 5B with INK: YELLOW,
-PAPER: BLACK (06) and move right by 05&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 5B with INK:YELLOW, PAPER:BLACK (06) and move right by 05&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ccf4"></span>CCF4</td>
 <td class="instruction">DEFB $5B,$86,$1B</td>
-<td class="comment-1" rowspan="1">Draw tile 5B with INK: YELLOW,
-PAPER: BLACK&#44; MIRRORED (86) and move left by 05 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 5B with INK:YELLOW, PAPER:BLACK, mirrored (86) and move left by 05 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ccf7"></span>CCF7</td>
 <td class="instruction">DEFB $5C,$06,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 5C with INK: YELLOW,
-PAPER: BLACK (06) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 5C with INK:YELLOW, PAPER:BLACK (06) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ccfa"></span>CCFA</td>
 <td class="instruction">DEFB $5D,$06,$23</td>
-<td class="comment-1" rowspan="1">Draw tile 5D with INK: YELLOW,
-PAPER: BLACK (06) and move right by 03&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 5D with INK:YELLOW, PAPER:BLACK (06) and move right by 03&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ccfd"></span>CCFD</td>
 <td class="instruction">DEFB $5D,$86,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 5D with INK: YELLOW,
-PAPER: BLACK&#44; MIRRORED (86) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 5D with INK:YELLOW, PAPER:BLACK, mirrored (86) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd00"></span>CD00</td>
 <td class="instruction">DEFB $5C,$86,$1B</td>
-<td class="comment-1" rowspan="1">Draw tile 5C with INK: YELLOW,
-PAPER: BLACK&#44; MIRRORED (86) and move left by 05 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 5C with INK:YELLOW, PAPER:BLACK, mirrored (86) and move left by 05 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd03"></span>CD03</td>
 <td class="instruction">DEFB $F8,$80,$CD</td>
-<td class="comment-1" rowspan="1">Jump to the layout at <a href="CCB9.html#cd80">CD80</a>.</td>
+<td class="comment-1" rowspan="1">Jump to the layout at <a href="CCB9.html#cd80">GraphicLayout_Crusher_Feet</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cd06"></span>
 <div class="comments">
+<div class="paragraph">
+Body and legs while half stretched.
+</div>
 <div class="paragraph">
 <table class="">
 <tr>
@@ -382,7 +410,7 @@ PAPER: BLACK&#44; MIRRORED (86) and move left by 05 and down by 01&#44; keeping 
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">GraphicLayout_Crusher_HalfStretched_Body</td>
 <td class="address-1"><span id="cd06"></span>CD06</td>
 <td class="instruction">DEFB $F4,$04</td>
 <td class="comment-1" rowspan="1">Set the graphic set to <a href="7959.html">04</a>.</td>
@@ -397,7 +425,7 @@ PAPER: BLACK&#44; MIRRORED (86) and move left by 05 and down by 01&#44; keeping 
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd0b"></span>CD0B</td>
 <td class="instruction">DEFB $FB,$99,$CD</td>
-<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#cd99">CD99</a>, then return to the base coordinates.</td>
+<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#cd99">GraphicLayout_Crusher_Mouth</a>, then return to the base coordinates.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -409,96 +437,87 @@ PAPER: BLACK&#44; MIRRORED (86) and move left by 05 and down by 01&#44; keeping 
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd11"></span>CD11</td>
 <td class="instruction">DEFB $4D,$04,$23</td>
-<td class="comment-1" rowspan="1">Draw tile 4D with INK: GREEN,
-PAPER: BLACK (04) and move right by 03&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 4D with INK:GREEN, PAPER:BLACK (04) and move right by 03&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd14"></span>CD14</td>
 <td class="instruction">DEFB $4D,$84,$1C</td>
-<td class="comment-1" rowspan="1">Draw tile 4D with INK: GREEN,
-PAPER: BLACK&#44; MIRRORED (84) and move left by 04 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 4D with INK:GREEN, PAPER:BLACK, mirrored (84) and move left by 04 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd17"></span>CD17</td>
 <td class="instruction">DEFB $4F,$06,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 4F with INK: YELLOW,
-PAPER: BLACK (06) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 4F with INK:YELLOW, PAPER:BLACK (06) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd1a"></span>CD1A</td>
 <td class="instruction">DEFB $4E,$34,$23</td>
-<td class="comment-1" rowspan="1">Draw tile 4E with INK: GREEN,
-PAPER: YELLOW (34) and move right by 03.</td>
+<td class="comment-1" rowspan="1">Draw tile 4E with INK:GREEN, PAPER:YELLOW (34) and move right by 03.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd1d"></span>CD1D</td>
 <td class="instruction">DEFB $4E,$B4,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 4E with INK: GREEN,
-PAPER: YELLOW&#44; MIRRORED (B4) and move right by 01.</td>
+<td class="comment-1" rowspan="1">Draw tile 4E with INK:GREEN, PAPER:YELLOW, mirrored (B4) and move right by 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd20"></span>CD20</td>
 <td class="instruction">DEFB $4F,$86,$1B</td>
-<td class="comment-1" rowspan="1">Draw tile 4F with INK: YELLOW,
-PAPER: BLACK&#44; MIRRORED (86) and move left by 05 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 4F with INK:YELLOW, PAPER:BLACK, mirrored (86) and move left by 05 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd23"></span>CD23</td>
 <td class="instruction">DEFB $50,$06,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 50 with INK: YELLOW,
-PAPER: BLACK (06) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 50 with INK:YELLOW, PAPER:BLACK (06) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd26"></span>CD26</td>
 <td class="instruction">DEFB $51,$06,$23</td>
-<td class="comment-1" rowspan="1">Draw tile 51 with INK: YELLOW,
-PAPER: BLACK (06) and move right by 03&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 51 with INK:YELLOW, PAPER:BLACK (06) and move right by 03&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd29"></span>CD29</td>
 <td class="instruction">DEFB $51,$86,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 51 with INK: YELLOW,
-PAPER: BLACK&#44; MIRRORED (86) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 51 with INK:YELLOW, PAPER:BLACK, mirrored (86) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd2c"></span>CD2C</td>
 <td class="instruction">DEFB $50,$86,$1C</td>
-<td class="comment-1" rowspan="1">Draw tile 50 with INK: YELLOW,
-PAPER: BLACK&#44; MIRRORED (86) and move left by 04 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 50 with INK:YELLOW, PAPER:BLACK, mirrored (86) and move left by 04 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd2f"></span>CD2F</td>
 <td class="instruction">DEFB $52,$06,$23</td>
-<td class="comment-1" rowspan="1">Draw tile 52 with INK: YELLOW,
-PAPER: BLACK (06) and move right by 03&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 52 with INK:YELLOW, PAPER:BLACK (06) and move right by 03&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd32"></span>CD32</td>
 <td class="instruction">DEFB $52,$86,$1C</td>
-<td class="comment-1" rowspan="1">Draw tile 52 with INK: YELLOW,
-PAPER: BLACK&#44; MIRRORED (86) and move left by 04 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 52 with INK:YELLOW, PAPER:BLACK, mirrored (86) and move left by 04 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd35"></span>CD35</td>
 <td class="instruction">DEFB $F8,$80,$CD</td>
-<td class="comment-1" rowspan="1">Jump to the layout at <a href="CCB9.html#cd80">CD80</a>.</td>
+<td class="comment-1" rowspan="1">Jump to the layout at <a href="CCB9.html#cd80">GraphicLayout_Crusher_Feet</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cd38"></span>
 <div class="comments">
+<div class="paragraph">
+Body and legs while fully stretched.
+</div>
 <div class="paragraph">
 <table class="">
 <tr>
@@ -510,7 +529,7 @@ PAPER: BLACK&#44; MIRRORED (86) and move left by 04 and down by 01&#44; keeping 
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">GraphicLayout_Crusher_FullyStretched_Body</td>
 <td class="address-1"><span id="cd38"></span>CD38</td>
 <td class="instruction">DEFB $F4,$04</td>
 <td class="comment-1" rowspan="1">Set the graphic set to <a href="7959.html">04</a>.</td>
@@ -525,7 +544,7 @@ PAPER: BLACK&#44; MIRRORED (86) and move left by 04 and down by 01&#44; keeping 
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd3d"></span>CD3D</td>
 <td class="instruction">DEFB $FB,$99,$CD</td>
-<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#cd99">CD99</a>, then return to the base coordinates.</td>
+<td class="comment-1" rowspan="1">Process the nested layout at <a href="CCB9.html#cd99">GraphicLayout_Crusher_Mouth</a>, then return to the base coordinates.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -537,141 +556,121 @@ PAPER: BLACK&#44; MIRRORED (86) and move left by 04 and down by 01&#44; keeping 
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd43"></span>CD43</td>
 <td class="instruction">DEFB $4D,$04,$23</td>
-<td class="comment-1" rowspan="1">Draw tile 4D with INK: GREEN,
-PAPER: BLACK (04) and move right by 03&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 4D with INK:GREEN, PAPER:BLACK (04) and move right by 03&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd46"></span>CD46</td>
 <td class="instruction">DEFB $4D,$84,$1D</td>
-<td class="comment-1" rowspan="1">Draw tile 4D with INK: GREEN,
-PAPER: BLACK&#44; MIRRORED (84) and move left by 03 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 4D with INK:GREEN, PAPER:BLACK, mirrored (84) and move left by 03 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd49"></span>CD49</td>
 <td class="instruction">DEFB $56,$06,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 56 with INK: YELLOW,
-PAPER: BLACK (06) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 56 with INK:YELLOW, PAPER:BLACK (06) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd4c"></span>CD4C</td>
 <td class="instruction">DEFB $57,$06,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 57 with INK: YELLOW,
-PAPER: BLACK (06) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 57 with INK:YELLOW, PAPER:BLACK (06) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd4f"></span>CD4F</td>
 <td class="instruction">DEFB $57,$86,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 57 with INK: YELLOW,
-PAPER: BLACK&#44; MIRRORED (86) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 57 with INK:YELLOW, PAPER:BLACK, mirrored (86) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd52"></span>CD52</td>
 <td class="instruction">DEFB $56,$86,$1E</td>
-<td class="comment-1" rowspan="1">Draw tile 56 with INK: YELLOW,
-PAPER: BLACK&#44; MIRRORED (86) and move left by 02 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 56 with INK:YELLOW, PAPER:BLACK, mirrored (86) and move left by 02 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd55"></span>CD55</td>
 <td class="instruction">DEFB $58,$06,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 58 with INK: YELLOW,
-PAPER: BLACK (06) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 58 with INK:YELLOW, PAPER:BLACK (06) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd58"></span>CD58</td>
 <td class="instruction">DEFB $58,$86,$1F</td>
-<td class="comment-1" rowspan="1">Draw tile 58 with INK: YELLOW,
-PAPER: BLACK&#44; MIRRORED (86) and move left by 01 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 58 with INK:YELLOW, PAPER:BLACK, mirrored (86) and move left by 01 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd5b"></span>CD5B</td>
 <td class="instruction">DEFB $59,$06,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 59 with INK: YELLOW,
-PAPER: BLACK (06) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 59 with INK:YELLOW, PAPER:BLACK (06) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd5e"></span>CD5E</td>
 <td class="instruction">DEFB $59,$86,$1F</td>
-<td class="comment-1" rowspan="1">Draw tile 59 with INK: YELLOW,
-PAPER: BLACK&#44; MIRRORED (86) and move left by 01 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 59 with INK:YELLOW, PAPER:BLACK, mirrored (86) and move left by 01 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd61"></span>CD61</td>
 <td class="instruction">DEFB $5A,$06,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 5A with INK: YELLOW,
-PAPER: BLACK (06) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 5A with INK:YELLOW, PAPER:BLACK (06) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd64"></span>CD64</td>
 <td class="instruction">DEFB $5A,$86,$1E</td>
-<td class="comment-1" rowspan="1">Draw tile 5A with INK: YELLOW,
-PAPER: BLACK&#44; MIRRORED (86) and move left by 02 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 5A with INK:YELLOW, PAPER:BLACK, mirrored (86) and move left by 02 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd67"></span>CD67</td>
 <td class="instruction">DEFB $53,$01,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 53 with INK: BLUE,
-PAPER: BLACK (01) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 53 with INK:BLUE, PAPER:BLACK (01) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd6a"></span>CD6A</td>
 <td class="instruction">DEFB $54,$01,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 54 with INK: BLUE,
-PAPER: BLACK (01) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 54 with INK:BLUE, PAPER:BLACK (01) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd6d"></span>CD6D</td>
 <td class="instruction">DEFB $54,$81,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 54 with INK: BLUE,
-PAPER: BLACK&#44; MIRRORED (81) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 54 with INK:BLUE, PAPER:BLACK, mirrored (81) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd70"></span>CD70</td>
 <td class="instruction">DEFB $53,$81,$1D</td>
-<td class="comment-1" rowspan="1">Draw tile 53 with INK: BLUE,
-PAPER: BLACK&#44; MIRRORED (81) and move left by 03 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 53 with INK:BLUE, PAPER:BLACK, mirrored (81) and move left by 03 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd73"></span>CD73</td>
 <td class="instruction">DEFB $55,$01,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 55 with INK: BLUE,
-PAPER: BLACK (01) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 55 with INK:BLUE, PAPER:BLACK (01) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd76"></span>CD76</td>
 <td class="instruction">DEFB $55,$81,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 55 with INK: BLUE,
-PAPER: BLACK&#44; MIRRORED (81) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 55 with INK:BLUE, PAPER:BLACK, mirrored (81) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd79"></span>CD79</td>
 <td class="instruction">DEFB $55,$01,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 55 with INK: BLUE,
-PAPER: BLACK (01) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 55 with INK:BLUE, PAPER:BLACK (01) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd7c"></span>CD7C</td>
 <td class="instruction">DEFB $55,$81,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 55 with INK: BLUE,
-PAPER: BLACK&#44; MIRRORED (81) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 55 with INK:BLUE, PAPER:BLACK, mirrored (81) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -684,6 +683,9 @@ PAPER: BLACK&#44; MIRRORED (81) and move right by 01&#44; keeping the background
 <span id="cd80"></span>
 <div class="comments">
 <div class="paragraph">
+Feet.
+</div>
+<div class="paragraph">
 <table class="">
 <tr>
 <td class="" colspan="1" rowspan="1"><img alt="layout-cd80" src="../images/scr/layout-cd80.png" /></td>
@@ -694,60 +696,52 @@ PAPER: BLACK&#44; MIRRORED (81) and move right by 01&#44; keeping the background
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">GraphicLayout_Crusher_Feet</td>
 <td class="address-1"><span id="cd80"></span>CD80</td>
 <td class="instruction">DEFB $53,$01,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 53 with INK: BLUE,
-PAPER: BLACK (01) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 53 with INK:BLUE, PAPER:BLACK (01) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd83"></span>CD83</td>
 <td class="instruction">DEFB $54,$01,$23</td>
-<td class="comment-1" rowspan="1">Draw tile 54 with INK: BLUE,
-PAPER: BLACK (01) and move right by 03&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 54 with INK:BLUE, PAPER:BLACK (01) and move right by 03&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd86"></span>CD86</td>
 <td class="instruction">DEFB $54,$81,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 54 with INK: BLUE,
-PAPER: BLACK&#44; MIRRORED (81) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 54 with INK:BLUE, PAPER:BLACK, mirrored (81) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd89"></span>CD89</td>
 <td class="instruction">DEFB $53,$81,$1B</td>
-<td class="comment-1" rowspan="1">Draw tile 53 with INK: BLUE,
-PAPER: BLACK&#44; MIRRORED (81) and move left by 05 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 53 with INK:BLUE, PAPER:BLACK, mirrored (81) and move left by 05 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd8c"></span>CD8C</td>
 <td class="instruction">DEFB $55,$01,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 55 with INK: BLUE,
-PAPER: BLACK (01) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 55 with INK:BLUE, PAPER:BLACK (01) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd8f"></span>CD8F</td>
 <td class="instruction">DEFB $55,$81,$23</td>
-<td class="comment-1" rowspan="1">Draw tile 55 with INK: BLUE,
-PAPER: BLACK&#44; MIRRORED (81) and move right by 03&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 55 with INK:BLUE, PAPER:BLACK, mirrored (81) and move right by 03&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd92"></span>CD92</td>
 <td class="instruction">DEFB $55,$01,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 55 with INK: BLUE,
-PAPER: BLACK (01) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 55 with INK:BLUE, PAPER:BLACK (01) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cd95"></span>CD95</td>
 <td class="instruction">DEFB $55,$81,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 55 with INK: BLUE,
-PAPER: BLACK&#44; MIRRORED (81) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 55 with INK:BLUE, PAPER:BLACK, mirrored (81) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -760,6 +754,9 @@ PAPER: BLACK&#44; MIRRORED (81) and move right by 01&#44; keeping the background
 <span id="cd99"></span>
 <div class="comments">
 <div class="paragraph">
+Body, with one of the mouths below picked at random.
+</div>
+<div class="paragraph">
 <table class="">
 <tr>
 <td class="" colspan="1" rowspan="1"><img alt="layout-cd99" src="../images/scr/layout-cd99.png" /></td>
@@ -770,15 +767,18 @@ PAPER: BLACK&#44; MIRRORED (81) and move right by 01&#44; keeping the background
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">GraphicLayout_Crusher_Mouth</td>
 <td class="address-1"><span id="cd99"></span>CD99</td>
 <td class="instruction">DEFB $F9,$03,$01,$03,$03,$A8,$CD,$03,$03,$B4,$CD,$0A,$0A,$C0,$CD</td>
-<td class="comment-1" rowspan="1">Jump to a time-weighted random layout address (<a href="CCB9.html#cda8">CDA8</a>, <a href="CCB9.html#cdb4">CDB4</a>, <a href="CDC0.html">GraphicLayout_GhostAndPlant</a>).</td>
+<td class="comment-1" rowspan="1">Jump to a time-weighted random layout address (<a href="CCB9.html#cda8">GraphicLayout_Crusher_Mouth_Open</a>, <a href="CCB9.html#cdb4">GraphicLayout_Crusher_Mouth_Closed</a>, <a href="CDC0.html">GraphicLayout_CrusherFace</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cda8"></span>
 <div class="comments">
+<div class="paragraph">
+Mouth open.
+</div>
 <div class="paragraph">
 <table class="">
 <tr>
@@ -790,7 +790,7 @@ PAPER: BLACK&#44; MIRRORED (81) and move right by 01&#44; keeping the background
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">GraphicLayout_Crusher_Mouth_Open</td>
 <td class="address-1"><span id="cda8"></span>CDA8</td>
 <td class="instruction">DEFB $FA,$00,$02</td>
 <td class="comment-1" rowspan="1">Move the cursor by 02 horizontally and 00 vertically.</td>
@@ -799,26 +799,27 @@ PAPER: BLACK&#44; MIRRORED (81) and move right by 01&#44; keeping the background
 <td class="asm-label"></td>
 <td class="address-1"><span id="cdab"></span>CDAB</td>
 <td class="instruction">DEFB $47,$10,$A1</td>
-<td class="comment-1" rowspan="1">Draw tile 47 with INK: BLACK,
-PAPER: RED (10) and move right by 01.</td>
+<td class="comment-1" rowspan="1">Draw tile 47 with INK:BLACK, PAPER:RED (10) and move right by 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cdae"></span>CDAE</td>
 <td class="instruction">DEFB $47,$90,$A1</td>
-<td class="comment-1" rowspan="1">Draw tile 47 with INK: BLACK,
-PAPER: RED&#44; MIRRORED (90) and move right by 01.</td>
+<td class="comment-1" rowspan="1">Draw tile 47 with INK:BLACK, PAPER:RED, mirrored (90) and move right by 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cdb1"></span>CDB1</td>
 <td class="instruction">DEFB $F8,$C9,$CD</td>
-<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#cdc9">CDC9</a>.</td>
+<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#cdc9">GraphicLayout_Crusher_HeadAndBody</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="cdb4"></span>
 <div class="comments">
+<div class="paragraph">
+Mouth closed.
+</div>
 <div class="paragraph">
 <table class="">
 <tr>
@@ -830,7 +831,7 @@ PAPER: RED&#44; MIRRORED (90) and move right by 01.</td>
 </td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">GraphicLayout_Crusher_Mouth_Closed</td>
 <td class="address-1"><span id="cdb4"></span>CDB4</td>
 <td class="instruction">DEFB $FA,$00,$02</td>
 <td class="comment-1" rowspan="1">Move the cursor by 02 horizontally and 00 vertically.</td>
@@ -839,21 +840,19 @@ PAPER: RED&#44; MIRRORED (90) and move right by 01.</td>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cdb7"></span>CDB7</td>
 <td class="instruction">DEFB $48,$10,$A1</td>
-<td class="comment-1" rowspan="1">Draw tile 48 with INK: BLACK,
-PAPER: RED (10) and move right by 01.</td>
+<td class="comment-1" rowspan="1">Draw tile 48 with INK:BLACK, PAPER:RED (10) and move right by 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cdba"></span>CDBA</td>
 <td class="instruction">DEFB $48,$90,$A1</td>
-<td class="comment-1" rowspan="1">Draw tile 48 with INK: BLACK,
-PAPER: RED&#44; MIRRORED (90) and move right by 01.</td>
+<td class="comment-1" rowspan="1">Draw tile 48 with INK:BLACK, PAPER:RED, mirrored (90) and move right by 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cdbd"></span>CDBD</td>
 <td class="instruction">DEFB $F8,$C9,$CD</td>
-<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#cdc9">CDC9</a>.</td>
+<td class="comment-1" rowspan="1">Jump to the layout at <a href="CDC0.html#cdc9">GraphicLayout_Crusher_HeadAndBody</a>.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -868,7 +867,7 @@ Next: <a href="CDC0.html">CDC0</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

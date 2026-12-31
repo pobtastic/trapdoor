@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="50678.html">50678</a>
 </td>
 </tr>
 </table>
-<div class="description">50562: Script Routine: (46) Task-three entity action</div>
+<div class="description">50562: Script Routine: (46) Flame To The Left</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Run the task-three right-window encounter when Berk is at that window.
+Works out what the flame hits on the left-hand side of the mobile flamer. <a href="50536.html">Script_FlameRight</a> shares the end of this routine.
 </div>
 </div>
 <table class="input">
@@ -109,310 +109,298 @@ Run the task-three right-window encounter when Berk is at that window.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the mobile flamer's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeBerkRightWindow</td>
+<td class="asm-label">Script_FlameLeft</td>
 <td class="address-2"><span id="50562"></span>50562</td>
 <td class="instruction">LD A,(29445)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's room-index copy (<a href="29445.html">BerkRoomIndexCopy</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="50562.html#50592">FlameLeft_TestCauldron</a> if Berk isn't at the same depth (<a href="29445.html">BerkDepthCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50565"></span>50565</td>
 <td class="instruction">CP (IX+4)</td>
-<td class="comment-1" rowspan="2">Is Berk in the same room as this entity (<span class="register">IX</span>+4)? If not, jump to <a href="50562.html#50592">ScriptRoutine_TaskThreeBerkRightWindow_CheckCreatureXExtent</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50568"></span>50568</td>
-<td class="instruction">JR NZ,<a href="50562.html#50592">ScriptRoutine_TaskThreeBerkRightWindow_CheckCreatureXExtent</a></td>
+<td class="instruction">JR NZ,<a href="50562.html#50592">FlameLeft_TestCauldron</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50570"></span>50570</td>
 <td class="instruction">LD BC,(49894)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> from <a href="49892.html#49894">49894</a>.</td>
+<td class="comment-1" rowspan="1">Fetch the columns which the flame reaches (<a href="49892.html#49894">MobileFlamer_FlameColumns</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50574"></span>50574</td>
 <td class="instruction">LD A,(29444)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's X-extent copy (<a href="29444.html">BerkXExtentCopy</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="50562.html#50592">FlameLeft_TestCauldron</a> if Berk's right edge (<a href="29444.html">BerkXExtentCopy</a>) is before the end of it, as it misses.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50577"></span>50577</td>
 <td class="instruction">CP B</td>
-<td class="comment-1" rowspan="2">Is Berk's X-extent copy (<a href="29444.html">BerkXExtentCopy</a>) left of <span class="register">B</span>? If so, jump to <a href="50562.html#50592">ScriptRoutine_TaskThreeBerkRightWindow_CheckCreatureXExtent</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50578"></span>50578</td>
-<td class="instruction">JR C,<a href="50562.html#50592">ScriptRoutine_TaskThreeBerkRightWindow_CheckCreatureXExtent</a></td>
+<td class="instruction">JR C,<a href="50562.html#50592">FlameLeft_TestCauldron</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50580"></span>50580</td>
 <td class="instruction">LD A,(29443)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's X-coordinate copy (<a href="29443.html">BerkXCoordinateCopy</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="50562.html#50592">FlameLeft_TestCauldron</a> if Berk's left edge (<a href="29443.html">BerkXCoordinateCopy</a>) is past the start of it, as it misses.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50583"></span>50583</td>
 <td class="instruction">CP C</td>
-<td class="comment-1" rowspan="2">Is Berk's X-coordinate copy (<a href="29443.html">BerkXCoordinateCopy</a>) at or beyond <span class="register">C</span>? If so, jump to <a href="50562.html#50592">ScriptRoutine_TaskThreeBerkRightWindow_CheckCreatureXExtent</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50584"></span>50584</td>
-<td class="instruction">JR NC,<a href="50562.html#50592">ScriptRoutine_TaskThreeBerkRightWindow_CheckCreatureXExtent</a></td>
+<td class="instruction">JR NC,<a href="50562.html#50592">FlameLeft_TestCauldron</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="50586"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routines at <a href="50143.html">ScriptRoutine_TaskThreeSeekBerk</a>, <a href="50243.html">ScriptRoutine_TaskThreeClearUpstairs</a> and <a href="50536.html">ScriptRoutine_TaskThreeBerkLeftWindow</a>.
+This entry point is used by the routines at <a href="50143.html">Script_MoveMobileFlamer</a>, <a href="50243.html">Script_MobileFlamerLeavesTrapDoor</a> and <a href="50536.html">Script_FlameRight</a>.
 </div>
 <div class="paragraph">
-Fling Berk using <a href="60019.html">Reposition_CameraFollowEntity</a>, then advance the script.
+The mobile flamer also comes here when it touches Berk.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">TaskThree_FlingBerkThenNextScript</td>
+<td class="asm-label">MobileFlamerHitsBerk</td>
 <td class="address-2"><span id="50586"></span>50586</td>
-<td class="instruction">CALL <a href="60019.html">Reposition_CameraFollowEntity</a></td>
-<td class="comment-1" rowspan="1">Call <a href="60019.html">Reposition_CameraFollowEntity</a> to fling Berk to a random position.</td>
+<td class="instruction">CALL <a href="60019.html">Fling_Berk</a></td>
+<td class="comment-1" rowspan="1">Call <a href="60019.html">Fling_Berk</a> to fling Berk to a random position.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50589"></span>50589</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="50592"></span>
 <div class="comments">
 <div class="paragraph">
-Right-window miss: only continue if the cauldron (<a href="36599.html#36963">StateData_Complex_27</a>) overlaps the stored X window.
+The flame missed Berk, so see if it hits the cauldron. This compares the mobile flamer's depth with itself, so the cauldron can be at any depth. <a href="50562.html#50618">FlameRight_TestCauldron</a> compares it with the cauldron's depth.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeBerkRightWindow_CheckCreatureXExtent</td>
+<td class="asm-label">FlameLeft_TestCauldron</td>
 <td class="address-2"><span id="50592"></span>50592</td>
 <td class="instruction">LD IY,36963</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the cauldron entity at <a href="36599.html#36963">StateData_Complex_27</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the cauldron (<a href="36599.html#36963">StateData_Cauldron</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50596"></span>50596</td>
 <td class="instruction">LD A,(IX+4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">This jump to <a href="60462.html">Run_Script</a> is never made, as the two depths are always the same.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50599"></span>50599</td>
 <td class="instruction">CP (IX+4)</td>
-<td class="comment-1" rowspan="2">Is Berk in the same room as this entity (<span class="register">IX</span>+4)? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50602"></span>50602</td>
-<td class="instruction">JP NZ,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50605"></span>50605</td>
 <td class="instruction">LD A,(IY+8)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's x-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if the cauldron's right edge is before the end of the flame.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50608"></span>50608</td>
 <td class="instruction">CP B</td>
-<td class="comment-1" rowspan="2">Is the referenced entity's x-extent less than <span class="register">B</span>? If so, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50609"></span>50609</td>
-<td class="instruction">JP C,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP C,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50612"></span>50612</td>
 <td class="instruction">CP C</td>
-<td class="comment-1" rowspan="2">Is the referenced entity's x-extent at or beyond <span class="register">C</span>? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if it's past the start of the flame.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50613"></span>50613</td>
-<td class="instruction">JP NC,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NC,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50616"></span>50616</td>
-<td class="instruction">JR <a href="50562.html#50642">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="50562.html#50642">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</a> to continue this routine.</td>
+<td class="instruction">JR <a href="50562.html#50642">HeatCauldron</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="50562.html#50642">HeatCauldron</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="50618"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="50536.html">ScriptRoutine_TaskThreeBerkLeftWindow</a>.
+This entry point is used by the routine at <a href="50536.html">Script_FlameRight</a>.
 </div>
 <div class="paragraph">
-Left-window miss: only continue if the cauldron (<a href="36599.html#36963">StateData_Complex_27</a>) overlaps the stored X window.
+See if a flame to the right hits the cauldron.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeBerkLeftWindow_CheckCreatureX</td>
+<td class="asm-label">FlameRight_TestCauldron</td>
 <td class="address-2"><span id="50618"></span>50618</td>
 <td class="instruction">LD IY,36963</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the cauldron entity at <a href="36599.html#36963">StateData_Complex_27</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the cauldron (<a href="36599.html#36963">StateData_Cauldron</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50622"></span>50622</td>
 <td class="instruction">LD A,(IX+4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if it isn't at the same depth as the mobile flamer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50625"></span>50625</td>
 <td class="instruction">CP (IY+4)</td>
-<td class="comment-1" rowspan="2">Does this entity share the referenced entity's room (<span class="register">IY</span>+4)? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50628"></span>50628</td>
-<td class="instruction">JP NZ,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50631"></span>50631</td>
 <td class="instruction">LD A,(IY+7)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's x-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if the cauldron's left edge is past the end of the flame.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50634"></span>50634</td>
 <td class="instruction">CP B</td>
-<td class="comment-1" rowspan="2">Is the referenced entity's x at or beyond <span class="register">B</span>? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50635"></span>50635</td>
-<td class="instruction">JP NC,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NC,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50638"></span>50638</td>
 <td class="instruction">CP C</td>
-<td class="comment-1" rowspan="2">Is the referenced entity's x less than <span class="register">C</span>? If so, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if it's before the start of the flame.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50639"></span>50639</td>
-<td class="instruction">JP C,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP C,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="50642"></span>
 <div class="comments">
 <div class="paragraph">
-Raise BoilEmUp / BoilEmUpLatch on <a href="29366.html">TaskThreeFlags</a>, swap in layout <a href="40821.html">GraphicLayout_CauldronCooking</a>, and bump the task-three timer.
+The flame has hit the cauldron.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeBerkRightWindow_SetFlagsAndLayout</td>
+<td class="asm-label">HeatCauldron</td>
 <td class="address-2"><span id="50642"></span>50642</td>
 <td class="instruction">LD A,(29366)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task-three flags (<a href="29366.html">TaskThreeFlags</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if there aren't any slimies in the cauldron (bit 7 of <a href="29366.html">TaskThreeFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50645"></span>50645</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is bit 7 of task-three flags set? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50647"></span>50647</td>
-<td class="instruction">JP Z,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50650"></span>50650</td>
 <td class="instruction">SET 4,A</td>
-<td class="comment-1" rowspan="1">Set BoilEmUp (bit 4 of <a href="29366.html">TaskThreeFlags</a>. cleared by <a href="50747.html">Update_Stove</a>. tested by <a href="55251.html#55591">55591</a>).</td>
+<td class="comment-1" rowspan="1">They have been boiled (bit 4).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50652"></span>50652</td>
 <td class="instruction">SET 5,A</td>
-<td class="comment-1" rowspan="1">Set BoilEmUpLatch (bit 5 of <a href="29366.html">TaskThreeFlags</a>. cleared by <a href="50747.html">Update_Stove</a> / <a href="50040.html#50074">50074</a>).</td>
+<td class="comment-1" rowspan="2">The cauldron is boiling (bit 5).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50654"></span>50654</td>
 <td class="instruction">LD (29366),A</td>
-<td class="comment-1" rowspan="1">Set the task-three flags (<a href="29366.html">TaskThreeFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50657"></span>50657</td>
 <td class="instruction">LD BC,40821</td>
-<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at the cauldron cooking layout (<a href="40821.html">GraphicLayout_CauldronCooking</a>).</td>
+<td class="comment-1" rowspan="2">Change the cauldron's layout (<a href="36599.html#36963">36973</a>) to <a href="40821.html">GraphicLayout_CauldronBoiling</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50660"></span>50660</td>
 <td class="instruction">LD (36973),BC</td>
-<td class="comment-1" rowspan="1">Write the layout address into the cauldron entity (<a href="36585.html#36595">36973</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50664"></span>50664</td>
 <td class="instruction">LD A,(29379)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task-three timer (<a href="29379.html">TaskThreeTimer</a>).</td>
+<td class="comment-1" rowspan="3">Add 50 to the heat of the cauldron (<a href="29379.html">CauldronHeat</a>). If that's more than it can hold, jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50667"></span>50667</td>
 <td class="instruction">ADD A,50</td>
-<td class="comment-1" rowspan="1">Add 50 to the task-three timer in <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50669"></span>50669</td>
-<td class="instruction">JP C,<a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">If that add overflowed (carry), jump to <a href="60462.html">AdvanceScriptInstruction</a> without storing.</td>
+<td class="instruction">JP C,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50672"></span>50672</td>
 <td class="instruction">LD (29379),A</td>
-<td class="comment-1" rowspan="1">Set the task-three timer (<a href="29379.html">TaskThreeTimer</a>).</td>
+<td class="comment-1" rowspan="1">Store the new heat.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50675"></span>50675</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -427,7 +415,7 @@ Next: <a href="50678.html">50678</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

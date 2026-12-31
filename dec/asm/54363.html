@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,59 +94,59 @@ Next: <a href="54414.html">54414</a>
 </td>
 </tr>
 </table>
-<div class="description">54363: Update Collectibles</div>
+<div class="description">54363: Update Worms</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="53047.html">Update_Miscellaneous_Entities</a>.
+Used by the routine at <a href="53047.html">Update_WormsAndDrutt</a>.
 </div>
 <div class="paragraph">
-Update Collectibles against the complex entity table at <a href="36585.html">StateData_Boney</a>.
+Moves each of the three worms. Each one has its own place in the worm scripts, and its own timer.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Collectibles</td>
+<td class="asm-label">Update_Worms</td>
 <td class="address-2"><span id="54363"></span>54363</td>
 <td class="instruction">LD HL,29407</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at collectible slot state (<a href="29407.html">CollectibleSlotState</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the worms' script positions and timers (<a href="29407.html">WormScriptPositionsAndTimers</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54366"></span>54366</td>
 <td class="instruction">LD IX,36767</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at an inactive complex-entity slot (<a href="36599.html#36767">StateData_Complex_13</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the first worm (<a href="36599.html#36767">StateData_Worm_First</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54370"></span>54370</td>
 <td class="instruction">LD B,3</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 3 as a loop counter.</td>
+<td class="comment-1" rowspan="1">There are 3 worms.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="54372"></span>
 <div class="comments">
 <div class="paragraph">
-For each collectible slot: reload its script cursor / counter, run <a href="54414.html">Collect_Entity</a>, then save them back.
+The timer and the script position are copied out before each worm is moved, and copied back afterwards.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Collectibles_Scan</td>
+<td class="asm-label">Update_Worms_Loop</td>
 <td class="address-2"><span id="54372"></span>54372</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">BC</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the number of worms left on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54373"></span>54373</td>
 <td class="instruction">LD C,(HL)</td>
-<td class="comment-1" rowspan="3">Fetch the word at <span class="register">HL</span> into <span class="register">BC</span>.</td>
+<td class="comment-1" rowspan="4">Fetch the worm's place in its script.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -162,91 +162,84 @@ For each collectible slot: reload its script cursor / counter, run <a href="5441
 <td class="asm-label"></td>
 <td class="address-1"><span id="54376"></span>54376</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance <a href="29407.html">CollectibleSlotState</a> by one byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54377"></span>54377</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the next byte from <a href="29407.html">CollectibleSlotState</a>.</td>
+<td class="comment-1" rowspan="2">Copy its timer to <a href="29372.html">WormTimer</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54378"></span>54378</td>
 <td class="instruction">LD (29372),A</td>
-<td class="comment-1" rowspan="1">Set the collectible counter (<a href="29372.html">CollectibleCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54381"></span>54381</td>
 <td class="instruction">LD (29391),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in the active script cursor (<a href="29391.html">Pointer_ActiveScriptCursor</a>).</td>
+<td class="comment-1" rowspan="1">Copy its place in its script to <a href="29391.html">Pointer_CurrentScriptPosition</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54385"></span>54385</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the address of the timer on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54386"></span>54386</td>
-<td class="instruction">CALL <a href="54414.html">Collect_Entity</a></td>
-<td class="comment-1" rowspan="1">Call <a href="54414.html">Collect_Entity</a> to collect Entity.</td>
+<td class="instruction">CALL <a href="54414.html">Move_Worm</a></td>
+<td class="comment-1" rowspan="1">Call <a href="54414.html">Move_Worm</a> to move the worm.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54389"></span>54389</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the address of the timer from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54390"></span>54390</td>
 <td class="instruction">LD A,(29372)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the collectible counter (<a href="29372.html">CollectibleCounter</a>).</td>
+<td class="comment-1" rowspan="2">Store the new timer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54393"></span>54393</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1">Write collectible counter through <a href="29407.html">CollectibleSlotState</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54394"></span>54394</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1">Step <a href="29407.html">CollectibleSlotState</a> back by one byte.</td>
+<td class="comment-1" rowspan="5">Store the worm's new place in its script.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54395"></span>54395</td>
 <td class="instruction">LD BC,(29391)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with the active script cursor (<a href="29391.html">Pointer_ActiveScriptCursor</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54399"></span>54399</td>
 <td class="instruction">LD (HL),B</td>
-<td class="comment-1" rowspan="1">Write the loop counter through the pointer in <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54400"></span>54400</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1">Step <a href="29407.html">CollectibleSlotState</a> back by one byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54401"></span>54401</td>
 <td class="instruction">LD (HL),C</td>
-<td class="comment-1" rowspan="1">Write the saved count in <span class="register">C</span> through the pointer in <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54402"></span>54402</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="3">Advance <span class="register">HL</span> onto the next collectible slot record.</td>
+<td class="comment-1" rowspan="3">Move on to the next script position.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -262,25 +255,23 @@ For each collectible slot: reload its script cursor / counter, run <a href="5441
 <td class="asm-label"></td>
 <td class="address-1"><span id="54405"></span>54405</td>
 <td class="instruction">LD BC,14</td>
-<td class="comment-1" rowspan="1">Each entity record is 0014 bytes long, then load that length into <span class="register">BC</span>.</td>
+<td class="comment-1" rowspan="2">Move on to the next worm.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54408"></span>54408</td>
 <td class="instruction">ADD IX,BC</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">IX</span> to the next entity record.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54410"></span>54410</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">BC</span> from the stack.</td>
+<td class="comment-1" rowspan="2">Restore the number of worms left from the stack, and jump to <a href="54363.html#54372">Update_Worms_Loop</a> until they are all done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54411"></span>54411</td>
-<td class="instruction">DJNZ <a href="54363.html#54372">Update_Collectibles_Scan</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="54363.html#54372">Update_Collectibles_Scan</a> if more iterations remain.</td>
+<td class="instruction">DJNZ <a href="54363.html#54372">Update_Worms_Loop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -301,7 +292,7 @@ Next: <a href="54414.html">54414</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

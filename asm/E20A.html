@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-t">
 <table class="header">
@@ -100,7 +100,7 @@ Next: <a href="E231.html">E231</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Encoded progress line. Opens with &#91; phase/control byte 16, &#41; pointer test (<a href="72C1.html">AnimationFrameCounter</a>), 40, print-control &#96; &#43; starts a new row, ends with &#93;.
+Fewer than 03 eyeballs have been put in the vat.
 </div>
 </div>
 </td>
@@ -108,14 +108,50 @@ Encoded progress line. Opens with &#91; phase/control byte 16, &#41; pointer tes
 <tr>
 <td class="asm-label">Messaging_AGoodTryDidYouDrinkSome</td>
 <td class="address-1"><span id="e20a"></span>E20A</td>
-<td class="instruction">DEFM "[",$16,")",$C1,"r@",$60,"A GOOD TRY+DID YOU DRINK SOME ?"</td>
-<td class="comment-1" rowspan="1">"[?)Ár@£A GOOD TRY+DID YOU DRINK SOME ?".</td>
+<td class="instruction">DEFB $5B</td>
+<td class="comment-1" rowspan="1">Start of the message (&#91;).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e20b"></span>E20B</td>
+<td class="instruction">DEFB $16</td>
+<td class="comment-1" rowspan="1">Message number.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e20c"></span>E20C</td>
+<td class="instruction">DEFB $29</td>
+<td class="comment-1" rowspan="1">Set the number of extra bonuses (&#41;).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e20d"></span>E20D</td>
+<td class="instruction">DEFW <a href="72C1.html">BottleFillCount</a></td>
+<td class="comment-1" rowspan="1">The number of crushed eyeballs (<a href="72C1.html">BottleFillCount</a>).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e20f"></span>E20F</td>
+<td class="instruction">DEFB %01000000</td>
+<td class="comment-1" rowspan="1">Skip this message if bit 06 of <a href="72B9.html">TaskFourFlags</a> is set.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e210"></span>E210</td>
+<td class="instruction">DEFB $60</td>
+<td class="comment-1" rowspan="1">Start of the text (&#96;).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e211"></span>E211</td>
+<td class="instruction">DEFM "A GOOD TRY+DID YOU DRINK SOME ?"</td>
+<td class="comment-1" rowspan="1"><img alt="A GOOD TRY DID YOU DRINK SOME ?" src="../images/message-e211.png" /></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e230"></span>E230</td>
 <td class="instruction">DEFB $5D</td>
-<td class="comment-1" rowspan="1">Terminator (&#93;); ends this encoded message.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -130,7 +166,7 @@ Next: <a href="E231.html">E231</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,32 +94,22 @@ Next: <a href="49301.html">49301</a>
 </td>
 </tr>
 </table>
-<div class="description">49262: Spawn Task Entity</div>
+<div class="description">49262: Add Egg To Pan</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="45738.html">Update_Entity_Slot</a>.
+Used by the routine at <a href="45738.html">Drop_Entity</a>.
 </div>
 <div class="paragraph">
-Spawn Task Entity for the current Thing Upstairs task.
+Counts an egg which has landed in the pan. <a href="45738.html#45832">45832</a> has already checked that it's an egg.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="49262"></span>
-<div class="comments">
-<div class="paragraph">
-Spawns a pan into a free complex-entity slot.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Spawn_Task_Entity</td>
+<td class="asm-label">Add_EggToPan</td>
 <td class="address-2"><span id="49262"></span>49262</td>
 <td class="instruction">PUSH HL</td>
 <td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
@@ -128,94 +118,89 @@ Spawns a pan into a free complex-entity slot.
 <td class="asm-label"></td>
 <td class="address-1"><span id="49263"></span>49263</td>
 <td class="instruction">LD IY,36949</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the pan entity (<a href="36599.html#36949">StateData_Complex_26</a>).</td>
+<td class="comment-1" rowspan="2">Set bit 7 of the pan's flags byte 2 (<a href="36599.html#36949">StateData_Pan</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49267"></span>49267</td>
 <td class="instruction">SET 7,(IY+2)</td>
-<td class="comment-1" rowspan="1">Set bit 7 of the referenced entity's flags byte 2.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49271"></span>49271</td>
 <td class="instruction">LD HL,29365</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task-two flags (<a href="29365.html">TaskTwoFlags</a>).</td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at the task two flags (<a href="29365.html">TaskTwoFlags</a>), and note that the eggs aren't cooked (bit 4).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49274"></span>49274</td>
 <td class="instruction">RES 4,(HL)</td>
-<td class="comment-1" rowspan="1">Clear bit 4 of <a href="29365.html">TaskTwoFlags</a> (also set at <a href="49301.html#49362">49362</a>. no BIT reader found).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49276"></span>49276</td>
 <td class="instruction">RES 5,(HL)</td>
-<td class="comment-1" rowspan="1">Clear bit 5 of <a href="29365.html">TaskTwoFlags</a> (also set at <a href="49301.html#49364">49364</a> / cleared at <a href="49301.html#49393">49393</a>. no BIT reader found).</td>
+<td class="comment-1" rowspan="1">It isn't hot either (bit 5).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49278"></span>49278</td>
 <td class="instruction">SET 7,(HL)</td>
-<td class="comment-1" rowspan="1">Set bit 7 of <a href="29365.html">TaskTwoFlags</a>.</td>
+<td class="comment-1" rowspan="1">There is an egg in the pan (bit 7).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49280"></span>49280</td>
 <td class="instruction">LD A,(29375)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the room-transition flag (<a href="29375.html">RoomTransitionFlag</a>).</td>
+<td class="comment-1" rowspan="3">Add one to the number of eggs in the pan (<a href="29375.html">EggsInPanCount</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49283"></span>49283</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance room-transition flag by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49284"></span>49284</td>
 <td class="instruction">LD (29375),A</td>
-<td class="comment-1" rowspan="1">Set the room-transition flag (<a href="29375.html">RoomTransitionFlag</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49287"></span>49287</td>
 <td class="instruction">CP 4</td>
-<td class="comment-1" rowspan="2">Is room-transition flag equal to 4? If not, jump to <a href="49262.html#49293">Spawn_Task_Entity_PanLayout</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="49262.html#49293">Add_EggToPan_Layout</a> unless that's all 4 of them.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49289"></span>49289</td>
-<td class="instruction">JR NZ,<a href="49262.html#49293">Spawn_Task_Entity_PanLayout</a></td>
+<td class="instruction">JR NZ,<a href="49262.html#49293">Add_EggToPan_Layout</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49291"></span>49291</td>
 <td class="instruction">SET 6,(HL)</td>
-<td class="comment-1" rowspan="1">Set bit 6 of <a href="29365.html">TaskTwoFlags</a> (written here when <a href="29375.html">RoomTransitionFlag</a> reaches 4 no BIT reader found).</td>
+<td class="comment-1" rowspan="1">The pan is ready to cook (bit 6).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="49293"></span>
 <div class="comments">
 <div class="paragraph">
-Point the helper entity at layout <a href="40455.html">GraphicLayout_Pan</a> after arming spawn flags.
+Show the cold pan.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Spawn_Task_Entity_PanLayout</td>
+<td class="asm-label">Add_EggToPan_Layout</td>
 <td class="address-2"><span id="49293"></span>49293</td>
 <td class="instruction">LD HL,40455</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the pan layout <a href="40455.html">GraphicLayout_Pan</a>.</td>
+<td class="comment-1" rowspan="2">Write the pan's layout (<a href="40455.html">GraphicLayout_Pan</a>) to <a href="36599.html#36949">36959</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="49296"></span>49296</td>
 <td class="instruction">LD (36959),HL</td>
-<td class="comment-1" rowspan="1">Write the layout pointer into the helper entity's layout field (<a href="36585.html#36595">36959</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -242,7 +227,7 @@ Next: <a href="49301.html">49301</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

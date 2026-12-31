@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,47 +94,46 @@ Next: <a href="DA66.html">DA66</a>
 </td>
 </tr>
 </table>
-<div class="description">DA5B: Clear Dialogue Area</div>
+<div class="description">DA5B: Clear Boney's Speech</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="D7D3.html">Update_Bad_Tempered_Thing_Dialogue</a>.
+Used by the routine at <a href="D7D3.html">Update_BoneySpeech</a>.
 </div>
 <div class="paragraph">
-Blank the Bad Tempered Thing dialogue attribute strip at 5AC1 (attribute buffer) (17 characters).
+Hides the line where Boney's words are printed.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Clear_DialogueArea</td>
+<td class="asm-label">Clear_BoneySpeech</td>
 <td class="address-2"><span id="da5b"></span>DA5B</td>
 <td class="instruction">LD HL,$5AC1</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the dialogue attribute row (5AC1 (attribute buffer)).</td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at the line (5AC1 (attribute buffer)), which is 17 characters wide.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da5e"></span>DA5E</td>
 <td class="instruction">LD B,$17</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 17 as a clear counter.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="da60"></span>
 <div class="comments">
 <div class="paragraph">
-Blank one attribute cell of the dialogue strip and loop for all 17 columns.
+Hide each character of the line.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Clear_DialogueArea_WriteBlank</td>
+<td class="asm-label">Clear_BoneySpeech_Loop</td>
 <td class="address-2"><span id="da60"></span>DA60</td>
 <td class="instruction">LD (HL),$00</td>
-<td class="comment-1" rowspan="3">Write ink/paper 00 at <span class="register">HL</span>. Advance along the row. Loop until the strip is cleared.</td>
+<td class="comment-1" rowspan="3">Write INK:BLACK, PAPER:BLACK to the attribute buffer, and jump to <a href="DA5B.html#da60">Clear_BoneySpeech_Loop</a> until the whole line is hidden.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -144,7 +143,7 @@ Blank one attribute cell of the dialogue strip and loop for all 17 columns.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da63"></span>DA63</td>
-<td class="instruction">DJNZ <a href="DA5B.html#da60">Clear_DialogueArea_WriteBlank</a></td>
+<td class="instruction">DJNZ <a href="DA5B.html#da60">Clear_BoneySpeech_Loop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -165,7 +164,7 @@ Next: <a href="DA66.html">DA66</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

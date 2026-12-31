@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,25 +94,38 @@ Next: <a href="FDEB.html">FDEB</a>
 </td>
 </tr>
 </table>
-<div class="description">FDAE: Pulse Menu Music Speaker</div>
+<div class="description">FDAE: Play Noise</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="FD76.html">Continue_MenuMusicTick</a>.
+Used by the routine at <a href="FD76.html">Play_Drum</a>.
 </div>
 <div class="paragraph">
-Pulse the speaker bit on port FE for the delay count built by <a href="FD99.html">Build_MusicDelayCount</a>. Walks the step mask in <span class="register">D</span>, writing high or low levels or burning timing for clear bits.
+Makes some noise for a drum. This uses the bytes of the ROM from 03E8 onwards to turn the speaker on and off.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">C</td>
+<td class="register-desc">Length of the noise</td>
+</tr>
+<tr>
+<td class="register">D</td>
+<td class="register-desc">Pattern of eight bits, where the speaker only changes on the bits which are set</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Pulse_MenuMusicSpeaker</td>
+<td class="asm-label">Play_Noise</td>
 <td class="address-2"><span id="fdae"></span>FDAE</td>
 <td class="instruction">PUSH AF</td>
-<td class="comment-1" rowspan="3">Stash <span class="register">AF</span>, <span class="register">HL</span> and <span class="register">BC</span> on the stack.</td>
+<td class="comment-1" rowspan="3">Stash <span class="register">AF</span>, <span class="register">HL</span> and the length on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -128,135 +141,133 @@ Pulse the speaker bit on port FE for the delay count built by <a href="FD99.html
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdb1"></span>FDB1</td>
 <td class="instruction">LD A,($FC86)</td>
-<td class="comment-1" rowspan="2">Load the border and speaker bits from <a href="FC84.html#fc86">FC86</a> and clear <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="1">Keep the border the same colour (<a href="FC84.html#fc86">MenuMusic_BorderColour</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdb4"></span>FDB4</td>
 <td class="instruction">LD B,$00</td>
+<td class="comment-1" rowspan="1">Each part of the noise is 0100 loops long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdb6"></span>FDB6</td>
 <td class="instruction">LD HL,$03E8</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the pulse period base (03E8).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the ROM.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="fdb9"></span>
 <div class="comments">
 <div class="paragraph">
-Walk the step mask in <span class="register">D</span> and either pulse or burn timing.
+The pattern repeats after every eight loops.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Pulse_MenuMusicSpeaker_Step</td>
+<td class="asm-label">Play_Noise_Loop</td>
 <td class="address-2"><span id="fdb9"></span>FDB9</td>
 <td class="instruction">RRC D</td>
-<td class="comment-1" rowspan="1">Rotate <span class="register">D</span> right through carry.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="FDAE.html#fddd">Play_Noise_NoChange</a> if the speaker doesn't change this time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdbb"></span>FDBB</td>
-<td class="instruction">JP NC,<a href="FDAE.html#fddd">Pulse_MenuMusicSpeaker_Burn</a></td>
-<td class="comment-1" rowspan="1">If carry is clear, jump to <a href="FDAE.html#fddd">Pulse_MenuMusicSpeaker_Burn</a> for a timing burn.</td>
+<td class="instruction">JP NC,<a href="FDAE.html#fddd">Play_Noise_NoChange</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdbe"></span>FDBE</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the period pointer.</td>
+<td class="comment-1" rowspan="1">Move on to the next byte of the ROM.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdbf"></span>FDBF</td>
 <td class="instruction">BIT 0,(HL)</td>
-<td class="comment-1" rowspan="2">If the selected step bit is clear, jump to <a href="FDAE.html#fdd9">Pulse_MenuMusicSpeaker_Low</a> to force the speaker low.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="FDAE.html#fdd9">Play_Noise_Off</a> if bit 00 of it isn't set.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdc1"></span>FDC1</td>
-<td class="instruction">JP Z,<a href="FDAE.html#fdd9">Pulse_MenuMusicSpeaker_Low</a></td>
+<td class="instruction">JP Z,<a href="FDAE.html#fdd9">Play_Noise_Off</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdc4"></span>FDC4</td>
 <td class="instruction">SET 4,A</td>
-<td class="comment-1" rowspan="1">Force the speaker bit high in <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Turn the speaker on.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdc6"></span>FDC6</td>
 <td class="instruction">XOR %10000011</td>
-<td class="comment-1" rowspan="1">Toggle spare tone bits with 83.</td>
+<td class="comment-1" rowspan="2">Use up some time, as the second of these undoes the first.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdc8"></span>FDC8</td>
 <td class="instruction">XOR %10000011</td>
-<td class="comment-1" rowspan="1">Toggle spare tone bits with 83 again.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="fdca"></span>
 <div class="comments">
 <div class="paragraph">
-Write the speaker level and count down the pulse delay.
+The speaker is either on or off by now.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Pulse_MenuMusicSpeaker_Write</td>
+<td class="asm-label">Play_Noise_Output</td>
 <td class="address-2"><span id="fdca"></span>FDCA</td>
 <td class="instruction">OUT ($FE),A</td>
-<td class="comment-1" rowspan="1">Write the border and speaker bits to port FE.</td>
+<td class="comment-1" rowspan="1">Send it to the speaker.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="fdcc"></span>
 <div class="comments">
 <div class="paragraph">
-Inner delay between speaker writes.
+<a href="FDAE.html#fddd">Play_Noise_NoChange</a> also comes here, without changing the speaker.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Pulse_MenuMusicSpeaker_Delay</td>
+<td class="asm-label">Play_Noise_Next</td>
 <td class="address-2"><span id="fdcc"></span>FDCC</td>
 <td class="instruction">NOP</td>
-<td class="comment-1" rowspan="1">Timing pad.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="FDAE.html#fdb9">Play_Noise_Loop</a> until this part of the noise is done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdcd"></span>FDCD</td>
 <td class="instruction">DEC B</td>
-<td class="comment-1" rowspan="2">Decrease <span class="register">B</span> and loop to <a href="FDAE.html#fdb9">Pulse_MenuMusicSpeaker_Step</a> while the fine count remains.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdce"></span>FDCE</td>
-<td class="instruction">JP NZ,<a href="FDAE.html#fdb9">Pulse_MenuMusicSpeaker_Step</a></td>
+<td class="instruction">JP NZ,<a href="FDAE.html#fdb9">Play_Noise_Loop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdd1"></span>FDD1</td>
 <td class="instruction">DEC C</td>
-<td class="comment-1" rowspan="2">Decrease <span class="register">C</span> and loop to <a href="FDAE.html#fdb9">Pulse_MenuMusicSpeaker_Step</a> while the coarse count remains.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="FDAE.html#fdb9">Play_Noise_Loop</a> until all of the noise is done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdd2"></span>FDD2</td>
-<td class="instruction">JP NZ,<a href="FDAE.html#fdb9">Pulse_MenuMusicSpeaker_Step</a></td>
+<td class="instruction">JP NZ,<a href="FDAE.html#fdb9">Play_Noise_Loop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdd5"></span>FDD5</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="3">Restore <span class="register">BC</span>, <span class="register">HL</span> and <span class="register">AF</span> from the stack.</td>
+<td class="comment-1" rowspan="3">Restore the length, <span class="register">HL</span> and <span class="register">AF</span> from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -279,56 +290,53 @@ Inner delay between speaker writes.
 <span id="fdd9"></span>
 <div class="comments">
 <div class="paragraph">
-Force the speaker bit low, then write it.
+The bit from the ROM isn't set.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Pulse_MenuMusicSpeaker_Low</td>
+<td class="asm-label">Play_Noise_Off</td>
 <td class="address-2"><span id="fdd9"></span>FDD9</td>
 <td class="instruction">RES 4,A</td>
-<td class="comment-1" rowspan="1">Clear the speaker bit in <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Turn the speaker off.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fddb"></span>FDDB</td>
-<td class="instruction">JR <a href="FDAE.html#fdca">Pulse_MenuMusicSpeaker_Write</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="FDAE.html#fdca">Pulse_MenuMusicSpeaker_Write</a> to write it.</td>
+<td class="instruction">JR <a href="FDAE.html#fdca">Play_Noise_Output</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="FDAE.html#fdca">Play_Noise_Output</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="fddd"></span>
 <div class="comments">
 <div class="paragraph">
-Timing burn for a clear step-mask bit.
+The speaker stays as it is.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Pulse_MenuMusicSpeaker_Burn</td>
+<td class="asm-label">Play_Noise_NoChange</td>
 <td class="address-2"><span id="fddd"></span>FDDD</td>
 <td class="instruction">SCF</td>
-<td class="comment-1" rowspan="1">Set the carry flag.</td>
+<td class="comment-1" rowspan="6">Use up as much time as changing the speaker would. None of these jumps are ever taken.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdde"></span>FDDE</td>
 <td class="instruction">JP NC,$0000</td>
-<td class="comment-1" rowspan="1">Timing pad (<code>JP NC</code>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fde1"></span>FDE1</td>
 <td class="instruction">JP NC,$0000</td>
-<td class="comment-1" rowspan="1">Timing pad (<code>JP NC</code>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fde4"></span>FDE4</td>
 <td class="instruction">JP NC,$0000</td>
-<td class="comment-1" rowspan="3">No operations.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -343,8 +351,8 @@ Timing burn for a clear step-mask bit.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fde9"></span>FDE9</td>
-<td class="instruction">JR <a href="FDAE.html#fdcc">Pulse_MenuMusicSpeaker_Delay</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="FDAE.html#fdcc">Pulse_MenuMusicSpeaker_Delay</a> to resume the delay count.</td>
+<td class="instruction">JR <a href="FDAE.html#fdcc">Play_Noise_Next</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="FDAE.html#fdcc">Play_Noise_Next</a>.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -359,7 +367,7 @@ Next: <a href="FDEB.html">FDEB</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

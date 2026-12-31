@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="61460.html">61460</a>
 </td>
 </tr>
 </table>
-<div class="description">61361: Script Routine: (3) Move entity right one character</div>
+<div class="description">61361: Script Routine: (3) Move Right</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Shift the current entity one character right.
+Moves the entity right one character, along with anything that it's carrying or pushing.
 </div>
 </div>
 <table class="input">
@@ -108,17 +108,21 @@ Shift the current entity one character right.
 <th colspan="2">Input</th>
 </tr>
 <tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+<tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the entity's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_MoveRight</td>
+<td class="asm-label">Script_MoveRight</td>
 <td class="address-2"><span id="61361"></span>61361</td>
 <td class="instruction">INC (IX+7)</td>
-<td class="comment-1" rowspan="2">Move this entity one character right.</td>
+<td class="comment-1" rowspan="2">Move this entity right one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -129,7 +133,7 @@ Shift the current entity one character right.
 <td class="asm-label"></td>
 <td class="address-1"><span id="61367"></span>61367</td>
 <td class="instruction">BIT 4,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is bit 4 of flags byte 3 (<span class="register">IX</span>+3) set? If not, jump to <a href="61361.html#61386">Script_MoveRight_TestPushing</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="61361.html#61386">Script_MoveRight_TestPushing</a> if it isn't carrying anything (bit 4 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -140,13 +144,13 @@ Shift the current entity one character right.
 <td class="asm-label"></td>
 <td class="address-1"><span id="61373"></span>61373</td>
 <td class="instruction">LD IY,(29356)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the current-entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the held entity (<a href="29356.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61377"></span>61377</td>
 <td class="instruction">INC (IY+7)</td>
-<td class="comment-1" rowspan="2">Move the referenced entity one character right.</td>
+<td class="comment-1" rowspan="2">Move it right one character too.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -156,15 +160,15 @@ Shift the current entity one character right.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61383"></span>61383</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61386"></span>
 <div class="comments">
 <div class="paragraph">
-If the entity is pushing something (bit 3), move everything marked as being pushed right (129).
+The entity isn't carrying anything, but it could be pushing something.
 </div>
 </div>
 </td>
@@ -173,37 +177,37 @@ If the entity is pushing something (bit 3), move everything marked as being push
 <td class="asm-label">Script_MoveRight_TestPushing</td>
 <td class="address-2"><span id="61386"></span>61386</td>
 <td class="instruction">BIT 3,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is bit 3 of flags byte 3 (<span class="register">IX</span>+3) set? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if it isn't pushing (bit 3 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61390"></span>61390</td>
-<td class="instruction">JP Z,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61393"></span>61393</td>
 <td class="instruction">LD A,129</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 129.</td>
+<td class="comment-1" rowspan="1">Everything which is being pushed has to move right (129).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61395"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="61324.html">ScriptRoutine_MoveLeft</a>.
+This entry point is used by the routine at <a href="61324.html">Script_MoveLeft</a>.
 </div>
 <div class="paragraph">
-Remember the push direction in <a href="61360.html">PushDirection</a>, then move every entity that was marked with it by <a href="47228.html">Berk_Push_Entity_Left</a> or <a href="47404.html">Berk_Push_Entity_Right</a>.
+Berk can push several things at once. They were all marked with the direction by <a href="47228.html">Berk_Push_Entity_Left</a> or <a href="47404.html">Berk_Push_Entity_Right</a>.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_MovePushedEntities</td>
+<td class="asm-label">Script_MoveRight_PushEntities</td>
 <td class="address-2"><span id="61395"></span>61395</td>
 <td class="instruction">LD (61360),A</td>
-<td class="comment-1" rowspan="1">Store the push direction at <a href="61360.html">PushDirection</a>.</td>
+<td class="comment-1" rowspan="1">Set the push direction (<a href="61360.html">PushDirection</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -220,40 +224,38 @@ Remember the push direction in <a href="61360.html">PushDirection</a>, then move
 <td class="asm-label"></td>
 <td class="address-1"><span id="61401"></span>61401</td>
 <td class="instruction">LD DE,14</td>
-<td class="comment-1" rowspan="1">Load <span class="register">DE</span> with 0014.</td>
+<td class="comment-1" rowspan="2">Start from the first complex entity (<a href="36585.html">StateData_Boney</a>). Each record is 0014 bytes long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61404"></span>61404</td>
 <td class="instruction">LD IX,36585</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at Boney's complex entity state (<a href="36585.html">StateData_Boney</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61408"></span>
 <div class="comments">
 <div class="paragraph">
-Check each complex entity. Type 50 marks the end of the table.
+Check each entity in turn.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_MovePushedEntities_Loop</td>
+<td class="asm-label">Script_MoveRight_PushEntities_Loop</td>
 <td class="address-2"><span id="61408"></span>61408</td>
 <td class="instruction">LD A,(IX+0)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type for the type test.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="61361.html#61421">Script_MoveRight_PushEntities_TestMark</a> if this isn't the end of the complex entities (type 50).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61411"></span>61411</td>
 <td class="instruction">CP 50</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 50? If not, jump to <a href="61361.html#61421">Script_MovePushedEntities_TestMarked</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61413"></span>61413</td>
-<td class="instruction">JR NZ,<a href="61361.html#61421">Script_MovePushedEntities_TestMarked</a></td>
+<td class="instruction">JR NZ,<a href="61361.html#61421">Script_MoveRight_PushEntities_TestMark</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -269,58 +271,57 @@ Check each complex entity. Type 50 marks the end of the table.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61418"></span>61418</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61421"></span>
 <div class="comments">
 <div class="paragraph">
-If this entity is being pushed in the current direction, clear its mark and move it one character.
+See if this one is being pushed.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_MovePushedEntities_TestMarked</td>
+<td class="asm-label">Script_MoveRight_PushEntities_TestMark</td>
 <td class="address-2"><span id="61421"></span>61421</td>
 <td class="instruction">LD A,(61360)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the push direction (<a href="61360.html">PushDirection</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="61361.html#61456">Script_MoveRight_PushEntities_Next</a> if it isn't marked with the push direction (<a href="61360.html">PushDirection</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61424"></span>61424</td>
 <td class="instruction">CP (IX+9)</td>
-<td class="comment-1" rowspan="2">Does <span class="register">A</span> match this entity's direction/state? If not, jump to <a href="61361.html#61456">Script_MovePushedEntities_NextEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61427"></span>61427</td>
-<td class="instruction">JR NZ,<a href="61361.html#61456">Script_MovePushedEntities_NextEntity</a></td>
+<td class="instruction">JR NZ,<a href="61361.html#61456">Script_MoveRight_PushEntities_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61429"></span>61429</td>
 <td class="instruction">LD (IX+9),0</td>
-<td class="comment-1" rowspan="1">Write 0 to the current entity's direction / state.</td>
+<td class="comment-1" rowspan="1">Remove the mark.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61433"></span>61433</td>
 <td class="instruction">CP 130</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 130? If so, jump to <a href="61361.html#61445">Script_MovePushedEntities_Left</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="61361.html#61445">Script_MoveRight_PushEntities_Left</a> if it's being pushed left (130).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61435"></span>61435</td>
-<td class="instruction">JR Z,<a href="61361.html#61445">Script_MovePushedEntities_Left</a></td>
+<td class="instruction">JR Z,<a href="61361.html#61445">Script_MoveRight_PushEntities_Left</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61437"></span>61437</td>
 <td class="instruction">INC (IX+7)</td>
-<td class="comment-1" rowspan="2">Move this entity one character right.</td>
+<td class="comment-1" rowspan="2">Move it right one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -330,24 +331,24 @@ If this entity is being pushed in the current direction, clear its mark and move
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61443"></span>61443</td>
-<td class="instruction">JR <a href="61361.html#61451">Script_MovePushedEntities_Sound</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="61361.html#61451">Script_MovePushedEntities_Sound</a> to play the movement sound.</td>
+<td class="instruction">JR <a href="61361.html#61451">Script_MoveRight_PushEntities_Sound</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="61361.html#61451">Script_MoveRight_PushEntities_Sound</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61445"></span>
 <div class="comments">
 <div class="paragraph">
-Move the pushed entity left.
+It's being pushed left.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_MovePushedEntities_Left</td>
+<td class="asm-label">Script_MoveRight_PushEntities_Left</td>
 <td class="address-2"><span id="61445"></span>61445</td>
 <td class="instruction">DEC (IX+7)</td>
-<td class="comment-1" rowspan="2">Move this entity one character left.</td>
+<td class="comment-1" rowspan="2">Move it left one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -367,45 +368,43 @@ Move the pushed entity left.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_MovePushedEntities_Sound</td>
+<td class="asm-label">Script_MoveRight_PushEntities_Sound</td>
 <td class="address-2"><span id="61451"></span>61451</td>
 <td class="instruction">LD A,16</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 16.</td>
+<td class="comment-1" rowspan="2">Call <a href="63737.html">Set_PendingSound</a> to choose sound 16.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61453"></span>61453</td>
-<td class="instruction">CALL <a href="63737.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63737.html">Queue_Sound</a> to queue a sound effect.</td>
+<td class="instruction">CALL <a href="63737.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61456"></span>
 <div class="comments">
 <div class="paragraph">
-Advance to the next complex entity.
+This entity is done.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_MovePushedEntities_NextEntity</td>
+<td class="asm-label">Script_MoveRight_PushEntities_Next</td>
 <td class="address-2"><span id="61456"></span>61456</td>
 <td class="instruction">ADD IX,DE</td>
-<td class="comment-1" rowspan="1"><span class="register">IX</span>+=<span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">Move on to the next entity and jump to <a href="61361.html#61408">Script_MoveRight_PushEntities_Loop</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61458"></span>61458</td>
-<td class="instruction">JR <a href="61361.html#61408">Script_MovePushedEntities_Loop</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="61361.html#61408">Script_MovePushedEntities_Loop</a> to check the next entity.</td>
+<td class="instruction">JR <a href="61361.html#61408">Script_MoveRight_PushEntities_Loop</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/40658.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/40658.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -424,7 +423,7 @@ Next: <a href="61460.html">61460</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

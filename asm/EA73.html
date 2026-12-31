@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,43 +94,41 @@ Next: <a href="EAE2.html">EAE2</a>
 </td>
 </tr>
 </table>
-<div class="description">EA73: Reposition Camera-Follow Entity After Interaction</div>
+<div class="description">EA73: Fling Berk</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="B034.html">Update_Drutt</a>, <a href="B92C.html">Berk_Push_Entity_Right</a>, <a href="BC54.html">ScriptRoutine_ThingUpstairsFlingBerk</a>, <a href="C582.html">ScriptRoutine_TaskThreeBerkRightWindow</a> and <a href="CC8B.html">ScriptRoutine_TaskFourBerkOverlap</a>.
+Used by the routines at <a href="B034.html">Update_Weight</a>, <a href="B92C.html">Berk_Push_Entity_Right</a>, <a href="BC54.html">Script_GhostFlingsBerk</a>, <a href="C582.html">Script_FlameLeft</a> and <a href="CC8B.html">Script_CrusherLands</a>.
 </div>
 <div class="paragraph">
-Clear the attribute file via <a href="EA52.html">Clear_AttributeFile</a>, then randomly reposition the camera-follow entity (<a href="8EF7.html#909b">StateData_Berk</a>) and store a Berk script pointer at <a href="72B1.html">Pointer_BerkScriptPosition</a>.
+Flashes the screen, and throws Berk into a different room.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Reposition_CameraFollowEntity</td>
+<td class="asm-label">Fling_Berk</td>
 <td class="address-2"><span id="ea73"></span>EA73</td>
 <td class="instruction">LD A,$04</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 04.</td>
+<td class="comment-1" rowspan="2">Hold the camera still for 04 frames (<a href="730A.html">CameraDelay</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea75"></span>EA75</td>
 <td class="instruction">LD ($730A),A</td>
-<td class="comment-1" rowspan="1">Set the camera-follow delay (<a href="730A.html">CameraFollowDelay</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea78"></span>EA78</td>
 <td class="instruction">LD A,$7F</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 7F.</td>
+<td class="comment-1" rowspan="2">Call <a href="EA52.html">Flash_Screen</a> to flash the screen INK:WHITE, PAPER:WHITE (BRIGHT).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea7a"></span>EA7A</td>
-<td class="instruction">CALL <a href="EA52.html">Clear_AttributeFile</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EA52.html">Clear_AttributeFile</a> to clear the attribute file (and play sound).</td>
+<td class="instruction">CALL <a href="EA52.html">Flash_Screen</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -148,284 +146,288 @@ Clear the attribute file via <a href="EA52.html">Clear_AttributeFile</a>, then r
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea80"></span>EA80</td>
 <td class="instruction">LD IX,$909B</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the camera-follow entity (<a href="8EF7.html#909b">StateData_Berk</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at Berk (<a href="8EF7.html#909b">StateData_Berk</a>).</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="ea84"></span>
+<div class="comments">
+<div class="paragraph">
+Each room is 20 characters wide.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea84"></span>EA84</td>
 <td class="instruction">LD A,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-coordinate.</td>
+<td class="comment-1" rowspan="1">Fetch Berk's left edge.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea87"></span>EA87</td>
 <td class="instruction">LD B,$05</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 05.</td>
+<td class="comment-1" rowspan="1">It has to be halved 05 times.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ea89"></span>
 <div class="comments">
 <div class="paragraph">
-Divide the follow entity's X by 20 to pick a room-band seed.
+Berk can't land in the room that he's already in.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Reposition_CameraFollow_ShiftX</td>
+<td class="asm-label">Fling_Berk_FindRoom</td>
 <td class="address-2"><span id="ea89"></span>EA89</td>
 <td class="instruction">SRL A</td>
-<td class="comment-1" rowspan="1">Shift <span class="register">A</span> right logical.</td>
+<td class="comment-1" rowspan="3">Divide it by 20 to get his room, and keep this in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea8b"></span>EA8B</td>
-<td class="instruction">DJNZ <a href="EA73.html#ea89">Reposition_CameraFollow_ShiftX</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="EA73.html#ea89">Reposition_CameraFollow_ShiftX</a> if more iterations remain.</td>
+<td class="instruction">DJNZ <a href="EA73.html#ea89">Fling_Berk_FindRoom</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea8d"></span>EA8D</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the fill attribute in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ea8e"></span>
 <div class="comments">
 <div class="paragraph">
-Pick a random X band that differs from the previous one.
+There are 05 rooms he can land in.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Reposition_CameraFollow_WriteX</td>
+<td class="asm-label">Fling_Berk_PickRoom</td>
 <td class="address-2"><span id="ea8e"></span>EA8E</td>
 <td class="instruction">LD A,$05</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 05.</td>
+<td class="comment-1" rowspan="3">Call <a href="EAE5.html">Get_RandomNumber</a> to pick a room, from 01 to 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea90"></span>EA90</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea93"></span>EA93</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Step the fill-row counter on by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea94"></span>EA94</td>
 <td class="instruction">CP C</td>
-<td class="comment-1" rowspan="2">Does <span class="register">A</span> match <span class="register">C</span>? If so, jump to <a href="EA73.html#ea8e">Reposition_CameraFollow_WriteX</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EA73.html#ea8e">Fling_Berk_PickRoom</a> to pick again if this is the room he's in already.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea95"></span>EA95</td>
-<td class="instruction">JR Z,<a href="EA73.html#ea8e">Reposition_CameraFollow_WriteX</a></td>
+<td class="instruction">JR Z,<a href="EA73.html#ea8e">Fling_Berk_PickRoom</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea97"></span>EA97</td>
 <td class="instruction">PUSH AF</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">AF</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the room on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea98"></span>EA98</td>
 <td class="instruction">LD B,$05</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 05.</td>
+<td class="comment-1" rowspan="1">The room has to be doubled 05 times.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ea9a"></span>
 <div class="comments">
 <div class="paragraph">
-Scale the band into a world X and add a random offset for the follow entity.
+Work out where the new room starts.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Reposition_CameraFollow_RandomY</td>
+<td class="asm-label">Fling_Berk_RoomEdge</td>
 <td class="address-2"><span id="ea9a"></span>EA9A</td>
 <td class="instruction">ADD A,A</td>
-<td class="comment-1" rowspan="1">Double <span class="register">A</span> to form a word index into the table.</td>
+<td class="comment-1" rowspan="3">Multiply it by 20 to get the left edge of the room, and keep this in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea9b"></span>EA9B</td>
-<td class="instruction">DJNZ <a href="EA73.html#ea9a">Reposition_CameraFollow_RandomY</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="EA73.html#ea9a">Reposition_CameraFollow_RandomY</a> if more iterations remain.</td>
+<td class="instruction">DJNZ <a href="EA73.html#ea9a">Fling_Berk_RoomEdge</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea9d"></span>EA9D</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">Keep a copy of <span class="register">A</span> in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea9e"></span>EA9E</td>
 <td class="instruction">LD A,$14</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 14.</td>
+<td class="comment-1" rowspan="5">Call <a href="EAE5.html">Get_RandomNumber</a> to pick Berk's left edge, from 02 to 15 characters into the room.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaa0"></span>EAA0</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaa3"></span>EAA3</td>
 <td class="instruction">ADD A,$02</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=02.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaa5"></span>EAA5</td>
 <td class="instruction">ADD A,B</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=<span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaa6"></span>EAA6</td>
 <td class="instruction">LD (IX+$07),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's x-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaa9"></span>EAA9</td>
 <td class="instruction">ADD A,$05</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=05.</td>
+<td class="comment-1" rowspan="2">His right edge is 05 characters further along.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaab"></span>EAAB</td>
 <td class="instruction">LD (IX+$08),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's x-extent.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="eaae"></span>
+<div class="comments">
+<div class="paragraph">
+Pick his depth, where 00 is the back and 05 is the front.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaae"></span>EAAE</td>
 <td class="instruction">POP AF</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">AF</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the room from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaaf"></span>EAAF</td>
 <td class="instruction">CP $03</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 03? If so, jump to <a href="EA73.html#eab9">Reposition_CameraFollow_WriteScript</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EA73.html#eab9">Fling_Berk_SetDepth</a> to use depth 04 if this is the trap door's room (03).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eab1"></span>EAB1</td>
-<td class="instruction">JR Z,<a href="EA73.html#eab9">Reposition_CameraFollow_WriteScript</a></td>
+<td class="instruction">JR Z,<a href="EA73.html#eab9">Fling_Berk_SetDepth</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eab3"></span>EAB3</td>
 <td class="instruction">LD A,$03</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 03.</td>
+<td class="comment-1" rowspan="3">Call <a href="EAE5.html">Get_RandomNumber</a> to pick a depth of 02, 03 or 04.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eab5"></span>EAB5</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eab8"></span>EAB8</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Step the fill-row counter on by two.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="eab9"></span>
 <div class="comments">
 <div class="paragraph">
-Write the follow entity's room, Y, extents, and facing after the random place.
+The depth has been chosen.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Reposition_CameraFollow_WriteScript</td>
+<td class="asm-label">Fling_Berk_SetDepth</td>
 <td class="address-2"><span id="eab9"></span>EAB9</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="2">Set his depth.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eaba"></span>EABA</td>
 <td class="instruction">LD (IX+$04),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's room index.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eabd"></span>EABD</td>
 <td class="instruction">ADD A,$1D</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=1D.</td>
+<td class="comment-1" rowspan="2">His top edge is 1D characters more than his depth.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eabf"></span>EABF</td>
 <td class="instruction">LD (IX+$05),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's y-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eac2"></span>EAC2</td>
 <td class="instruction">ADD A,$06</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=06.</td>
+<td class="comment-1" rowspan="2">His bottom edge is 06 characters further down.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eac4"></span>EAC4</td>
 <td class="instruction">LD (IX+$06),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's y-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eac7"></span>EAC7</td>
 <td class="instruction">LD (IX+$09),$00</td>
-<td class="comment-1" rowspan="1">Write 00 to the current entity's direction / state.</td>
+<td class="comment-1" rowspan="1">He isn't moving.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eacb"></span>EACB</td>
 <td class="instruction">SET 0,(IX+$03)</td>
-<td class="comment-1" rowspan="1">Set bit 00 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">Ignore the controls until his script has finished (bit 00 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eacf"></span>EACF</td>
 <td class="instruction">LD BC,$BBBD</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with <a href="B9A5.html">BBBD</a>.</td>
+<td class="comment-1" rowspan="1">Use the script at <a href="B9A5.html#bbbd">BerkScript_Flung</a>, which starts by moving what he's holding in front of him.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ead2"></span>EAD2</td>
 <td class="instruction">BIT 4,(IX+$03)</td>
-<td class="comment-1" rowspan="2">Is bit 04 of flags byte 3 (<span class="register">IX</span>+03) set? If so, jump to <a href="EA73.html#eada">Reposition_CameraFollow_PickScript</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EA73.html#eada">Fling_Berk_SetScript</a> if he's carrying something (bit 04 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ead6"></span>EAD6</td>
-<td class="instruction">JR NZ,<a href="EA73.html#eada">Reposition_CameraFollow_PickScript</a></td>
+<td class="instruction">JR NZ,<a href="EA73.html#eada">Fling_Berk_SetScript</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ead8"></span>EAD8</td>
 <td class="instruction">INC BC</td>
-<td class="comment-1" rowspan="2">Advance the script address in <span class="register">BC</span> by two bytes.</td>
+<td class="comment-1" rowspan="2">Skip that part of the script.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -437,16 +439,16 @@ Write the follow entity's room, Y, extents, and facing after the random place.
 <span id="eada"></span>
 <div class="comments">
 <div class="paragraph">
-Store the chosen Berk script pointer at <a href="72B1.html">Pointer_BerkScriptPosition</a> and return.
+Start the script.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Reposition_CameraFollow_PickScript</td>
+<td class="asm-label">Fling_Berk_SetScript</td>
 <td class="address-2"><span id="eada"></span>EADA</td>
 <td class="instruction">LD ($72B1),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in Pointer: Berk Script Position (<a href="72B1.html">Pointer_BerkScriptPosition</a>).</td>
+<td class="comment-1" rowspan="1">Set Berk's script (<a href="72B1.html">Pointer_BerkScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -458,7 +460,7 @@ Store the chosen Berk script pointer at <a href="72B1.html">Pointer_BerkScriptPo
 <td class="asm-label"></td>
 <td class="address-1"><span id="eae0"></span>EAE0</td>
 <td class="instruction">EXX</td>
-<td class="comment-1" rowspan="1">Switch to the shadow registers.</td>
+<td class="comment-1" rowspan="1">Switch back to the normal registers.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -479,7 +481,7 @@ Next: <a href="EAE2.html">EAE2</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

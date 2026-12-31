@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="C000.html">C000</a>
 </td>
 </tr>
 </table>
-<div class="description">BFEA: Script Routine: (25) Task-two entity action</div>
+<div class="description">BFEA: Script Routine: (25) Move Bird Right</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Walk the task-two entity right while its x-extent stays inside the allowed band.
+Moves the bird right, and turns it round at the edge.
 </div>
 </div>
 <table class="input">
@@ -109,33 +109,32 @@ Walk the task-two entity right while its x-extent stays inside the allowed band.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the bird's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskTwoWalkRight</td>
+<td class="asm-label">Script_MoveBirdRight</td>
 <td class="address-2"><span id="bfea"></span>BFEA</td>
 <td class="instruction">LD A,(IX+$08)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="BFEA.html#bffa">Script_MoveBirdRight_FlyLeft</a> if it has gone far enough (right edge at 98).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfed"></span>BFED</td>
 <td class="instruction">CP $98</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-extent less than 98? If not, jump to <a href="BFEA.html#bffa">ScriptRoutine_TaskTwoWalkRight_RunIdleScript</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bfef"></span>BFEF</td>
-<td class="instruction">JR NC,<a href="BFEA.html#bffa">ScriptRoutine_TaskTwoWalkRight_RunIdleScript</a></td>
+<td class="instruction">JR NC,<a href="BFEA.html#bffa">Script_MoveBirdRight_FlyLeft</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bff1"></span>BFF1</td>
 <td class="instruction">INC (IX+$07)</td>
-<td class="comment-1" rowspan="2">Move this entity one character right.</td>
+<td class="comment-1" rowspan="2">Move the bird right one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -145,30 +144,29 @@ Walk the task-two entity right while its x-extent stays inside the allowed band.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bff7"></span>BFF7</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bffa"></span>
 <div class="comments">
 <div class="paragraph">
-Right-walk finished at X-extent 98: run idle script <a href="BE6D.html#be81">BirdScript_IdleLoop</a>.
+The bird turns round.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskTwoWalkRight_RunIdleScript</td>
+<td class="asm-label">Script_MoveBirdRight_FlyLeft</td>
 <td class="address-2"><span id="bffa"></span>BFFA</td>
 <td class="instruction">LD HL,$BE81</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at bird script data <a href="BE6D.html#be81">BirdScript_IdleLoop</a>.</td>
+<td class="comment-1" rowspan="2">Run the bird's fly-left script (<a href="BE6D.html#be81">BirdScript_FlyLeft</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bffd"></span>BFFD</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -183,7 +181,7 @@ Next: <a href="C000.html">C000</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

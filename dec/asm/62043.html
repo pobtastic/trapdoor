@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="62047.html">62047</a>
 </td>
 </tr>
 </table>
-<div class="description">62043: Test Entity Behind At Depth</div>
+<div class="description">62043: Find Entity Further Back</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="46144.html">Update_Berk_ReadControls</a>, <a href="53587.html">ScriptRoutine_VatRoomTransition</a> and <a href="54841.html">ScriptRoutine_CollectibleLeaveRoomDown</a>.
+Used by the routines at <a href="46144.html">Update_Berk_ReadControls</a>, <a href="53587.html">Script_DruttChangesDepth</a> and <a href="54841.html">Script_MoveWormAway</a>.
 </div>
 <div class="paragraph">
-As <a href="62047.html">Test_EntityBehind_SkipBerk</a>, but match entities whose room is one less than that of <span class="register">IX</span> (one step further back).
+Looks for an entity like <a href="62047.html">Find_EntityBehind</a> does, but one step further back.
 </div>
 </div>
 <table class="input">
@@ -112,29 +112,41 @@ As <a href="62047.html">Test_EntityBehind_SkipBerk</a>, but match entities whose
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for the subject entity</td>
+<td class="register-desc">Address of the entity's state data</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Type of the entity which was found</td>
+</tr>
+<tr>
+<td class="register">F</td>
+<td class="register-desc">Carry flag set if nothing was found</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityBehind_AtDepth</td>
+<td class="asm-label">Find_EntityFurtherBack</td>
 <td class="address-2"><span id="62043"></span>62043</td>
 <td class="instruction">LD C,1</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with 1.</td>
+<td class="comment-1" rowspan="2">Look one step further back, and jump to <a href="62047.html#62049">Find_EntityBehind_Start</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62045"></span>62045</td>
-<td class="instruction">JR <a href="62047.html#62049">Test_EntityBehind_FromWeightChain</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="62047.html#62049">Test_EntityBehind_FromWeightChain</a> to scan the entities.</td>
+<td class="instruction">JR <a href="62047.html#62049">Find_EntityBehind_Start</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/38642.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/38642.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -153,7 +165,7 @@ Next: <a href="62047.html">62047</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,188 +94,188 @@ Next: <a href="44860.html">44860</a>
 </td>
 </tr>
 </table>
-<div class="description">44801: Initialise Room Display</div>
+<div class="description">44801: Print Score And Bonus</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="43925.html">Update_Berk_State</a>, <a href="44449.html">Update_Timed_Events</a>, <a href="44748.html">Handle_Berk_Action</a> and <a href="44860.html">Initialise_New_Game</a>.
+Used by the routines at <a href="43925.html">Update_Task</a>, <a href="44449.html">Update_DumbWaiter</a>, <a href="44748.html">Pay_Bonus</a> and <a href="44860.html">Initialise_New_Game</a>.
 </div>
 <div class="paragraph">
-Print the score and a short attr-file label stream via <a href="44399.html">Print_Menu_Strings</a>, then the held-countdown stream.
+Prints the score and the bonus. Each is written into the text stream which follows the call to <a href="44399.html">Print_Menu_Strings</a>, and then that stream is printed.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Initialise_Room_Display</td>
+<td class="asm-label">Print_ScoreAndBonus</td>
 <td class="address-2"><span id="44801"></span>44801</td>
 <td class="instruction">LD HL,(29405)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the score (<a href="29405.html">Score</a>).</td>
+<td class="comment-1" rowspan="3">Call <a href="60192.html">Convert_NumberToDigits</a> to write the score (<a href="29405.html">Score</a>) into its text at <a href="44801.html#44823">Print_ScoreAndBonus_ScoreText</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44804"></span>44804</td>
 <td class="instruction">LD IX,44823</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at room-display data (<a href="44801.html#44823">44823</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44808"></span>44808</td>
-<td class="instruction">CALL <a href="60192.html">Print_ScoreDigits</a></td>
-<td class="comment-1" rowspan="1">Call <a href="60192.html">Print_ScoreDigits</a> to print Score Digits.</td>
+<td class="instruction">CALL <a href="60192.html">Convert_NumberToDigits</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44811"></span>44811</td>
 <td class="instruction">LD HL,15360</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/15616.html">CHARSET</a>-256.</td>
+<td class="comment-1" rowspan="2">Use <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/15616.html">CHARSET</a>-256 as the character set (<a href="29433.html">Pointer_CurrentCharacterSet</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44814"></span>44814</td>
 <td class="instruction">LD (29433),HL</td>
-<td class="comment-1" rowspan="1">Write the pointer in <span class="register">HL</span> to the temporary screen pointer (<a href="29433.html">Pointer_CurrentCharacterSet</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44817"></span>44817</td>
 <td class="instruction">CALL <a href="44399.html">Print_Menu_Strings</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44399.html">Print_Menu_Strings</a> to print Menu Strings.</td>
+<td class="comment-1" rowspan="1">Call <a href="44399.html">Print_Menu_Strings</a> to print the score.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44820"></span>
+<div class="comments">
+<div class="paragraph">
+The score text stream printed by the call above. <a href="60192.html">Convert_NumberToDigits</a> writes four characters at <a href="44801.html#44823">Print_ScoreAndBonus_ScoreText</a>, and the last two zeros never change.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44820"></span>44820</td>
-<td class="instruction">EXX</td>
-<td class="comment-1" rowspan="1">Swap the main register pairs with their alternates.</td>
+<td class="instruction">DEFB 217</td>
+<td class="comment-1" rowspan="1">Attribute-file address low byte (217).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44821"></span>44821</td>
-<td class="instruction">LD E,D</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">D</span> into <span class="register">E</span> (build a pointer/offset).</td>
+<td class="instruction">DEFB 90</td>
+<td class="comment-1" rowspan="1">Attribute-file address high byte (90).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44822"></span>44822</td>
-<td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">Keep <span class="register">A</span> in <span class="register">B</span> for later.</td>
+<td class="instruction">DEFB 71</td>
+<td class="comment-1" rowspan="1">Text attribute (INK:WHITE, PAPER:BLACK (BRIGHT)).</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">Print_ScoreAndBonus_ScoreText</td>
 <td class="address-1"><span id="44823"></span>44823</td>
-<td class="instruction">JR NZ,44857</td>
-<td class="comment-1" rowspan="1">If the result was non-zero, jump to <a href="44801.html">44857</a>.</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="44825"></span>44825</td>
-<td class="instruction">JR NZ,<a href="44860.html#44875">Initialise_New_Game_SetTickCounter</a></td>
-<td class="comment-1" rowspan="1">If the result was non-zero, jump to <a href="44860.html#44875">Initialise_New_Game_SetTickCounter</a>.</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="44827"></span>44827</td>
-<td class="instruction">JR NC,44877</td>
-<td class="comment-1" rowspan="1">If no borrow/miss was signaled, jump to <a href="44860.html">44877</a>.</td>
+<td class="instruction">DEFM "   000"</td>
+<td class="comment-1" rowspan="1">"&#160;&#160;&#160;000".</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44829"></span>44829</td>
-<td class="instruction">LD E,L</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">L</span> into <span class="register">E</span> (build a pointer/offset).</td>
+<td class="instruction">DEFB 93</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44830"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="43925.html">Update_Berk_State</a>.
+This entry point is used by the routine at <a href="43925.html">Update_Task</a>.
 </div>
 <div class="paragraph">
-Print the held-entity countdown digits and its trailing menu-string stream.
+Printing the score carries on here. Now print the bonus in the same way.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Initialise_Room_Display_HeldEntity</td>
+<td class="asm-label">Print_Bonus</td>
 <td class="address-2"><span id="44830"></span>44830</td>
 <td class="instruction">LD HL,(29403)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the pointer to the entity Berk is holding (<a href="29403.html">Pointer_BerkHeldEntity</a>).</td>
+<td class="comment-1" rowspan="3">Call <a href="60192.html">Convert_NumberToDigits</a> to write the bonus (<a href="29403.html">Bonus</a>) into its text at <a href="44801.html#44852">Print_Bonus_Text</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44833"></span>44833</td>
 <td class="instruction">LD IX,44852</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at room-display data (<a href="44801.html#44852">44852</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44837"></span>44837</td>
-<td class="instruction">CALL <a href="60192.html">Print_ScoreDigits</a></td>
-<td class="comment-1" rowspan="1">Call <a href="60192.html">Print_ScoreDigits</a> to print Score Digits.</td>
+<td class="instruction">CALL <a href="60192.html">Convert_NumberToDigits</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44840"></span>44840</td>
 <td class="instruction">LD HL,15360</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/15616.html">CHARSET</a>-256.</td>
+<td class="comment-1" rowspan="2">Use <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/15616.html">CHARSET</a>-256 as the character set (<a href="29433.html">Pointer_CurrentCharacterSet</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44843"></span>44843</td>
 <td class="instruction">LD (29433),HL</td>
-<td class="comment-1" rowspan="1">Write the pointer in <span class="register">HL</span> to the temporary screen pointer (<a href="29433.html">Pointer_CurrentCharacterSet</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44846"></span>44846</td>
 <td class="instruction">CALL <a href="44399.html">Print_Menu_Strings</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44399.html">Print_Menu_Strings</a> to print Menu Strings.</td>
+<td class="comment-1" rowspan="1">Call <a href="44399.html">Print_Menu_Strings</a> to print the bonus.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44849"></span>
+<div class="comments">
+<div class="paragraph">
+The bonus text stream printed by the call above. <a href="60192.html">Convert_NumberToDigits</a> writes four characters at <a href="44801.html#44852">Print_Bonus_Text</a>, and the last two zeros never change.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44849"></span>44849</td>
-<td class="instruction">CP C</td>
-<td class="comment-1" rowspan="1">Compare <span class="register">A</span> with <span class="register">C</span> (menu-string scan marker).</td>
+<td class="instruction">DEFB 185</td>
+<td class="comment-1" rowspan="1">Attribute-file address low byte (185).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44850"></span>44850</td>
-<td class="instruction">LD E,D</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">D</span> into <span class="register">E</span> (build a pointer/offset).</td>
+<td class="instruction">DEFB 90</td>
+<td class="comment-1" rowspan="1">Attribute-file address high byte (90).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44851"></span>44851</td>
-<td class="instruction">LD B,(HL)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> from the byte at <span class="register">HL</span>.</td>
+<td class="instruction">DEFB 70</td>
+<td class="comment-1" rowspan="1">Text attribute (INK:YELLOW, PAPER:BLACK (BRIGHT)).</td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="asm-label">Print_Bonus_Text</td>
 <td class="address-1"><span id="44852"></span>44852</td>
-<td class="instruction">JR NZ,<a href="44860.html#44886">Initialise_New_Game_SetGlyphPointer</a></td>
-<td class="comment-1" rowspan="1">If the result was non-zero, jump to <a href="44860.html#44886">Initialise_New_Game_SetGlyphPointer</a>.</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="44854"></span>44854</td>
-<td class="instruction">JR NZ,<a href="44860.html#44904">Initialise_New_Game_SuperBerkRoomByte</a></td>
-<td class="comment-1" rowspan="1">If the result was non-zero, jump to <a href="44860.html#44904">Initialise_New_Game_SuperBerkRoomByte</a>.</td>
-</tr>
-<tr>
-<td class="asm-label"></td>
-<td class="address-1"><span id="44856"></span>44856</td>
-<td class="instruction">JR NC,<a href="44860.html#44906">Initialise_New_Game_Branch</a></td>
-<td class="comment-1" rowspan="1">If no borrow/miss was signaled, jump to <a href="44860.html#44906">Initialise_New_Game_Branch</a>.</td>
+<td class="instruction">DEFM "   000"</td>
+<td class="comment-1" rowspan="1">"&#160;&#160;&#160;000".</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44858"></span>44858</td>
-<td class="instruction">LD E,L</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">L</span> into <span class="register">E</span> (build a pointer/offset).</td>
+<td class="instruction">DEFB 93</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44859"></span>
+<div class="comments">
+<div class="paragraph">
+<a href="44399.html">Print_Menu_Strings</a> returns here, after the end of the stream.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -296,7 +296,7 @@ Next: <a href="44860.html">44860</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

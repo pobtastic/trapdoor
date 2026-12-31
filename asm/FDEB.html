@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,25 +94,34 @@ Next: <a href="FE0A.html">FE0A</a>
 </td>
 </tr>
 </table>
-<div class="description">FDEB: Play Menu Music Coda</div>
+<div class="description">FDEB: Play Falling Drum</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="FD76.html">Continue_MenuMusicTick</a>.
+Used by the routine at <a href="FD76.html">Play_Drum</a>.
 </div>
 <div class="paragraph">
-Play coda notes from the table at <a href="FE23.html">MenuMusic_CodaNoteTable</a> via the ROM beeper.
+Plays a drum which quickly falls in pitch, using a series of very short beeps.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">B</td>
+<td class="register-desc">Length of the drum</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_MenuMusicCoda</td>
+<td class="asm-label">Play_FallingDrum</td>
 <td class="address-2"><span id="fdeb"></span>FDEB</td>
 <td class="instruction">LD E,B</td>
-<td class="comment-1" rowspan="3">Point <span class="register">DE</span> at offset <span class="register">B</span> and <span class="register">HL</span> at <a href="FE23.html">MenuMusic_CodaNoteTable</a>.</td>
+<td class="comment-1" rowspan="6">Look up how many beeps to use for this length (<a href="FE23.html">Table_FallingDrumBeeps</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -128,13 +137,11 @@ Play coda notes from the table at <a href="FE23.html">MenuMusic_CodaNoteTable</a
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdf1"></span>FDF1</td>
 <td class="instruction">ADC HL,DE</td>
-<td class="comment-1" rowspan="1">Add the offset into <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdf3"></span>FDF3</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="2">Fetch the note length into <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -145,53 +152,53 @@ Play coda notes from the table at <a href="FE23.html">MenuMusic_CodaNoteTable</a
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdf5"></span>FDF5</td>
 <td class="instruction">LD HL,$0003</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the starting pitch (0003).</td>
+<td class="comment-1" rowspan="1">Start with a very high pitch.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="fdf8"></span>
 <div class="comments">
 <div class="paragraph">
-Sound each coda step through <a href="FE0A.html">Sound_CodaBeep</a>.
+Play each beep in turn.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_MenuMusicCoda_Loop</td>
+<td class="asm-label">Play_FallingDrum_Loop</td>
 <td class="address-2"><span id="fdf8"></span>FDF8</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="1">Stash the remaining note count on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the number of beeps left on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdf9"></span>FDF9</td>
 <td class="instruction">LD DE,$0001</td>
-<td class="comment-1" rowspan="1">Load <span class="register">DE</span> with pitch step 0001.</td>
+<td class="comment-1" rowspan="1">Each beep is as short as possible.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdfc"></span>FDFC</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash the current pitch on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the pitch on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fdfd"></span>FDFD</td>
-<td class="instruction">CALL <a href="FE0A.html">Sound_CodaBeep</a></td>
-<td class="comment-1" rowspan="1">Call <a href="FE0A.html">Sound_CodaBeep</a> to beep at this pitch.</td>
+<td class="instruction">CALL <a href="FE0A.html">Play_DrumBeep</a></td>
+<td class="comment-1" rowspan="1">Call <a href="FE0A.html">Play_DrumBeep</a> to play the beep.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fe00"></span>FE00</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Restore the pitch into <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="1">Restore the pitch from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fe01"></span>FE01</td>
 <td class="instruction">LD DE,$00FF</td>
-<td class="comment-1" rowspan="2">Raise the pitch by 00FF.</td>
+<td class="comment-1" rowspan="2">Make the next beep lower.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -202,13 +209,13 @@ Sound each coda step through <a href="FE0A.html">Sound_CodaBeep</a>.
 <td class="asm-label"></td>
 <td class="address-1"><span id="fe06"></span>FE06</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1">Restore the remaining note count.</td>
+<td class="comment-1" rowspan="1">Restore the number of beeps left from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fe07"></span>FE07</td>
-<td class="instruction">DJNZ <a href="FDEB.html#fdf8">Play_MenuMusicCoda_Loop</a></td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">B</span> and loop to <a href="FDEB.html#fdf8">Play_MenuMusicCoda_Loop</a> while notes remain.</td>
+<td class="instruction">DJNZ <a href="FDEB.html#fdf8">Play_FallingDrum_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="FDEB.html#fdf8">Play_FallingDrum_Loop</a> until all of the beeps are done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -229,7 +236,7 @@ Next: <a href="FE0A.html">FE0A</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

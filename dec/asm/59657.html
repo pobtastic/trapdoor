@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,52 +94,49 @@ Next: <a href="59715.html">59715</a>
 </td>
 </tr>
 </table>
-<div class="description">59657: Graphic Layout Routine: (247) Timer-Based Random Graphic Index</div>
+<div class="description">59657: Graphic Layout Routine: (247) Change Tile After Delay</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Choose a graphic-set index from a timer-based random table.
+As <a href="59463.html">Layout_SetRandomTile</a>, but the tile only changes after a delay. The next three bytes are a counter, how high it goes, and the length of the list.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">GraphicLayoutRoutine_TimerRandomGraphicIndex</td>
+<td class="asm-label">Layout_ChangeTileAfterDelay</td>
 <td class="address-2"><span id="59657"></span>59657</td>
 <td class="instruction">LD B,0</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 0.</td>
+<td class="comment-1" rowspan="1">Clear the high byte of <span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59659"></span>59659</td>
 <td class="instruction">LD A,(IX+0)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="4">Add one to the counter, and compare it with how high it goes.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59662"></span>59662</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Step the nested-layout counter on by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59663"></span>59663</td>
 <td class="instruction">LD (IX+0),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's entity type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59666"></span>59666</td>
 <td class="instruction">CP (IX+1)</td>
-<td class="comment-1" rowspan="1">Compare <span class="register">A</span> with this entity's flags byte 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59669"></span>59669</td>
 <td class="instruction">INC IX</td>
-<td class="comment-1" rowspan="2">Advance <span class="register">IX</span> past the two-byte graphic-layout operand.</td>
+<td class="comment-1" rowspan="3">Move on to the length of the list, and fetch it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -150,132 +147,124 @@ Choose a graphic-set index from a timer-based random table.
 <td class="asm-label"></td>
 <td class="address-1"><span id="59673"></span>59673</td>
 <td class="instruction">LD A,(IX+0)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type into <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59676"></span>59676</td>
-<td class="instruction">JR Z,<a href="59657.html#59685">GraphicLayoutRoutine_F7Continue</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="59657.html#59685">GraphicLayoutRoutine_F7Continue</a> to continue if the comparison matched.</td>
+<td class="instruction">JR Z,<a href="59657.html#59685">Layout_ChangeTileAfterDelay_Pick</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="59657.html#59685">Layout_ChangeTileAfterDelay_Pick</a> if it's time to change the tile.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59678"></span>59678</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Step the nested-layout counter on by one.</td>
+<td class="comment-1" rowspan="3">Move past the list to the next entry.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59679"></span>59679</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the updated index in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59680"></span>59680</td>
 <td class="instruction">ADD IX,BC</td>
-<td class="comment-1" rowspan="1"><span class="register">IX</span>+=<span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59682"></span>59682</td>
-<td class="instruction">JP <a href="59199.html">Process_GraphicLayoutData</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="59199.html">Process_GraphicLayoutData</a> to process graphic layout data.</td>
+<td class="instruction">JP <a href="59199.html">Process_Layout</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="59199.html">Process_Layout</a> to carry on with the layout.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="59685"></span>
 <div class="comments">
 <div class="paragraph">
-Reset the 247 timer byte, pick a random graphic index, and continue layout at <a href="59199.html">Process_GraphicLayoutData</a>.
+Pick another tile.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">GraphicLayoutRoutine_F7Continue</td>
+<td class="asm-label">Layout_ChangeTileAfterDelay_Pick</td>
 <td class="address-2"><span id="59685"></span>59685</td>
 <td class="instruction">LD (IX-2),0</td>
-<td class="comment-1" rowspan="1">Write 0 to *(<span class="register">IX</span>-2).</td>
+<td class="comment-1" rowspan="1">Reset the counter.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59689"></span>59689</td>
 <td class="instruction">PUSH IX</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">IX</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the layout address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59691"></span>59691</td>
-<td class="instruction">CALL <a href="60133.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="60133.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="60133.html">Get_RandomNumber</a></td>
+<td class="comment-1" rowspan="3">Call <a href="60133.html">Get_RandomNumber</a> to pick a position in the list.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59694"></span>59694</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Step the nested-layout counter on by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59695"></span>59695</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the updated index in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59696"></span>59696</td>
 <td class="instruction">ADD IX,BC</td>
-<td class="comment-1" rowspan="1"><span class="register">IX</span>+=<span class="register">BC</span>.</td>
+<td class="comment-1" rowspan="2">Fetch the tile at that position.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59698"></span>59698</td>
 <td class="instruction">LD A,(IX+0)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type into <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59701"></span>59701</td>
 <td class="instruction">POP IX</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">IX</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the layout address from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59703"></span>59703</td>
 <td class="instruction">LD C,(IX+0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with the current entity's entity type.</td>
+<td class="comment-1" rowspan="3">Move past the list to the next entry.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59706"></span>59706</td>
 <td class="instruction">INC C</td>
-<td class="comment-1" rowspan="1">Advance the saved count in <span class="register">C</span> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59707"></span>59707</td>
 <td class="instruction">ADD IX,BC</td>
-<td class="comment-1" rowspan="1"><span class="register">IX</span>+=<span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59709"></span>59709</td>
 <td class="instruction">LD (IX+0),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's entity type.</td>
+<td class="comment-1" rowspan="1">Write the tile over the one there.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59712"></span>59712</td>
-<td class="instruction">JP <a href="59199.html">Process_GraphicLayoutData</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="59199.html">Process_GraphicLayoutData</a> to process graphic layout data.</td>
+<td class="instruction">JP <a href="59199.html">Process_Layout</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="59199.html">Process_Layout</a> to carry on with the layout.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/39593.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/39593.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -294,7 +283,7 @@ Next: <a href="59715.html">59715</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

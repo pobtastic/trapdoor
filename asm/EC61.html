@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,64 +94,72 @@ Next: <a href="EC72.html">EC72</a>
 </td>
 </tr>
 </table>
-<div class="description">EC61: Script Routine: (22) End script loop</div>
+<div class="description">EC61: Script Routine: (22) End Loop</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-End the current script loop and resume after it.
+Goes back to the start of the loop, until it has been run enough times.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_EndScriptLoop</td>
+<td class="asm-label">Script_EndLoop</td>
 <td class="address-2"><span id="ec61"></span>EC61</td>
 <td class="instruction">LD A,($7301)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the script loop counter (<a href="7301.html">ScriptLoopCounter</a>).</td>
+<td class="comment-1" rowspan="3">Take one off the loop counter (<a href="7301.html">ScriptLoopCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ec64"></span>EC64</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">A</span> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ec65"></span>EC65</td>
 <td class="instruction">LD ($7301),A</td>
-<td class="comment-1" rowspan="1">Set the script loop counter (<a href="7301.html">ScriptLoopCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ec68"></span>EC68</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> zero? If so, jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if the loop has finished.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ec69"></span>EC69</td>
-<td class="instruction">JP Z,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ec6c"></span>EC6C</td>
 <td class="instruction">LD HL,($72FD)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the script loop restart pointer (<a href="72FD.html">Pointer_ScriptLoopRestart</a>).</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EC2E.html#ec30">Run_Script_ProcessWord</a> to run the loop again from the start (<a href="72FD.html">Pointer_ScriptLoopStart</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ec6f"></span>EC6F</td>
-<td class="instruction">JP <a href="EC2E.html#ec30">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html#ec30">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="EC2E.html#ec30">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/9E6D.html">Flunky</a></li>
+<li><a href="/flunky/asm/9E6D.html">Flunky</a></li>
+<li><a href="/flunky/asm/9E8A.html">Flunky</a></li>
+<li><a href="/flunky/asm/9EA7.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -170,7 +178,7 @@ Next: <a href="EC72.html">EC72</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

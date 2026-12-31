@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="60012.html">60012</a>
 </td>
 </tr>
 </table>
-<div class="description">59986: Clear Attribute File</div>
+<div class="description">59986: Flash Screen</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="44399.html">Print_Menu_Strings</a>, <a href="48228.html">ScriptRoutine_ThingUpstairsClearScreen</a> and <a href="60019.html">Reposition_CameraFollowEntity</a>.
+Used by the routines at <a href="44399.html">Print_Menu_Strings</a>, <a href="48228.html">Script_RemoveGhost</a> and <a href="60019.html">Fling_Berk</a>.
 </div>
 <div class="paragraph">
-Clear the attribute file.
+Fills the play area with one colour, and makes a noise. The colour stays until the next frame is drawn.
 </div>
 </div>
 <table class="input">
@@ -112,13 +112,13 @@ Clear the attribute file.
 </tr>
 <tr>
 <td class="register">A</td>
-<td class="register-desc">Attribute fill value</td>
+<td class="register-desc">Attribute to fill it with</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Clear_AttributeFile</td>
+<td class="asm-label">Flash_Screen</td>
 <td class="address-2"><span id="59986"></span>59986</td>
 <td class="instruction">EXX</td>
 <td class="comment-1" rowspan="1">Switch to the shadow registers.</td>
@@ -127,37 +127,32 @@ Clear the attribute file.
 <td class="asm-label"></td>
 <td class="address-1"><span id="59987"></span>59987</td>
 <td class="instruction">LD HL,22528</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with 22528 (attribute buffer).</td>
+<td class="comment-1" rowspan="7">Fill the 20 rows from 22528 (attribute buffer) onwards.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59990"></span>59990</td>
 <td class="instruction">LD D,H</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">HL</span> to <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59991"></span>59991</td>
 <td class="instruction">LD E,L</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">HL</span> to <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59992"></span>59992</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1">Advance the clear-attributes destination by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59993"></span>59993</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1">Write the fill value to the first attribute cell.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59994"></span>59994</td>
 <td class="instruction">LD BC,639</td>
-<td class="comment-1" rowspan="2">Copy 639 attribute bytes from *<span class="register">HL</span> to *<span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -167,8 +162,8 @@ Clear the attribute file.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="59999"></span>59999</td>
-<td class="instruction">CALL <a href="59964.html">Clear_BothDisplayBuffers</a></td>
-<td class="comment-1" rowspan="1">Call <a href="59964.html">Clear_BothDisplayBuffers</a> to clear both display buffers.</td>
+<td class="instruction">CALL <a href="59964.html">Clear_DisplayBuffers</a></td>
+<td class="comment-1" rowspan="1">Call <a href="59964.html">Clear_DisplayBuffers</a> to clear the display buffers, so that everything gets drawn again.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -186,25 +181,24 @@ Clear the attribute file.
 <td class="asm-label"></td>
 <td class="address-1"><span id="60002"></span>60002</td>
 <td class="instruction">LD A,137</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with sound index 137.</td>
+<td class="comment-1" rowspan="2">Call <a href="63737.html">Set_PendingSound</a> to choose sound 9, whatever else is waiting.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60004"></span>60004</td>
-<td class="instruction">CALL <a href="63737.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63737.html">Queue_Sound</a> to queue a sound effect.</td>
+<td class="instruction">CALL <a href="63737.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60007"></span>60007</td>
-<td class="instruction">CALL <a href="63919.html">Play_QueuedSound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63919.html">Play_QueuedSound</a> to play the queued sound.</td>
+<td class="instruction">CALL <a href="63919.html">Play_PendingSound</a></td>
+<td class="comment-1" rowspan="1">Call <a href="63919.html">Play_PendingSound</a> to play it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="60010"></span>60010</td>
 <td class="instruction">EXX</td>
-<td class="comment-1" rowspan="1">Switch to the shadow registers.</td>
+<td class="comment-1" rowspan="1">Switch back to the normal registers.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -225,7 +219,7 @@ Next: <a href="60012.html">60012</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

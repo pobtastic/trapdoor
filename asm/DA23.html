@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,25 +94,47 @@ Next: <a href="DA2D.html">DA2D</a>
 </td>
 </tr>
 </table>
-<div class="description">DA23: Advance Dialogue Character</div>
+<div class="description">DA23: Skip Boney's Message</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="D7D3.html">Update_Bad_Tempered_Thing_Dialogue</a> and <a href="D971.html">Continue_Bad_Tempered_Thing_Dialogue</a>.
+Used by the routines at <a href="D7D3.html">Update_BoneySpeech</a> and <a href="D971.html">Say_BoneyHint</a>.
 </div>
 <div class="paragraph">
-Walk <span class="register">HL</span> forward through a dialogue printer string until the next fragment marker (&#91;) or join marker (&#38;).
+Moves past the end of a message.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of the message</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">How it ended (&#91;, or &#38; if another message is joined to it)</td>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of the next message</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Advance_DialogueCharacter</td>
+<td class="asm-label">Skip_BoneyMessage</td>
 <td class="address-2"><span id="da23"></span>DA23</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="4">Fetch the next dialogue byte. Advance the dialogue pointer. Is it a fragment marker (&#91;)? If so, return with <span class="register">HL</span> on that marker.</td>
+<td class="comment-1" rowspan="2">Fetch a character, and move on to the next one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -123,6 +145,7 @@ Walk <span class="register">HL</span> forward through a dialogue printer string 
 <td class="asm-label"></td>
 <td class="address-1"><span id="da25"></span>DA25</td>
 <td class="instruction">CP $5B</td>
+<td class="comment-1" rowspan="2">Return if this is the end of the message (&#91;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -133,7 +156,7 @@ Walk <span class="register">HL</span> forward through a dialogue printer string 
 <td class="asm-label"></td>
 <td class="address-1"><span id="da28"></span>DA28</td>
 <td class="instruction">CP $26</td>
-<td class="comment-1" rowspan="2">Is it a join marker (&#38;)? If so, return with <span class="register">HL</span> on that marker.</td>
+<td class="comment-1" rowspan="2">Return if it's the end of a joined message (&#38;).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -143,8 +166,8 @@ Walk <span class="register">HL</span> forward through a dialogue printer string 
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="da2b"></span>DA2B</td>
-<td class="instruction">JR <a href="DA23.html#da23">Advance_DialogueCharacter</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="DA23.html">Advance_DialogueCharacter</a> to keep scanning.</td>
+<td class="instruction">JR <a href="DA23.html#da23">Skip_BoneyMessage</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="DA23.html">Skip_BoneyMessage</a> until the end is reached.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -159,7 +182,7 @@ Next: <a href="DA2D.html">DA2D</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

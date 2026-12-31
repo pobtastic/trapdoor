@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,51 +94,54 @@ Next: <a href="E73F.html">E73F</a>
 </td>
 </tr>
 </table>
-<div class="description">E73B: Advance Graphic Layout Pointer By Two Bytes And Process</div>
+<div class="description">E73B: Skip Layout Bytes</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="E73F.html">Process_GraphicLayoutData</a>, <a href="E86E.html">GraphicLayoutRoutine_AdjustCoordsNoStore</a>, <a href="E87B.html">GraphicLayoutRoutine_AdjustCoordsAndStore</a>, <a href="E88B.html">GraphicLayoutRoutine_ProcessNestedLayout</a> and <a href="E959.html">GraphicLayoutRoutine_ConditionalJumpOrSkip</a>.
+Used by the routines at <a href="E73F.html">Process_Layout</a>, <a href="E86E.html">Layout_MovePosition</a>, <a href="E87B.html">Layout_MoveBasePosition</a>, <a href="E88B.html">Layout_CallLayout</a> and <a href="E959.html">Layout_JumpIfBerkCarrying</a>.
 </div>
 <div class="paragraph">
-Advance <span class="register">IX</span> by two bytes and process the graphic layout data there.
+Moves past two bytes of a layout, and carries on drawing it. <a href="E73B.html#e73d">Skip_LayoutBytes_One</a> moves past one.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Advance_GraphicLayoutPointerByTwo</td>
+<td class="asm-label">Skip_LayoutBytes</td>
 <td class="address-2"><span id="e73b"></span>E73B</td>
 <td class="instruction">INC IX</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">IX</span> past the first graphic-layout operand byte.</td>
+<td class="comment-1" rowspan="1">Move past one byte.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="e73d"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routines at <a href="E82C.html">GraphicLayoutRoutine_SetPendingSound</a>, <a href="E835.html">GraphicLayoutRoutine_SetCurrentAttribute</a> and <a href="E83E.html">GraphicLayoutRoutine_SetGraphicSetIndex</a>.
+This entry point is used by the routines at <a href="E82C.html">Layout_SetSound</a>, <a href="E835.html">Layout_SetCurrentAttribute</a> and <a href="E83E.html">Layout_SetGraphicSet</a>.
 </div>
 <div class="paragraph">
-Skip one graphic-layout operand and resume decoding at <a href="E73F.html">Process_GraphicLayoutData</a>.
+This entry point moves past a single byte.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Advance_GraphicLayoutPointerByOne</td>
+<td class="asm-label">Skip_LayoutBytes_One</td>
 <td class="address-2"><span id="e73d"></span>E73D</td>
 <td class="instruction">INC IX</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">IX</span> past one graphic-layout operand byte.</td>
+<td class="comment-1" rowspan="1">Move past one byte.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
+Continue on to <a href="E73F.html">Process_Layout</a>.
+</div>
+<div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/989A.html">Flunky</a></li>
+<li><a href="/flunky/asm/989A.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -157,7 +160,7 @@ Next: <a href="E73F.html">E73F</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

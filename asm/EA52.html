@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="EA6C.html">EA6C</a>
 </td>
 </tr>
 </table>
-<div class="description">EA52: Clear Attribute File</div>
+<div class="description">EA52: Flash Screen</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="AD6F.html">Print_Menu_Strings</a>, <a href="BC64.html">ScriptRoutine_ThingUpstairsClearScreen</a> and <a href="EA73.html">Reposition_CameraFollowEntity</a>.
+Used by the routines at <a href="AD6F.html">Print_Menu_Strings</a>, <a href="BC64.html">Script_RemoveGhost</a> and <a href="EA73.html">Fling_Berk</a>.
 </div>
 <div class="paragraph">
-Clear the attribute file.
+Fills the play area with one colour, and makes a noise. The colour stays until the next frame is drawn.
 </div>
 </div>
 <table class="input">
@@ -112,13 +112,13 @@ Clear the attribute file.
 </tr>
 <tr>
 <td class="register">A</td>
-<td class="register-desc">Attribute fill value</td>
+<td class="register-desc">Attribute to fill it with</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Clear_AttributeFile</td>
+<td class="asm-label">Flash_Screen</td>
 <td class="address-2"><span id="ea52"></span>EA52</td>
 <td class="instruction">EXX</td>
 <td class="comment-1" rowspan="1">Switch to the shadow registers.</td>
@@ -127,37 +127,32 @@ Clear the attribute file.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea53"></span>EA53</td>
 <td class="instruction">LD HL,$5800</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with 5800 (attribute buffer).</td>
+<td class="comment-1" rowspan="7">Fill the 14 rows from 5800 (attribute buffer) onwards.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea56"></span>EA56</td>
 <td class="instruction">LD D,H</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">HL</span> to <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea57"></span>EA57</td>
 <td class="instruction">LD E,L</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">HL</span> to <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea58"></span>EA58</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1">Advance the clear-attributes destination by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea59"></span>EA59</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1">Write the fill value to the first attribute cell.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea5a"></span>EA5A</td>
 <td class="instruction">LD BC,$027F</td>
-<td class="comment-1" rowspan="2">Copy 027F attribute bytes from *<span class="register">HL</span> to *<span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -167,8 +162,8 @@ Clear the attribute file.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea5f"></span>EA5F</td>
-<td class="instruction">CALL <a href="EA3C.html">Clear_BothDisplayBuffers</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EA3C.html">Clear_BothDisplayBuffers</a> to clear both display buffers.</td>
+<td class="instruction">CALL <a href="EA3C.html">Clear_DisplayBuffers</a></td>
+<td class="comment-1" rowspan="1">Call <a href="EA3C.html">Clear_DisplayBuffers</a> to clear the display buffers, so that everything gets drawn again.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -186,25 +181,24 @@ Clear the attribute file.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea62"></span>EA62</td>
 <td class="instruction">LD A,$89</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with sound index 89.</td>
+<td class="comment-1" rowspan="2">Call <a href="F8F9.html">Set_PendingSound</a> to choose sound 09, whatever else is waiting.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea64"></span>EA64</td>
-<td class="instruction">CALL <a href="F8F9.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F8F9.html">Queue_Sound</a> to queue a sound effect.</td>
+<td class="instruction">CALL <a href="F8F9.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea67"></span>EA67</td>
-<td class="instruction">CALL <a href="F9AF.html">Play_QueuedSound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F9AF.html">Play_QueuedSound</a> to play the queued sound.</td>
+<td class="instruction">CALL <a href="F9AF.html">Play_PendingSound</a></td>
+<td class="comment-1" rowspan="1">Call <a href="F9AF.html">Play_PendingSound</a> to play it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea6a"></span>EA6A</td>
 <td class="instruction">EXX</td>
-<td class="comment-1" rowspan="1">Switch to the shadow registers.</td>
+<td class="comment-1" rowspan="1">Switch back to the normal registers.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -225,7 +219,7 @@ Next: <a href="EA6C.html">EA6C</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

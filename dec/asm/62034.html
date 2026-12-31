@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="62043.html">62043</a>
 </td>
 </tr>
 </table>
-<div class="description">62034: Test Entity Behind</div>
+<div class="description">62034: Find Entity Or Berk Behind</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="46144.html">Update_Berk_ReadControls</a> and <a href="50243.html">ScriptRoutine_TaskThreeClearUpstairs</a>.
+Used by the routines at <a href="46144.html">Update_Berk_ReadControls</a> and <a href="50243.html">Script_MobileFlamerLeavesTrapDoor</a>.
 </div>
 <div class="paragraph">
-Find an entity whose bounds overlap <span class="register">IX</span> in the same room and which can be used from in front (bit 1 of flags byte 1). The tables are searched backwards from the task-three helper at <a href="36599.html#37033">StateData_Complex_32</a>. On a hit, store it at <a href="29354.html">Pointer_LastCollidedEntity</a>, clear carry and return its type in <span class="register">A</span>; on a miss, set carry.
+Looks for an entity which overlaps the one at <span class="register">IX</span>, and can be used from in front. Unlike <a href="62047.html">Find_EntityBehind</a>, this includes Berk and the mobile flamer.
 </div>
 </div>
 <table class="input">
@@ -112,16 +112,29 @@ Find an entity whose bounds overlap <span class="register">IX</span> in the same
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for the subject entity</td>
+<td class="register-desc">Address of the entity's state data</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Type of the entity which was found</td>
+</tr>
+<tr>
+<td class="register">F</td>
+<td class="register-desc">Carry flag set if nothing was found</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityBehind</td>
+<td class="asm-label">Find_EntityOrBerkBehind</td>
 <td class="address-2"><span id="62034"></span>62034</td>
 <td class="instruction">LD C,0</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with 0.</td>
+<td class="comment-1" rowspan="1">Look at the same depth.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -138,13 +151,12 @@ Find an entity whose bounds overlap <span class="register">IX</span> in the same
 <td class="asm-label"></td>
 <td class="address-1"><span id="62038"></span>62038</td>
 <td class="instruction">LD HL,37033</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task-three helper entity (<a href="36599.html#37033">StateData_Complex_32</a>).</td>
+<td class="comment-1" rowspan="2">Start from the mobile flamer (<a href="36599.html#37033">StateData_MobileFlamer</a>), and jump to <a href="62047.html#62054">Find_EntityBehind_SetStep</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62041"></span>62041</td>
-<td class="instruction">JR <a href="62047.html#62054">Test_EntityBehind_Scan</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="62047.html#62054">Test_EntityBehind_Scan</a> to continue scanning.</td>
+<td class="instruction">JR <a href="62047.html#62054">Find_EntityBehind_SetStep</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -159,7 +171,7 @@ Next: <a href="62043.html">62043</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

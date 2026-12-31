@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="63174.html">63174</a>
 </td>
 </tr>
 </table>
-<div class="description">63142: Update High Score Display</div>
+<div class="description">63142: Update High Score</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,66 +103,45 @@ Next: <a href="63174.html">63174</a>
 Used by the routine at <a href="43691.html">GameRestart</a>.
 </div>
 <div class="paragraph">
-Print the current score into the menu score stream at <a href="62712.html">62724</a>, and if it beats the high score at <a href="29427.html">HighScore</a> update that too (printed at <a href="62712.html">62742</a>).
+Writes the score into the text for the main menu, and replaces the high score if the player has beaten it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="63142"></span>
-<div class="comments">
-<div class="paragraph">
-Print score; promote it to high score when larger.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Update_HighScoreDisplay</td>
+<td class="asm-label">Update_HighScore</td>
 <td class="address-2"><span id="63142"></span>63142</td>
 <td class="instruction">LD IX,62724</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at <a href="62712.html">62724</a>.</td>
+<td class="comment-1" rowspan="2">Fetch the score (<a href="29405.html">Score</a>), and point <span class="register">IX</span> at where it goes in the text (<a href="62712.html">62724</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63146"></span>63146</td>
 <td class="instruction">LD HL,(29405)</td>
-<td class="comment-1" rowspan="1">Fetch the current score.</td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="63149"></span>
-<div class="comments">
-<div class="paragraph">
-Keep the current score while the high-score digits are printed.
-</div>
-</div>
-</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63149"></span>63149</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the score on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63150"></span>63150</td>
-<td class="instruction">CALL <a href="60192.html">Print_ScoreDigits</a></td>
-<td class="comment-1" rowspan="1">Call <a href="60192.html">Print_ScoreDigits</a> to print the score digits.</td>
+<td class="instruction">CALL <a href="60192.html">Convert_NumberToDigits</a></td>
+<td class="comment-1" rowspan="1">Call <a href="60192.html">Convert_NumberToDigits</a> to write it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63153"></span>63153</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the score from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63154"></span>63154</td>
 <td class="instruction">LD DE,(29427)</td>
-<td class="comment-1" rowspan="4">Fetch the high score. Clear the success marker. Is the current score below the high score? If so, return.</td>
+<td class="comment-1" rowspan="4">Return if it's lower than the high score (<a href="29427.html">HighScore</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -183,25 +162,23 @@ Keep the current score while the high-score digits are printed.
 <td class="asm-label"></td>
 <td class="address-1"><span id="63162"></span>63162</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1">Restore the current score (add back the high score).</td>
+<td class="comment-1" rowspan="2">Set the high score (<a href="29427.html">HighScore</a>) to the score.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63163"></span>63163</td>
 <td class="instruction">LD (29427),HL</td>
-<td class="comment-1" rowspan="1">Store it as the new high score.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63166"></span>63166</td>
 <td class="instruction">LD IX,62742</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at <a href="62712.html">62742</a>.</td>
+<td class="comment-1" rowspan="2">Call <a href="60192.html">Convert_NumberToDigits</a> to write it into the text (<a href="62712.html">62742</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63170"></span>63170</td>
-<td class="instruction">CALL <a href="60192.html">Print_ScoreDigits</a></td>
-<td class="comment-1" rowspan="1">Call <a href="60192.html">Print_ScoreDigits</a> to print the high-score digits.</td>
+<td class="instruction">CALL <a href="60192.html">Convert_NumberToDigits</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -214,7 +191,7 @@ Keep the current score while the high-score digits are printed.
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/37557.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/37557.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -233,7 +210,7 @@ Next: <a href="63174.html">63174</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="B21E.html">B21E</a>
 </td>
 </tr>
 </table>
-<div class="description">B1E3: Advance Falling Entity</div>
+<div class="description">B1E3: Raise Thrown Entity</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="B1A9.html">Process_Falling_Entities</a>.
+Used by the routine at <a href="B1A9.html">Raise_ThrownEntities</a>.
 </div>
 <div class="paragraph">
-Advance Falling Entity walking the entity tables at <a href="8B69.html">StateData_SimpleEntities</a> / <a href="8EE9.html">StateData_Boney</a>.
+Moves a thrown entity up by one character. It stops at the top of the cave, or if it hits the bird.
 </div>
 </div>
 <table class="input">
@@ -115,53 +115,60 @@ Advance Falling Entity walking the entity tables at <a href="8B69.html">StateDat
 <td class="register-desc">Address of complex state data for an entity</td>
 </tr>
 </table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">F</td>
+<td class="register-desc">Carry flag set if it can go higher</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Advance_Falling_Entity</td>
+<td class="asm-label">Raise_ThrownEntity</td>
 <td class="address-2"><span id="b1e3"></span>B1E3</td>
-<td class="instruction">CALL <a href="F2C2.html">Test_EntityOverlap</a></td>
-<td class="comment-1" rowspan="2">Call <a href="F2C2.html">Test_EntityOverlap</a> to test Entity Overlap? If so, jump to <a href="B1E3.html#b1f6">Advance_Falling_Entity_LowerY</a>.</td>
+<td class="instruction">CALL <a href="F2C2.html">Find_EntityInFront</a></td>
+<td class="comment-1" rowspan="2">Call <a href="F2C2.html">Find_EntityInFront</a>, and jump to <a href="B1E3.html#b1f6">Raise_ThrownEntity_MoveUp</a> if it hasn't hit anything.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b1e6"></span>B1E6</td>
-<td class="instruction">JR C,<a href="B1E3.html#b1f6">Advance_Falling_Entity_LowerY</a></td>
+<td class="instruction">JR C,<a href="B1E3.html#b1f6">Raise_ThrownEntity_MoveUp</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b1e8"></span>B1E8</td>
 <td class="instruction">CP $21</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 21? If not, jump to <a href="B1E3.html#b1f6">Advance_Falling_Entity_LowerY</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="B1E3.html#b1f6">Raise_ThrownEntity_MoveUp</a> if it wasn't the bird (type 21).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b1ea"></span>B1EA</td>
-<td class="instruction">JR NZ,<a href="B1E3.html#b1f6">Advance_Falling_Entity_LowerY</a></td>
+<td class="instruction">JR NZ,<a href="B1E3.html#b1f6">Raise_ThrownEntity_MoveUp</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b1ec"></span>B1EC</td>
 <td class="instruction">LD A,($72B5)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task-two flags (<a href="72B5.html">TaskTwoFlags</a>).</td>
+<td class="comment-1" rowspan="3">Tell the creature that it has been hit (bit 01 of <a href="72B5.html">TaskTwoFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b1ef"></span>B1EF</td>
 <td class="instruction">SET 1,A</td>
-<td class="comment-1" rowspan="1">Set "task-two script should advance" (bit 01 of <a href="72B5.html">TaskTwoFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b1f1"></span>B1F1</td>
 <td class="instruction">LD ($72B5),A</td>
-<td class="comment-1" rowspan="1">Set the task-two flags (<a href="72B5.html">TaskTwoFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b1f4"></span>B1F4</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> as a false / no-match result.</td>
+<td class="comment-1" rowspan="1">Reset the carry flag, as the entity has to stop.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -174,13 +181,13 @@ Advance Falling Entity walking the entity tables at <a href="8B69.html">StateDat
 <span id="b1f6"></span>
 <div class="comments">
 <div class="paragraph">
-Lower the falling entity one character; keep falling, or relocate it when it reaches the floor band.
+There is nothing in the way.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Advance_Falling_Entity_LowerY</td>
+<td class="asm-label">Raise_ThrownEntity_MoveUp</td>
 <td class="address-2"><span id="b1f6"></span>B1F6</td>
 <td class="instruction">DEC (IX+$05)</td>
 <td class="comment-1" rowspan="2">Move this entity one character up.</td>
@@ -194,30 +201,29 @@ Lower the falling entity one character; keep falling, or relocate it when it rea
 <td class="asm-label"></td>
 <td class="address-1"><span id="b1fc"></span>B1FC</td>
 <td class="instruction">LD A,(IX+$06)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="B1E3.html#b207">Raise_ThrownEntity_OverTrapDoor</a> if it has reached the top (y-extent less than 0C).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b1ff"></span>B1FF</td>
 <td class="instruction">CP $0C</td>
-<td class="comment-1" rowspan="2">Is the current entity's y-extent less than 0C? If so, jump to <a href="B1E3.html#b207">Advance_Falling_Entity_RelocateAtFloor</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b201"></span>B201</td>
-<td class="instruction">JR C,<a href="B1E3.html#b207">Advance_Falling_Entity_RelocateAtFloor</a></td>
+<td class="instruction">JR C,<a href="B1E3.html#b207">Raise_ThrownEntity_OverTrapDoor</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b203"></span>B203</td>
 <td class="instruction">SET 2,(HL)</td>
-<td class="comment-1" rowspan="1">Set the falling-entity latch (bit 02 of <a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="1">Set "something is being thrown" (bit 02 of <a href="72B3.html">GameEventFlags</a>), so that it moves again in the next frame.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b205"></span>B205</td>
 <td class="instruction">SCF</td>
-<td class="comment-1" rowspan="1">Signal success.</td>
+<td class="comment-1" rowspan="1">Set the carry flag, as it can go higher.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -230,70 +236,66 @@ Lower the falling entity one character; keep falling, or relocate it when it rea
 <span id="b207"></span>
 <div class="comments">
 <div class="paragraph">
-Snap the fallen entity into room 03 at floor x 6D and finish the fall.
+Put the entity directly over the trap door, so that it falls back in.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Advance_Falling_Entity_RelocateAtFloor</td>
+<td class="asm-label">Raise_ThrownEntity_OverTrapDoor</td>
 <td class="address-2"><span id="b207"></span>B207</td>
 <td class="instruction">LD (IX+$04),$03</td>
-<td class="comment-1" rowspan="1">Write 03 to the current entity's room index.</td>
+<td class="comment-1" rowspan="1">Move it to depth 03.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b20b"></span>B20B</td>
 <td class="instruction">LD A,(IX+$08)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-extent.</td>
+<td class="comment-1" rowspan="3">Work out how wide the entity is.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b20e"></span>B20E</td>
 <td class="instruction">SUB (IX+$07)</td>
-<td class="comment-1" rowspan="1">Subtract the current entity's x-coordinate from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b211"></span>B211</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the current entity's x-extent in <span class="register">C</span> for later.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b212"></span>B212</td>
 <td class="instruction">LD A,$6D</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with floor x-coordinate 6D.</td>
+<td class="comment-1" rowspan="2">Move its left edge to 6D.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b214"></span>B214</td>
 <td class="instruction">LD (IX+$07),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's x-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b217"></span>B217</td>
 <td class="instruction">ADD A,C</td>
-<td class="comment-1" rowspan="1">Add the saved count in <span class="register">C</span> to <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="2">Set its right edge to keep it the same width.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b218"></span>B218</td>
 <td class="instruction">LD (IX+$08),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's x-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b21b"></span>B21B</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">BC</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Discard the return address, to go straight back to the loop at <a href="B1A9.html#b1d7">Raise_ThrownEntities_StartFalling</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="b21c"></span>B21C</td>
-<td class="instruction">JR <a href="B1A9.html#b1d7">Process_Falling_Entities_ClearFallBits</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="B1A9.html#b1d7">Process_Falling_Entities_ClearFallBits</a> to finish the falling-entity pass.</td>
+<td class="instruction">JR <a href="B1A9.html#b1d7">Raise_ThrownEntities_StartFalling</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="B1A9.html#b1d7">Raise_ThrownEntities_StartFalling</a> to let it fall.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -308,7 +310,7 @@ Next: <a href="B21E.html">B21E</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="45422.html">45422</a>
 </td>
 </tr>
 </table>
-<div class="description">45108: Update Drutt</div>
+<div class="description">45108: Update Weight</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,7 +103,7 @@ Next: <a href="45422.html">45422</a>
 Used by the routine at <a href="43699.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Advance Drutt's trap door animation and collection logic using the weight-chain slot at <a href="36599.html#37005">StateData_Complex_30</a> and Drutt's state at <a href="36599.html">StateData_Drutt</a>.
+Moves the weight which hangs over the right-hand side of the cave. It drops by itself when something is under it, and squashes whatever it lands on.
 </div>
 </div>
 </td>
@@ -113,141 +113,136 @@ Advance Drutt's trap door animation and collection logic using the weight-chain 
 <span id="45108"></span>
 <div class="comments">
 <div class="paragraph">
-Finish a pending weight-chain layout swap, then either tick the animation counter or watch for Berk near the trap.
+If the weight squashed something in the last frame, go back to its normal picture.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt</td>
+<td class="asm-label">Update_Weight</td>
 <td class="address-2"><span id="45108"></span>45108</td>
 <td class="instruction">LD IX,37005</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the weight-chain entity (<a href="36599.html#37005">StateData_Complex_30</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the weight (<a href="36599.html#37005">StateData_WeightChain</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45112"></span>45112</td>
 <td class="instruction">LD HL,29370</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the trap door flags (<a href="29370.html">TrapDoorFlags</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the weight flags (<a href="29370.html">WeightFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45115"></span>45115</td>
 <td class="instruction">BIT 1,(HL)</td>
-<td class="comment-1" rowspan="2">Is a weight-chain layout swap pending (bit 1)? If not, continue at <a href="45108.html#45129">Update_Drutt_CheckCounter</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="45108.html#45129">Update_Weight_TestFalling</a> if the picture doesn't need to be changed back (bit 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45117"></span>45117</td>
-<td class="instruction">JR Z,<a href="45108.html#45129">Update_Drutt_CheckCounter</a></td>
+<td class="instruction">JR Z,<a href="45108.html#45129">Update_Weight_TestFalling</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45119"></span>45119</td>
 <td class="instruction">RES 1,(HL)</td>
-<td class="comment-1" rowspan="1">Clear the layout-swap latch.</td>
+<td class="comment-1" rowspan="1">Note that this has been done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45121"></span>45121</td>
 <td class="instruction">LD BC,40545</td>
-<td class="comment-1" rowspan="1">Load the resting weight-chain layout address (<a href="40545.html">GraphicLayout_WeightChain</a>).</td>
+<td class="comment-1" rowspan="2">Write the normal picture (<a href="40545.html">GraphicLayout_WeightChain</a>) to the weight's layout (<a href="36599.html#37005">37015</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45124"></span>45124</td>
 <td class="instruction">LD (37015),BC</td>
-<td class="comment-1" rowspan="1">Write that layout into the creature's layout field (<a href="36585.html#36595">37015</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45128"></span>45128</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1">Return, then the swap is done for this frame.</td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45129"></span>
 <div class="comments">
 <div class="paragraph">
-If Drutt's animation counter is idle, watch for Berk; otherwise tick it and animate.
+The weight falls faster each frame, as <a href="29371.html">WeightFallSpeed</a> is both its speed and the number of characters to move.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_CheckCounter</td>
+<td class="asm-label">Update_Weight_TestFalling</td>
 <td class="address-2"><span id="45129"></span>45129</td>
 <td class="instruction">LD A,(29371)</td>
-<td class="comment-1" rowspan="1">Fetch Drutt's animation counter (<a href="29371.html">DruttAnimationCounter</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="45108.html#45391">Update_Weight_TestDrop</a> if the weight isn't falling (<a href="29371.html">WeightFallSpeed</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45132"></span>45132</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the counter idle (zero)? If so, watch for Berk at <a href="45108.html#45391">Update_Drutt_WatchBerk</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45133"></span>45133</td>
-<td class="instruction">JP Z,<a href="45108.html#45391">Update_Drutt_WatchBerk</a></td>
+<td class="instruction">JP Z,<a href="45108.html#45391">Update_Weight_TestDrop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45136"></span>45136</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">Keep the remaining tick count in <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="1">Keep the number of characters to move in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45137"></span>45137</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance the animation counter by one.</td>
+<td class="comment-1" rowspan="2">Make it fall one character faster in the next frame.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45138"></span>45138</td>
 <td class="instruction">LD (29371),A</td>
-<td class="comment-1" rowspan="1">Store the updated counter at <a href="29371.html">DruttAnimationCounter</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45141"></span>
 <div class="comments">
 <div class="paragraph">
-Handle animation: move the creature down a row and finish or keep going.
+Move the weight down, checking for the floor each time.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_AnimateFrame</td>
+<td class="asm-label">Update_Weight_Fall</td>
 <td class="address-2"><span id="45141"></span>45141</td>
 <td class="instruction">INC (IX+5)</td>
-<td class="comment-1" rowspan="1">Move the creature down one character (raise y).</td>
+<td class="comment-1" rowspan="2">Move the weight down one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45144"></span>45144</td>
 <td class="instruction">INC (IX+6)</td>
-<td class="comment-1" rowspan="1">Grow its y-extent to match.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45147"></span>45147</td>
 <td class="instruction">LD A,(IX+6)</td>
-<td class="comment-1" rowspan="1">Load the new y-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="45108.html#45219">Update_Weight_InAir</a> if it hasn't reached the floor yet (y-extent 37).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45150"></span>45150</td>
 <td class="instruction">CP 37</td>
-<td class="comment-1" rowspan="2">Has it reached the open-trap row (y-extent 37)? If not, keep animating at <a href="45108.html#45219">Update_Drutt_MidAnimation</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45152"></span>45152</td>
-<td class="instruction">JR NZ,<a href="45108.html#45219">Update_Drutt_MidAnimation</a></td>
+<td class="instruction">JR NZ,<a href="45108.html#45219">Update_Weight_InAir</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -265,43 +260,40 @@ Handle animation: move the creature down a row and finish or keep going.
 <td class="asm-label"></td>
 <td class="address-1"><span id="45154"></span>45154</td>
 <td class="instruction">LD A,142</td>
-<td class="comment-1" rowspan="1">Queue sound effect 142 (trap door thump).</td>
+<td class="comment-1" rowspan="2">Call <a href="63737.html">Set_PendingSound</a> to choose sound 14, whatever else is waiting.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45156"></span>45156</td>
-<td class="instruction">CALL <a href="63737.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63737.html">Queue_Sound</a> to play that effect.</td>
+<td class="instruction">CALL <a href="63737.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45159"></span>45159</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> so the animation counter can stop.</td>
+<td class="comment-1" rowspan="2">Stop the weight by writing 0 to <a href="29371.html">WeightFallSpeed</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45160"></span>45160</td>
 <td class="instruction">LD (29371),A</td>
-<td class="comment-1" rowspan="1">Clear Drutt's animation counter (<a href="29371.html">DruttAnimationCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45163"></span>45163</td>
 <td class="instruction">LD BC,43047</td>
-<td class="comment-1" rowspan="1">Load the closed-trap graphic layout (<a href="43047.html">GraphicLayout_LeverClosedLeft</a>).</td>
+<td class="comment-1" rowspan="2">Point the lever's layout (<a href="37047.html#37295">Pointer_WeightLeverLayout</a>) at the closed lever (<a href="43047.html">GraphicLayout_LeverClosedLeft</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45166"></span>45166</td>
 <td class="instruction">LD (37295),BC</td>
-<td class="comment-1" rowspan="1">Write it into the lever layout slot (<a href="37047.html#37295">Pointer_AnimatingSceneryLayout</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45170"></span>45170</td>
 <td class="instruction">BIT 2,(HL)</td>
-<td class="comment-1" rowspan="2">Is Drutt mid trap door animation (bit 2)? If not, nothing more to do.</td>
+<td class="comment-1" rowspan="2">Return unless the weight has squashed something (bit 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -312,125 +304,121 @@ Handle animation: move the creature down a row and finish or keep going.
 <td class="asm-label"></td>
 <td class="address-1"><span id="45173"></span>45173</td>
 <td class="instruction">RES 2,(HL)</td>
-<td class="comment-1" rowspan="1">Clear the mid-animation latch.</td>
+<td class="comment-1" rowspan="1">Note that this has been dealt with.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45175"></span>45175</td>
 <td class="instruction">SET 1,(HL)</td>
-<td class="comment-1" rowspan="1">Request a weight-chain layout swap next frame (set bit 1).</td>
+<td class="comment-1" rowspan="1">Change the picture back in the next frame (bit 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45177"></span>45177</td>
 <td class="instruction">LD A,(45019)</td>
-<td class="comment-1" rowspan="1">Fetch the entity type Drutt saved at <a href="45019.html">Drutt_SavedEntityType</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="45108.html#45189">Update_Weight_SquashCreature</a> if it was creature 3 (type 32 at <a href="45019.html">SquashedEntityType</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45180"></span>45180</td>
 <td class="instruction">CP 32</td>
-<td class="comment-1" rowspan="2">Was it type 32? If so, boil the cauldron at <a href="45108.html#45189">Update_Drutt_CaughtPot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45182"></span>45182</td>
-<td class="instruction">JR Z,<a href="45108.html#45189">Update_Drutt_CaughtPot</a></td>
+<td class="instruction">JR Z,<a href="45108.html#45189">Update_Weight_SquashCreature</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45184"></span>45184</td>
 <td class="instruction">LD HL,40520</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="40503.html#40520">40520</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="45108.html#45195">Update_Weight_SetPicture</a> to use the picture at <a href="40503.html#40520">GraphicLayout_WeightSquashingCreature</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45187"></span>45187</td>
-<td class="instruction">JR <a href="45108.html#45195">Update_Drutt_InstallLayout</a></td>
-<td class="comment-1" rowspan="1">Skip the pot update and install that layout at <a href="45108.html#45195">Update_Drutt_InstallLayout</a>.</td>
+<td class="instruction">JR <a href="45108.html#45195">Update_Weight_SetPicture</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45189"></span>
 <div class="comments">
 <div class="paragraph">
-Update the cauldron after a type-32 catch and use the weight chain layout.
+The weight is the way to get rid of creature 3.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_CaughtPot</td>
+<td class="asm-label">Update_Weight_SquashCreature</td>
 <td class="address-2"><span id="45189"></span>45189</td>
-<td class="instruction">CALL <a href="50701.html">Update_Cauldron</a></td>
-<td class="comment-1" rowspan="1">Call <a href="50701.html">Update_Cauldron</a> to update the cauldron after Drutt's catch.</td>
+<td class="instruction">CALL <a href="50701.html">Remove_MobileFlamer</a></td>
+<td class="comment-1" rowspan="1">Call <a href="50701.html">Remove_MobileFlamer</a> to remove the creature.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45192"></span>45192</td>
 <td class="instruction">LD HL,40512</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="40503.html#40512">GraphicLayout_WeightChainWrapper</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the picture at <a href="40503.html#40512">GraphicLayout_WeightSquashingMobileFlamer</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45195"></span>
 <div class="comments">
 <div class="paragraph">
-Install the chosen post-catch layout into the weight-chain slot.
+Show the squashed picture for one frame.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_InstallLayout</td>
+<td class="asm-label">Update_Weight_SetPicture</td>
 <td class="address-2"><span id="45195"></span>45195</td>
 <td class="instruction">LD (37015),HL</td>
-<td class="comment-1" rowspan="1">Write the chosen layout into the weight-chain layout field (<a href="36585.html#36595">37015</a>).</td>
+<td class="comment-1" rowspan="1">Write it to the weight's layout (<a href="36599.html#37005">37015</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45198"></span>
 <div class="comments">
 <div class="paragraph">
-Step Drutt's chew animation; Berk (type 31) is flung by <a href="60019.html">Reposition_CameraFollowEntity</a>, anything else has its slot cleared.
+Remove everything which is left under the weight. Berk is only flung somewhere else.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_EatLoop</td>
+<td class="asm-label">Update_Weight_ClearUnder</td>
 <td class="address-2"><span id="45198"></span>45198</td>
-<td class="instruction">CALL <a href="45422.html">Update_Drutt_Animation</a></td>
-<td class="comment-1" rowspan="1">Call <a href="45422.html">Update_Drutt_Animation</a> to step Drutt's eat / chew animation.</td>
+<td class="instruction">CALL <a href="45422.html">Find_EntityUnderWeight</a></td>
+<td class="comment-1" rowspan="2">Call <a href="45422.html">Find_EntityUnderWeight</a> to look for an entity under the weight, and return if there isn't one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45201"></span>45201</td>
 <td class="instruction">RET Z</td>
-<td class="comment-1" rowspan="1">Return if that animation has finished.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45202"></span>45202</td>
 <td class="instruction">LD A,(IY+0)</td>
-<td class="comment-1" rowspan="1">Load the type of the entity Drutt is chewing.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="45108.html#45213">Update_Weight_RemoveEntity</a> if it isn't Berk (type 31).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45205"></span>45205</td>
 <td class="instruction">CP 31</td>
-<td class="comment-1" rowspan="2">Is it Berk (type 31)? If not, clear the slot at <a href="45108.html#45213">Update_Drutt_ClearChewed</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45207"></span>45207</td>
-<td class="instruction">JR NZ,<a href="45108.html#45213">Update_Drutt_ClearChewed</a></td>
+<td class="instruction">JR NZ,<a href="45108.html#45213">Update_Weight_RemoveEntity</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45209"></span>45209</td>
-<td class="instruction">CALL <a href="60019.html">Reposition_CameraFollowEntity</a></td>
-<td class="comment-1" rowspan="1">Call <a href="60019.html">Reposition_CameraFollowEntity</a> to fling Berk to a random position.</td>
+<td class="instruction">CALL <a href="60019.html">Fling_Berk</a></td>
+<td class="comment-1" rowspan="1">Call <a href="60019.html">Fling_Berk</a> to fling Berk to a random position.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -443,420 +431,413 @@ Step Drutt's chew animation; Berk (type 31) is flung by <a href="60019.html">Rep
 <span id="45213"></span>
 <div class="comments">
 <div class="paragraph">
-Clear the chewed entity type and keep looping the eat animation.
+Anything else is removed.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_ClearChewed</td>
+<td class="asm-label">Update_Weight_RemoveEntity</td>
 <td class="address-2"><span id="45213"></span>45213</td>
 <td class="instruction">LD (IY+0),0</td>
-<td class="comment-1" rowspan="1">Clear the chewed entity's type (deactivate the slot).</td>
+<td class="comment-1" rowspan="1">Remove the entity.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45217"></span>45217</td>
-<td class="instruction">JR <a href="45108.html#45198">Update_Drutt_EatLoop</a></td>
-<td class="comment-1" rowspan="1">Keep chewing via <a href="45108.html#45198">Update_Drutt_EatLoop</a>.</td>
+<td class="instruction">JR <a href="45108.html#45198">Update_Weight_ClearUnder</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="45108.html#45198">Update_Weight_ClearUnder</a> to look for another.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45219"></span>
 <div class="comments">
 <div class="paragraph">
-While mid trap door animation, wait until the mouth reaches the grabbed entity's centre, then swallow it.
+The weight is still in the air. If it has already hit something, remove that once the weight is half way through it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_MidAnimation</td>
+<td class="asm-label">Update_Weight_InAir</td>
 <td class="address-2"><span id="45219"></span>45219</td>
 <td class="instruction">BIT 2,(HL)</td>
-<td class="comment-1" rowspan="2">Still mid trap door animation (bit 2)? If not, look for a new catch at <a href="45108.html#45252">Update_Drutt_SeekCatch</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="45108.html#45252">Update_Weight_TestHit</a> if it hasn't hit anything yet (bit 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45221"></span>45221</td>
-<td class="instruction">JR Z,<a href="45108.html#45252">Update_Drutt_SeekCatch</a></td>
+<td class="instruction">JR Z,<a href="45108.html#45252">Update_Weight_TestHit</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45223"></span>45223</td>
 <td class="instruction">LD IY,(45017)</td>
-<td class="comment-1" rowspan="1">Load the entity Drutt is currently grabbing (<a href="45017.html">TemporaryEntityPointer_Drutt</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the entity which was hit (<a href="45017.html">Pointer_EntityUnderWeight</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45227"></span>45227</td>
 <td class="instruction">LD A,(IY+6)</td>
-<td class="comment-1" rowspan="1">Load that entity's y-extent.</td>
+<td class="comment-1" rowspan="5">Work out the middle of the entity, from its y-coordinate and y-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45230"></span>45230</td>
 <td class="instruction">SUB (IY+5)</td>
-<td class="comment-1" rowspan="1">Subtract its y-coordinate to get its height.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45233"></span>45233</td>
 <td class="instruction">SRL A</td>
-<td class="comment-1" rowspan="1">Halve the height.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45235"></span>45235</td>
 <td class="instruction">ADD A,(IY+5)</td>
-<td class="comment-1" rowspan="1">Add the y-coordinate back to get the vertical centre.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45238"></span>45238</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the grabbed entity's vertical centre in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45239"></span>45239</td>
 <td class="instruction">LD A,(IX+6)</td>
-<td class="comment-1" rowspan="1">Load the creature's y-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="45108.html#45249">Update_Weight_NextCharacter</a> if the bottom of the weight hasn't reached that.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45242"></span>45242</td>
 <td class="instruction">CP C</td>
-<td class="comment-1" rowspan="2">Has the creature's mouth reached that centre yet? If not, keep animating at <a href="45108.html#45249">Update_Drutt_NextAnimTick</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45243"></span>45243</td>
-<td class="instruction">JR C,<a href="45108.html#45249">Update_Drutt_NextAnimTick</a></td>
+<td class="instruction">JR C,<a href="45108.html#45249">Update_Weight_NextCharacter</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45245"></span>45245</td>
 <td class="instruction">LD (IY+0),0</td>
-<td class="comment-1" rowspan="1">Clear the grabbed entity's type (Drutt swallowed it).</td>
+<td class="comment-1" rowspan="1">Remove the entity.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45249"></span>
 <div class="comments">
 <div class="paragraph">
-Consume the remaining animation ticks by looping back to <a href="45108.html#45141">Update_Drutt_AnimateFrame</a>.
+Carry on falling until the weight has moved far enough for this frame.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_NextAnimTick</td>
+<td class="asm-label">Update_Weight_NextCharacter</td>
 <td class="address-2"><span id="45249"></span>45249</td>
-<td class="instruction">DJNZ <a href="45108.html#45141">Update_Drutt_AnimateFrame</a></td>
-<td class="comment-1" rowspan="1">Decrease the remaining tick count and loop to <a href="45108.html#45141">Update_Drutt_AnimateFrame</a> while ticks remain.</td>
+<td class="instruction">DJNZ <a href="45108.html#45141">Update_Weight_Fall</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="45108.html#45141">Update_Weight_Fall</a> if the weight has further to fall.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45251"></span>45251</td>
 <td class="instruction">RET</td>
-<td class="comment-1" rowspan="1">Return when the animation ticks are exhausted.</td>
+<td class="comment-1" rowspan="1">Return.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45252"></span>
 <div class="comments">
 <div class="paragraph">
-Handle catch: find a candidate entity under the mouth and classify it.
+The weight hasn't hit anything yet, so see if it has now.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_SeekCatch</td>
+<td class="asm-label">Update_Weight_TestHit</td>
 <td class="address-2"><span id="45252"></span>45252</td>
-<td class="instruction">CALL <a href="45422.html">Update_Drutt_Animation</a></td>
-<td class="comment-1" rowspan="1">Call <a href="45422.html">Update_Drutt_Animation</a> to see whether Drutt can start a catch this frame.</td>
+<td class="instruction">CALL <a href="45422.html">Find_EntityUnderWeight</a></td>
+<td class="comment-1" rowspan="2">Call <a href="45422.html">Find_EntityUnderWeight</a> to look for an entity under the weight. If there isn't one, jump to <a href="45108.html#45249">Update_Weight_NextCharacter</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45255"></span>45255</td>
-<td class="instruction">JR Z,<a href="45108.html#45249">Update_Drutt_NextAnimTick</a></td>
-<td class="comment-1" rowspan="1">If not, just consume an animation tick at <a href="45108.html#45249">Update_Drutt_NextAnimTick</a>.</td>
+<td class="instruction">JR Z,<a href="45108.html#45249">Update_Weight_NextCharacter</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45257"></span>45257</td>
 <td class="instruction">LD A,(IX+6)</td>
-<td class="comment-1" rowspan="1">Load the creature's y-extent.</td>
+<td class="comment-1" rowspan="4">Jump to <a href="45108.html#45249">Update_Weight_NextCharacter</a> if the weight isn't resting on top of the entity.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45260"></span>45260</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Peek one row below the mouth.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45261"></span>45261</td>
 <td class="instruction">CP (IY+5)</td>
-<td class="comment-1" rowspan="2">Does that row meet the candidate entity's y? If not, keep waiting at <a href="45108.html#45249">Update_Drutt_NextAnimTick</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45264"></span>45264</td>
-<td class="instruction">JR NZ,<a href="45108.html#45249">Update_Drutt_NextAnimTick</a></td>
+<td class="instruction">JR NZ,<a href="45108.html#45249">Update_Weight_NextCharacter</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45266"></span>45266</td>
 <td class="instruction">LD (45017),IY</td>
-<td class="comment-1" rowspan="1">Remember this candidate at <a href="45017.html">TemporaryEntityPointer_Drutt</a>.</td>
+<td class="comment-1" rowspan="1">Remember which entity it is (<a href="45017.html">Pointer_EntityUnderWeight</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45270"></span>45270</td>
 <td class="instruction">LD A,(IY+5)</td>
-<td class="comment-1" rowspan="1">Load the candidate's y-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="45108.html#45284">Update_Weight_HitEntity</a> if the entity is more than one character high.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45273"></span>45273</td>
 <td class="instruction">CP (IY+6)</td>
-<td class="comment-1" rowspan="2">Is the candidate a flat / already-swallowed slot (y == y-extent)? If not, classify it at <a href="45108.html#45284">Update_Drutt_ClassifyCatch</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45276"></span>45276</td>
-<td class="instruction">JR NZ,<a href="45108.html#45284">Update_Drutt_ClassifyCatch</a></td>
+<td class="instruction">JR NZ,<a href="45108.html#45284">Update_Weight_HitEntity</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45278"></span>45278</td>
 <td class="instruction">LD (IY+0),0</td>
-<td class="comment-1" rowspan="1">Clear that empty slot's type.</td>
+<td class="comment-1" rowspan="1">Remove it straight away.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45282"></span>45282</td>
-<td class="instruction">JR <a href="45108.html#45370">Update_Drutt_CatchFailed</a></td>
-<td class="comment-1" rowspan="1">Treat it as a failed catch at <a href="45108.html#45370">Update_Drutt_CatchFailed</a>.</td>
+<td class="instruction">JR <a href="45108.html#45370">Update_Weight_TestBerk</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="45108.html#45370">Update_Weight_TestBerk</a>. <span class="register">A</span> holds the entity's y-coordinate here, not its type.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45284"></span>
 <div class="comments">
 <div class="paragraph">
-Handle collectible types: worms, eyes and special catches.
+See what the weight has hit. It can't squash the vat or a safe that has already been smashed.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_ClassifyCatch</td>
+<td class="asm-label">Update_Weight_HitEntity</td>
 <td class="address-2"><span id="45284"></span>45284</td>
 <td class="instruction">LD A,(IY+0)</td>
-<td class="comment-1" rowspan="1">Load the candidate's entity type.</td>
+<td class="comment-1" rowspan="2">Fetch the entity's type, and store it at <a href="45019.html">SquashedEntityType</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45287"></span>45287</td>
 <td class="instruction">LD (45019),A</td>
-<td class="comment-1" rowspan="1">Save it at <a href="45019.html">Drutt_SavedEntityType</a> for the layout chooser.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45290"></span>45290</td>
 <td class="instruction">CP 22</td>
-<td class="comment-1" rowspan="2">Type 22 (worm)?, then play the catch sound at <a href="45108.html#45360">Update_Drutt_CatchSound</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="45108.html#45360">Update_Weight_Stop</a> if it's the vat (type 22).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45292"></span>45292</td>
-<td class="instruction">JR Z,<a href="45108.html#45360">Update_Drutt_CatchSound</a></td>
+<td class="instruction">JR Z,<a href="45108.html#45360">Update_Weight_Stop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45294"></span>45294</td>
 <td class="instruction">CP 24</td>
-<td class="comment-1" rowspan="2">Type 24 (collectible eyeball variant)?, then same catch sound at <a href="45108.html#45360">Update_Drutt_CatchSound</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="45108.html#45360">Update_Weight_Stop</a> if it's the smashed safe (type 24).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45296"></span>45296</td>
-<td class="instruction">JR Z,<a href="45108.html#45360">Update_Drutt_CatchSound</a></td>
+<td class="instruction">JR Z,<a href="45108.html#45360">Update_Weight_Stop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45298"></span>45298</td>
 <td class="instruction">CP 23</td>
-<td class="comment-1" rowspan="2">Type 23? If not, mark a failed catch at <a href="45108.html#45370">Update_Drutt_CatchFailed</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="45108.html#45370">Update_Weight_TestBerk</a> if it isn't the safe (type 23).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45300"></span>45300</td>
-<td class="instruction">JR NZ,<a href="45108.html#45370">Update_Drutt_CatchFailed</a></td>
+<td class="instruction">JR NZ,<a href="45108.html#45370">Update_Weight_TestBerk</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45302"></span>
+<div class="comments">
+<div class="paragraph">
+The safe only opens cleanly if the weight fell from exactly the right height.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45302"></span>45302</td>
 <td class="instruction">LD A,(45085)</td>
-<td class="comment-1" rowspan="1">Fetch Drutt's saved animation state (<a href="45085.html">Drutt_SavedAnimationState</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="45108.html#45342">Update_Weight_OpenSafe</a> if the bottom of the weight was at 28 when it was dropped (<a href="45085.html">WeightDropHeight</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45305"></span>45305</td>
 <td class="instruction">CP 28</td>
-<td class="comment-1" rowspan="2">Is that saved state 28? If so, take the type-28 collect path at <a href="45108.html#45342">Update_Drutt_CollectSafeLoot</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45307"></span>45307</td>
-<td class="instruction">JR Z,<a href="45108.html#45342">Update_Drutt_CollectSafeLoot</a></td>
+<td class="instruction">JR Z,<a href="45108.html#45342">Update_Weight_OpenSafe</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45309"></span>45309</td>
-<td class="instruction">JR NC,<a href="45108.html#45360">Update_Drutt_CatchSound</a></td>
-<td class="comment-1" rowspan="1">If the saved state is above 28, just play the catch sound at <a href="45108.html#45360">Update_Drutt_CatchSound</a>.</td>
+<td class="instruction">JR NC,<a href="45108.html#45360">Update_Weight_Stop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="45108.html#45360">Update_Weight_Stop</a> if it was lower than that, as it did no damage.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45311"></span>45311</td>
 <td class="instruction">LD B,3</td>
-<td class="comment-1" rowspan="1">Lift the catch three rows (loop counter 3).</td>
+<td class="comment-1" rowspan="1">It fell too far, so the safe is crushed by 3 characters.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45313"></span>
 <div class="comments">
 <div class="paragraph">
-Lift the caught entity with the creature, retype it as a collected eye, and mark task progress.
+Move the weight down with the top of the safe.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_LiftCatch</td>
+<td class="asm-label">Update_Weight_SmashSafe</td>
 <td class="address-2"><span id="45313"></span>45313</td>
 <td class="instruction">INC (IX+5)</td>
-<td class="comment-1" rowspan="1">Raise the creature's y.</td>
+<td class="comment-1" rowspan="2">Move the weight down one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45316"></span>45316</td>
 <td class="instruction">INC (IX+6)</td>
-<td class="comment-1" rowspan="1">Grow its y-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45319"></span>45319</td>
 <td class="instruction">INC (IY+5)</td>
-<td class="comment-1" rowspan="1">Raise the caught entity's y with it.</td>
+<td class="comment-1" rowspan="1">Lower the top of the safe by one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45322"></span>45322</td>
-<td class="instruction">DJNZ <a href="45108.html#45313">Update_Drutt_LiftCatch</a></td>
-<td class="comment-1" rowspan="1">Loop to <a href="45108.html#45313">Update_Drutt_LiftCatch</a> for each remaining row.</td>
+<td class="instruction">DJNZ <a href="45108.html#45313">Update_Weight_SmashSafe</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="45108.html#45313">Update_Weight_SmashSafe</a> until the safe has been crushed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45324"></span>45324</td>
 <td class="instruction">LD (IY+0),24</td>
-<td class="comment-1" rowspan="1">Retype the catch as 24 (collected eye).</td>
+<td class="comment-1" rowspan="1">Change it to the smashed safe (type 24).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45328"></span>45328</td>
 <td class="instruction">LD DE,40789</td>
-<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at the collected-eye layout (<a href="40674.html#40789">40789</a>).</td>
+<td class="comment-1" rowspan="2">Write the smashed picture (<a href="40674.html#40789">GraphicLayout_SmashedSafe</a>) to the safe's layout (<a href="36599.html#36991">37001</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45331"></span>45331</td>
 <td class="instruction">LD (37001),DE</td>
-<td class="comment-1" rowspan="1">Write that layout into entity state at <a href="36585.html#36595">37001</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45335"></span>45335</td>
 <td class="instruction">LD HL,29364</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task status flags (<a href="29364.html">TaskStatusFlags</a>).</td>
+<td class="comment-1" rowspan="2">Set "the safe has been smashed" (bit 4 of <a href="29364.html">TaskStatusFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45338"></span>45338</td>
 <td class="instruction">SET 4,(HL)</td>
-<td class="comment-1" rowspan="1">Mark "Drutt collected a type-24 object" (bit 4).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45340"></span>45340</td>
-<td class="instruction">JR <a href="45108.html#45354">Update_Drutt_CollectDone</a></td>
-<td class="comment-1" rowspan="1">Finish the collect at <a href="45108.html#45354">Update_Drutt_CollectDone</a>.</td>
+<td class="instruction">JR <a href="45108.html#45354">Update_Weight_GameOver</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="45108.html#45354">Update_Weight_GameOver</a> to finish the game.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45342"></span>
 <div class="comments">
 <div class="paragraph">
-Install the type-28 collect layout and mark that collection on the task status flags.
+The weight fell from the right height, so the safe opens.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_CollectSafeLoot</td>
+<td class="asm-label">Update_Weight_OpenSafe</td>
 <td class="address-2"><span id="45342"></span>45342</td>
 <td class="instruction">LD DE,40710</td>
-<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at the type-28 collect layout (<a href="40674.html#40710">GraphicLayout_OpenSafe</a>).</td>
+<td class="comment-1" rowspan="2">Write the open picture (<a href="40674.html#40710">GraphicLayout_OpenSafe</a>) to the safe's layout (<a href="36599.html#36991">37001</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45345"></span>45345</td>
 <td class="instruction">LD (37001),DE</td>
-<td class="comment-1" rowspan="1">Write that layout into entity state at <a href="36585.html#36595">37001</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45349"></span>45349</td>
 <td class="instruction">LD HL,29364</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task status flags (<a href="29364.html">TaskStatusFlags</a>).</td>
+<td class="comment-1" rowspan="2">Set "the safe has been opened" (bit 5 of <a href="29364.html">TaskStatusFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45352"></span>45352</td>
 <td class="instruction">SET 5,(HL)</td>
-<td class="comment-1" rowspan="1">Mark "Drutt collected a type-28 object" (bit 5).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45354"></span>
 <div class="comments">
 <div class="paragraph">
-Gate task progress and clear the current task index after a successful collect.
+Either way, the game is now over.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_CollectDone</td>
+<td class="asm-label">Update_Weight_GameOver</td>
 <td class="address-2"><span id="45354"></span>45354</td>
 <td class="instruction">SET 0,(HL)</td>
-<td class="comment-1" rowspan="1">Set the task-progress gate (bit 0 of <a href="29364.html">TaskStatusFlags</a>).</td>
+<td class="comment-1" rowspan="1">Set "the safe has been broken open" (bit 0 of <a href="29364.html">TaskStatusFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45356"></span>45356</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> so the current task index can reset.</td>
+<td class="comment-1" rowspan="2">Clear the current task (<a href="29358.html">CurrentTaskIndex</a>), so that <a href="43925.html#43977">Update_Task_TestForTask</a> ends the game.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45357"></span>45357</td>
 <td class="instruction">LD (29358),A</td>
-<td class="comment-1" rowspan="1">Clear the current task index (<a href="29358.html">CurrentTaskIndex</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -871,28 +852,26 @@ Gate task progress and clear the current task index after a successful collect.
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_CatchSound</td>
+<td class="asm-label">Update_Weight_Stop</td>
 <td class="address-2"><span id="45360"></span>45360</td>
 <td class="instruction">LD A,142</td>
-<td class="comment-1" rowspan="1">Queue sound effect 142 (catch thump).</td>
+<td class="comment-1" rowspan="2">Call <a href="63737.html">Set_PendingSound</a> to choose sound 14, whatever else is waiting.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45362"></span>45362</td>
-<td class="instruction">CALL <a href="63737.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63737.html">Queue_Sound</a> to play it.</td>
+<td class="instruction">CALL <a href="63737.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45365"></span>45365</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> to stop further animation ticks.</td>
+<td class="comment-1" rowspan="2">Stop the weight by writing 0 to <a href="29371.html">WeightFallSpeed</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45366"></span>45366</td>
 <td class="instruction">LD (29371),A</td>
-<td class="comment-1" rowspan="1">Clear Drutt's animation counter (<a href="29371.html">DruttAnimationCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -905,95 +884,93 @@ Gate task progress and clear the current task index after a successful collect.
 <span id="45370"></span>
 <div class="comments">
 <div class="paragraph">
-Failed catch: if it was Berk (type 31), fling him, clear the mid-animation latch, then consume a tick.
+Anything else is squashed, apart from Berk.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_CatchFailed</td>
+<td class="asm-label">Update_Weight_TestBerk</td>
 <td class="address-2"><span id="45370"></span>45370</td>
 <td class="instruction">CP 31</td>
-<td class="comment-1" rowspan="2">Was the saved type Berk (31)? If not, stay mid-animation at <a href="45108.html#45386">Update_Drutt_StayMidAnimation</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="45108.html#45386">Update_Weight_Squash</a> if it isn't Berk (type 31).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45372"></span>45372</td>
-<td class="instruction">JR NZ,<a href="45108.html#45386">Update_Drutt_StayMidAnimation</a></td>
+<td class="instruction">JR NZ,<a href="45108.html#45386">Update_Weight_Squash</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45374"></span>45374</td>
-<td class="instruction">CALL <a href="60019.html">Reposition_CameraFollowEntity</a></td>
-<td class="comment-1" rowspan="1">Call <a href="60019.html">Reposition_CameraFollowEntity</a> to fling Berk to a random position.</td>
+<td class="instruction">CALL <a href="60019.html">Fling_Berk</a></td>
+<td class="comment-1" rowspan="1">Call <a href="60019.html">Fling_Berk</a> to fling Berk to a random position.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45377"></span>45377</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> so the saved entity type can be wiped.</td>
+<td class="comment-1" rowspan="2">Clear the type stored at <a href="45019.html">SquashedEntityType</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45378"></span>45378</td>
 <td class="instruction">LD (45019),A</td>
-<td class="comment-1" rowspan="1">Clear Drutt's saved entity type (<a href="45019.html">Drutt_SavedEntityType</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45381"></span>45381</td>
 <td class="instruction">RES 2,(HL)</td>
-<td class="comment-1" rowspan="1">Clear the mid-animation latch (bit 2 of <a href="29370.html">TrapDoorFlags</a>).</td>
+<td class="comment-1" rowspan="1">Nothing has been squashed (bit 2 of <a href="29370.html">WeightFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45383"></span>45383</td>
-<td class="instruction">JP <a href="45108.html#45249">Update_Drutt_NextAnimTick</a></td>
-<td class="comment-1" rowspan="1">Consume an animation tick at <a href="45108.html#45249">Update_Drutt_NextAnimTick</a>.</td>
+<td class="instruction">JP <a href="45108.html#45249">Update_Weight_NextCharacter</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="45108.html#45249">Update_Weight_NextCharacter</a> to carry on falling.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45386"></span>
 <div class="comments">
 <div class="paragraph">
-Keep the mid-animation latch set and consume an animation tick.
+The entity is removed as the weight passes through it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_StayMidAnimation</td>
+<td class="asm-label">Update_Weight_Squash</td>
 <td class="address-2"><span id="45386"></span>45386</td>
 <td class="instruction">SET 2,(HL)</td>
-<td class="comment-1" rowspan="1">Keep the mid-animation latch set (bit 2 of <a href="29370.html">TrapDoorFlags</a>).</td>
+<td class="comment-1" rowspan="1">Set "the weight has squashed something" (bit 2 of <a href="29370.html">WeightFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45388"></span>45388</td>
-<td class="instruction">JP <a href="45108.html#45249">Update_Drutt_NextAnimTick</a></td>
-<td class="comment-1" rowspan="1">Consume an animation tick at <a href="45108.html#45249">Update_Drutt_NextAnimTick</a>.</td>
+<td class="instruction">JP <a href="45108.html#45249">Update_Weight_NextCharacter</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="45108.html#45249">Update_Weight_NextCharacter</a> to carry on falling.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45391"></span>
 <div class="comments">
 <div class="paragraph">
-Handle idle watch: start a trap door animation only when Berk is in the mouth band.
+The weight isn't falling. Drop it if it has been raised, Berk is nearby, and there is something under it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Drutt_WatchBerk</td>
+<td class="asm-label">Update_Weight_TestDrop</td>
 <td class="address-2"><span id="45391"></span>45391</td>
 <td class="instruction">LD A,(IX+6)</td>
-<td class="comment-1" rowspan="1">Load the creature's y-extent.</td>
+<td class="comment-1" rowspan="3">Return if the bottom of the weight is at 30 or lower.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45394"></span>45394</td>
 <td class="instruction">CP 30</td>
-<td class="comment-1" rowspan="2">Is the mouth still above the trigger row (y-extent &lt; 30)? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1004,13 +981,12 @@ Handle idle watch: start a trap door animation only when Berk is in the mouth ba
 <td class="asm-label"></td>
 <td class="address-1"><span id="45397"></span>45397</td>
 <td class="instruction">LD A,(29443)</td>
-<td class="comment-1" rowspan="1">Fetch Berk's X-coordinate copy (<a href="29443.html">BerkXCoordinateCopy</a>).</td>
+<td class="comment-1" rowspan="3">Return if Berk (<a href="29443.html">BerkXCoordinateCopy</a>) is to the left of 160.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45400"></span>45400</td>
 <td class="instruction">CP 160</td>
-<td class="comment-1" rowspan="2">Is Berk left of the trap mouth (x &lt; 160)? If so, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1021,7 +997,7 @@ Handle idle watch: start a trap door animation only when Berk is in the mouth ba
 <td class="asm-label"></td>
 <td class="address-1"><span id="45403"></span>45403</td>
 <td class="instruction">CP 224</td>
-<td class="comment-1" rowspan="2">Is Berk right of the trap mouth (x &gt;= 224)? If so, return.</td>
+<td class="comment-1" rowspan="2">Return if he is at 224 or further right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1031,38 +1007,34 @@ Handle idle watch: start a trap door animation only when Berk is in the mouth ba
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45406"></span>45406</td>
-<td class="instruction">CALL <a href="45422.html">Update_Drutt_Animation</a></td>
-<td class="comment-1" rowspan="1">Call <a href="45422.html">Update_Drutt_Animation</a> to see whether a catchable entity is present.</td>
+<td class="instruction">CALL <a href="45422.html">Find_EntityUnderWeight</a></td>
+<td class="comment-1" rowspan="2">Call <a href="45422.html">Find_EntityUnderWeight</a> to look for an entity under the weight, and return if there isn't one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45409"></span>45409</td>
 <td class="instruction">RET Z</td>
-<td class="comment-1" rowspan="1">Return if nothing is ready.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45410"></span>45410</td>
 <td class="instruction">LD A,(IY+5)</td>
-<td class="comment-1" rowspan="1">Load that entity's y-coordinate.</td>
+<td class="comment-1" rowspan="5">Return unless there is at least one character between the weight and the entity.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45413"></span>45413</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Step one row up from the candidate entity's y-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45414"></span>45414</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Step a second row up.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45415"></span>45415</td>
 <td class="instruction">CP (IX+6)</td>
-<td class="comment-1" rowspan="2">Has the creature's mouth reached that row yet? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1072,8 +1044,8 @@ Handle idle watch: start a trap door animation only when Berk is in the mouth ba
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45419"></span>45419</td>
-<td class="instruction">JP <a href="45086.html">Reset_Trap_Door_Animation_State</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="45086.html">Reset_Trap_Door_Animation_State</a> to reset the trap door animation state and begin.</td>
+<td class="instruction">JP <a href="45086.html">Drop_Weight</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="45086.html">Drop_Weight</a> to drop the weight.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -1088,7 +1060,7 @@ Next: <a href="45422.html">45422</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

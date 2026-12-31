@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="54875.html">54875</a>
 </td>
 </tr>
 </table>
-<div class="description">54841: Script Routine: (58) Collectible action</div>
+<div class="description">54841: Script Routine: (58) Move Worm Away</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Send the collectible out of the room downward.
+Moves the worm further away, unless something is in the way.
 </div>
 </div>
 <table class="input">
@@ -109,83 +109,80 @@ Send the collectible out of the room downward.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the worm's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleLeaveRoomDown</td>
+<td class="asm-label">Script_MoveWormAway</td>
 <td class="address-2"><span id="54841"></span>54841</td>
 <td class="instruction">LD A,(IX+4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="54841.html#54853">Script_MoveWormAway_Blocked</a> if it's already as far away as it can go (depth 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54844"></span>54844</td>
 <td class="instruction">CP 1</td>
-<td class="comment-1" rowspan="2">Is the current entity's room index equal to 1? If so, jump to <a href="54841.html#54853">ScriptRoutine_CollectibleLeaveRoomDown_SetDirBit3Script</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54846"></span>54846</td>
-<td class="instruction">JR Z,<a href="54841.html#54853">ScriptRoutine_CollectibleLeaveRoomDown_SetDirBit3Script</a></td>
+<td class="instruction">JR Z,<a href="54841.html#54853">Script_MoveWormAway_Blocked</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54848"></span>54848</td>
-<td class="instruction">CALL <a href="62043.html">Test_EntityBehind_AtDepth</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62043.html">Test_EntityBehind_AtDepth</a> to look for an entity further back.</td>
+<td class="instruction">CALL <a href="62043.html">Find_EntityFurtherBack</a></td>
+<td class="comment-1" rowspan="2">Call <a href="62043.html">Find_EntityFurtherBack</a> to look one step further away. If there is nothing there, jump to <a href="54841.html#54863">Script_MoveWormAway_Step</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54851"></span>54851</td>
-<td class="instruction">JR C,<a href="54841.html#54863">ScriptRoutine_CollectibleLeaveRoomDown_DecYAndRoom</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="54841.html#54863">ScriptRoutine_CollectibleLeaveRoomDown_DecYAndRoom</a> if the result underflowed.</td>
+<td class="instruction">JR C,<a href="54841.html#54863">Script_MoveWormAway_Step</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="54853"></span>
 <div class="comments">
 <div class="paragraph">
-Blocked leaving downward: set direction bit 3 and run the stop script at <a href="53812.html">54230</a>.
+The worm can't go any further.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleLeaveRoomDown_SetDirBit3Script</td>
+<td class="asm-label">Script_MoveWormAway_Blocked</td>
 <td class="address-2"><span id="54853"></span>54853</td>
 <td class="instruction">SET 3,(IX+9)</td>
-<td class="comment-1" rowspan="1">Set bit 3 of the current entity's direction / state.</td>
+<td class="comment-1" rowspan="1">Stop the worm from picking away again (bit 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54857"></span>54857</td>
 <td class="instruction">LD HL,54230</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the dialogue/message table (<a href="53812.html">54230</a>).</td>
+<td class="comment-1" rowspan="2">Run the worm's pick-a-direction script (<a href="53812.html#54230">WormScript_PickDirection</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54860"></span>54860</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="54863"></span>
 <div class="comments">
 <div class="paragraph">
-Leave downward: move up one character and back one room.
+The worm can move away.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_CollectibleLeaveRoomDown_DecYAndRoom</td>
+<td class="asm-label">Script_MoveWormAway_Step</td>
 <td class="address-2"><span id="54863"></span>54863</td>
 <td class="instruction">DEC (IX+5)</td>
-<td class="comment-1" rowspan="2">Move this entity one character up.</td>
+<td class="comment-1" rowspan="3">Move the worm one step further away, which is also one character up.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -196,13 +193,12 @@ Leave downward: move up one character and back one room.
 <td class="asm-label"></td>
 <td class="address-1"><span id="54869"></span>54869</td>
 <td class="instruction">DEC (IX+4)</td>
-<td class="comment-1" rowspan="1">Move this entity back one room.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="54872"></span>54872</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -217,7 +213,7 @@ Next: <a href="54875.html">54875</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-b">
 <table class="header">
@@ -100,7 +100,7 @@ Next: <a href="BE6D.html">BE6D</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Ghost. Complex entity slot 20 at <a href="8EF7.html#9001">StateData_Complex_20</a> uses this layout when armed. Scripts at <a href="B9A5.html#bbe0">BBE0</a> load <a href="BDC3.html">GraphicLayout_Ghost</a>. <a href="B9A5.html#bbfc">BBFC</a> loads the BOO layout at <a href="BDC3.html#bdd0">GraphicLayout_GhostBoo</a>. The entry sets graphic set 04 then cycles <a href="BDC3.html#bde8">GraphicLayout_GhostFrame1</a> and <a href="BDC3.html#be03">GraphicLayout_GhostFrame2</a>.
+The ghost, used by its scripts at <a href="B9A5.html#bbe0">GhostScript_LeaveTrapDoor</a>. It's followed by "BOO" (<a href="BDC3.html#bdd0">GraphicLayout_GhostBoo</a>), and then the parts which the ghost is made of.
 </div>
 </div>
 </td>
@@ -110,7 +110,7 @@ Ghost. Complex entity slot 20 at <a href="8EF7.html#9001">StateData_Complex_20</
 <span id="bdc3"></span>
 <div class="comments">
 <div class="paragraph">
-Ghost entry cycling <a href="BDC3.html#bde8">GraphicLayout_GhostFrame1</a> and <a href="BDC3.html#be03">GraphicLayout_GhostFrame2</a>.
+The ghost, switching between its two frames (<a href="BDC3.html#bde8">GraphicLayout_Ghost_FirstFrame</a> and <a href="BDC3.html#be03">GraphicLayout_Ghost_SecondFrame</a>).
 </div>
 <div class="paragraph">
 <table class="">
@@ -132,13 +132,13 @@ Ghost entry cycling <a href="BDC3.html#bde8">GraphicLayout_GhostFrame1</a> and <
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdc5"></span>BDC5</td>
 <td class="instruction">DEFB $F3,$00,$03,$E8,$BD,$03,$BE,$E8,$BD</td>
-<td class="comment-1" rowspan="1">Increment the index and jump to one of <a href="BDC3.html#bde8">GraphicLayout_GhostFrame1</a>, <a href="BDC3.html#be03">GraphicLayout_GhostFrame2</a>, <a href="BDC3.html#bde8">GraphicLayout_GhostFrame1</a>.</td>
+<td class="comment-1" rowspan="1">Increment the index and jump to one of <a href="BDC3.html#bde8">GraphicLayout_Ghost_FirstFrame</a>, <a href="BDC3.html#be03">GraphicLayout_Ghost_SecondFrame</a>, <a href="BDC3.html#bde8">GraphicLayout_Ghost_FirstFrame</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdce"></span>BDCE</td>
 <td class="instruction">DEFB $03,$BE</td>
-<td class="comment-1" rowspan="1"></td>
+<td class="comment-1" rowspan="1">Unused, as it's past the end of the list.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -173,43 +173,37 @@ BOO.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdd5"></span>BDD5</td>
 <td class="instruction">DEFB $36,$07,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 36 with INK: WHITE,
-PAPER: BLACK (07) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 36 with INK:WHITE, PAPER:BLACK (07) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdd8"></span>BDD8</td>
 <td class="instruction">DEFB $37,$07,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 37 with INK: WHITE,
-PAPER: BLACK (07) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 37 with INK:WHITE, PAPER:BLACK (07) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bddb"></span>BDDB</td>
 <td class="instruction">DEFB $38,$07,$1E</td>
-<td class="comment-1" rowspan="1">Draw tile 38 with INK: WHITE,
-PAPER: BLACK (07) and move left by 02 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 38 with INK:WHITE, PAPER:BLACK (07) and move left by 02 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdde"></span>BDDE</td>
 <td class="instruction">DEFB $39,$07,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 39 with INK: WHITE,
-PAPER: BLACK (07) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 39 with INK:WHITE, PAPER:BLACK (07) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bde1"></span>BDE1</td>
 <td class="instruction">DEFB $3A,$07,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 3A with INK: WHITE,
-PAPER: BLACK (07) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 3A with INK:WHITE, PAPER:BLACK (07) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bde4"></span>BDE4</td>
 <td class="instruction">DEFB $3B,$07,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 3B with INK: WHITE,
-PAPER: BLACK (07) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 3B with INK:WHITE, PAPER:BLACK (07) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -235,7 +229,7 @@ Ghost frame 01.
 </td>
 </tr>
 <tr>
-<td class="asm-label">GraphicLayout_GhostFrame1</td>
+<td class="asm-label">GraphicLayout_Ghost_FirstFrame</td>
 <td class="address-1"><span id="bde8"></span>BDE8</td>
 <td class="instruction">DEFB $FA,$00,$FF</td>
 <td class="comment-1" rowspan="1">Move the cursor by -01 horizontally and 00 vertically.</td>
@@ -244,43 +238,37 @@ Ghost frame 01.
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdeb"></span>BDEB</td>
 <td class="instruction">DEFB $32,$05,$24</td>
-<td class="comment-1" rowspan="1">Draw tile 32 with INK: CYAN,
-PAPER: BLACK (05) and move right by 04&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 32 with INK:CYAN, PAPER:BLACK (05) and move right by 04&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdee"></span>BDEE</td>
 <td class="instruction">DEFB $32,$85,$1C</td>
-<td class="comment-1" rowspan="1">Draw tile 32 with INK: CYAN,
-PAPER: BLACK&#44; MIRRORED (85) and move left by 04 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 32 with INK:CYAN, PAPER:BLACK, mirrored (85) and move left by 04 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdf1"></span>BDF1</td>
 <td class="instruction">DEFB $00,$2D,$24</td>
-<td class="comment-1" rowspan="1">Draw tile 00 with INK: CYAN,
-PAPER: CYAN (2D) and move right by 04.</td>
+<td class="comment-1" rowspan="1">Draw tile 00 with INK:CYAN, PAPER:CYAN (2D) and move right by 04.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdf4"></span>BDF4</td>
 <td class="instruction">DEFB $00,$2D,$1C</td>
-<td class="comment-1" rowspan="1">Draw tile 00 with INK: CYAN,
-PAPER: CYAN (2D) and move left by 04 and down by 01.</td>
+<td class="comment-1" rowspan="1">Draw tile 00 with INK:CYAN, PAPER:CYAN (2D) and move left by 04 and down by 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdf7"></span>BDF7</td>
 <td class="instruction">DEFB $33,$05,$24</td>
-<td class="comment-1" rowspan="1">Draw tile 33 with INK: CYAN,
-PAPER: BLACK (05) and move right by 04&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 33 with INK:CYAN, PAPER:BLACK (05) and move right by 04&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bdfa"></span>BDFA</td>
 <td class="instruction">DEFB $33,$85,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 33 with INK: CYAN,
-PAPER: BLACK&#44; MIRRORED (85) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 33 with INK:CYAN, PAPER:BLACK, mirrored (85) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -312,7 +300,7 @@ Ghost frame 02.
 </td>
 </tr>
 <tr>
-<td class="asm-label">GraphicLayout_GhostFrame2</td>
+<td class="asm-label">GraphicLayout_Ghost_SecondFrame</td>
 <td class="address-1"><span id="be03"></span>BE03</td>
 <td class="instruction">DEFB $FA,$01,$FF</td>
 <td class="comment-1" rowspan="1">Move the cursor by -01 horizontally and 01 vertically.</td>
@@ -321,43 +309,37 @@ Ghost frame 02.
 <td class="asm-label"></td>
 <td class="address-1"><span id="be06"></span>BE06</td>
 <td class="instruction">DEFB $34,$05,$24</td>
-<td class="comment-1" rowspan="1">Draw tile 34 with INK: CYAN,
-PAPER: BLACK (05) and move right by 04&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 34 with INK:CYAN, PAPER:BLACK (05) and move right by 04&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be09"></span>BE09</td>
 <td class="instruction">DEFB $34,$85,$1C</td>
-<td class="comment-1" rowspan="1">Draw tile 34 with INK: CYAN,
-PAPER: BLACK&#44; MIRRORED (85) and move left by 04 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 34 with INK:CYAN, PAPER:BLACK, mirrored (85) and move left by 04 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be0c"></span>BE0C</td>
 <td class="instruction">DEFB $00,$2D,$24</td>
-<td class="comment-1" rowspan="1">Draw tile 00 with INK: CYAN,
-PAPER: CYAN (2D) and move right by 04.</td>
+<td class="comment-1" rowspan="1">Draw tile 00 with INK:CYAN, PAPER:CYAN (2D) and move right by 04.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be0f"></span>BE0F</td>
 <td class="instruction">DEFB $00,$2D,$1C</td>
-<td class="comment-1" rowspan="1">Draw tile 00 with INK: CYAN,
-PAPER: CYAN (2D) and move left by 04 and down by 01.</td>
+<td class="comment-1" rowspan="1">Draw tile 00 with INK:CYAN, PAPER:CYAN (2D) and move left by 04 and down by 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be12"></span>BE12</td>
 <td class="instruction">DEFB $35,$05,$24</td>
-<td class="comment-1" rowspan="1">Draw tile 35 with INK: CYAN,
-PAPER: BLACK (05) and move right by 04&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 35 with INK:CYAN, PAPER:BLACK (05) and move right by 04&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be15"></span>BE15</td>
 <td class="instruction">DEFB $35,$85,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 35 with INK: CYAN,
-PAPER: BLACK&#44; MIRRORED (85) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 35 with INK:CYAN, PAPER:BLACK, mirrored (85) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -392,92 +374,79 @@ Ghost body.
 <td class="asm-label"></td>
 <td class="address-1"><span id="be20"></span>BE20</td>
 <td class="instruction">DEFB $00,$05,$1F</td>
-<td class="comment-1" rowspan="1">Draw a random tile from the list at <a href="BDC3.html#be1b">GraphicLayout_GhostBody</a> with INK: CYAN,
-PAPER: BLACK (05) and move left by 01 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw a random tile from the list at <a href="BDC3.html#be1b">GraphicLayout_GhostBody</a> with INK:CYAN, PAPER:BLACK (05) and move left by 01 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be23"></span>BE23</td>
 <td class="instruction">DEFB $29,$05,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 29 with INK: CYAN,
-PAPER: BLACK (05) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 29 with INK:CYAN, PAPER:BLACK (05) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be26"></span>BE26</td>
 <td class="instruction">DEFB $00,$2D,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 00 with INK: CYAN,
-PAPER: CYAN (2D) and move right by 01.</td>
+<td class="comment-1" rowspan="1">Draw tile 00 with INK:CYAN, PAPER:CYAN (2D) and move right by 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be29"></span>BE29</td>
 <td class="instruction">DEFB $29,$85,$1E</td>
-<td class="comment-1" rowspan="1">Draw tile 29 with INK: CYAN,
-PAPER: BLACK&#44; MIRRORED (85) and move left by 02 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 29 with INK:CYAN, PAPER:BLACK, mirrored (85) and move left by 02 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be2c"></span>BE2C</td>
 <td class="instruction">DEFB $2A,$45,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 2A with INK: CYAN,
-PAPER: BLACK (45) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 2A with INK:CYAN, PAPER:BLACK (BRIGHT) (45) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be2f"></span>BE2F</td>
 <td class="instruction">DEFB $2B,$45,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 2B with INK: CYAN,
-PAPER: BLACK (45) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 2B with INK:CYAN, PAPER:BLACK (BRIGHT) (45) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be32"></span>BE32</td>
 <td class="instruction">DEFB $2A,$C5,$1E</td>
-<td class="comment-1" rowspan="1">Draw tile 2A with INK: CYAN,
-PAPER: BLACK&#44; MIRRORED (C5) and move left by 02 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 2A with INK:CYAN, PAPER:BLACK (BRIGHT), mirrored (C5) and move left by 02 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be35"></span>BE35</td>
 <td class="instruction">DEFB $00,$2D,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 00 with INK: CYAN,
-PAPER: CYAN (2D) and move right by 01.</td>
+<td class="comment-1" rowspan="1">Draw tile 00 with INK:CYAN, PAPER:CYAN (2D) and move right by 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be38"></span>BE38</td>
 <td class="instruction">DEFB $00,$2D,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 00 with INK: CYAN,
-PAPER: CYAN (2D) and move right by 01.</td>
+<td class="comment-1" rowspan="1">Draw tile 00 with INK:CYAN, PAPER:CYAN (2D) and move right by 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be3b"></span>BE3B</td>
 <td class="instruction">DEFB $00,$2D,$1E</td>
-<td class="comment-1" rowspan="1">Draw tile 00 with INK: CYAN,
-PAPER: CYAN (2D) and move left by 02 and down by 01.</td>
+<td class="comment-1" rowspan="1">Draw tile 00 with INK:CYAN, PAPER:CYAN (2D) and move left by 02 and down by 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be3e"></span>BE3E</td>
 <td class="instruction">DEFB $2C,$05,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 2C with INK: CYAN,
-PAPER: BLACK (05) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 2C with INK:CYAN, PAPER:BLACK (05) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be41"></span>BE41</td>
 <td class="instruction">DEFB $00,$2D,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 00 with INK: CYAN,
-PAPER: CYAN (2D) and move right by 01.</td>
+<td class="comment-1" rowspan="1">Draw tile 00 with INK:CYAN, PAPER:CYAN (2D) and move right by 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be44"></span>BE44</td>
 <td class="instruction">DEFB $2C,$85,$1F</td>
-<td class="comment-1" rowspan="1">Draw tile 2C with INK: CYAN,
-PAPER: BLACK&#44; MIRRORED (85) and move left by 01 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 2C with INK:CYAN, PAPER:BLACK, mirrored (85) and move left by 01 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -506,15 +475,13 @@ Ghost tail pointing down.
 <td class="asm-label">GraphicLayout_GhostTailDown</td>
 <td class="address-1"><span id="be52"></span>BE52</td>
 <td class="instruction">DEFB $2D,$05,$20</td>
-<td class="comment-1" rowspan="1">Draw tile 2D with INK: CYAN,
-PAPER: BLACK (05) and move down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 2D with INK:CYAN, PAPER:BLACK (05) and move down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be55"></span>BE55</td>
 <td class="instruction">DEFB $2E,$05,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 2E with INK: CYAN,
-PAPER: BLACK (05) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 2E with INK:CYAN, PAPER:BLACK (05) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -543,22 +510,19 @@ Ghost tail pointing left.
 <td class="asm-label">GraphicLayout_GhostTailLeft</td>
 <td class="address-1"><span id="be59"></span>BE59</td>
 <td class="instruction">DEFB $2F,$05,$1F</td>
-<td class="comment-1" rowspan="1">Draw tile 2F with INK: CYAN,
-PAPER: BLACK (05) and move left by 01 and down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 2F with INK:CYAN, PAPER:BLACK (05) and move left by 01 and down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be5c"></span>BE5C</td>
 <td class="instruction">DEFB $30,$05,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 30 with INK: CYAN,
-PAPER: BLACK (05) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 30 with INK:CYAN, PAPER:BLACK (05) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be5f"></span>BE5F</td>
 <td class="instruction">DEFB $31,$05,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 31 with INK: CYAN,
-PAPER: BLACK (05) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 31 with INK:CYAN, PAPER:BLACK (05) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -587,22 +551,19 @@ Ghost tail pointing right.
 <td class="asm-label">GraphicLayout_GhostTailRight</td>
 <td class="address-1"><span id="be63"></span>BE63</td>
 <td class="instruction">DEFB $2F,$85,$20</td>
-<td class="comment-1" rowspan="1">Draw tile 2F with INK: CYAN,
-PAPER: BLACK&#44; MIRRORED (85) and move down by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 2F with INK:CYAN, PAPER:BLACK, mirrored (85) and move down by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be66"></span>BE66</td>
 <td class="instruction">DEFB $31,$85,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 31 with INK: CYAN,
-PAPER: BLACK&#44; MIRRORED (85) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 31 with INK:CYAN, PAPER:BLACK, mirrored (85) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="be69"></span>BE69</td>
 <td class="instruction">DEFB $30,$85,$21</td>
-<td class="comment-1" rowspan="1">Draw tile 30 with INK: CYAN,
-PAPER: BLACK&#44; MIRRORED (85) and move right by 01&#44; keeping the background paper.</td>
+<td class="comment-1" rowspan="1">Draw tile 30 with INK:CYAN, PAPER:BLACK, mirrored (85) and move right by 01&#44; keeping the background paper.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -623,7 +584,7 @@ Next: <a href="BE6D.html">BE6D</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

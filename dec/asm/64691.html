@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="64780.html">64780</a>
 </td>
 </tr>
 </table>
-<div class="description">64691: Play Menu Music Tick</div>
+<div class="description">64691: Play Next Note</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,100 +103,93 @@ Next: <a href="64780.html">64780</a>
 Used by the routine at <a href="64632.html">Wait_KeyWithMenuMusic</a>.
 </div>
 <div class="paragraph">
-One tick of the two-channel menu tune while the key-scan waits. Reads both stream cursors, looks each byte up in <a href="64832.html">Table_MenuMusicDelay</a>, then either bit-bangs the speaker on port 254 (toggling bit 4 via 16) or takes the <a href="64886.html">Continue_MenuMusicTick</a> continue path. Called every pass of <a href="64632.html#64633">Wait_KeyWithMenuMusic_Loop</a>.
+Plays the next note of the menu music. The speaker can only play one thing at a time, so this switches between the two channels quickly enough for both to be heard.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_MenuMusicTick</td>
+<td class="asm-label">Play_NextNote</td>
 <td class="address-2"><span id="64691"></span>64691</td>
 <td class="instruction">LD HL,64647</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at music cursor one (<a href="64644.html#64647">64647</a>).</td>
+<td class="comment-1" rowspan="3">Call <a href="64656.html">Fetch_NextNote</a> to fetch the next note for channel one, and store it at <a href="64644.html">MenuMusic_CurrentNote_ChannelOne</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64694"></span>64694</td>
-<td class="instruction">CALL <a href="64656.html">Read_MusicStreamByte</a></td>
-<td class="comment-1" rowspan="1">Call <a href="64656.html">Read_MusicStreamByte</a> to read the next stream-one byte.</td>
+<td class="instruction">CALL <a href="64656.html">Fetch_NextNote</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64697"></span>64697</td>
 <td class="instruction">LD (64644),A</td>
-<td class="comment-1" rowspan="1">Store it at <a href="64644.html">MenuMusic_Workspace</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64700"></span>64700</td>
 <td class="instruction">LD HL,64651</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at music cursor two (<a href="64644.html#64651">64651</a>).</td>
+<td class="comment-1" rowspan="3">Call <a href="64656.html">Fetch_NextNote</a> to fetch the next note for channel two, and store it at <a href="64644.html#64645">MenuMusic_CurrentNote_ChannelTwo</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64703"></span>64703</td>
-<td class="instruction">CALL <a href="64656.html">Read_MusicStreamByte</a></td>
-<td class="comment-1" rowspan="1">Call <a href="64656.html">Read_MusicStreamByte</a> to read the next stream-two byte.</td>
+<td class="instruction">CALL <a href="64656.html">Fetch_NextNote</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64706"></span>64706</td>
 <td class="instruction">LD (64645),A</td>
-<td class="comment-1" rowspan="1">Store it at <a href="64644.html#64645">64645</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64709"></span>64709</td>
 <td class="instruction">LD HL,64644</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at stream-one's stored byte (<a href="64644.html">MenuMusic_Workspace</a>).</td>
+<td class="comment-1" rowspan="2">Call <a href="64669.html">Convert_Note</a> to find the pitch of the note in channel one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64712"></span>64712</td>
-<td class="instruction">CALL <a href="64669.html">Decode_MusicDelay</a></td>
-<td class="comment-1" rowspan="1">Call <a href="64669.html">Decode_MusicDelay</a> to decode its delay pair.</td>
+<td class="instruction">CALL <a href="64669.html">Convert_Note</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64715"></span>64715</td>
 <td class="instruction">RL E</td>
-<td class="comment-1" rowspan="1">Rotate <span class="register">E</span> left through carry to test the channel flag.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="64886.html">Play_Drum</a> if it's a drum.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64717"></span>64717</td>
-<td class="instruction">JP C,<a href="64886.html">Continue_MenuMusicTick</a></td>
-<td class="comment-1" rowspan="1">If carry is set, jump to <a href="64886.html">Continue_MenuMusicTick</a> for the continue path.</td>
+<td class="instruction">JP C,<a href="64886.html">Play_Drum</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64720"></span>64720</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash the decoded delay on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the pitch for channel one on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64721"></span>64721</td>
 <td class="instruction">LD HL,64645</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at stream-two's stored byte (<a href="64644.html#64645">64645</a>).</td>
+<td class="comment-1" rowspan="2">Call <a href="64669.html">Convert_Note</a> to find the pitch of the note in channel two.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64724"></span>64724</td>
-<td class="instruction">CALL <a href="64669.html">Decode_MusicDelay</a></td>
-<td class="comment-1" rowspan="1">Call <a href="64669.html">Decode_MusicDelay</a> to decode its delay pair.</td>
+<td class="instruction">CALL <a href="64669.html">Convert_Note</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64727"></span>64727</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1">Restore stream-one's delay into <span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="1">Restore the pitch for channel one from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64728"></span>64728</td>
 <td class="instruction">LD A,H</td>
-<td class="comment-1" rowspan="3">If stream-one's duration is not 1, jump to <a href="64691.html#64736">Play_MenuMusic_PreparePulse</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="64691.html#64736">Play_NextNote_Start</a> if channel two is playing a note (the pitch isn't 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -206,13 +199,13 @@ One tick of the two-channel menu tune while the key-scan waits. Reads both strea
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64730"></span>64730</td>
-<td class="instruction">JR NZ,<a href="64691.html#64736">Play_MenuMusic_PreparePulse</a></td>
+<td class="instruction">JR NZ,<a href="64691.html#64736">Play_NextNote_Start</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64732"></span>64732</td>
 <td class="instruction">LD A,D</td>
-<td class="comment-1" rowspan="3">If stream-two's duration is 1, jump to <a href="64802.html">Hold_MenuMusicSilence</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="64802.html">Play_Rest</a> if channel one is resting as well.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -222,23 +215,23 @@ One tick of the two-channel menu tune while the key-scan waits. Reads both strea
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64734"></span>64734</td>
-<td class="instruction">JR Z,<a href="64802.html">Hold_MenuMusicSilence</a></td>
+<td class="instruction">JR Z,<a href="64802.html">Play_Rest</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="64736"></span>
 <div class="comments">
 <div class="paragraph">
-Prepare the speaker output value and enter the tone pulse loop.
+At least one of the channels is playing something.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_MenuMusic_PreparePulse</td>
+<td class="asm-label">Play_NextNote_Start</td>
 <td class="address-2"><span id="64736"></span>64736</td>
 <td class="instruction">LD A,(64655)</td>
-<td class="comment-1" rowspan="3">Load the delay phase from <a href="64644.html#64655">64655</a> into <span class="register">C</span> and clear <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="3">Fetch the speed of the music (<a href="64644.html#64655">MenuMusic_Speed</a>), which sets the length of the note.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -254,50 +247,48 @@ Prepare the speaker output value and enter the tone pulse loop.
 <td class="asm-label"></td>
 <td class="address-1"><span id="64742"></span>64742</td>
 <td class="instruction">LD A,(64646)</td>
-<td class="comment-1" rowspan="1">Load the border and speaker bits from <a href="64644.html#64646">64646</a>.</td>
+<td class="comment-1" rowspan="3">Start both channels with the speaker off, and keep the border the same colour (<a href="64644.html#64646">MenuMusic_BorderColour</a>). Channel one uses <span class="register">A</span> and channel two uses <span class="register">A'</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64745"></span>64745</td>
 <td class="instruction">EX AF,AF'</td>
-<td class="comment-1" rowspan="1">Switch to the alternate accumulator.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64746"></span>64746</td>
 <td class="instruction">LD A,(64646)</td>
-<td class="comment-1" rowspan="1">Reload the border and speaker bits from <a href="64644.html#64646">64646</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64749"></span>64749</td>
 <td class="instruction">LD IXh,D</td>
-<td class="comment-1" rowspan="1">Keep the inner delay count in <span class="register">IXh</span>.</td>
+<td class="comment-1" rowspan="1">Keep the pitch for channel one in <span class="register">IXh</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64751"></span>64751</td>
 <td class="instruction">LD D,16</td>
-<td class="comment-1" rowspan="1">Load <span class="register">D</span> with 16 (speaker bit mask).</td>
+<td class="comment-1" rowspan="1">Bit 4 is the speaker.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="64753"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="64784.html">Play_MenuMusic_PulseTail</a>.
+This entry point is used by the routine at <a href="64784.html">Play_ChannelTwo</a>.
 </div>
 <div class="paragraph">
-Inner tone loop: burn delay, write port 254, and toggle the speaker bit.
+Each time around this loop takes the same time, whichever way it goes.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_MenuMusic_PulseLoop</td>
+<td class="asm-label">Play_NextNote_Loop</td>
 <td class="address-2"><span id="64753"></span>64753</td>
 <td class="instruction">NOP</td>
-<td class="comment-1" rowspan="2">Timing pad before the port write.</td>
+<td class="comment-1" rowspan="2">Use up some time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -309,116 +300,114 @@ Inner tone loop: burn delay, write port 254, and toggle the speaker bit.
 <span id="64755"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="64784.html">Play_MenuMusic_PulseTail</a>.
+This entry point is used by the routine at <a href="64784.html">Play_ChannelTwo</a>.
 </div>
 <div class="paragraph">
-Write the speaker level and advance the dual delay counters.
+Channel one has its turn first.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_MenuMusic_PulseWrite</td>
+<td class="asm-label">Play_NextNote_ChannelOne</td>
 <td class="address-2"><span id="64755"></span>64755</td>
 <td class="instruction">EX AF,AF'</td>
-<td class="comment-1" rowspan="1">Switch back to the primary accumulator.</td>
+<td class="comment-1" rowspan="1">Switch to channel one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64756"></span>64756</td>
 <td class="instruction">DEC E</td>
-<td class="comment-1" rowspan="1">Decrease the fine delay in <span class="register">E</span>.</td>
+<td class="comment-1" rowspan="1">Count down to its next change.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64757"></span>64757</td>
 <td class="instruction">OUT (254),A</td>
-<td class="comment-1" rowspan="1">Write the border and speaker bits to port 254.</td>
+<td class="comment-1" rowspan="1">Send channel one to the speaker.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64759"></span>64759</td>
-<td class="instruction">JR NZ,<a href="64784.html">Play_MenuMusic_PulseTail</a></td>
-<td class="comment-1" rowspan="1">If the fine delay remains, jump to <a href="64784.html">Play_MenuMusic_PulseTail</a>.</td>
+<td class="instruction">JR NZ,<a href="64784.html">Play_ChannelTwo</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="64784.html">Play_ChannelTwo</a> if it isn't time for channel one to change.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64761"></span>64761</td>
 <td class="instruction">LD E,IXh</td>
-<td class="comment-1" rowspan="1">Reload the fine delay from <span class="register">IXh</span>.</td>
+<td class="comment-1" rowspan="1">Start counting down from the pitch again.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64763"></span>64763</td>
 <td class="instruction">XOR D</td>
-<td class="comment-1" rowspan="1">Toggle the speaker bit (16) in <span class="register">A</span> via <span class="register">D</span>.</td>
+<td class="comment-1" rowspan="1">Turn the speaker on or off for channel one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64764"></span>64764</td>
 <td class="instruction">EX AF,AF'</td>
-<td class="comment-1" rowspan="1">Switch to the alternate accumulator.</td>
+<td class="comment-1" rowspan="1">Switch to channel two.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64765"></span>64765</td>
 <td class="instruction">DEC L</td>
-<td class="comment-1" rowspan="1">Decrease the coarse delay in <span class="register">L</span>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="64784.html#64791">Play_ChannelTwo_NoChange</a> if it isn't time for channel two to change.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64766"></span>64766</td>
-<td class="instruction">JP NZ,<a href="64784.html#64791">Play_MenuMusic_PulseTailWrite</a></td>
-<td class="comment-1" rowspan="1">If the coarse delay remains, jump to <a href="64784.html#64791">Play_MenuMusic_PulseTailWrite</a>.</td>
+<td class="instruction">JP NZ,<a href="64784.html#64791">Play_ChannelTwo_NoChange</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="64769"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="64784.html">Play_MenuMusic_PulseTail</a>.
+This entry point is used by the routine at <a href="64784.html">Play_ChannelTwo</a>.
 </div>
 <div class="paragraph">
-Reload the coarse delay from <span class="register">H</span> and keep pulsing.
+Channel two is changing.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_MenuMusic_ReloadCoarse</td>
+<td class="asm-label">Play_NextNote_ChangeChannelTwo</td>
 <td class="address-2"><span id="64769"></span>64769</td>
 <td class="instruction">OUT (254),A</td>
-<td class="comment-1" rowspan="1">Write the speaker level to port 254.</td>
+<td class="comment-1" rowspan="1">Send channel two to the speaker.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64771"></span>64771</td>
 <td class="instruction">LD L,H</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">H</span> into <span class="register">L</span> to reload the coarse delay.</td>
+<td class="comment-1" rowspan="1">Start counting down from the pitch again.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64772"></span>64772</td>
 <td class="instruction">XOR D</td>
-<td class="comment-1" rowspan="1">Toggle the speaker bit (16) in <span class="register">A</span> via <span class="register">D</span>.</td>
+<td class="comment-1" rowspan="1">Turn the speaker on or off for channel two.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64773"></span>64773</td>
-<td class="instruction">DJNZ <a href="64691.html#64753">Play_MenuMusic_PulseLoop</a></td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">B</span> and loop to <a href="64691.html#64753">Play_MenuMusic_PulseLoop</a> while the outer count remains.</td>
+<td class="instruction">DJNZ <a href="64691.html#64753">Play_NextNote_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="64691.html#64753">Play_NextNote_Loop</a> until this part of the note is done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64775"></span>64775</td>
 <td class="instruction">INC C</td>
-<td class="comment-1" rowspan="1">Advance the phase counter in <span class="register">C</span>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="64691.html#64755">Play_NextNote_ChannelOne</a> until the whole note is done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="64776"></span>64776</td>
-<td class="instruction">JP NZ,<a href="64691.html#64755">Play_MenuMusic_PulseWrite</a></td>
-<td class="comment-1" rowspan="1">If the phase remains, jump to <a href="64691.html#64755">Play_MenuMusic_PulseWrite</a>.</td>
+<td class="instruction">JP NZ,<a href="64691.html#64755">Play_NextNote_ChannelOne</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -439,7 +428,7 @@ Next: <a href="64780.html">64780</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

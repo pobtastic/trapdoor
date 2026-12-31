@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-t">
 <table class="header">
@@ -100,7 +100,7 @@ Next: <a href="57452.html">57452</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Encoded progress line. Opens with &#91; phase/control byte 2, &#41; pointer test (<a href="29373.html">CollisionScratchByte</a>), 64, print-control &#96; &#43; starts a new row, ends with &#93;.
+There are fewer than 3 worms in the can.
 </div>
 </div>
 </td>
@@ -108,14 +108,50 @@ Encoded progress line. Opens with &#91; phase/control byte 2, &#41; pointer test
 <tr>
 <td class="asm-label">Messaging_OKButIWantedMoreWorms</td>
 <td class="address-1"><span id="57416"></span>57416</td>
-<td class="instruction">DEFM "[",2,")",189,"r@",96,"OK+BUT+I WANTED MORE WORMS !"</td>
-<td class="comment-1" rowspan="1">"[?)½r@£OK+BUT+I WANTED MORE WORMS !".</td>
+<td class="instruction">DEFB 91</td>
+<td class="comment-1" rowspan="1">Start of the message (&#91;).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="57417"></span>57417</td>
+<td class="instruction">DEFB 2</td>
+<td class="comment-1" rowspan="1">Message number.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="57418"></span>57418</td>
+<td class="instruction">DEFB 41</td>
+<td class="comment-1" rowspan="1">Set the number of extra bonuses (&#41;).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="57419"></span>57419</td>
+<td class="instruction">DEFW <a href="29373.html">WormsInCanCount</a></td>
+<td class="comment-1" rowspan="1">The number of worms (<a href="29373.html">WormsInCanCount</a>).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="57421"></span>57421</td>
+<td class="instruction">DEFB %01000000</td>
+<td class="comment-1" rowspan="1">Skip this message if bit 6 of <a href="29368.html">TaskOneFlags</a> is set.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="57422"></span>57422</td>
+<td class="instruction">DEFB 96</td>
+<td class="comment-1" rowspan="1">Start of the text (&#96;).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="57423"></span>57423</td>
+<td class="instruction">DEFM "OK+BUT+I WANTED MORE WORMS !"</td>
+<td class="comment-1" rowspan="1"><img alt="OK BUT I WANTED MORE WORMS !" src="../../images/message-e04f.png" /></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="57451"></span>57451</td>
 <td class="instruction">DEFB 93</td>
-<td class="comment-1" rowspan="1">Terminator (&#93;); ends this encoded message.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -130,7 +166,7 @@ Next: <a href="57452.html">57452</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

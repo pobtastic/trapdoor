@@ -2,13 +2,18 @@
 (function () {
   function init() {
     var el = document.getElementById('castle-map-viewer');
-    if (!el || typeof OpenSeadragon === 'undefined') {
+    var img = el && el.querySelector('img');
+    // The plain image is left in place if the viewer can't be used.
+    if (!img || typeof OpenSeadragon === 'undefined') {
       return;
     }
+    var url = img.src;
+    el.removeChild(img);
     var viewer = OpenSeadragon({
       id: 'castle-map-viewer',
       prefixUrl: '',
-      tileSources: '../images/castle-map.dzi',
+      drawer: 'canvas',
+      tileSources: { type: 'image', url: url },
       background: '#000000',
       showNavigationControl: false,
       showNavigator: true,
@@ -31,12 +36,27 @@
     });
     viewer.addHandler('open', function () {
       var viewport = viewer.viewport;
-      viewport.panTo(new OpenSeadragon.Point(0.5, 0.5), true);
+      // Start in the middle, where the map's width counts as 1.
+      var image = viewer.world.getItemAt(0).getContentSize();
+      viewport.panTo(
+        new OpenSeadragon.Point(0.5, image.y / image.x / 2), true);
       viewport.zoomTo(viewport.imageToViewportZoom(1), null, true);
     });
-    if (viewer.drawer && viewer.drawer.setImageSmoothingEnabled) {
-      viewer.drawer.setImageSmoothingEnabled(false);
-    }
+    // Smooth the map when it's shrunk, so that the text can be read, but keep
+    // the pixels sharp when it isn't.
+    var smooth = false;
+    viewer.addHandler('update-viewport', function () {
+      var image = viewer.world.getItemAt(0);
+      if (!image) {
+        return;
+      }
+      var zoom = image.viewportToImageZoom(viewer.viewport.getZoom(true));
+      var shrunk = zoom * OpenSeadragon.pixelDensityRatio < 1;
+      if (shrunk !== smooth) {
+        smooth = shrunk;
+        viewer.drawer.setImageSmoothingEnabled(smooth);
+      }
+    });
   }
 
   if (document.readyState === 'loading') {

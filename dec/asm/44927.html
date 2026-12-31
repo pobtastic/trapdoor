@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="44969.html">44969</a>
 </td>
 </tr>
 </table>
-<div class="description">44927: Check Task Completion</div>
+<div class="description">44927: Check Everything Is Tidy</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,22 +103,21 @@ Next: <a href="44969.html">44969</a>
 Used by the routine at <a href="43699.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Check Task Completion for the current Thing Upstairs task.
+In the final task, checks whether Berk has got rid of everything. Only Boney can be left, along with anything which is inside a container.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Check_Task_Completion</td>
+<td class="asm-label">Check_EverythingIsTidy</td>
 <td class="address-2"><span id="44927"></span>44927</td>
 <td class="instruction">LD A,(29358)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current task index (<a href="29358.html">CurrentTaskIndex</a>).</td>
+<td class="comment-1" rowspan="3">Return unless this is the final task (<a href="29358.html">CurrentTaskIndex</a> is 5).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44930"></span>44930</td>
 <td class="instruction">CP 5</td>
-<td class="comment-1" rowspan="2">Is current task index equal to 5? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -129,13 +128,12 @@ Check Task Completion for the current Thing Upstairs task.
 <td class="asm-label"></td>
 <td class="address-1"><span id="44933"></span>44933</td>
 <td class="instruction">LD A,(29364)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task status flags (<a href="29364.html">TaskStatusFlags</a>).</td>
+<td class="comment-1" rowspan="3">Return if everything has already been tidied up (bit 7 of <a href="29364.html">TaskStatusFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44936"></span>44936</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is bit 7 of task status flags set? If so, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -146,68 +144,66 @@ Check Task Completion for the current Thing Upstairs task.
 <td class="asm-label"></td>
 <td class="address-1"><span id="44939"></span>44939</td>
 <td class="instruction">LD HL,36585</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Boney's complex entity state (<a href="36585.html">StateData_Boney</a>).</td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at the first complex entity (<a href="36585.html">StateData_Boney</a>). Each record is 0014 bytes long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44942"></span>44942</td>
 <td class="instruction">LD DE,14</td>
-<td class="comment-1" rowspan="1">Each entity record is 0014 bytes long, then load that length into <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44945"></span>
 <div class="comments">
 <div class="paragraph">
-Scan Boney's complex state for the 55 busy pattern that marks task completion.
+Look for anything which has been left out, up to the weight.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Check_Task_Completion_ScanBerk</td>
+<td class="asm-label">Check_EverythingIsTidy_Loop</td>
 <td class="address-2"><span id="44945"></span>44945</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the next byte from Boney's complex entity state.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="44927.html#44963">Check_EverythingIsTidy_Done</a> if this is the weight (type 55), as nothing was found.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44946"></span>44946</td>
 <td class="instruction">CP 55</td>
-<td class="comment-1" rowspan="2">Is task status flags equal to 55? If so, jump to <a href="44927.html#44963">Check_Task_Completion_SetBusyBit7</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44948"></span>44948</td>
-<td class="instruction">JR Z,<a href="44927.html#44963">Check_Task_Completion_SetBusyBit7</a></td>
+<td class="instruction">JR Z,<a href="44927.html#44963">Check_EverythingIsTidy_Done</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44950"></span>44950</td>
 <td class="instruction">CP 1</td>
-<td class="comment-1" rowspan="2">Is task status flags equal to 1? If so, jump to <a href="44927.html#44960">Check_Task_Completion_NextBerkRecord</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="44927.html#44960">Check_EverythingIsTidy_Next</a> if it's Boney (type 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44952"></span>44952</td>
-<td class="instruction">JR Z,<a href="44927.html#44960">Check_Task_Completion_NextBerkRecord</a></td>
+<td class="instruction">JR Z,<a href="44927.html#44960">Check_EverythingIsTidy_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44954"></span>44954</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is bit 7 of task status flags set? If so, jump to <a href="44927.html#44960">Check_Task_Completion_NextBerkRecord</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="44927.html#44960">Check_EverythingIsTidy_Next</a> if it's inside a container (bit 7).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44956"></span>44956</td>
-<td class="instruction">JR NZ,<a href="44927.html#44960">Check_Task_Completion_NextBerkRecord</a></td>
+<td class="instruction">JR NZ,<a href="44927.html#44960">Check_EverythingIsTidy_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44958"></span>44958</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is task status flags zero? If not, return.</td>
+<td class="comment-1" rowspan="2">Return if there is anything else here, as it still has to be tidied up.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -219,44 +215,42 @@ Scan Boney's complex state for the 55 busy pattern that marks task completion.
 <span id="44960"></span>
 <div class="comments">
 <div class="paragraph">
-Advance to the next Berk state record and keep scanning for completion.
+This one doesn't matter.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Check_Task_Completion_NextBerkRecord</td>
+<td class="asm-label">Check_EverythingIsTidy_Next</td>
 <td class="address-2"><span id="44960"></span>44960</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1">Add the offset in <span class="register">DE</span> to the pointer in <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="2">Move on to the next entity and jump to <a href="44927.html#44945">Check_EverythingIsTidy_Loop</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44961"></span>44961</td>
-<td class="instruction">JR <a href="44927.html#44945">Check_Task_Completion_ScanBerk</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="44927.html#44945">Check_Task_Completion_ScanBerk</a> to keep testing task-status combinations.</td>
+<td class="instruction">JR <a href="44927.html#44945">Check_EverythingIsTidy_Loop</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44963"></span>
 <div class="comments">
 <div class="paragraph">
-Mark task status bit 7 so Berk's script/dialogue is busy.
+Everything has gone, so the player has earned the wages.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Check_Task_Completion_SetBusyBit7</td>
+<td class="asm-label">Check_EverythingIsTidy_Done</td>
 <td class="address-2"><span id="44963"></span>44963</td>
 <td class="instruction">LD HL,29364</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task status flags (<a href="29364.html">TaskStatusFlags</a>).</td>
+<td class="comment-1" rowspan="2">Set "everything has been tidied up" (bit 7 of <a href="29364.html">TaskStatusFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44966"></span>44966</td>
 <td class="instruction">SET 7,(HL)</td>
-<td class="comment-1" rowspan="1">Set "Berk script / dialogue busy" (bit 7 of <a href="29364.html">TaskStatusFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -277,7 +271,7 @@ Next: <a href="44969.html">44969</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

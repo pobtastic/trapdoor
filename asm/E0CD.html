@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-t">
 <table class="header">
@@ -100,7 +100,7 @@ Next: <a href="E0DC.html">E0DC</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Encoded progress line. Opens with &#91; phase/control bytes 03, print-control &#96; ends with &#36; alternate end (plus linked phase byte).
+The eggs have gone cold.
 </div>
 </div>
 </td>
@@ -108,14 +108,38 @@ Encoded progress line. Opens with &#91; phase/control bytes 03, print-control &#
 <tr>
 <td class="asm-label">Messaging_NotHot</td>
 <td class="address-1"><span id="e0cd"></span>E0CD</td>
-<td class="instruction">DEFM "[",$03," ",$60,"NOT HOT !"</td>
-<td class="comment-1" rowspan="1">"[? £NOT HOT !".</td>
+<td class="instruction">DEFB $5B</td>
+<td class="comment-1" rowspan="1">Start of the message (&#91;).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e0ce"></span>E0CE</td>
+<td class="instruction">DEFB $03</td>
+<td class="comment-1" rowspan="1">Message number.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e0cf"></span>E0CF</td>
+<td class="instruction">DEFB %00100000</td>
+<td class="comment-1" rowspan="1">Skip this message if bit 05 of <a href="72B5.html">TaskTwoFlags</a> is set.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e0d0"></span>E0D0</td>
+<td class="instruction">DEFB $60</td>
+<td class="comment-1" rowspan="1">Start of the text (&#96;).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e0d1"></span>E0D1</td>
+<td class="instruction">DEFM "NOT HOT !"</td>
+<td class="comment-1" rowspan="1"><img alt="NOT HOT !" src="../images/message-e0d1.png" /></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e0da"></span>E0DA</td>
 <td class="instruction">DEFB $24,$08</td>
-<td class="comment-1" rowspan="1">Alternate end.</td>
+<td class="comment-1" rowspan="1">Carry on with "GET THE JOB DONE !" (<a href="E117.html">Messaging_GetTheJobDone</a>).</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -130,7 +154,7 @@ Next: <a href="E0DC.html">E0DC</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

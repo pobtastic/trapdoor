@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="F173.html">F173</a>
 </td>
 </tr>
 </table>
-<div class="description">F166: Script Routine: (10) Position held entity in front</div>
+<div class="description">F166: Script Routine: (10) Hold Entity In Front</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Place the held entity in front of its carrier.
+Holds the entity in front of the one carrying it.
 </div>
 </div>
 <table class="input">
@@ -108,47 +108,50 @@ Place the held entity in front of its carrier.
 <th colspan="2">Input</th>
 </tr>
 <tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+<tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the state data for the entity which is holding it</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_HoldInFront</td>
+<td class="asm-label">Script_HoldEntityInFront</td>
 <td class="address-2"><span id="f166"></span>F166</td>
 <td class="instruction">BIT 4,(IX+$03)</td>
-<td class="comment-1" rowspan="2">Is bit 04 of flags byte 3 (<span class="register">IX</span>+03) set? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if it isn't carrying anything (bit 04 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f16a"></span>F16A</td>
-<td class="instruction">JP Z,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f16d"></span>F16D</td>
-<td class="instruction">CALL <a href="F173.html#f183">ScriptRoutine_HoldBehind_CentreOnBerk</a></td>
-<td class="comment-1" rowspan="1">Call <a href="F173.html#f183">ScriptRoutine_HoldBehind_CentreOnBerk</a> to centre the held entity on Berk.</td>
+<td class="instruction">CALL <a href="F173.html#f183">Script_HoldEntityBehind_SetEdges</a></td>
+<td class="comment-1" rowspan="1">Call <a href="F173.html#f183">Script_HoldEntityBehind_SetEdges</a> to set the held entity's left and right edges.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f170"></span>F170</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Use the next room on, which is one step closer.</td>
+<td class="comment-1" rowspan="2">Use a depth which is one step closer, and jump to <a href="F173.html#f17d">Script_HoldEntityBehind_SetDepth</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f171"></span>F171</td>
-<td class="instruction">JR <a href="F173.html#f17d">ScriptRoutine_HoldBehind_WriteRoom</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="F173.html#f17d">ScriptRoutine_HoldBehind_WriteRoom</a> to write the room.</td>
+<td class="instruction">JR <a href="F173.html#f17d">Script_HoldEntityBehind_SetDepth</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/A051.html">Flunky</a></li>
+<li><a href="/flunky/asm/A051.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -167,7 +170,7 @@ Next: <a href="F173.html">F173</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

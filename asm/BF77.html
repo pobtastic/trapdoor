@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,91 +94,88 @@ Next: <a href="BF8F.html">BF8F</a>
 </td>
 </tr>
 </table>
-<div class="description">BF77: Script Routine: (28) Task-two entity action</div>
+<div class="description">BF77: Script Routine: (28) Bird Comes Out</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Mark the bird script as active so later task-two steps can run.
+The bird has started to come through the trap door.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskTwoArmScriptFlags</td>
+<td class="asm-label">Script_BirdComesOut</td>
 <td class="address-2"><span id="bf77"></span>BF77</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the script position on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf78"></span>BF78</td>
 <td class="instruction">LD HL,$72B3</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="2">The bird is out in the cave (bit 07 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf7b"></span>BF7B</td>
 <td class="instruction">SET 7,(HL)</td>
-<td class="comment-1" rowspan="1">Set "task entity script is active" (bit 07 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf7d"></span>BF7D</td>
 <td class="instruction">SET 4,(HL)</td>
-<td class="comment-1" rowspan="1">Set "task-two / upstairs event latch" (bit 04 of <a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="1">Lock the trap door while it comes through (bit 04).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf7f"></span>BF7F</td>
 <td class="instruction">LD A,($72C0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the entity spawn timer (<a href="72C0.html">EntitySpawnTimer</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="BF77.html#bf8b">Script_BirdComesOut_Finish</a> if the bird hasn't laid 04 eggs yet (<a href="72C0.html">EggsLaidCount</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf82"></span>BF82</td>
 <td class="instruction">CP $04</td>
-<td class="comment-1" rowspan="2">Is entity spawn timer equal to 04? If not, jump to <a href="BF77.html#bf8b">ScriptRoutine_TaskTwoArmScriptFlags_NextInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf84"></span>BF84</td>
-<td class="instruction">JR NZ,<a href="BF77.html#bf8b">ScriptRoutine_TaskTwoArmScriptFlags_NextInstruction</a></td>
+<td class="instruction">JR NZ,<a href="BF77.html#bf8b">Script_BirdComesOut_Finish</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf86"></span>BF86</td>
 <td class="instruction">LD HL,$72B5</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task-two flags (<a href="72B5.html">TaskTwoFlags</a>).</td>
+<td class="comment-1" rowspan="2">Make it leave straight away (bit 02 of <a href="72B5.html">TaskTwoFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf89"></span>BF89</td>
 <td class="instruction">SET 2,(HL)</td>
-<td class="comment-1" rowspan="1">Set "spawn / random-walk latch" (bit 02 of <a href="72B5.html">TaskTwoFlags</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="bf8b"></span>
 <div class="comments">
 <div class="paragraph">
-Flags armed: restore <span class="register">HL</span> and continue at the next script instruction.
+The flags are ready.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskTwoArmScriptFlags_NextInstruction</td>
+<td class="asm-label">Script_BirdComesOut_Finish</td>
 <td class="address-2"><span id="bf8b"></span>BF8B</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the script position from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bf8c"></span>BF8C</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -193,7 +190,7 @@ Next: <a href="BF8F.html">BF8F</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

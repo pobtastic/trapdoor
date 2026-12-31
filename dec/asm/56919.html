@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,41 +94,54 @@ Next: <a href="56931.html">56931</a>
 </td>
 </tr>
 </table>
-<div class="description">56919: Print Message String</div>
+<div class="description">56919: Print Numbered Message</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="56857.html">Print_StatusMessages</a>.
+Used by the routine at <a href="56857.html">Print_PlayerRating</a>.
 </div>
 <div class="paragraph">
-Skip <span class="register">A</span> encoded messages at <span class="register">HL</span> (each ends with &#93;), then print the selected one via <a href="57990.html">Print_EncodedMessage</a>.
+Finds a message in a list, and prints it.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">The number of the message, from 1</td>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of the first message</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_MessageString</td>
+<td class="asm-label">Print_NumberedMessage</td>
 <td class="address-2"><span id="56919"></span>56919</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">Keep the message index in <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="1">Use the number of the message as a counter.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="56920"></span>
 <div class="comments">
 <div class="paragraph">
-Skip one encoded message at <span class="register">HL</span> (via <a href="58105.html">Skip_ToMessageMarker</a>) until the selected index remains.
+Skip the messages before the right one.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_MessageString_SkipOneMessage</td>
+<td class="asm-label">Print_NumberedMessage_Find</td>
 <td class="address-2"><span id="56920"></span>56920</td>
-<td class="instruction">CALL <a href="58105.html">Skip_ToMessageMarker</a></td>
-<td class="comment-1" rowspan="3">Call <a href="58105.html">Skip_ToMessageMarker</a> to advance <span class="register">HL</span> past one encoded message. Step on by one byte. Loop until <span class="register">B</span> messages have been skipped.</td>
+<td class="instruction">CALL <a href="58105.html">Find_NextMessage</a></td>
+<td class="comment-1" rowspan="2">Call <a href="58105.html">Find_NextMessage</a> to find the start of the next message (&#91;), and move past it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -138,19 +151,20 @@ Skip one encoded message at <span class="register">HL</span> (via <a href="58105
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="56924"></span>56924</td>
-<td class="instruction">DJNZ <a href="56919.html#56920">Print_MessageString_SkipOneMessage</a></td>
+<td class="instruction">DJNZ <a href="56919.html#56920">Print_NumberedMessage_Find</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="56919.html#56920">Print_NumberedMessage_Find</a> until the right one is reached.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="56926"></span>56926</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1">Step back onto the chosen message's terminator.</td>
+<td class="comment-1" rowspan="1">Move back to the start of the message.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="56927"></span>56927</td>
-<td class="instruction">CALL <a href="57990.html">Print_EncodedMessage</a></td>
-<td class="comment-1" rowspan="1">Call <a href="57990.html">Print_EncodedMessage</a> to print that encoded message.</td>
+<td class="instruction">CALL <a href="57990.html">Print_Message</a></td>
+<td class="comment-1" rowspan="1">Call <a href="57990.html">Print_Message</a> to print it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -171,7 +185,7 @@ Next: <a href="56931.html">56931</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

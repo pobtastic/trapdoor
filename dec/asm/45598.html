@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -103,7 +103,7 @@ Next: <a href="45656.html">45656</a>
 Used by the routine at <a href="43699.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Move an entity that has been pushed over the edge of the open trap door to the right, one character at a time, until it is over the opening. It then falls.
+Moves an entity that has been pushed over the edge of the open trap door to the right, one character at a time, until it is over the opening. It then falls.
 </div>
 </div>
 </td>
@@ -118,7 +118,7 @@ Move an entity that has been pushed over the edge of the open trap door to the r
 <td class="asm-label"></td>
 <td class="address-1"><span id="45601"></span>45601</td>
 <td class="instruction">BIT 6,(HL)</td>
-<td class="comment-1" rowspan="2">Is "an entity is being pushed into the open trap door" (bit 6 of <a href="29363.html">GameEventFlags</a>) set? If not, return.</td>
+<td class="comment-1" rowspan="2">Return if nothing is sliding into the trap door (bit 6 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -129,26 +129,25 @@ Move an entity that has been pushed over the edge of the open trap door to the r
 <td class="asm-label"></td>
 <td class="address-1"><span id="45604"></span>45604</td>
 <td class="instruction">RES 6,(HL)</td>
-<td class="comment-1" rowspan="1">Clear "an entity is being pushed into the open trap door" (bit 6 of <a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="1">Reset that for now. It is set again below if anything is still sliding.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45606"></span>45606</td>
 <td class="instruction">LD DE,14</td>
-<td class="comment-1" rowspan="1">Each entity record is 0014 bytes long, then load that length into <span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">Point <span class="register">IX</span> at the first entity (<a href="35689.html">StateData_SimpleEntities</a>). Each record is 0014 bytes long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45609"></span>45609</td>
 <td class="instruction">LD IX,35689</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the simple entity table (<a href="35689.html">StateData_SimpleEntities</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45613"></span>
 <div class="comments">
 <div class="paragraph">
-Find an entity that is sliding: move it right while x &lt; 109, else let it fall.
+Look for the entity which is sliding.
 </div>
 </div>
 </td>
@@ -157,13 +156,12 @@ Find an entity that is sliding: move it right while x &lt; 109, else let it fall
 <td class="asm-label">Slide_EntitiesIntoTrapDoor_Scan</td>
 <td class="address-2"><span id="45613"></span>45613</td>
 <td class="instruction">LD A,(IX+0)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type for the type test.</td>
+<td class="comment-1" rowspan="3">Return at the end of the entities (type 255).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45616"></span>45616</td>
 <td class="instruction">CP 255</td>
-<td class="comment-1" rowspan="2">Is the current entity's entity type equal to 255? If so, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -174,7 +172,7 @@ Find an entity that is sliding: move it right while x &lt; 109, else let it fall
 <td class="asm-label"></td>
 <td class="address-1"><span id="45619"></span>45619</td>
 <td class="instruction">BIT 4,(IX+2)</td>
-<td class="comment-1" rowspan="2">Is bit 4 of the current entity's flags byte 2 set? If not, jump to <a href="45598.html#45641">Slide_EntitiesIntoTrapDoor_NextEntity</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="45598.html#45641">Slide_EntitiesIntoTrapDoor_NextEntity</a> if this entity isn't sliding (bit 4 of flags byte 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -185,13 +183,12 @@ Find an entity that is sliding: move it right while x &lt; 109, else let it fall
 <td class="asm-label"></td>
 <td class="address-1"><span id="45625"></span>45625</td>
 <td class="instruction">LD A,(IX+7)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="45598.html#45645">Slide_EntitiesIntoTrapDoor_StartFalling</a> if it's over the opening (x-coordinate 109 or higher).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45628"></span>45628</td>
 <td class="instruction">CP 109</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate less than 109? If not, jump to <a href="45598.html#45645">Slide_EntitiesIntoTrapDoor_StartFalling</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -213,7 +210,7 @@ Find an entity that is sliding: move it right while x &lt; 109, else let it fall
 <td class="asm-label"></td>
 <td class="address-1"><span id="45638"></span>45638</td>
 <td class="instruction">SET 6,(HL)</td>
-<td class="comment-1" rowspan="1">Set "an entity is being pushed into the open trap door" (bit 6 of <a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="1">Note that it is still sliding.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -226,7 +223,7 @@ Find an entity that is sliding: move it right while x &lt; 109, else let it fall
 <span id="45641"></span>
 <div class="comments">
 <div class="paragraph">
-Advance to the next entity.
+This isn't the one which is sliding.
 </div>
 </div>
 </td>
@@ -235,20 +232,19 @@ Advance to the next entity.
 <td class="asm-label">Slide_EntitiesIntoTrapDoor_NextEntity</td>
 <td class="address-2"><span id="45641"></span>45641</td>
 <td class="instruction">ADD IX,DE</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">IX</span> to the next entity record.</td>
+<td class="comment-1" rowspan="2">Move on to the next entity and jump to <a href="45598.html#45613">Slide_EntitiesIntoTrapDoor_Scan</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45643"></span>45643</td>
 <td class="instruction">JR <a href="45598.html#45613">Slide_EntitiesIntoTrapDoor_Scan</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="45598.html#45613">Slide_EntitiesIntoTrapDoor_Scan</a> to check the next entity.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45645"></span>
 <div class="comments">
 <div class="paragraph">
-The entity is over the opening: swap the sliding flag for the falling flag, and raise a room/script event so that <a href="45656.html">Process_Special_Entity_Flags</a> moves it.
+The entity is over the opening, so it falls in.
 </div>
 </div>
 </td>
@@ -269,7 +265,7 @@ The entity is over the opening: swap the sliding flag for the falling flag, and 
 <td class="asm-label"></td>
 <td class="address-1"><span id="45653"></span>45653</td>
 <td class="instruction">SET 0,(HL)</td>
-<td class="comment-1" rowspan="1">Set "room / script event raised" (bit 0 of <a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="1">Tell <a href="45656.html">Drop_Entities</a> that there is something to drop (bit 0 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -290,7 +286,7 @@ Next: <a href="45656.html">45656</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

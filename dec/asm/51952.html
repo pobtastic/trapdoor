@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,52 +94,59 @@ Next: <a href="51966.html">51966</a>
 </td>
 </tr>
 </table>
-<div class="description">51952: Script Routine: (80) Task-four entity action</div>
+<div class="description">51952: Script Routine: (80) Crusher Has Gone</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Clear the task-four script flags so the next task-four beat can start cleanly.
+The crusher has fallen back down through the trap door.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">IX</td>
+<td class="register-desc">Address of the crusher's state data</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskFourClearScriptFlags</td>
+<td class="asm-label">Script_CrusherHasGone</td>
 <td class="address-2"><span id="51952"></span>51952</td>
 <td class="instruction">LD HL,29363</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="2">The crusher is no longer out in the cave (bit 7 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="51955"></span>51955</td>
 <td class="instruction">RES 7,(HL)</td>
-<td class="comment-1" rowspan="1">Clear bit 7 of <a href="29363.html">GameEventFlags</a> (task entity script active).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="51957"></span>51957</td>
 <td class="instruction">RES 4,(HL)</td>
-<td class="comment-1" rowspan="1">Clear bit 4 of <a href="29363.html">GameEventFlags</a> (upstairs event latch).</td>
+<td class="comment-1" rowspan="1">Unlock the trap door (bit 4).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="51959"></span>51959</td>
 <td class="instruction">LD A,40</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 40.</td>
+<td class="comment-1" rowspan="2">Wait for 40 frames before the next creature (<a href="29426.html">GameTickCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="51961"></span>51961</td>
 <td class="instruction">LD (29426),A</td>
-<td class="comment-1" rowspan="1">Set the game tick counter (<a href="29426.html">GameTickCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="51964"></span>51964</td>
-<td class="instruction">JR <a href="51908.html#51927">Update_TaskFour_StartEntity</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="51908.html#51927">Update_TaskFour_StartEntity</a> to start the entity.</td>
+<td class="instruction">JR <a href="51908.html#51927">Move_Crusher_Reset</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="51908.html#51927">Move_Crusher_Reset</a>.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -154,7 +161,7 @@ Next: <a href="51966.html">51966</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

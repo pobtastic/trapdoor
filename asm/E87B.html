@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,71 +94,67 @@ Next: <a href="E88B.html">E88B</a>
 </td>
 </tr>
 </table>
-<div class="description">E87B: Graphic Layout Routine: (FE) Adjust Coordinates And Store</div>
+<div class="description">E87B: Graphic Layout Routine: (FE) Move Base Position</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Nudge the drawing coordinates and store the result for later layout steps.
+Adds the next byte to the row, and the one after it to the column. This also becomes the base position.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">GraphicLayoutRoutine_AdjustCoordsAndStore</td>
+<td class="asm-label">Layout_MoveBasePosition</td>
 <td class="address-2"><span id="e87b"></span>E87B</td>
 <td class="instruction">LD A,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Move down or up.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e87e"></span>E87E</td>
 <td class="instruction">ADD A,L</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=<span class="register">L</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e87f"></span>E87F</td>
 <td class="instruction">LD L,A</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">A</span> into <span class="register">L</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e880"></span>E880</td>
 <td class="instruction">LD A,(IX+$01)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's flags byte 1.</td>
+<td class="comment-1" rowspan="3">Move right or left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e883"></span>E883</td>
 <td class="instruction">ADD A,H</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=<span class="register">H</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e884"></span>E884</td>
 <td class="instruction">LD H,A</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">A</span> into <span class="register">H</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e885"></span>E885</td>
 <td class="instruction">LD ($72F7),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the stored drawing coordinates (<a href="72F7.html">StoredDrawingCoordinates</a>).</td>
+<td class="comment-1" rowspan="1">Set the base position (<a href="72F7.html">BasePosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e888"></span>E888</td>
-<td class="instruction">JP <a href="E73B.html">Advance_GraphicLayoutPointerByTwo</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="E73B.html">Advance_GraphicLayoutPointerByTwo</a> to advance the graphic layout pointer and continue.</td>
+<td class="instruction">JP <a href="E73B.html">Skip_LayoutBytes</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E73B.html">Skip_LayoutBytes</a> to carry on with the layout.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/9B08.html">Flunky</a></li>
+<li><a href="/flunky/asm/9B08.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -177,7 +173,7 @@ Next: <a href="E88B.html">E88B</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

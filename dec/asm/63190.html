@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="63242.html">63242</a>
 </td>
 </tr>
 </table>
-<div class="description">63190: Draw Main Menu Logo</div>
+<div class="description">63190: Draw Logos</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,11 +103,7 @@ Next: <a href="63242.html">63242</a>
 Used by the routine at <a href="62447.html">MainMenu</a>.
 </div>
 <div class="paragraph">
-Draw the eight-cell main-menu logo using the UDG font at <a href="63296.html">Font_MainMenuLogo</a> and the attribute-address table at <a href="63174.html">Table_MainMenuLogoAttributes</a>    <table class="">
-<tr>
-<td class="" colspan="1" rowspan="1"><img alt="main-menu-logo" src="../../images/scr/main-menu-logo.png" /></td>
-</tr>
-</table>
+Draws all 8 of the logos on the main menu.
 </div>
 </div>
 </td>
@@ -117,16 +113,20 @@ Draw the eight-cell main-menu logo using the UDG font at <a href="63296.html">Fo
 <span id="63190"></span>
 <div class="comments">
 <div class="paragraph">
-Point the character set at the logo font and walk eight attribute cells.
+<table class="">
+<tr>
+<td class="" colspan="1" rowspan="1"><img alt="main-menu-logo" src="../../images/scr/main-menu-logo.png" /></td>
+</tr>
+</table>
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Draw_MainMenuLogo</td>
+<td class="asm-label">Draw_Logos</td>
 <td class="address-2"><span id="63190"></span>63190</td>
 <td class="instruction">LD HL,63297</td>
-<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at the logo font + 1 (<a href="63296.html">Font_MainMenuLogo</a> + 1), then store it as the current character set.</td>
+<td class="comment-1" rowspan="2">Use the logo's tiles (<a href="63297.html">Graphics_Logo</a>) as the character set (<a href="29433.html">Pointer_CurrentCharacterSet</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -137,7 +137,7 @@ Point the character set at the logo font and walk eight attribute cells.
 <td class="asm-label"></td>
 <td class="address-1"><span id="63196"></span>63196</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="2">Clear the current text attribute.</td>
+<td class="comment-1" rowspan="2">Draw them in INK:BLACK, PAPER:BLACK for now (<a href="29447.html">CurrentTextAttribute</a>), so that they can't be seen.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -148,41 +148,40 @@ Point the character set at the logo font and walk eight attribute cells.
 <td class="asm-label"></td>
 <td class="address-1"><span id="63200"></span>63200</td>
 <td class="instruction">LD D,A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">D</span>.</td>
+<td class="comment-1" rowspan="1">Tile numbers are a single byte, so clear <span class="register">D</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63201"></span>63201</td>
 <td class="instruction">LD IX,63174</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at <a href="63174.html">Table_MainMenuLogoAttributes</a>.</td>
+<td class="comment-1" rowspan="2">There are 8 logos, with their positions at <a href="63174.html">Table_LogoPositions</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63205"></span>63205</td>
 <td class="instruction">LD B,8</td>
-<td class="comment-1" rowspan="1">There are 8 logo cells to draw.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="63207"></span>
 <div class="comments">
 <div class="paragraph">
-Draw one of the eight main-menu logo cells from the UDG font at <a href="63296.html">Font_MainMenuLogo</a>.
+Draw each logo in turn.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Draw_MainMenuLogo_CellLoop</td>
+<td class="asm-label">Draw_Logos_Loop</td>
 <td class="address-2"><span id="63207"></span>63207</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">BC</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the number of logos left on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63208"></span>63208</td>
 <td class="instruction">LD L,(IX+0)</td>
-<td class="comment-1" rowspan="2">Fetch this cell's attribute address into <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="2">Fetch the position of this logo.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -193,105 +192,101 @@ Draw one of the eight main-menu logo cells from the UDG font at <a href="63296.h
 <td class="asm-label"></td>
 <td class="address-1"><span id="63214"></span>63214</td>
 <td class="instruction">LD E,1</td>
-<td class="comment-1" rowspan="1">Start the glyph index at 1.</td>
+<td class="comment-1" rowspan="1">Start with tile 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63216"></span>63216</td>
 <td class="instruction">LD C,6</td>
-<td class="comment-1" rowspan="1">There are 6 rows in each logo cell.</td>
+<td class="comment-1" rowspan="1">The logo is 6 rows high.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="63218"></span>
 <div class="comments">
 <div class="paragraph">
-Draw one 9-character row inside the current logo cell.
+Draw a row of tiles.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Draw_MainMenuLogo_RowLoop</td>
+<td class="asm-label">Draw_Logos_Row</td>
 <td class="address-2"><span id="63218"></span>63218</td>
 <td class="instruction">LD B,9</td>
-<td class="comment-1" rowspan="1">There are 9 characters in each logo row.</td>
+<td class="comment-1" rowspan="1">The logo is 9 tiles wide.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="63220"></span>
 <div class="comments">
 <div class="paragraph">
-Print one logo glyph via <a href="60263.html">Print_Character</a> and advance along the row.
+Draw each tile.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Draw_MainMenuLogo_CharLoop</td>
+<td class="asm-label">Draw_Logos_Tile</td>
 <td class="address-2"><span id="63220"></span>63220</td>
 <td class="instruction">CALL <a href="60263.html">Print_Character</a></td>
-<td class="comment-1" rowspan="1">Call <a href="60263.html">Print_Character</a> to print glyph <span class="register">E</span> at <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="1">Call <a href="60263.html">Print_Character</a> to print the tile.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63223"></span>63223</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Move to the next character cell on screen.</td>
+<td class="comment-1" rowspan="3">Move on to the next tile and jump to <a href="63190.html#63220">Draw_Logos_Tile</a> until the row is done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63224"></span>63224</td>
 <td class="instruction">INC E</td>
-<td class="comment-1" rowspan="1">Move on to the next logo glyph.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63225"></span>63225</td>
-<td class="instruction">DJNZ <a href="63190.html#63220">Draw_MainMenuLogo_CharLoop</a></td>
-<td class="comment-1" rowspan="1">Decrease the column counter and jump to <a href="63190.html#63220">Draw_MainMenuLogo_CharLoop</a> while columns remain.</td>
+<td class="instruction">DJNZ <a href="63190.html#63220">Draw_Logos_Tile</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63227"></span>63227</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">DE</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the tile number on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63228"></span>63228</td>
 <td class="instruction">LD E,23</td>
-<td class="comment-1" rowspan="1">Load <span class="register">E</span> with 23 (bytes from row end to the next logo row).</td>
+<td class="comment-1" rowspan="2">Move down to the start of the next row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63230"></span>63230</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1">Step <span class="register">HL</span> onto the next logo row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63231"></span>63231</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">DE</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the tile number from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63232"></span>63232</td>
 <td class="instruction">DEC C</td>
-<td class="comment-1" rowspan="1">Decrease the row counter.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="63190.html#63218">Draw_Logos_Row</a> until all of the rows are done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63233"></span>63233</td>
-<td class="instruction">JR NZ,<a href="63190.html#63218">Draw_MainMenuLogo_RowLoop</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="63190.html#63218">Draw_MainMenuLogo_RowLoop</a> while rows remain.</td>
+<td class="instruction">JR NZ,<a href="63190.html#63218">Draw_Logos_Row</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63235"></span>63235</td>
 <td class="instruction">INC IX</td>
-<td class="comment-1" rowspan="2">Move <span class="register">IX</span> to the next attribute address in the table.</td>
+<td class="comment-1" rowspan="2">Move on to the next position.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -302,19 +297,19 @@ Print one logo glyph via <a href="60263.html">Print_Character</a> and advance al
 <td class="asm-label"></td>
 <td class="address-1"><span id="63239"></span>63239</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">BC</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the number of logos left from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="63240"></span>63240</td>
-<td class="instruction">DJNZ <a href="63190.html#63207">Draw_MainMenuLogo_CellLoop</a></td>
-<td class="comment-1" rowspan="1">Decrease the cell counter and jump to <a href="63190.html#63207">Draw_MainMenuLogo_CellLoop</a> while cells remain.</td>
+<td class="instruction">DJNZ <a href="63190.html#63207">Draw_Logos_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="63190.html#63207">Draw_Logos_Loop</a> until they are all done.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
-Continue on to <a href="63242.html">ColourCycle_MainMenuLogo</a>.
+Continue on to <a href="63242.html">Colour_Logos</a>.
 </div>
 </div>
 </td>
@@ -332,7 +327,7 @@ Next: <a href="63242.html">63242</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

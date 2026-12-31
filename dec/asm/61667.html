@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="61758.html">61758</a>
 </td>
 </tr>
 </table>
-<div class="description">61667: Script Routine: (15) Have entity pick up an entity</div>
+<div class="description">61667: Script Routine: (15) Pick Up Entity</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Make the entity pick up the one that it is touching.
+Picks up the entity at <a href="29356.html">Pointer_HeldEntity</a>.
 </div>
 </div>
 <table class="input">
@@ -108,23 +108,27 @@ Make the entity pick up the one that it is touching.
 <th colspan="2">Input</th>
 </tr>
 <tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+<tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the state data for the entity which picks it up</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PickUp</td>
+<td class="asm-label">Script_PickUpEntity</td>
 <td class="address-2"><span id="61667"></span>61667</td>
-<td class="instruction">CALL <a href="61667.html#61682">ScriptRoutine_PickUp_SetCarryingFlag</a></td>
-<td class="comment-1" rowspan="1">Call <a href="61667.html#61682">ScriptRoutine_PickUp_SetCarryingFlag</a> to take hold of the entity.</td>
+<td class="instruction">CALL <a href="61667.html#61682">Script_PickUpEntity_TakeHold</a></td>
+<td class="comment-1" rowspan="1">Call <a href="61667.html#61682">Script_PickUpEntity_TakeHold</a> to take hold of the entity.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61670"></span>61670</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -134,240 +138,226 @@ Make the entity pick up the one that it is touching.
 This entry point is used by the routine at <a href="46144.html">Update_Berk_ReadControls</a>.
 </div>
 <div class="paragraph">
-Place an entity that is already held, using Berk's Y as the baseline.
+This entry point only sets the height, for an entity which is already being held.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PickUp_PlaceHeldFromBerk</td>
+<td class="asm-label">Script_PickUpEntity_SetHeight</td>
 <td class="address-2"><span id="61673"></span>61673</td>
 <td class="instruction">LD C,(IX+5)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with the current entity's y-coordinate.</td>
+<td class="comment-1" rowspan="1">Fetch the top edge of the one holding it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61676"></span>61676</td>
 <td class="instruction">LD IY,(29356)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the current-entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the held entity (<a href="29356.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61680"></span>61680</td>
-<td class="instruction">JR <a href="61667.html#61724">ScriptRoutine_PickUp_SaveSizeAndPlaceY</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="61667.html#61724">ScriptRoutine_PickUp_SaveSizeAndPlaceY</a> to continue this routine.</td>
+<td class="instruction">JR <a href="61667.html#61724">Script_PickUpEntity_SetPosition</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="61667.html#61724">Script_PickUpEntity_SetPosition</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61682"></span>
 <div class="comments">
 <div class="paragraph">
-Show that the entity is carrying something (bit 4 of flags byte 3).
+Take hold of the entity.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PickUp_SetCarryingFlag</td>
+<td class="asm-label">Script_PickUpEntity_TakeHold</td>
 <td class="address-2"><span id="61682"></span>61682</td>
 <td class="instruction">SET 4,(IX+3)</td>
-<td class="comment-1" rowspan="1">Set bit 4 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">Set the carrying flag (bit 4 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61686"></span>61686</td>
 <td class="instruction">LD C,(IX+5)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with the current entity's y-coordinate.</td>
+<td class="comment-1" rowspan="1">Fetch the top edge of the one picking it up.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61689"></span>61689</td>
 <td class="instruction">LD IY,(29356)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the current-entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the entity to pick up (<a href="29356.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61693"></span>61693</td>
 <td class="instruction">LD A,(IY+0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's entity type.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="61667.html#61704">Script_PickUpEntity_TestSlimy</a> if it isn't Boney (type 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61696"></span>61696</td>
 <td class="instruction">CP 1</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 1? If not, jump to <a href="61667.html#61704">ScriptRoutine_PickUp_ActivateHeld</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61698"></span>61698</td>
-<td class="instruction">JR NZ,<a href="61667.html#61704">ScriptRoutine_PickUp_ActivateHeld</a></td>
+<td class="instruction">JR NZ,<a href="61667.html#61704">Script_PickUpEntity_TestSlimy</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61700"></span>61700</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> to 0.</td>
+<td class="comment-1" rowspan="2">Set Boney's state (<a href="29383.html">BoneyState</a>) to 0, so that he gives a hint.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61701"></span>61701</td>
 <td class="instruction">LD (29383),A</td>
-<td class="comment-1" rowspan="1">Set the Bad Tempered Thing state (<a href="29383.html">BadTemperedThingState</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61704"></span>
 <div class="comments">
 <div class="paragraph">
-Reactivate the held entity; if it is type 9, set Slimies in <a href="29366.html">TaskThreeFlags</a>.
+Only a slimy needs anything else.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PickUp_ActivateHeld</td>
+<td class="asm-label">Script_PickUpEntity_TestSlimy</td>
 <td class="address-2"><span id="61704"></span>61704</td>
 <td class="instruction">RES 7,(IY+0)</td>
-<td class="comment-1" rowspan="1">Reset bit 7 of the referenced entity's entity type.</td>
+<td class="comment-1" rowspan="1">Make sure that the entity can be seen (bit 7 of its type).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61708"></span>61708</td>
 <td class="instruction">CP 9</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 9? If not, jump to <a href="61667.html#61720">ScriptRoutine_PickUp_SetHeldBit5</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="61667.html#61720">Script_PickUpEntity_Ignore</a> if it isn't a slimy (type 9).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61710"></span>61710</td>
-<td class="instruction">JR NZ,<a href="61667.html#61720">ScriptRoutine_PickUp_SetHeldBit5</a></td>
+<td class="instruction">JR NZ,<a href="61667.html#61720">Script_PickUpEntity_Ignore</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61712"></span>61712</td>
 <td class="instruction">LD A,(29366)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task-three flags (<a href="29366.html">TaskThreeFlags</a>).</td>
+<td class="comment-1" rowspan="3">Note that Berk has picked up a slimy (bit 1 of <a href="29366.html">TaskThreeFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61715"></span>61715</td>
 <td class="instruction">SET 1,A</td>
-<td class="comment-1" rowspan="1">Set Slimies (bit 1 of <span class="register">A</span>), because a type 9 was picked up.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61717"></span>61717</td>
 <td class="instruction">LD (29366),A</td>
-<td class="comment-1" rowspan="1">Set the task-three flags (<a href="29366.html">TaskThreeFlags</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61720"></span>
 <div class="comments">
 <div class="paragraph">
-Set bit 5 on the held entity, so that the overlap tests ignore it.
+The entity is now being held.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PickUp_SetHeldBit5</td>
+<td class="asm-label">Script_PickUpEntity_Ignore</td>
 <td class="address-2"><span id="61720"></span>61720</td>
 <td class="instruction">SET 5,(IY+1)</td>
-<td class="comment-1" rowspan="1">Set bit 5 of the referenced entity's flags byte 1.</td>
+<td class="comment-1" rowspan="1">Make everything else ignore it (bit 5 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61724"></span>
 <div class="comments">
 <div class="paragraph">
-Save held width/height into <a href="29421.html">HeldEntityWidth</a>/<a href="29422.html">HeldEntityHeight</a> and place the entity at the carrying height.
+Hold the entity with its middle two characters below the top of whoever is holding it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PickUp_SaveSizeAndPlaceY</td>
+<td class="asm-label">Script_PickUpEntity_SetPosition</td>
 <td class="address-2"><span id="61724"></span>61724</td>
 <td class="instruction">LD A,(IY+8)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's x-extent.</td>
+<td class="comment-1" rowspan="3">Store its width at <a href="29421.html">HeldEntityWidth</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61727"></span>61727</td>
 <td class="instruction">SUB (IY+7)</td>
-<td class="comment-1" rowspan="1">Subtract the referenced entity's x-coordinate from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61730"></span>61730</td>
 <td class="instruction">LD (29421),A</td>
-<td class="comment-1" rowspan="1">Store the held entity's width (x-extent − x) in <a href="29421.html">HeldEntityWidth</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61733"></span>61733</td>
 <td class="instruction">LD A,(IY+6)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's y-extent.</td>
+<td class="comment-1" rowspan="4">Store its height at <a href="29422.html">HeldEntityHeight</a>, and keep a copy in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61736"></span>61736</td>
 <td class="instruction">SUB (IY+5)</td>
-<td class="comment-1" rowspan="1">Subtract the referenced entity's y-coordinate from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61739"></span>61739</td>
 <td class="instruction">LD (29422),A</td>
-<td class="comment-1" rowspan="1">Store the held entity's height (y-extent − y) in <a href="29422.html">HeldEntityHeight</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61742"></span>61742</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">Keep a copy of <span class="register">A</span> in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61743"></span>61743</td>
 <td class="instruction">SRL A</td>
-<td class="comment-1" rowspan="1">Shift <span class="register">A</span> right logical.</td>
+<td class="comment-1" rowspan="5">Set its top edge, by taking away half of its height.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61745"></span>61745</td>
 <td class="instruction">NEG</td>
-<td class="comment-1" rowspan="1">Negate <span class="register">A</span> (flip a delta/direction).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61747"></span>61747</td>
 <td class="instruction">ADD A,C</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=<span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61748"></span>61748</td>
 <td class="instruction">ADD A,2</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=2.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61750"></span>61750</td>
 <td class="instruction">LD (IY+5),A</td>
-<td class="comment-1" rowspan="1">Set the referenced entity's y-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61753"></span>61753</td>
 <td class="instruction">ADD A,B</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=<span class="register">B</span>.</td>
+<td class="comment-1" rowspan="2">Set its bottom edge, by adding its height.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61754"></span>61754</td>
 <td class="instruction">LD (IY+6),A</td>
-<td class="comment-1" rowspan="1">Set the referenced entity's y-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -380,7 +370,8 @@ Save held width/height into <a href="29421.html">HeldEntityWidth</a>/<a href="29
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/40240.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/40240.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/41245.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -399,7 +390,7 @@ Next: <a href="61758.html">61758</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

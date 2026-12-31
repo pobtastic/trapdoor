@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="EF12.html">EF12</a>
 </td>
 </tr>
 </table>
-<div class="description">EE30: Check Entities Near Trap Door</div>
+<div class="description">EE30: Throw Entities On Trap Door</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,7 +103,7 @@ Next: <a href="EF12.html">EF12</a>
 Used by the routine at <a href="EDF8.html">Open_TrapDoor</a>.
 </div>
 <div class="paragraph">
-Scan complex entity state starting at <a href="8EE9.html">StateData_Boney</a>. Returns with the carry flag set when the trap door should open (an entity of type 32 is present and nearby entities have been adjusted). Called by <a href="EDF8.html">Open_TrapDoor</a>.
+Checks whether the trap door can open, and gets anything on it ready to be thrown into the air by <a href="B1A9.html">Raise_ThrownEntities</a>. Anything which only overlaps its right edge is moved out of the way instead.
 </div>
 </div>
 <table class="output">
@@ -112,22 +112,21 @@ Scan complex entity state starting at <a href="8EE9.html">StateData_Boney</a>. R
 </tr>
 <tr>
 <td class="register">F</td>
-<td class="register-desc">Success marker set if the trap door should open</td>
+<td class="register-desc">Carry flag set if the trap door can open</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Check_EntitiesNearTrapDoor</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor</td>
 <td class="address-2"><span id="ee30"></span>EE30</td>
 <td class="instruction">LD IX,$8EE9</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at Boney's complex entity state (<a href="8EE9.html">StateData_Boney</a>).</td>
+<td class="comment-1" rowspan="2">Start from the first complex entity (<a href="8EE9.html">StateData_Boney</a>). Each record is 000E bytes long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee34"></span>EE34</td>
 <td class="instruction">LD DE,$000E</td>
-<td class="comment-1" rowspan="1">Load <span class="register">DE</span> with 000E.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -140,394 +139,392 @@ Scan complex entity state starting at <a href="8EE9.html">StateData_Boney</a>. R
 <span id="ee3a"></span>
 <div class="comments">
 <div class="paragraph">
-Scan complex entities for ones standing in the trap door X band of rooms 02–04.
+Rule out anything which isn't on the trap door.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_Scan</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_Loop</td>
 <td class="address-2"><span id="ee3a"></span>EE3A</td>
 <td class="instruction">LD A,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type for the type test.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EE30.html#eebf">Throw_EntitiesOnTrapDoor_CanOpen</a> if this is the end of the complex entities (type 32).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee3d"></span>EE3D</td>
 <td class="instruction">CP $32</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 32? If so, jump to <a href="EE30.html#eebf">CheckNearTrapDoor_FoundSceneryBlock</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee3f"></span>EE3F</td>
-<td class="instruction">JP Z,<a href="EE30.html#eebf">CheckNearTrapDoor_FoundSceneryBlock</a></td>
+<td class="instruction">JP Z,<a href="EE30.html#eebf">Throw_EntitiesOnTrapDoor_CanOpen</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee42"></span>EE42</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> zero? If so, jump to <a href="EE30.html#ee8e">CheckNearTrapDoor_NextEntity</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EE30.html#ee8e">Throw_EntitiesOnTrapDoor_Next</a> if this record is unused.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee43"></span>EE43</td>
-<td class="instruction">JR Z,<a href="EE30.html#ee8e">CheckNearTrapDoor_NextEntity</a></td>
+<td class="instruction">JR Z,<a href="EE30.html#ee8e">Throw_EntitiesOnTrapDoor_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee45"></span>EE45</td>
 <td class="instruction">CP $21</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 21? If not, jump to <a href="EE30.html#ee8e">CheckNearTrapDoor_NextEntity</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EE30.html#ee8e">Throw_EntitiesOnTrapDoor_Next</a> if it's a creature or a fixture, or it's in a container (type 21 or higher).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee47"></span>EE47</td>
-<td class="instruction">JR NC,<a href="EE30.html#ee8e">CheckNearTrapDoor_NextEntity</a></td>
+<td class="instruction">JR NC,<a href="EE30.html#ee8e">Throw_EntitiesOnTrapDoor_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee49"></span>EE49</td>
 <td class="instruction">LD A,(IX+$04)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EE30.html#ee8e">Throw_EntitiesOnTrapDoor_Next</a> if it's in front of the trap door (depth 05).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee4c"></span>EE4C</td>
 <td class="instruction">CP $05</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 05? If so, jump to <a href="EE30.html#ee8e">CheckNearTrapDoor_NextEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee4e"></span>EE4E</td>
-<td class="instruction">JR Z,<a href="EE30.html#ee8e">CheckNearTrapDoor_NextEntity</a></td>
+<td class="instruction">JR Z,<a href="EE30.html#ee8e">Throw_EntitiesOnTrapDoor_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee50"></span>EE50</td>
 <td class="instruction">CP $02</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 02? If so, jump to <a href="EE30.html#ee8e">CheckNearTrapDoor_NextEntity</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EE30.html#ee8e">Throw_EntitiesOnTrapDoor_Next</a> if it's behind the trap door (depth 00 or 01).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee52"></span>EE52</td>
-<td class="instruction">JR C,<a href="EE30.html#ee8e">CheckNearTrapDoor_NextEntity</a></td>
+<td class="instruction">JR C,<a href="EE30.html#ee8e">Throw_EntitiesOnTrapDoor_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee54"></span>EE54</td>
 <td class="instruction">BIT 7,(IX+$01)</td>
-<td class="comment-1" rowspan="2">Is bit 07 of the current entity's flags byte 1 set? If so, jump to <a href="EE30.html#ee8e">CheckNearTrapDoor_NextEntity</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EE30.html#ee8e">Throw_EntitiesOnTrapDoor_Next</a> if it's falling (bit 07 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee58"></span>EE58</td>
-<td class="instruction">JR NZ,<a href="EE30.html#ee8e">CheckNearTrapDoor_NextEntity</a></td>
+<td class="instruction">JR NZ,<a href="EE30.html#ee8e">Throw_EntitiesOnTrapDoor_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee5a"></span>EE5A</td>
 <td class="instruction">LD A,(IX+$08)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EE30.html#ee8e">Throw_EntitiesOnTrapDoor_Next</a> if its right edge is to the left of the trap door (6C).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee5d"></span>EE5D</td>
 <td class="instruction">CP $6C</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 6C? If so, jump to <a href="EE30.html#ee8e">CheckNearTrapDoor_NextEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee5f"></span>EE5F</td>
-<td class="instruction">JR C,<a href="EE30.html#ee8e">CheckNearTrapDoor_NextEntity</a></td>
+<td class="instruction">JR C,<a href="EE30.html#ee8e">Throw_EntitiesOnTrapDoor_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee61"></span>EE61</td>
 <td class="instruction">LD A,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EE30.html#ee8e">Throw_EntitiesOnTrapDoor_Next</a> if its left edge is to the right of the trap door (74 or higher).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee64"></span>EE64</td>
 <td class="instruction">CP $74</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 74? If not, jump to <a href="EE30.html#ee8e">CheckNearTrapDoor_NextEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee66"></span>EE66</td>
-<td class="instruction">JR NC,<a href="EE30.html#ee8e">CheckNearTrapDoor_NextEntity</a></td>
+<td class="instruction">JR NC,<a href="EE30.html#ee8e">Throw_EntitiesOnTrapDoor_Next</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="ee68"></span>
+<div class="comments">
+<div class="paragraph">
+Something which only overlaps the last two characters doesn't get thrown.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee68"></span>EE68</td>
 <td class="instruction">CP $72</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 72? If so, jump to <a href="EE30.html#ee7a">CheckNearTrapDoor_CheckEntityType</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EE30.html#ee7a">Throw_EntitiesOnTrapDoor_TestHeavy</a> if its left edge is further left than that (less than 72).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee6a"></span>EE6A</td>
-<td class="instruction">JR C,<a href="EE30.html#ee7a">CheckNearTrapDoor_CheckEntityType</a></td>
+<td class="instruction">JR C,<a href="EE30.html#ee7a">Throw_EntitiesOnTrapDoor_TestHeavy</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee6c"></span>EE6C</td>
-<td class="instruction">JR NZ,<a href="EE30.html#ee74">CheckNearTrapDoor_SetBit7</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EE30.html#ee74">CheckNearTrapDoor_SetBit7</a> to continue if the comparison did not match.</td>
+<td class="instruction">JR NZ,<a href="EE30.html#ee74">Throw_EntitiesOnTrapDoor_LastCharacter</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EE30.html#ee74">Throw_EntitiesOnTrapDoor_LastCharacter</a> if it's only on the last character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee6e"></span>EE6E</td>
 <td class="instruction">SET 6,(IX+$03)</td>
-<td class="comment-1" rowspan="1">Set bit 06 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">It has to move right by two characters (bit 06 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee72"></span>EE72</td>
-<td class="instruction">JR <a href="EE30.html#ee8a">CheckNearTrapDoor_MarkEntity</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EE30.html#ee8a">CheckNearTrapDoor_MarkEntity</a> to handle the trap door.</td>
+<td class="instruction">JR <a href="EE30.html#ee8a">Throw_EntitiesOnTrapDoor_Mark</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EE30.html#ee8a">Throw_EntitiesOnTrapDoor_Mark</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ee74"></span>
 <div class="comments">
 <div class="paragraph">
-Flag this near-trap entity with bit 07 (right-of-band side).
+It's only on the last character.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_SetBit7</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_LastCharacter</td>
 <td class="address-2"><span id="ee74"></span>EE74</td>
 <td class="instruction">SET 7,(IX+$03)</td>
-<td class="comment-1" rowspan="1">Set bit 07 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">It has to move right by one character (bit 07 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee78"></span>EE78</td>
-<td class="instruction">JR <a href="EE30.html#ee8a">CheckNearTrapDoor_MarkEntity</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EE30.html#ee8a">CheckNearTrapDoor_MarkEntity</a> to handle the trap door.</td>
+<td class="instruction">JR <a href="EE30.html#ee8a">Throw_EntitiesOnTrapDoor_Mark</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EE30.html#ee8a">Throw_EntitiesOnTrapDoor_Mark</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ee7a"></span>
 <div class="comments">
 <div class="paragraph">
-For X in the inner band: poke Bad Tempered Thing state for Berk, else just mark the entity.
+The trap door can't open if something heavy is standing on it, and that includes Berk. Otherwise, Boney calls out if he's about to be thrown into the air.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_CheckEntityType</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_TestHeavy</td>
 <td class="address-2"><span id="ee7a"></span>EE7A</td>
 <td class="instruction">LD A,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type for the type test.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EE30.html#ee92">Throw_EntitiesOnTrapDoor_Cancel</a> if it's something heavy (type 14 or higher).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee7d"></span>EE7D</td>
 <td class="instruction">CP $14</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 14? If not, jump to <a href="EE30.html#ee92">CheckNearTrapDoor_ClearPass</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee7f"></span>EE7F</td>
-<td class="instruction">JR NC,<a href="EE30.html#ee92">CheckNearTrapDoor_ClearPass</a></td>
+<td class="instruction">JR NC,<a href="EE30.html#ee92">Throw_EntitiesOnTrapDoor_Cancel</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee81"></span>EE81</td>
 <td class="instruction">CP $01</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 01? If not, jump to <a href="EE30.html#ee8a">CheckNearTrapDoor_MarkEntity</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EE30.html#ee8a">Throw_EntitiesOnTrapDoor_Mark</a> if it isn't Boney (type 01).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee83"></span>EE83</td>
-<td class="instruction">JR NZ,<a href="EE30.html#ee8a">CheckNearTrapDoor_MarkEntity</a></td>
+<td class="instruction">JR NZ,<a href="EE30.html#ee8a">Throw_EntitiesOnTrapDoor_Mark</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee85"></span>EE85</td>
 <td class="instruction">LD A,$07</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 07.</td>
+<td class="comment-1" rowspan="2">Set Boney's state (<a href="72C7.html">BoneyState</a>) to 07.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee87"></span>EE87</td>
 <td class="instruction">LD ($72C7),A</td>
-<td class="comment-1" rowspan="1">Set the Bad Tempered Thing state (<a href="72C7.html">BadTemperedThingState</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ee8a"></span>
 <div class="comments">
 <div class="paragraph">
-Set bit 00 on the near-trap entity, then advance.
+This entity is affected by the trap door opening.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_MarkEntity</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_Mark</td>
 <td class="address-2"><span id="ee8a"></span>EE8A</td>
 <td class="instruction">SET 0,(IX+$02)</td>
-<td class="comment-1" rowspan="1">Set bit 00 of the current entity's flags byte 2.</td>
+<td class="comment-1" rowspan="1">Mark it as being thrown (bit 00 of flags byte 2).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ee8e"></span>
 <div class="comments">
 <div class="paragraph">
-Advance to the next complex entity in the near-trap scan.
+This entity is done.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_NextEntity</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_Next</td>
 <td class="address-2"><span id="ee8e"></span>EE8E</td>
 <td class="instruction">ADD IX,DE</td>
-<td class="comment-1" rowspan="1"><span class="register">IX</span>+=<span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">Move on to the next entity and jump to <a href="EE30.html#ee3a">Throw_EntitiesOnTrapDoor_Loop</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee90"></span>EE90</td>
-<td class="instruction">JR <a href="EE30.html#ee3a">CheckNearTrapDoor_Scan</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EE30.html#ee3a">CheckNearTrapDoor_Scan</a> to handle the trap door.</td>
+<td class="instruction">JR <a href="EE30.html#ee3a">Throw_EntitiesOnTrapDoor_Loop</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ee92"></span>
 <div class="comments">
 <div class="paragraph">
-Restart from <a href="8EE9.html">StateData_Boney</a> to clear near-trap marks when no type-32 was found.
+The trap door can't open, so undo everything above.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_ClearPass</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_Cancel</td>
 <td class="address-2"><span id="ee92"></span>EE92</td>
 <td class="instruction">LD IX,$8EE9</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at Boney's complex entity state (<a href="8EE9.html">StateData_Boney</a>).</td>
+<td class="comment-1" rowspan="1">Start again from the first complex entity (<a href="8EE9.html">StateData_Boney</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ee96"></span>
 <div class="comments">
 <div class="paragraph">
-Clear pass: wipe bit 00/06/07 marks until type 32, then refuse the open.
+Look for each entity which was marked.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_ClearScan</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_CancelLoop</td>
 <td class="address-2"><span id="ee96"></span>EE96</td>
 <td class="instruction">LD A,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type for the type test.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EE30.html#eebc">Throw_EntitiesOnTrapDoor_CannotOpen</a> if this is the end of the complex entities (type 32).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee99"></span>EE99</td>
 <td class="instruction">CP $32</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 32? If so, jump to <a href="EE30.html#eebc">CheckNearTrapDoor_NoOpen</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee9b"></span>EE9B</td>
-<td class="instruction">JR Z,<a href="EE30.html#eebc">CheckNearTrapDoor_NoOpen</a></td>
+<td class="instruction">JR Z,<a href="EE30.html#eebc">Throw_EntitiesOnTrapDoor_CannotOpen</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ee9d"></span>EE9D</td>
 <td class="instruction">BIT 0,(IX+$02)</td>
-<td class="comment-1" rowspan="2">Is bit 00 of the current entity's flags byte 2 set? If not, jump to <a href="EE30.html#eeb8">CheckNearTrapDoor_ClearNext</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EE30.html#eeb8">Throw_EntitiesOnTrapDoor_CancelNext</a> if this one wasn't marked (bit 00 of flags byte 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eea1"></span>EEA1</td>
-<td class="instruction">JR Z,<a href="EE30.html#eeb8">CheckNearTrapDoor_ClearNext</a></td>
+<td class="instruction">JR Z,<a href="EE30.html#eeb8">Throw_EntitiesOnTrapDoor_CancelNext</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eea3"></span>EEA3</td>
 <td class="instruction">RES 0,(IX+$02)</td>
-<td class="comment-1" rowspan="1">Reset bit 00 of the current entity's flags byte 2.</td>
+<td class="comment-1" rowspan="3">Remove the mark, along with both of the flags for moving right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eea7"></span>EEA7</td>
 <td class="instruction">RES 6,(IX+$03)</td>
-<td class="comment-1" rowspan="1">Reset bit 06 of the current entity's flags byte 3.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eeab"></span>EEAB</td>
 <td class="instruction">RES 7,(IX+$03)</td>
-<td class="comment-1" rowspan="1">Reset bit 07 of the current entity's flags byte 3.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eeaf"></span>EEAF</td>
 <td class="instruction">CP $01</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 01? If not, jump to <a href="EE30.html#eeb8">CheckNearTrapDoor_ClearNext</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EE30.html#eeb8">Throw_EntitiesOnTrapDoor_CancelNext</a> if it isn't Boney (type 01).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eeb1"></span>EEB1</td>
-<td class="instruction">JR NZ,<a href="EE30.html#eeb8">CheckNearTrapDoor_ClearNext</a></td>
+<td class="instruction">JR NZ,<a href="EE30.html#eeb8">Throw_EntitiesOnTrapDoor_CancelNext</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eeb3"></span>EEB3</td>
 <td class="instruction">LD A,$05</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with sound index 05.</td>
+<td class="comment-1" rowspan="2">Set Boney's state (<a href="72C7.html">BoneyState</a>) to 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eeb5"></span>EEB5</td>
 <td class="instruction">LD ($72C7),A</td>
-<td class="comment-1" rowspan="1">Set the Bad Tempered Thing state (<a href="72C7.html">BadTemperedThingState</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="eeb8"></span>
 <div class="comments">
 <div class="paragraph">
-Advance during the clear pass.
+This entity is done.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_ClearNext</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_CancelNext</td>
 <td class="address-2"><span id="eeb8"></span>EEB8</td>
 <td class="instruction">ADD IX,DE</td>
-<td class="comment-1" rowspan="1"><span class="register">IX</span>+=<span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">Move on to the next entity and jump to <a href="EE30.html#ee96">Throw_EntitiesOnTrapDoor_CancelLoop</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eeba"></span>EEBA</td>
-<td class="instruction">JR <a href="EE30.html#ee96">CheckNearTrapDoor_ClearScan</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EE30.html#ee96">CheckNearTrapDoor_ClearScan</a> to handle the trap door.</td>
+<td class="instruction">JR <a href="EE30.html#ee96">Throw_EntitiesOnTrapDoor_CancelLoop</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="eebc"></span>
 <div class="comments">
 <div class="paragraph">
-No open: clear the falling-entity latch (bit 02 of <a href="72B3.html">GameEventFlags</a>) and return carry clear.
+The carry flag is always reset by now.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_NoOpen</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_CannotOpen</td>
 <td class="address-2"><span id="eebc"></span>EEBC</td>
 <td class="instruction">RES 2,(HL)</td>
-<td class="comment-1" rowspan="1">Clear the falling-entity latch (bit 02 of <a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="1">Nothing is being thrown (bit 02 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -540,119 +537,117 @@ No open: clear the falling-entity latch (bit 02 of <a href="72B3.html">GameEvent
 <span id="eebf"></span>
 <div class="comments">
 <div class="paragraph">
-Type 32 found: restart from <a href="8EE9.html">StateData_Boney</a> to nudge marked entities before opening.
+There is nothing heavy on the trap door, so it can open.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_FoundSceneryBlock</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_CanOpen</td>
 <td class="address-2"><span id="eebf"></span>EEBF</td>
 <td class="instruction">LD IX,$8EE9</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at Boney's complex entity state (<a href="8EE9.html">StateData_Boney</a>).</td>
+<td class="comment-1" rowspan="1">Start again from the first complex entity (<a href="8EE9.html">StateData_Boney</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="eec3"></span>
 <div class="comments">
 <div class="paragraph">
-Adjust pass: shrink or bump entities that were marked near the trap door.
+Give each entity which was marked its first push.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_AdjustScan</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_ThrowLoop</td>
 <td class="address-2"><span id="eec3"></span>EEC3</td>
 <td class="instruction">LD A,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Fetch the current entity's type for the type test.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EE30.html#ef0e">Throw_EntitiesOnTrapDoor_Finish</a> if this is the end of the complex entities (type 32).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eec6"></span>EEC6</td>
 <td class="instruction">CP $32</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 32? If so, jump to <a href="EE30.html#ef0e">CheckNearTrapDoor_ShouldOpen</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eec8"></span>EEC8</td>
-<td class="instruction">JR Z,<a href="EE30.html#ef0e">CheckNearTrapDoor_ShouldOpen</a></td>
+<td class="instruction">JR Z,<a href="EE30.html#ef0e">Throw_EntitiesOnTrapDoor_Finish</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eeca"></span>EECA</td>
 <td class="instruction">BIT 0,(IX+$02)</td>
-<td class="comment-1" rowspan="2">Is bit 00 of the current entity's flags byte 2 set? If not, jump to <a href="EE30.html#ef0a">CheckNearTrapDoor_AdjustNext</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EE30.html#ef0a">Throw_EntitiesOnTrapDoor_ThrowNext</a> if this one wasn't marked (bit 00 of flags byte 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eece"></span>EECE</td>
-<td class="instruction">JR Z,<a href="EE30.html#ef0a">CheckNearTrapDoor_AdjustNext</a></td>
+<td class="instruction">JR Z,<a href="EE30.html#ef0a">Throw_EntitiesOnTrapDoor_ThrowNext</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eed0"></span>EED0</td>
 <td class="instruction">LD A,(IX+$03)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="2">Fetch flags byte 3, and keep a copy in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eed3"></span>EED3</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the flags byte in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eed4"></span>EED4</td>
 <td class="instruction">AND %00111111</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>&amp;=3F.</td>
+<td class="comment-1" rowspan="1">Remove both of the flags for moving right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eed6"></span>EED6</td>
 <td class="instruction">LD (IX+$03),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">Update flags byte 3.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eed9"></span>EED9</td>
 <td class="instruction">LD A,C</td>
-<td class="comment-1" rowspan="1">Copy the saved count/flag from <span class="register">C</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Fetch the copy again.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eeda"></span>EEDA</td>
 <td class="instruction">AND %11000000</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>&amp;=C0.</td>
+<td class="comment-1" rowspan="1">Keep only the flags for moving right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eedc"></span>EEDC</td>
-<td class="instruction">JR Z,<a href="EE30.html#eef4">CheckNearTrapDoor_ShrinkBounds</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EE30.html#eef4">CheckNearTrapDoor_ShrinkBounds</a> to continue if the comparison matched.</td>
+<td class="instruction">JR Z,<a href="EE30.html#eef4">Throw_EntitiesOnTrapDoor_Throw</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EE30.html#eef4">Throw_EntitiesOnTrapDoor_Throw</a> if it's being thrown instead.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eede"></span>EEDE</td>
 <td class="instruction">RES 0,(IX+$02)</td>
-<td class="comment-1" rowspan="1">Reset bit 00 of the current entity's flags byte 2.</td>
+<td class="comment-1" rowspan="1">It isn't being thrown, so remove the mark.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eee2"></span>EEE2</td>
 <td class="instruction">BIT 6,A</td>
-<td class="comment-1" rowspan="2">Is bit 06 of <span class="register">A</span> set? If not, jump to <a href="EE30.html#eeec">CheckNearTrapDoor_BumpCoordinates</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EE30.html#eeec">Throw_EntitiesOnTrapDoor_MoveRight</a> if it only has to move by one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eee4"></span>EEE4</td>
-<td class="instruction">JR Z,<a href="EE30.html#eeec">CheckNearTrapDoor_BumpCoordinates</a></td>
+<td class="instruction">JR Z,<a href="EE30.html#eeec">Throw_EntitiesOnTrapDoor_MoveRight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eee6"></span>EEE6</td>
 <td class="instruction">INC (IX+$07)</td>
-<td class="comment-1" rowspan="2">Move this entity one character right.</td>
+<td class="comment-1" rowspan="2">Move it right one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -664,16 +659,16 @@ Adjust pass: shrink or bump entities that were marked near the trap door.
 <span id="eeec"></span>
 <div class="comments">
 <div class="paragraph">
-Bump a marked entity one character right away from the trap door band.
+Both kinds move by this one.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_BumpCoordinates</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_MoveRight</td>
 <td class="address-2"><span id="eeec"></span>EEEC</td>
 <td class="instruction">INC (IX+$07)</td>
-<td class="comment-1" rowspan="2">Bump this entity one character right.</td>
+<td class="comment-1" rowspan="2">Move it right one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -683,122 +678,113 @@ Bump a marked entity one character right away from the trap door band.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eef2"></span>EEF2</td>
-<td class="instruction">JR <a href="EE30.html#ef0a">CheckNearTrapDoor_AdjustNext</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EE30.html#ef0a">CheckNearTrapDoor_AdjustNext</a> to handle the trap door.</td>
+<td class="instruction">JR <a href="EE30.html#ef0a">Throw_EntitiesOnTrapDoor_ThrowNext</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EE30.html#ef0a">Throw_EntitiesOnTrapDoor_ThrowNext</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="eef4"></span>
 <div class="comments">
 <div class="paragraph">
-Randomly shrink a marked entity's Y/Y-extent by 04–07 characters.
+Throw the entity into the air. <a href="B1A9.html">Raise_ThrownEntities</a> carries on from here.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_ShrinkBounds</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_Throw</td>
 <td class="address-2"><span id="eef4"></span>EEF4</td>
 <td class="instruction">LD A,$04</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 04.</td>
+<td class="comment-1" rowspan="4">Call <a href="EAE5.html">Get_RandomNumber</a> to pick a height, from 04 to 07 characters.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eef6"></span>EEF6</td>
-<td class="instruction">CALL <a href="EAE5.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EAE5.html">PseudoRandom</a> to pick a pseudo-random value.</td>
+<td class="instruction">CALL <a href="EAE5.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eef9"></span>EEF9</td>
 <td class="instruction">ADD A,$04</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>+=04.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eefb"></span>EEFB</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep <span class="register">A</span> in <span class="register">C</span> for the next calculation.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eefc"></span>EEFC</td>
 <td class="instruction">LD A,(IX+$05)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-coordinate.</td>
+<td class="comment-1" rowspan="6">Move it up by that much.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="eeff"></span>EEFF</td>
 <td class="instruction">SUB C</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>-=<span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef00"></span>EF00</td>
 <td class="instruction">LD (IX+$05),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's y-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef03"></span>EF03</td>
 <td class="instruction">LD A,(IX+$06)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef06"></span>EF06</td>
 <td class="instruction">SUB C</td>
-<td class="comment-1" rowspan="1"><span class="register">A</span>-=<span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef07"></span>EF07</td>
 <td class="instruction">LD (IX+$06),A</td>
-<td class="comment-1" rowspan="1">Set the current entity's y-extent.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ef0a"></span>
 <div class="comments">
 <div class="paragraph">
-Advance to the next entity in the adjust pass.
+This entity is done.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_AdjustNext</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_ThrowNext</td>
 <td class="address-2"><span id="ef0a"></span>EF0A</td>
 <td class="instruction">ADD IX,DE</td>
-<td class="comment-1" rowspan="1"><span class="register">IX</span>+=<span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">Move on to the next entity and jump to <a href="EE30.html#eec3">Throw_EntitiesOnTrapDoor_ThrowLoop</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef0c"></span>EF0C</td>
-<td class="instruction">JR <a href="EE30.html#eec3">CheckNearTrapDoor_AdjustScan</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EE30.html#eec3">CheckNearTrapDoor_AdjustScan</a> to handle the trap door.</td>
+<td class="instruction">JR <a href="EE30.html#eec3">Throw_EntitiesOnTrapDoor_ThrowLoop</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ef0e"></span>
 <div class="comments">
 <div class="paragraph">
-Signal that the trap door should open (set bit 02 of <a href="72B3.html">GameEventFlags</a>, carry set).
+Everything on the trap door has been dealt with.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">CheckNearTrapDoor_ShouldOpen</td>
+<td class="asm-label">Throw_EntitiesOnTrapDoor_Finish</td>
 <td class="address-2"><span id="ef0e"></span>EF0E</td>
 <td class="instruction">SET 2,(HL)</td>
-<td class="comment-1" rowspan="1">Set the falling-entity latch (bit 02 of <a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="1">Tell <a href="B1A9.html">Raise_ThrownEntities</a> that something is being thrown (bit 02 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef10"></span>EF10</td>
 <td class="instruction">SCF</td>
-<td class="comment-1" rowspan="1">Signal success.</td>
+<td class="comment-1" rowspan="1">Set the carry flag, as the trap door can open.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -819,7 +805,7 @@ Next: <a href="EF12.html">EF12</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

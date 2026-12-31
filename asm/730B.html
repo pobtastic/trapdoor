@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-w">
 <table class="header">
@@ -94,58 +94,58 @@ Next: <a href="7319.html">7319</a>
 </td>
 </tr>
 </table>
-<div class="description">730B: Table: Addresses of Graphic Sets</div>
+<div class="description">730B: Table: Graphic Sets</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Base addresses for graphic sets 00–06. <a href="E9EF.html">Blit_DisplayBufferRow</a> indexes this table with (set × 02) when blitting a display-buffer tile. Layout opcode F4 writes the set index to <a href="7306.html">CurrentGraphicSetIndex</a>. Index 00 is a never-selected placeholder so the live sets stay on 01–06 matching the F4 operands. F4 never selects set 00. <table class="default">
+The address of each graphic set, used by <a href="E9EF.html">Draw_Tile</a>. <table class="default">
 <tr>
 <th colspan="1" rowspan="1">Set</th>
-<th colspan="1" rowspan="1">Base</th>
+<th colspan="1" rowspan="1">Address</th>
 <th colspan="1" rowspan="1">Tiles</th>
-<th colspan="1" rowspan="1">Notes</th>
+<th colspan="1" rowspan="1">Used for</th>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">00</td>
 <td class="centre" colspan="1" rowspan="1">0000</td>
-<td class="centre" colspan="1" rowspan="1">—</td>
-<td class="centre" colspan="1" rowspan="1">Placeholder</td>
+<td class="centre" colspan="1" rowspan="1">None</td>
+<td class="centre" colspan="1" rowspan="1">Unused</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">01</td>
-<td class="centre" colspan="1" rowspan="1"><a href="7C51.html">Graphics_Set01</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="7C51.html">Graphics_Scenery</a></td>
 <td class="centre" colspan="1" rowspan="1">B3</td>
-<td class="centre" colspan="1" rowspan="1">Room scenery / props</td>
+<td class="centre" colspan="1" rowspan="1">Scenery and props</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">02</td>
-<td class="centre" colspan="1" rowspan="1"><a href="81E9.html">Graphics_Set02</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="81E9.html">Graphics_MoreScenery</a></td>
 <td class="centre" colspan="1" rowspan="1">8F</td>
-<td class="centre" colspan="1" rowspan="1">Shared scenery tiles</td>
+<td class="centre" colspan="1" rowspan="1">More scenery and props</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">03</td>
-<td class="centre" colspan="1" rowspan="1"><a href="7419.html">Graphics_Set03</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="7419.html">Graphics_Entities</a></td>
 <td class="centre" colspan="1" rowspan="1">A8</td>
-<td class="centre" colspan="1" rowspan="1">Berk, Drutt, doors, most entities</td>
+<td class="centre" colspan="1" rowspan="1">Berk, Drutt, the worms and most other entities</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">04</td>
-<td class="centre" colspan="1" rowspan="1"><a href="7959.html">Graphics_Set04</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="7959.html">Graphics_ExtraScenery</a></td>
 <td class="centre" colspan="1" rowspan="1">5F</td>
-<td class="centre" colspan="1" rowspan="1">Additional scenery</td>
+<td class="centre" colspan="1" rowspan="1">More scenery</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">05</td>
-<td class="centre" colspan="1" rowspan="1"><a href="8661.html">Graphics_Set05</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="8661.html">Graphics_TrapDoor</a></td>
 <td class="centre" colspan="1" rowspan="1">65</td>
-<td class="centre" colspan="1" rowspan="1">Trap door / scenery variants</td>
+<td class="centre" colspan="1" rowspan="1">The trap door and more scenery</td>
 </tr>
 <tr>
 <td class="centre" colspan="1" rowspan="1">06</td>
-<td class="centre" colspan="1" rowspan="1"><a href="8989.html">Graphics_Set06</a></td>
+<td class="centre" colspan="1" rowspan="1"><a href="8989.html">Graphics_ExtraTiles</a></td>
 <td class="centre" colspan="1" rowspan="1">3C</td>
 <td class="centre" colspan="1" rowspan="1">Extra tiles</td>
 </tr>
@@ -155,53 +155,53 @@ Base addresses for graphic sets 00–06. <a href="E9EF.html">Blit_DisplayBufferR
 </td>
 </tr>
 <tr>
-<td class="asm-label">Table_GraphicSetAddresses</td>
+<td class="asm-label">Table_GraphicSets</td>
 <td class="address-1"><span id="730b"></span>730B</td>
 <td class="instruction">DEFW $0000</td>
-<td class="comment-1" rowspan="1">Graphics set 00: placeholder (never selected by F4; base 0000).</td>
+<td class="comment-1" rowspan="1">Graphic set 00 (unused).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="730d"></span>730D</td>
-<td class="instruction">DEFW <a href="7C51.html">Graphics_Set01</a></td>
-<td class="comment-1" rowspan="1">Graphics set 01: room scenery / props; see <a href="7C51.html">Graphics_Set01</a>.</td>
+<td class="instruction">DEFW <a href="7C51.html">Graphics_Scenery</a></td>
+<td class="comment-1" rowspan="1">Graphic set 01.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="730f"></span>730F</td>
-<td class="instruction">DEFW <a href="81E9.html">Graphics_Set02</a></td>
-<td class="comment-1" rowspan="1">Graphics set 02: shared scenery tiles; see <a href="81E9.html">Graphics_Set02</a>.</td>
+<td class="instruction">DEFW <a href="81E9.html">Graphics_MoreScenery</a></td>
+<td class="comment-1" rowspan="1">Graphic set 02.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="7311"></span>7311</td>
-<td class="instruction">DEFW <a href="7419.html">Graphics_Set03</a></td>
-<td class="comment-1" rowspan="1">Graphics set 03: Berk, Drutt, doors, most entities; see <a href="7419.html">Graphics_Set03</a>.</td>
+<td class="instruction">DEFW <a href="7419.html">Graphics_Entities</a></td>
+<td class="comment-1" rowspan="1">Graphic set 03.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="7313"></span>7313</td>
-<td class="instruction">DEFW <a href="7959.html">Graphics_Set04</a></td>
-<td class="comment-1" rowspan="1">Graphics set 04: additional scenery; see <a href="7959.html">Graphics_Set04</a>.</td>
+<td class="instruction">DEFW <a href="7959.html">Graphics_ExtraScenery</a></td>
+<td class="comment-1" rowspan="1">Graphic set 04.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="7315"></span>7315</td>
-<td class="instruction">DEFW <a href="8661.html">Graphics_Set05</a></td>
-<td class="comment-1" rowspan="1">Graphics set 05: trap door / scenery variants, see <a href="8661.html">Graphics_Set05</a>.</td>
+<td class="instruction">DEFW <a href="8661.html">Graphics_TrapDoor</a></td>
+<td class="comment-1" rowspan="1">Graphic set 05.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="7317"></span>7317</td>
-<td class="instruction">DEFW <a href="8989.html">Graphics_Set06</a></td>
-<td class="comment-1" rowspan="1">Graphics set 06: extra tiles; see <a href="8989.html">Graphics_Set06</a>.</td>
+<td class="instruction">DEFW <a href="8989.html">Graphics_ExtraTiles</a></td>
+<td class="comment-1" rowspan="1">Graphic set 06.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
-View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/E546.html">Flunky</a></li>
+View the equivalent data in; <ul class="">
+<li><a href="/flunky/asm/E546.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -220,7 +220,7 @@ Next: <a href="7319.html">7319</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

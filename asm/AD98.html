@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,59 +94,56 @@ Next: <a href="ADA1.html">ADA1</a>
 </td>
 </tr>
 </table>
-<div class="description">AD98: Clear Messaging Attributes</div>
+<div class="description">AD98: Pause</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="AB95.html">Update_Berk_State</a> and <a href="AECC.html">Handle_Berk_Action</a>.
+Used by the routines at <a href="AB95.html">Update_Task</a> and <a href="AECC.html">Pay_Bonus</a>.
 </div>
 <div class="paragraph">
-Blank the attribute cells behind the status / menu message area so the next printed line starts on a clean strip.
+Waits for about half a second.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Clear_Messaging_Attributes</td>
+<td class="asm-label">Pause</td>
 <td class="address-2"><span id="ad98"></span>AD98</td>
 <td class="instruction">LD BC,$0000</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">BC</span> (zero length/offset).</td>
+<td class="comment-1" rowspan="1">Start from 0000, which gives 10000 passes of the loop.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ad9b"></span>
 <div class="comments">
 <div class="paragraph">
-Busy-wait the messaging-attribute clear countdown down to zero.
+Count down without doing anything else.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Clear_Messaging_Attributes_Countdown</td>
+<td class="asm-label">Pause_Loop</td>
 <td class="address-2"><span id="ad9b"></span>AD9B</td>
 <td class="instruction">DEC BC</td>
-<td class="comment-1" rowspan="1">Step the length/counter in <span class="register">BC</span> back by one.</td>
+<td class="comment-1" rowspan="4">Jump to <a href="AD98.html#ad9b">Pause_Loop</a> until the count is back to zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad9c"></span>AD9C</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="1">Copy the loop counter from <span class="register">B</span> into <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad9d"></span>AD9D</td>
 <td class="instruction">OR C</td>
-<td class="comment-1" rowspan="1">OR <span class="register">C</span> into <span class="register">A</span> to test whether <span class="register">BC</span> has reached zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad9e"></span>AD9E</td>
-<td class="instruction">JR NZ,<a href="AD98.html#ad9b">Clear_Messaging_Attributes_Countdown</a></td>
-<td class="comment-1" rowspan="1">If the result was non-zero, jump to <a href="AD98.html#ad9b">Clear_Messaging_Attributes_Countdown</a>.</td>
+<td class="instruction">JR NZ,<a href="AD98.html#ad9b">Pause_Loop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -167,7 +164,7 @@ Next: <a href="ADA1.html">ADA1</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

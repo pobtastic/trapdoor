@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="EF82.html">EF82</a>
 </td>
 </tr>
 </table>
-<div class="description">EF77: Script: Jump If Carrying</div>
+<div class="description">EF77: Script Routine: (15) Jump If Carrying</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-If bit 04 of flags byte 3 is set, jump to the script address that follows; otherwise skip it.
+Carries on from the address in the next word if the entity is carrying something.
 </div>
 </div>
 <table class="input">
@@ -108,17 +108,21 @@ If bit 04 of flags byte 3 is set, jump to the script address that follows; other
 <th colspan="2">Input</th>
 </tr>
 <tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+<tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the entity's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_JumpIfCarrying</td>
+<td class="asm-label">Script_JumpIfCarrying</td>
 <td class="address-2"><span id="ef77"></span>EF77</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="2">Advance <span class="register">HL</span> past the current script instruction.</td>
+<td class="comment-1" rowspan="2">Move on to the address.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -129,18 +133,18 @@ If bit 04 of flags byte 3 is set, jump to the script address that follows; other
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef79"></span>EF79</td>
 <td class="instruction">BIT 4,(IX+$03)</td>
-<td class="comment-1" rowspan="2">Is bit 04 of flags byte 3 (<span class="register">IX</span>+03) set? If so, jump to <a href="EF82.html#ef84">ScriptRoutine_JumpToAddress_FetchAddress</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EF82.html#ef84">Script_Jump_FetchAddress</a> if it's carrying something (bit 04 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef7d"></span>EF7D</td>
-<td class="instruction">JR NZ,<a href="EF82.html#ef84">ScriptRoutine_JumpToAddress_FetchAddress</a></td>
+<td class="instruction">JR NZ,<a href="EF82.html#ef84">Script_Jump_FetchAddress</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef7f"></span>EF7F</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to move past the address, and run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -155,7 +159,7 @@ Next: <a href="EF82.html">EF82</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

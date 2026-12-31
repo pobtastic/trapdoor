@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="50243.html">50243</a>
 </td>
 </tr>
 </table>
-<div class="description">50143: Script Routine: (43) Task-three entity action</div>
+<div class="description">50143: Script Routine: (43) Move Mobile Flamer</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Steer the task-three creature toward Berk while pursuit flags allow it.
+Heads for Berk, shooting a flame when he's close enough. When something is in the way, the mobile flamer goes in another direction for a while.
 </div>
 </div>
 <table class="input">
@@ -109,236 +109,229 @@ Steer the task-three creature toward Berk while pursuit flags allow it.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the mobile flamer's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk</td>
+<td class="asm-label">Script_MoveMobileFlamer</td>
 <td class="address-2"><span id="50143"></span>50143</td>
 <td class="instruction">BIT 0,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is the current entity script-locked (bit 0 of <span class="register">IX</span>+3)? If not, jump to <a href="50143.html#50180">ScriptRoutine_TaskThreeSeekBerk_ClearActiveAndSeekBerk</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="50143.html#50180">MoveMobileFlamer_HeadForBerk</a> if it isn't going around something (bit 0 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50147"></span>50147</td>
-<td class="instruction">JR Z,<a href="50143.html#50180">ScriptRoutine_TaskThreeSeekBerk_ClearActiveAndSeekBerk</a></td>
+<td class="instruction">JR Z,<a href="50143.html#50180">MoveMobileFlamer_HeadForBerk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50149"></span>50149</td>
 <td class="instruction">LD A,(49892)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task-three byte (<a href="49892.html">TaskThree_Workspace</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="50143.html#50180">MoveMobileFlamer_HeadForBerk</a> if there aren't any steps left (<a href="49892.html">MobileFlamer_StepsLeft</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50152"></span>50152</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the task-three byte (<a href="49892.html">TaskThree_Workspace</a>) zero? If so, jump to <a href="50143.html#50180">ScriptRoutine_TaskThreeSeekBerk_ClearActiveAndSeekBerk</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50153"></span>50153</td>
-<td class="instruction">JR Z,<a href="50143.html#50180">ScriptRoutine_TaskThreeSeekBerk_ClearActiveAndSeekBerk</a></td>
+<td class="instruction">JR Z,<a href="50143.html#50180">MoveMobileFlamer_HeadForBerk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50155"></span>50155</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Step task-three byte back by one.</td>
+<td class="comment-1" rowspan="2">Take one off the steps which are left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50156"></span>50156</td>
 <td class="instruction">LD (49892),A</td>
-<td class="comment-1" rowspan="1">Set the task-three byte (<a href="49892.html">TaskThree_Workspace</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50159"></span>50159</td>
 <td class="instruction">LD A,(IX+9)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's direction / state.</td>
+<td class="comment-1" rowspan="1">Fetch the direction it's moving in.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50162"></span>50162</td>
 <td class="instruction">BIT 0,A</td>
-<td class="comment-1" rowspan="2">Is bit 0 of the current entity's direction / state set? If so, jump to <a href="50243.html#50323">ScriptRoutine_TaskThreeSeekBerk_BuildRightWindow</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="50243.html#50323">MoveMobileFlamer_Right</a> if it's moving right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50164"></span>50164</td>
-<td class="instruction">JP NZ,<a href="50243.html#50323">ScriptRoutine_TaskThreeSeekBerk_BuildRightWindow</a></td>
+<td class="instruction">JP NZ,<a href="50243.html#50323">MoveMobileFlamer_Right</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50167"></span>50167</td>
 <td class="instruction">BIT 1,A</td>
-<td class="comment-1" rowspan="2">Is bit 1 of the current entity's direction / state set? If so, jump to <a href="50243.html#50398">ScriptRoutine_TaskThreeSeekBerk_BuildLeftWindow</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="50243.html#50398">MoveMobileFlamer_Left</a> if it's moving left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50169"></span>50169</td>
-<td class="instruction">JP NZ,<a href="50243.html#50398">ScriptRoutine_TaskThreeSeekBerk_BuildLeftWindow</a></td>
+<td class="instruction">JP NZ,<a href="50243.html#50398">MoveMobileFlamer_Left</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50172"></span>50172</td>
 <td class="instruction">BIT 2,A</td>
-<td class="comment-1" rowspan="2">Is bit 2 of the current entity's direction / state set? If so, jump to <a href="50143.html#50194">ScriptRoutine_TaskThreeSeekBerk_WalkForwards</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="50143.html#50194">MoveMobileFlamer_Closer</a> if it's moving closer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50174"></span>50174</td>
-<td class="instruction">JR NZ,<a href="50143.html#50194">ScriptRoutine_TaskThreeSeekBerk_WalkForwards</a></td>
+<td class="instruction">JR NZ,<a href="50143.html#50194">MoveMobileFlamer_Closer</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50176"></span>50176</td>
 <td class="instruction">BIT 3,A</td>
-<td class="comment-1" rowspan="2">Is bit 3 of the current entity's direction / state set? If so, jump to <a href="50243.html#50253">ScriptRoutine_TaskThreeSeekBerk_WalkAway</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="50243.html#50253">MoveMobileFlamer_Away</a> if it's moving away.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50178"></span>50178</td>
-<td class="instruction">JR NZ,<a href="50243.html#50253">ScriptRoutine_TaskThreeSeekBerk_WalkAway</a></td>
+<td class="instruction">JR NZ,<a href="50243.html#50253">MoveMobileFlamer_Away</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="50180"></span>
 <div class="comments">
 <div class="paragraph">
-Clear the seek latch and chase Berk by room: same room compares X; else move up or down toward him.
+Head for Berk. The mobile flamer gets to the same depth first.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_ClearActiveAndSeekBerk</td>
+<td class="asm-label">MoveMobileFlamer_HeadForBerk</td>
 <td class="address-2"><span id="50180"></span>50180</td>
 <td class="instruction">RES 0,(IX+3)</td>
-<td class="comment-1" rowspan="1">Reset bit 0 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">It isn't going around anything now.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50184"></span>50184</td>
 <td class="instruction">LD A,(29445)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's room-index copy (<a href="29445.html">BerkRoomIndexCopy</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="50243.html#50302">MoveMobileFlamer_SameDepth</a> if it's at the same depth as Berk (<a href="29445.html">BerkDepthCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50187"></span>50187</td>
 <td class="instruction">CP (IX+4)</td>
-<td class="comment-1" rowspan="2">Is Berk in the same room as this entity (<span class="register">IX</span>+4)? If so, jump to <a href="50243.html#50302">ScriptRoutine_TaskThreeSeekBerk_CompareBerkXEdges</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50190"></span>50190</td>
-<td class="instruction">JR Z,<a href="50243.html#50302">ScriptRoutine_TaskThreeSeekBerk_CompareBerkXEdges</a></td>
+<td class="instruction">JR Z,<a href="50243.html#50302">MoveMobileFlamer_SameDepth</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50192"></span>50192</td>
-<td class="instruction">JR C,<a href="50243.html#50253">ScriptRoutine_TaskThreeSeekBerk_WalkAway</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="50243.html#50253">ScriptRoutine_TaskThreeSeekBerk_WalkAway</a> if the result underflowed.</td>
+<td class="instruction">JR C,<a href="50243.html#50253">MoveMobileFlamer_Away</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="50243.html#50253">MoveMobileFlamer_Away</a> if Berk is further away.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="50194"></span>
 <div class="comments">
 <div class="paragraph">
-Berk is in a later room: at room 4 arm Slimy (<a href="50243.html#50498">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a>); else walk forwards when bit 2 is set, or run the walk-forwards script.
+Move closer.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_WalkForwards</td>
+<td class="asm-label">MoveMobileFlamer_Closer</td>
 <td class="address-2"><span id="50194"></span>50194</td>
 <td class="instruction">LD A,(IX+4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="50243.html#50498">MoveMobileFlamer_BlockedAhead</a> if it's already as close as it can go (depth 4).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50197"></span>50197</td>
 <td class="instruction">CP 4</td>
-<td class="comment-1" rowspan="2">Is the current entity's room index equal to 4? If so, jump to <a href="50243.html#50498">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50199"></span>50199</td>
-<td class="instruction">JP Z,<a href="50243.html#50498">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a></td>
+<td class="instruction">JP Z,<a href="50243.html#50498">MoveMobileFlamer_BlockedAhead</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50202"></span>50202</td>
 <td class="instruction">LD A,(IX+9)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's direction / state.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="50143.html#50215">MoveMobileFlamer_TestInFront</a> if it's already moving closer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50205"></span>50205</td>
 <td class="instruction">BIT 2,A</td>
-<td class="comment-1" rowspan="2">Is bit 2 of the current entity's direction / state set? If so, jump to <a href="50143.html#50215">ScriptRoutine_TaskThreeSeekBerk_TestInFrontThenWalk</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50207"></span>50207</td>
-<td class="instruction">JR NZ,<a href="50143.html#50215">ScriptRoutine_TaskThreeSeekBerk_TestInFrontThenWalk</a></td>
+<td class="instruction">JR NZ,<a href="50143.html#50215">MoveMobileFlamer_TestInFront</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50209"></span>50209</td>
 <td class="instruction">LD HL,49968</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at task-three table entry <a href="49897.html">49968</a>.</td>
+<td class="comment-1" rowspan="2">Run the mobile flamer's move-closer script (<a href="49896.html#49968">MobileFlamerScript_Closer</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50212"></span>50212</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="50215"></span>
 <div class="comments">
 <div class="paragraph">
-Check what is in front with <a href="62151.html">Test_EntityOverlap_AtDepth</a> before walking forwards into the next room.
+See if anything is in front of it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_TestInFrontThenWalk</td>
+<td class="asm-label">MoveMobileFlamer_TestInFront</td>
 <td class="address-2"><span id="50215"></span>50215</td>
-<td class="instruction">CALL <a href="62151.html">Test_EntityOverlap_AtDepth</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62151.html">Test_EntityOverlap_AtDepth</a> to test for an entity in front.</td>
+<td class="instruction">CALL <a href="62151.html">Find_EntityCloser</a></td>
+<td class="comment-1" rowspan="2">Call <a href="62151.html">Find_EntityCloser</a> to look one step closer. If there is something there, jump to <a href="50143.html#50235">MoveMobileFlamer_BlockedInFront</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50218"></span>50218</td>
-<td class="instruction">JR NC,<a href="50143.html#50235">ScriptRoutine_TaskThreeSeekBerk_BlockedInFront</a></td>
-<td class="comment-1" rowspan="1">If there is one, jump to <a href="50143.html#50235">ScriptRoutine_TaskThreeSeekBerk_BlockedInFront</a>.</td>
+<td class="instruction">JR NC,<a href="50143.html#50235">MoveMobileFlamer_BlockedInFront</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="50220"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="50243.html">ScriptRoutine_TaskThreeClearUpstairs</a>.
+This entry point is used by the routine at <a href="50243.html">Script_MobileFlamerLeavesTrapDoor</a>.
 </div>
 <div class="paragraph">
-Step down a room toward Berk, refresh the heater at <a href="50741.html">Update_Heater</a>, and continue the script.
+<a href="50243.html">Script_MobileFlamerLeavesTrapDoor</a> also jumps here.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_IncRoomAndHeater</td>
+<td class="asm-label">MoveMobileFlamer_CloserStep</td>
 <td class="address-2"><span id="50220"></span>50220</td>
 <td class="instruction">INC (IX+5)</td>
-<td class="comment-1" rowspan="2">Move this entity one character down.</td>
+<td class="comment-1" rowspan="3">Move the mobile flamer one step closer, which is also one character down.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -349,46 +342,45 @@ Step down a room toward Berk, refresh the heater at <a href="50741.html">Update_
 <td class="asm-label"></td>
 <td class="address-1"><span id="50226"></span>50226</td>
 <td class="instruction">INC (IX+4)</td>
-<td class="comment-1" rowspan="1">Advance this entity into the next room.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50229"></span>50229</td>
-<td class="instruction">CALL <a href="50741.html">Update_Heater</a></td>
-<td class="comment-1" rowspan="1">Call <a href="50741.html">Update_Heater</a> to update Heater.</td>
+<td class="instruction">CALL <a href="50741.html">Set_MobileFlamerSound</a></td>
+<td class="comment-1" rowspan="1">Call <a href="50741.html">Set_MobileFlamerSound</a> to choose its sound.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50232"></span>50232</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="50235"></span>
 <div class="comments">
 <div class="paragraph">
-Something is in front: if it is Berk (type 31), fling him (<a href="50562.html#50586">TaskThree_FlingBerkThenNextScript</a>), otherwise arm Slimy at <a href="50243.html#50498">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a>.
+There is something in front of the mobile flamer.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskThreeSeekBerk_BlockedInFront</td>
+<td class="asm-label">MoveMobileFlamer_BlockedInFront</td>
 <td class="address-2"><span id="50235"></span>50235</td>
 <td class="instruction">CP 31</td>
-<td class="comment-1" rowspan="2">Is the entity in front Berk (type 31)? If so, jump to <a href="50562.html#50586">TaskThree_FlingBerkThenNextScript</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="50562.html#50586">MobileFlamerHitsBerk</a> if it's Berk (type 31).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50237"></span>50237</td>
-<td class="instruction">JP Z,<a href="50562.html#50586">TaskThree_FlingBerkThenNextScript</a></td>
+<td class="instruction">JP Z,<a href="50562.html#50586">MobileFlamerHitsBerk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="50240"></span>50240</td>
-<td class="instruction">JP <a href="50243.html#50498">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="50243.html#50498">ScriptRoutine_TaskThreeSeekBerk_ArmSlimyRange10</a> to continue this routine.</td>
+<td class="instruction">JP <a href="50243.html#50498">MoveMobileFlamer_BlockedAhead</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="50243.html#50498">MoveMobileFlamer_BlockedAhead</a> to go around it.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -403,7 +395,7 @@ Next: <a href="50243.html">50243</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

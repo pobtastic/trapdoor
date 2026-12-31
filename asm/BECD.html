@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="BEE6.html">BEE6</a>
 </td>
 </tr>
 </table>
-<div class="description">BECD: Update Task Two Entities</div>
+<div class="description">BECD: Update Bird</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,28 +103,27 @@ Next: <a href="BEE6.html">BEE6</a>
 Used by the routine at <a href="AAB3.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Once per frame for the "Thing Upstairs" task: refresh helpers, and when the task phase is 02 advance the task-two script at <a href="72D5.html">Pointer_TaskTwoScriptPosition</a>.
+Updates the pan, and then moves the bird if it's the active creature.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Task_Two_Entities</td>
+<td class="asm-label">Update_Bird</td>
 <td class="address-2"><span id="becd"></span>BECD</td>
-<td class="instruction">CALL <a href="C095.html">Update_Task_Helper_Entities</a></td>
-<td class="comment-1" rowspan="1">Call <a href="C095.html">Update_Task_Helper_Entities</a> to update the task helper entities.</td>
+<td class="instruction">CALL <a href="C095.html">Update_Pan</a></td>
+<td class="comment-1" rowspan="1">Call <a href="C095.html">Update_Pan</a> to heat or cool the pan.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bed0"></span>BED0</td>
 <td class="instruction">LD A,($72AF)</td>
-<td class="comment-1" rowspan="1">Fetch the current task phase (<a href="72AF.html">CurrentTaskPhase</a>).</td>
+<td class="comment-1" rowspan="3">Return unless the bird is the active creature (<a href="72AF.html">ActiveCreature</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bed3"></span>BED3</td>
 <td class="instruction">CP $02</td>
-<td class="comment-1" rowspan="2">Is the phase "run task-two scripts" (02)? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -135,31 +134,29 @@ Once per frame for the "Thing Upstairs" task: refresh helpers, and when the task
 <td class="asm-label"></td>
 <td class="address-1"><span id="bed6"></span>BED6</td>
 <td class="instruction">LD HL,($72D5)</td>
-<td class="comment-1" rowspan="1">Load the task-two script position (<a href="72D5.html">Pointer_TaskTwoScriptPosition</a>).</td>
+<td class="comment-1" rowspan="2">Fetch the bird's place in its script (<a href="72D5.html">Pointer_BirdScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bed9"></span>BED9</td>
 <td class="instruction">LD ($72CF),HL</td>
-<td class="comment-1" rowspan="1">Copy it into the active script cursor (<a href="72CF.html">Pointer_ActiveScriptCursor</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bedc"></span>BEDC</td>
-<td class="instruction">CALL <a href="BEE6.html">Update_TaskTwoEntityState</a></td>
-<td class="comment-1" rowspan="1">Call <a href="BEE6.html">Update_TaskTwoEntityState</a> to advance that script / entity state.</td>
+<td class="instruction">CALL <a href="BEE6.html">Move_Bird</a></td>
+<td class="comment-1" rowspan="1">Call <a href="BEE6.html">Move_Bird</a> to move the bird.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bedf"></span>BEDF</td>
 <td class="instruction">LD HL,($72CF)</td>
-<td class="comment-1" rowspan="1">Reload the (possibly updated) temporary script pointer.</td>
+<td class="comment-1" rowspan="2">Store the bird's new place in its script (<a href="72D5.html">Pointer_BirdScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="bee2"></span>BEE2</td>
 <td class="instruction">LD ($72D5),HL</td>
-<td class="comment-1" rowspan="1">Write it back to the task-two script position (<a href="72D5.html">Pointer_TaskTwoScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -180,7 +177,7 @@ Next: <a href="BEE6.html">BEE6</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

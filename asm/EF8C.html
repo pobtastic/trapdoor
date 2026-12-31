@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="EFB0.html">EFB0</a>
 </td>
 </tr>
 </table>
-<div class="description">EF8C: Script Routine: (02) Move entity left one character</div>
+<div class="description">EF8C: Script Routine: (02) Move Left</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Shift the current entity one character left.
+Moves the entity left one character, along with anything that it's carrying or pushing.
 </div>
 </div>
 <table class="input">
@@ -108,17 +108,21 @@ Shift the current entity one character left.
 <th colspan="2">Input</th>
 </tr>
 <tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+<tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the entity's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_MoveLeft</td>
+<td class="asm-label">Script_MoveLeft</td>
 <td class="address-2"><span id="ef8c"></span>EF8C</td>
 <td class="instruction">DEC (IX+$07)</td>
-<td class="comment-1" rowspan="2">Move this entity one character left.</td>
+<td class="comment-1" rowspan="2">Move this entity left one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -129,7 +133,7 @@ Shift the current entity one character left.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef92"></span>EF92</td>
 <td class="instruction">BIT 4,(IX+$03)</td>
-<td class="comment-1" rowspan="2">Is bit 04 of flags byte 3 (<span class="register">IX</span>+03) set? If not, jump to <a href="EF8C.html#efa5">Script_MoveLeft_TestPushing</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EF8C.html#efa5">Script_MoveLeft_TestPushing</a> if it isn't carrying anything (bit 04 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -140,13 +144,13 @@ Shift the current entity one character left.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef98"></span>EF98</td>
 <td class="instruction">LD IY,($72AC)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the current-entity pointer (<a href="72AC.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the held entity (<a href="72AC.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef9c"></span>EF9C</td>
 <td class="instruction">DEC (IY+$07)</td>
-<td class="comment-1" rowspan="2">Move the referenced entity one character left.</td>
+<td class="comment-1" rowspan="2">Move it left one character too.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -156,15 +160,15 @@ Shift the current entity one character left.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="efa2"></span>EFA2</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="efa5"></span>
 <div class="comments">
 <div class="paragraph">
-If the entity is pushing something (bit 03), move everything marked as being pushed left (82).
+The entity isn't carrying anything, but it could be pushing something.
 </div>
 </div>
 </td>
@@ -173,31 +177,30 @@ If the entity is pushing something (bit 03), move everything marked as being pus
 <td class="asm-label">Script_MoveLeft_TestPushing</td>
 <td class="address-2"><span id="efa5"></span>EFA5</td>
 <td class="instruction">BIT 3,(IX+$03)</td>
-<td class="comment-1" rowspan="2">Is bit 03 of flags byte 3 (<span class="register">IX</span>+03) set? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if it isn't pushing (bit 03 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="efa9"></span>EFA9</td>
-<td class="instruction">JP Z,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="efac"></span>EFAC</td>
 <td class="instruction">LD A,$82</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 82.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EFB1.html#efd3">Script_MoveRight_PushEntities</a> to move everything which is being pushed left (82).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="efae"></span>EFAE</td>
-<td class="instruction">JR <a href="EFB1.html#efd3">Script_MovePushedEntities</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EFB1.html#efd3">Script_MovePushedEntities</a> to move the entities being pushed.</td>
+<td class="instruction">JR <a href="EFB1.html#efd3">Script_MoveRight_PushEntities</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/9EB8.html">Flunky</a></li>
+<li><a href="/flunky/asm/9EB8.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -216,7 +219,7 @@ Next: <a href="EFB0.html">EFB0</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

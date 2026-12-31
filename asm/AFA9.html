@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -103,7 +103,7 @@ Next: <a href="AFD9.html">AFD9</a>
 Used by the routine at <a href="AF3C.html">Initialise_New_Game</a>.
 </div>
 <div class="paragraph">
-Backup entity and game state walking the entity tables at <a href="8B69.html">StateData_SimpleEntities</a> / <a href="8EE9.html">StateData_Boney</a>.
+Saves the entities and the game state at <a href="FA0E.html">Buffer_SavedGame</a>, so that <a href="AB31.html">Initialise_Entity_Data</a> can restore them for the next game.
 </div>
 </div>
 </td>
@@ -113,7 +113,7 @@ Backup entity and game state walking the entity tables at <a href="8B69.html">St
 <span id="afa9"></span>
 <div class="comments">
 <div class="paragraph">
-Measure and copy Boney's complex entity state into the backup buffer at <a href="FA0E.html">Buffer_EntityStateBackup</a>.
+Save the entities, from <a href="8EE9.html">StateData_Boney</a> up to <a href="90B7.html">StateData_SceneryEntities</a>.
 </div>
 </div>
 </td>
@@ -122,86 +122,76 @@ Measure and copy Boney's complex entity state into the backup buffer at <a href=
 <td class="asm-label">Backup_Entity_And_Game_State</td>
 <td class="address-2"><span id="afa9"></span>AFA9</td>
 <td class="instruction">LD HL,$90B7</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at State Data: Scenery Entities (<a href="90B7.html">StateData_SceneryEntities</a>).</td>
+<td class="comment-1" rowspan="5">Store the length of the entities at <a href="72A3.html">SavedEntitiesLength</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afac"></span>AFAC</td>
 <td class="instruction">LD DE,$8EE9</td>
-<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at Boney's complex entity state (<a href="8EE9.html">StateData_Boney</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afaf"></span>AFAF</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1">Clear the success marker and test whether <span class="register">A</span> is zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afb0"></span>AFB0</td>
 <td class="instruction">SBC HL,DE</td>
-<td class="comment-1" rowspan="1">Subtract <span class="register">DE</span> from <span class="register">HL</span> with carry.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afb2"></span>AFB2</td>
 <td class="instruction">LD ($72A3),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the entity-state copy length (<a href="72A3.html">CopyLength_EntityStateData</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afb5"></span>AFB5</td>
 <td class="instruction">LD B,H</td>
-<td class="comment-1" rowspan="1">Copy the high byte of the pointer into <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="5">Copy that many bytes from <a href="8EE9.html">StateData_Boney</a> to <a href="FA0E.html">Buffer_SavedGame</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afb6"></span>AFB6</td>
 <td class="instruction">LD C,L</td>
-<td class="comment-1" rowspan="1">Copy the low byte of the pointer into <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afb7"></span>AFB7</td>
 <td class="instruction">LD HL,$8EE9</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Boney's complex entity state (<a href="8EE9.html">StateData_Boney</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afba"></span>AFBA</td>
 <td class="instruction">LD DE,$FA0E</td>
-<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at the entity-state backup buffer (<a href="FA0E.html">Buffer_EntityStateBackup</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afbd"></span>AFBD</td>
 <td class="instruction">LDIR</td>
-<td class="comment-1" rowspan="1">Copy the block at <span class="register">HL</span> to <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afbf"></span>AFBF</td>
 <td class="instruction">INC DE</td>
-<td class="comment-1" rowspan="1">Advance the pointer in <span class="register">DE</span> by one.</td>
+<td class="comment-1" rowspan="3">Store where the game state will be saved at <a href="72A7.html">Pointer_SavedGameState</a>, and stash it on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afc0"></span>AFC0</td>
 <td class="instruction">LD ($72A7),DE</td>
-<td class="comment-1" rowspan="1">Store <span class="register">DE</span> in Pointer: Entity State Backup End (<a href="72A7.html">Pointer_EntityStateBackupEnd</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afc4"></span>AFC4</td>
 <td class="instruction">PUSH DE</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">DE</span> on the stack.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="afc5"></span>
 <div class="comments">
 <div class="paragraph">
-Measure and copy the task/game-status block that follows the entity backup.
+Save the game state after the entities.
 </div>
 </div>
 </td>
@@ -210,55 +200,48 @@ Measure and copy the task/game-status block that follows the entity backup.
 <td class="asm-label"></td>
 <td class="address-1"><span id="afc5"></span>AFC5</td>
 <td class="instruction">LD HL,$72E8</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at saved room index (<a href="72E8.html">SavedRoomIndex</a>).</td>
+<td class="comment-1" rowspan="4">Store the length of the game state, from <a href="72AE.html">CurrentTaskIndex</a> up to <a href="72E8.html">SavedDepth</a>, at <a href="72A5.html">SavedGameStateLength</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afc8"></span>AFC8</td>
 <td class="instruction">LD DE,$72AE</td>
-<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at the current task index (<a href="72AE.html">CurrentTaskIndex</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afcb"></span>AFCB</td>
 <td class="instruction">SBC HL,DE</td>
-<td class="comment-1" rowspan="1">Subtract <span class="register">DE</span> from <span class="register">HL</span> with carry.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afcd"></span>AFCD</td>
 <td class="instruction">LD ($72A5),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the game-state copy length (<a href="72A5.html">CopyLength_GameState</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afd0"></span>AFD0</td>
 <td class="instruction">LD B,H</td>
-<td class="comment-1" rowspan="1">Copy the high byte of the pointer into <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="5">Copy that many bytes from <a href="72AE.html">CurrentTaskIndex</a> to the address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afd1"></span>AFD1</td>
 <td class="instruction">LD C,L</td>
-<td class="comment-1" rowspan="1">Copy the low byte of the pointer into <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afd2"></span>AFD2</td>
 <td class="instruction">LD HL,$72AE</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the current task index (<a href="72AE.html">CurrentTaskIndex</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afd5"></span>AFD5</td>
 <td class="instruction">POP DE</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">DE</span> from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="afd6"></span>AFD6</td>
 <td class="instruction">LDIR</td>
-<td class="comment-1" rowspan="1">Copy the block at <span class="register">HL</span> to <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -271,7 +254,7 @@ Measure and copy the task/game-status block that follows the entity backup.
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/88DA.html">Flunky</a></li>
+<li><a href="/flunky/asm/88DA.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -290,7 +273,7 @@ Next: <a href="AFD9.html">AFD9</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

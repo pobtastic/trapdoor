@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -100,47 +100,46 @@ Next: <a href="E808.html">E808</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Begin a counted graphic-layout loop using the operand at <span class="register">IX</span>.
+Repeats part of the layout, up to instruction EF. The next byte is the number of times.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">GraphicLayoutRoutine_StartLoop</td>
+<td class="asm-label">Layout_StartLoop</td>
 <td class="address-2"><span id="e7f9"></span>E7F9</td>
 <td class="instruction">LD A,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Fetch the loop-count parameter from the layout byte at <span class="register">IX</span>.</td>
+<td class="comment-1" rowspan="2">Set the loop counter (<a href="7302.html">GraphicLayoutLoopCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e7fc"></span>E7FC</td>
 <td class="instruction">LD ($7302),A</td>
-<td class="comment-1" rowspan="1">Store it as the graphic-layout loop counter (<a href="7302.html">GraphicLayoutLoopCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e7ff"></span>E7FF</td>
 <td class="instruction">INC IX</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">IX</span> past the graphic-layout operand byte.</td>
+<td class="comment-1" rowspan="2">Store the address of the start of the loop at <a href="72FF.html">Pointer_GraphicLayoutLoopStart</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e801"></span>E801</td>
 <td class="instruction">LD ($72FF),IX</td>
-<td class="comment-1" rowspan="1">Store <span class="register">IX</span> in <a href="72FF.html">Pointer_GraphicLayoutLoopStart</a> as the graphic-layout loop restart address.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e805"></span>E805</td>
-<td class="instruction">JP <a href="E73F.html">Process_GraphicLayoutData</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="E73F.html">Process_GraphicLayoutData</a> to process graphic layout data.</td>
+<td class="instruction">JP <a href="E73F.html">Process_Layout</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E73F.html">Process_Layout</a> to carry on with the layout.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/9BA5.html">Flunky</a></li>
+<li><a href="/flunky/asm/9BA5.html">Flunky</a></li>
+<li><a href="/flunky/asm/9BC9.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -159,7 +158,7 @@ Next: <a href="E808.html">E808</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

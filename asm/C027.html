@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="C06E.html">C06E</a>
 </td>
 </tr>
 </table>
-<div class="description">C027: Script Routine: (27) Task-two entity action</div>
+<div class="description">C027: Script Routine: (27) Lay Egg</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Spawn or refresh a helper entity from the current task-two state.
+Drops an egg from underneath the bird.
 </div>
 </div>
 <table class="input">
@@ -109,171 +109,156 @@ Spawn or refresh a helper entity from the current task-two state.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the bird's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_TaskTwoSpawnHelper</td>
+<td class="asm-label">Script_LayEgg</td>
 <td class="address-2"><span id="c027"></span>C027</td>
 <td class="instruction">LD A,(IX+$04)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Fetch the bird's depth, bottom edge and left edge.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c02a"></span>C02A</td>
 <td class="instruction">LD B,(IX+$06)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with the current entity's y-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c02d"></span>C02D</td>
 <td class="instruction">LD C,(IX+$07)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with the current entity's x-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c030"></span>C030</td>
 <td class="instruction">LD IY,$8FD7</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the spawned-helper entity (<a href="8EF7.html#8fd7">StateData_Complex_17</a>).</td>
+<td class="comment-1" rowspan="2">Point <span class="register">IY</span> at the egg (<a href="8EF7.html#8fd7">StateData_Egg</a>) and show it (type 06).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c034"></span>C034</td>
 <td class="instruction">LD (IY+$00),$06</td>
-<td class="comment-1" rowspan="1">Write 06 to the referenced entity's entity type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c038"></span>C038</td>
 <td class="instruction">LD (IY+$04),A</td>
-<td class="comment-1" rowspan="1">Set the referenced entity's room index.</td>
+<td class="comment-1" rowspan="1">Put it at the same depth as the bird.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c03b"></span>C03B</td>
 <td class="instruction">INC C</td>
-<td class="comment-1" rowspan="1">Advance the helper's x-coordinate in <span class="register">C</span> by one.</td>
+<td class="comment-1" rowspan="4">Place it one character in from the bird's left edge, and two characters wide.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c03c"></span>C03C</td>
 <td class="instruction">LD (IY+$07),C</td>
-<td class="comment-1" rowspan="1">Store <span class="register">C</span> in the referenced entity's x-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c03f"></span>C03F</td>
 <td class="instruction">INC C</td>
-<td class="comment-1" rowspan="1">Advance the helper's x-extent base in <span class="register">C</span> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c040"></span>C040</td>
 <td class="instruction">LD (IY+$08),C</td>
-<td class="comment-1" rowspan="1">Store <span class="register">C</span> in the referenced entity's x-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c043"></span>C043</td>
 <td class="instruction">INC B</td>
-<td class="comment-1" rowspan="1">Step the Y value in <span class="register">B</span> on by one.</td>
+<td class="comment-1" rowspan="4">Place it just below the bird, and two characters tall.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c044"></span>C044</td>
 <td class="instruction">LD (IY+$05),B</td>
-<td class="comment-1" rowspan="1">Store <span class="register">B</span> in the referenced entity's y-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c047"></span>C047</td>
 <td class="instruction">INC B</td>
-<td class="comment-1" rowspan="1">Step the Y value in <span class="register">B</span> on by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c048"></span>C048</td>
 <td class="instruction">LD (IY+$06),B</td>
-<td class="comment-1" rowspan="1">Store <span class="register">B</span> in the referenced entity's y-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c04b"></span>C04B</td>
 <td class="instruction">SET 7,(IY+$01)</td>
-<td class="comment-1" rowspan="1">Set bit 07 of the referenced entity's flags byte 1.</td>
+<td class="comment-1" rowspan="1">Make it fall (bit 07 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c04f"></span>C04F</td>
 <td class="instruction">LD A,($72B3)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Tell <a href="B258.html">Drop_Entities</a> that something is falling (bit 00 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c052"></span>C052</td>
 <td class="instruction">SET 0,A</td>
-<td class="comment-1" rowspan="1">Set bit 00 of game event flags.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c054"></span>C054</td>
 <td class="instruction">LD ($72B3),A</td>
-<td class="comment-1" rowspan="1">Set the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c057"></span>C057</td>
 <td class="instruction">LD A,($72C0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the entity spawn timer (<a href="72C0.html">EntitySpawnTimer</a>).</td>
+<td class="comment-1" rowspan="3">Add one to the number of eggs laid (<a href="72C0.html">EggsLaidCount</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c05a"></span>C05A</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Advance entity spawn timer by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c05b"></span>C05B</td>
 <td class="instruction">LD ($72C0),A</td>
-<td class="comment-1" rowspan="1">Set the entity spawn timer (<a href="72C0.html">EntitySpawnTimer</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c05e"></span>C05E</td>
 <td class="instruction">CP $04</td>
-<td class="comment-1" rowspan="2">Is entity spawn timer equal to 04? If not, jump to <a href="EC2E.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction unless that's all 04 of them.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c060"></span>C060</td>
-<td class="instruction">JP NZ,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c063"></span>C063</td>
 <td class="instruction">LD A,($72B5)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task-two flags (<a href="72B5.html">TaskTwoFlags</a>).</td>
+<td class="comment-1" rowspan="3">The bird can leave now (bit 02 of <a href="72B5.html">TaskTwoFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c066"></span>C066</td>
 <td class="instruction">SET 2,A</td>
-<td class="comment-1" rowspan="1">Set bit 02 of task-two flags.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c068"></span>C068</td>
 <td class="instruction">LD ($72B5),A</td>
-<td class="comment-1" rowspan="1">Set the task-two flags (<a href="72B5.html">TaskTwoFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="c06b"></span>C06B</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -288,7 +273,7 @@ Next: <a href="C06E.html">C06E</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

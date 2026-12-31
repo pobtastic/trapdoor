@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-t">
 <table class="header">
@@ -100,7 +100,7 @@ Next: <a href="E048.html">E048</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Encoded progress line. Opens with &#91; phase/control bytes 01, print-control &#96; &#43; starts a new row, ends with &#93;.
+The can is empty.
 </div>
 </div>
 </td>
@@ -108,14 +108,38 @@ Encoded progress line. Opens with &#91; phase/control bytes 01, print-control &#
 <tr>
 <td class="asm-label">Messaging_WhereAreTheWormsGetThem</td>
 <td class="address-1"><span id="e025"></span>E025</td>
-<td class="instruction">DEFM "[",$01,$80,$60,"WHERE ARE THE WORMS ?+GET THEM"</td>
-<td class="comment-1" rowspan="1">"[?£WHERE ARE THE WORMS ?+GET THEM".</td>
+<td class="instruction">DEFB $5B</td>
+<td class="comment-1" rowspan="1">Start of the message (&#91;).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e026"></span>E026</td>
+<td class="instruction">DEFB $01</td>
+<td class="comment-1" rowspan="1">Message number.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e027"></span>E027</td>
+<td class="instruction">DEFB %10000000</td>
+<td class="comment-1" rowspan="1">Skip this message if bit 07 of <a href="72B8.html">TaskOneFlags</a> is set.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e028"></span>E028</td>
+<td class="instruction">DEFB $60</td>
+<td class="comment-1" rowspan="1">Start of the text (&#96;).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e029"></span>E029</td>
+<td class="instruction">DEFM "WHERE ARE THE WORMS ?+GET THEM"</td>
+<td class="comment-1" rowspan="1"><img alt="WHERE ARE THE WORMS ? GET THEM" src="../images/message-e029.png" /></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e047"></span>E047</td>
 <td class="instruction">DEFB $5D</td>
-<td class="comment-1" rowspan="1">Terminator (&#93;); ends this encoded message.</td>
+<td class="comment-1" rowspan="1">Terminator.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -130,7 +154,7 @@ Next: <a href="E048.html">E048</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

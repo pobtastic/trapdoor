@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="EF54.html">EF54</a>
 </td>
 </tr>
 </table>
-<div class="description">EF32: Script Routine: (18) Let go of held entity</div>
+<div class="description">EF32: Script Routine: (18) Let Go Of Held Entity</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Make the entity let go of whatever it is holding, which is then left to fall.
+Lets go of the held entity, and leaves it to fall.
 </div>
 </div>
 <table class="input">
@@ -108,89 +108,90 @@ Make the entity let go of whatever it is holding, which is then left to fall.
 <th colspan="2">Input</th>
 </tr>
 <tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+<tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the entity's state data</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_LetGo</td>
+<td class="asm-label">Script_LetGoOfHeldEntity</td>
 <td class="address-2"><span id="ef32"></span>EF32</td>
 <td class="instruction">RES 4,(IX+$03)</td>
-<td class="comment-1" rowspan="1">Clear the carrying flag (bit 04 of flags byte 3).</td>
+<td class="comment-1" rowspan="1">It's no longer carrying anything (bit 04 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef36"></span>EF36</td>
 <td class="instruction">LD IY,($72AC)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the held entity pointer (<a href="72AC.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the held entity (<a href="72AC.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef3a"></span>EF3A</td>
 <td class="instruction">RES 5,(IY+$01)</td>
-<td class="comment-1" rowspan="1">Reset bit 05 of the held entity's flags byte 1.</td>
+<td class="comment-1" rowspan="1">Stop ignoring it (bit 05 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef3e"></span>EF3E</td>
 <td class="instruction">LD A,(IY+$00)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the held entity's type.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction if it has been removed (type 00).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef41"></span>EF41</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Has the held entity been removed (type 00)? If so, jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef42"></span>EF42</td>
-<td class="instruction">JP Z,<a href="EC2E.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="EC2E.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef45"></span>EF45</td>
 <td class="instruction">SET 7,(IY+$01)</td>
-<td class="comment-1" rowspan="1">Set bit 07 of the held entity's flags byte 1, so that <a href="B258.html">Process_Special_Entity_Flags</a> processes it.</td>
+<td class="comment-1" rowspan="1">Mark it as falling (bit 07 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ef49"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="EF28.html">ScriptRoutine_SetLatchRaiseEvent</a>.
+This entry point is used by the routine at <a href="EF28.html">Script_FallThroughTrapDoor</a>.
 </div>
 <div class="paragraph">
-Raise bit 00 of the game event flags at <a href="72B3.html">GameEventFlags</a>, then continue the script.
+There is always something to drop by this point.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Script_Shared_SetEventBit</td>
+<td class="asm-label">Script_LetGoOfHeldEntity_SetFalling</td>
 <td class="address-2"><span id="ef49"></span>EF49</td>
 <td class="instruction">LD A,($72B3)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Tell <a href="B258.html">Drop_Entities</a> that something is falling (bit 00 of <a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef4c"></span>EF4C</td>
 <td class="instruction">SET 0,A</td>
-<td class="comment-1" rowspan="1">Set bit 00 of <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef4e"></span>EF4E</td>
 <td class="instruction">LD ($72B3),A</td>
-<td class="comment-1" rowspan="1">Set the game event flags (<a href="72B3.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ef51"></span>EF51</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -205,7 +206,7 @@ Next: <a href="EF54.html">EF54</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

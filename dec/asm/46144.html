@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -100,10 +100,10 @@ Next: <a href="47004.html">47004</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="46106.html">Update_Berk_Controller</a>.
+Used by the routine at <a href="46106.html">Update_Berk</a>.
 </div>
 <div class="paragraph">
-Drive Berk from the control input bitmap at <a href="62968.html">ControlInputBitmap</a>: walk, turn, fire (pick up / put down / trap door offer) or idle scripts.
+Chooses Berk's next script from the controls at <a href="62968.html">Controls</a>. Some scripts have to finish before he can be controlled again.
 </div>
 </div>
 <table class="input">
@@ -112,7 +112,7 @@ Drive Berk from the control input bitmap at <a href="62968.html">ControlInputBit
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of the camera-follow entity (<a href="36599.html#37019">StateData_Berk</a>) (loaded by <a href="46106.html">Update_Berk_Controller</a>)</td>
+<td class="register-desc">Address of Berk's state data (<a href="36599.html#37019">StateData_Berk</a>)</td>
 </tr>
 </table>
 </td>
@@ -122,7 +122,7 @@ Drive Berk from the control input bitmap at <a href="62968.html">ControlInputBit
 <span id="46144"></span>
 <div class="comments">
 <div class="paragraph">
-Script lock and held-entity gate: ignore controls while a script is already running.
+See if Berk is busy, or has to let go of what he's carrying.
 </div>
 </div>
 </td>
@@ -131,18 +131,18 @@ Script lock and held-entity gate: ignore controls while a script is already runn
 <td class="asm-label">Update_Berk_ReadControls</td>
 <td class="address-2"><span id="46144"></span>46144</td>
 <td class="instruction">BIT 0,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is Berk script-locked (bit 0 of <span class="register">IX</span>+3)? If so, advance the current script at <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to carry on with Berk's script if it's locked (bit 0 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46148"></span>46148</td>
-<td class="instruction">JP NZ,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46151"></span>46151</td>
 <td class="instruction">BIT 4,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is Berk carrying anything (bit 4)? If not, read the controls at <a href="46144.html#46173">Berk_ReadControls_Dispatch</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46173">Berk_ReadControls_Dispatch</a> if Berk isn't carrying anything.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -153,13 +153,12 @@ Script lock and held-entity gate: ignore controls while a script is already runn
 <td class="asm-label"></td>
 <td class="address-1"><span id="46157"></span>46157</td>
 <td class="instruction">LD IY,(29356)</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the held entity (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="46144.html#46173">Berk_ReadControls_Dispatch</a> unless the entity he's holding (<a href="29356.html">Pointer_HeldEntity</a>) has to be let go (bit 3 of its flags byte 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46161"></span>46161</td>
 <td class="instruction">BIT 3,(IY+2)</td>
-<td class="comment-1" rowspan="2">Must that entity be let go (bit 3 of its flags byte 2)? If not, read the controls at <a href="46144.html#46173">Berk_ReadControls_Dispatch</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -170,20 +169,19 @@ Script lock and held-entity gate: ignore controls while a script is already runn
 <td class="asm-label"></td>
 <td class="address-1"><span id="46167"></span>46167</td>
 <td class="instruction">LD HL,47665</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's letting-go script (<a href="47525.html">47665</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's letting-go script (<a href="47525.html#47665">BerkScript_LetGoInFront</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46170"></span>46170</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Run that script via <a href="60462.html#60464">ScriptInstruction</a>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46173"></span>
 <div class="comments">
 <div class="paragraph">
-Read the control input bitmap (<a href="62968.html">ControlInputBitmap</a>) and branch on direction / fire.
+Only one control is used at a time, in this order.
 </div>
 </div>
 </td>
@@ -192,13 +190,13 @@ Read the control input bitmap (<a href="62968.html">ControlInputBitmap</a>) and 
 <td class="asm-label">Berk_ReadControls_Dispatch</td>
 <td class="address-2"><span id="46173"></span>46173</td>
 <td class="instruction">LD A,(62968)</td>
-<td class="comment-1" rowspan="1">Fetch the control input bitmap from <a href="62968.html">ControlInputBitmap</a>.</td>
+<td class="comment-1" rowspan="1">Fetch the controls from <a href="62968.html">Controls</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46176"></span>46176</td>
 <td class="instruction">BIT 0,A</td>
-<td class="comment-1" rowspan="2">Has right been pressed? If so, jump to <a href="47228.html#47302">Berk_WalkRight</a> to walk Berk right.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="47228.html#47302">Berk_WalkRight</a> if "right" is being pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -209,7 +207,7 @@ Read the control input bitmap (<a href="62968.html">ControlInputBitmap</a>) and 
 <td class="asm-label"></td>
 <td class="address-1"><span id="46181"></span>46181</td>
 <td class="instruction">BIT 1,A</td>
-<td class="comment-1" rowspan="2">Has left been pressed? If so, jump to <a href="47091.html#47120">Berk_WalkLeft</a> to walk Berk left.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="47091.html#47120">Berk_WalkLeft</a> if "left" is being pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -220,7 +218,7 @@ Read the control input bitmap (<a href="62968.html">ControlInputBitmap</a>) and 
 <td class="asm-label"></td>
 <td class="address-1"><span id="46186"></span>46186</td>
 <td class="instruction">BIT 2,A</td>
-<td class="comment-1" rowspan="2">Has down (forward) been pressed? If so, jump to <a href="46144.html#46841">Berk_ReadControls_Down</a> to move Berk forward.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46841">Berk_ReadControls_Down</a> if "down" is being pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -231,7 +229,7 @@ Read the control input bitmap (<a href="62968.html">ControlInputBitmap</a>) and 
 <td class="asm-label"></td>
 <td class="address-1"><span id="46191"></span>46191</td>
 <td class="instruction">BIT 3,A</td>
-<td class="comment-1" rowspan="2">Has up (back) been pressed? If so, jump to <a href="46144.html#46432">Berk_ReadControls_Up</a> to move Berk back / up.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46432">Berk_ReadControls_Up</a> if "up" is being pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -242,18 +240,18 @@ Read the control input bitmap (<a href="62968.html">ControlInputBitmap</a>) and 
 <td class="asm-label"></td>
 <td class="address-1"><span id="46196"></span>46196</td>
 <td class="instruction">BIT 4,A</td>
-<td class="comment-1" rowspan="2">Has fire been pressed? If so, jump to <a href="46144.html#46245">Berk_ReadControls_OfferOrPutDown</a> to pick up, put down or offer to the trap.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46245">Berk_ReadControls_PutDown</a> if "fire" is being pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46198"></span>46198</td>
-<td class="instruction">JP NZ,<a href="46144.html#46245">Berk_ReadControls_OfferOrPutDown</a></td>
+<td class="instruction">JP NZ,<a href="46144.html#46245">Berk_ReadControls_PutDown</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46201"></span>46201</td>
 <td class="instruction">BIT 5,A</td>
-<td class="comment-1" rowspan="2">Has the secondary action key been pressed? If so, jump to <a href="46144.html#46382">Berk_ReadControls_SecondaryFire</a> for the alternate fire path.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46382">Berk_ReadControls_SecondaryFire</a> if the second fire key is being pressed.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -265,10 +263,10 @@ Read the control input bitmap (<a href="62968.html">ControlInputBitmap</a>) and 
 <span id="46206"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routines at <a href="47091.html">Berk_Interact_With_Entity</a>, <a href="47228.html">Berk_Push_Entity_Left</a> and <a href="47404.html">Berk_Push_Entity_Right</a>.
+This entry point is used by the routines at <a href="47091.html">Test_BerkLinedUp</a>, <a href="47228.html">Berk_Push_Entity_Left</a> and <a href="47404.html">Berk_Push_Entity_Right</a>.
 </div>
 <div class="paragraph">
-Handle idle: clear the holding lock and pick an idle script.
+Nothing is being pressed, or Berk can't do what was asked, so he stands still.
 </div>
 </div>
 </td>
@@ -277,13 +275,13 @@ Handle idle: clear the holding lock and pick an idle script.
 <td class="asm-label">Berk_ReadControls_Idle</td>
 <td class="address-2"><span id="46206"></span>46206</td>
 <td class="instruction">RES 3,(IX+3)</td>
-<td class="comment-1" rowspan="1">Reset bit 3 of flags byte 3 (<span class="register">IX</span>+3).</td>
+<td class="comment-1" rowspan="1">Berk isn't pushing anything (bit 3 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46210"></span>46210</td>
 <td class="instruction">BIT 1,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is Berk facing away (bit 1)? If not, use the forward-facing idle script at <a href="46144.html#46239">Berk_ReadControls_IdleFaceForwards</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46239">Berk_ReadControls_IdleFaceForwards</a> if Berk isn't facing away.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -294,7 +292,7 @@ Handle idle: clear the holding lock and pick an idle script.
 <td class="asm-label"></td>
 <td class="address-1"><span id="46216"></span>46216</td>
 <td class="instruction">BIT 2,(IX+3)</td>
-<td class="comment-1" rowspan="3">Test the mid-interaction latch (bit 2). Clear that latch. If it was set, still use the forward-facing idle script at <a href="46144.html#46239">Berk_ReadControls_IdleFaceForwards</a>.</td>
+<td class="comment-1" rowspan="3">Reset bit 2 of flags byte 3, and jump to <a href="46144.html#46239">Berk_ReadControls_IdleFaceForwards</a> if he was stepping sideways to line up with something (if it was set).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -310,31 +308,30 @@ Handle idle: clear the holding lock and pick an idle script.
 <td class="asm-label"></td>
 <td class="address-1"><span id="46226"></span>46226</td>
 <td class="instruction">BIT 3,(IX+9)</td>
-<td class="comment-1" rowspan="2">Is Berk's direction byte already "face up" bit 3? If not, continue the current script at <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to carry on with his script if he wasn't walking away.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46230"></span>46230</td>
-<td class="instruction">JP Z,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46233"></span>46233</td>
 <td class="instruction">LD HL,47565</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's back-facing idle script (<a href="47525.html">47565</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's back-facing idle script (<a href="47525.html#47565">BerkScript_IdleAway</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46236"></span>46236</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Run that script via <a href="60462.html#60464">ScriptInstruction</a>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46239"></span>
 <div class="comments">
 <div class="paragraph">
-Idle facing forwards: run Berk's forward-facing idle script at <a href="47525.html#47533">47533</a> via <a href="60462.html#60464">ScriptInstruction</a>.
+Berk stands facing forwards.
 </div>
 </div>
 </td>
@@ -343,29 +340,28 @@ Idle facing forwards: run Berk's forward-facing idle script at <a href="47525.ht
 <td class="asm-label">Berk_ReadControls_IdleFaceForwards</td>
 <td class="address-2"><span id="46239"></span>46239</td>
 <td class="instruction">LD HL,47533</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's forward-facing idle script (<a href="47525.html#47533">47533</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's forward-facing idle script (<a href="47525.html#47533">BerkScript_IdleForwards</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46242"></span>46242</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Run that script via <a href="60462.html#60464">ScriptInstruction</a>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46245"></span>
 <div class="comments">
 <div class="paragraph">
-Handle fire: pick up, put down or offer an item to the trap door.
+Fire puts down whatever Berk is carrying, if there is room for it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_OfferOrPutDown</td>
+<td class="asm-label">Berk_ReadControls_PutDown</td>
 <td class="address-2"><span id="46245"></span>46245</td>
 <td class="instruction">BIT 4,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is bit 4 of flags byte 3 (<span class="register">IX</span>+3) set? If not, fall back to idle at <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a> if Berk isn't carrying anything.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -376,24 +372,23 @@ Handle fire: pick up, put down or offer an item to the trap door.
 <td class="asm-label"></td>
 <td class="address-1"><span id="46252"></span>46252</td>
 <td class="instruction">LD A,(IX+6)</td>
-<td class="comment-1" rowspan="1">Load Berk's y-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="46144.html#46264">Berk_ReadControls_PutDownBehind</a> if he's on the upper level (y-extent 27).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46255"></span>46255</td>
 <td class="instruction">CP 27</td>
-<td class="comment-1" rowspan="2">Is Berk standing on the trap door row (y-extent 27)? If so, handle the offer at <a href="46144.html#46264">Berk_ReadControls_OfferOrPutDownOfferTrap</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46257"></span>46257</td>
-<td class="instruction">JR Z,<a href="46144.html#46264">Berk_ReadControls_OfferOrPutDownOfferTrap</a></td>
+<td class="instruction">JR Z,<a href="46144.html#46264">Berk_ReadControls_PutDownBehind</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46259"></span>46259</td>
 <td class="instruction">CP 35</td>
-<td class="comment-1" rowspan="2">Is he still below the offer band (y-extent &lt; 35)? If so, idle at <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a> if he's still on his way between the levels (y-extent less than 35).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -405,245 +400,232 @@ Handle fire: pick up, put down or offer an item to the trap door.
 <span id="46264"></span>
 <div class="comments">
 <div class="paragraph">
-Facing away: use <a href="62047.html">Test_EntityBehind_SkipBerk</a> to check for anything behind the held entity, then put it down or turn round.
+When he's facing away, the entity goes down behind him.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_OfferOrPutDownOfferTrap</td>
+<td class="asm-label">Berk_ReadControls_PutDownBehind</td>
 <td class="address-2"><span id="46264"></span>46264</td>
 <td class="instruction">BIT 1,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is Berk facing away? If not, try the forward-facing offer path at <a href="46144.html#46335">Berk_ReadControls_OfferOrPutDownFaceForwards</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46335">Berk_ReadControls_PutDownInFront</a> if Berk isn't facing away.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46268"></span>46268</td>
-<td class="instruction">JR Z,<a href="46144.html#46335">Berk_ReadControls_OfferOrPutDownFaceForwards</a></td>
+<td class="instruction">JR Z,<a href="46144.html#46335">Berk_ReadControls_PutDownInFront</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46270"></span>46270</td>
 <td class="instruction">PUSH IX</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">IX</span> on the stack.</td>
+<td class="comment-1" rowspan="4">Call <a href="62047.html">Find_EntityBehind</a> to see what is behind the entity he's holding (<a href="29356.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46272"></span>46272</td>
 <td class="instruction">LD IX,(29356)</td>
-<td class="comment-1" rowspan="1">Switch <span class="register">IX</span> to the held entity (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46276"></span>46276</td>
-<td class="instruction">CALL <a href="62047.html">Test_EntityBehind_SkipBerk</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62047.html">Test_EntityBehind_SkipBerk</a> to test for an entity behind the held entity.</td>
+<td class="instruction">CALL <a href="62047.html">Find_EntityBehind</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46279"></span>46279</td>
 <td class="instruction">POP IX</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">IX</span> from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46281"></span>46281</td>
-<td class="instruction">JR C,<a href="46144.html#46323">Berk_ReadControls_OfferOrPutDownPutDown</a></td>
-<td class="comment-1" rowspan="1">If there is nothing there, put the held entity down at <a href="46144.html#46323">Berk_ReadControls_OfferOrPutDownPutDown</a>.</td>
+<td class="instruction">JR C,<a href="46144.html#46323">Berk_ReadControls_PutDownBehindScript</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="46144.html#46323">Berk_ReadControls_PutDownBehindScript</a> to put it down if there's nothing there.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46283"></span>46283</td>
 <td class="instruction">CP 61</td>
-<td class="comment-1" rowspan="2">Is the entity found there the dumb waiter (type 61)? If not, turn Berk round at <a href="46144.html#46329">Berk_ReadControls_OfferOrPutDownTurnForwards</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46329">Berk_ReadControls_PutDownTurnRound</a> if it isn't the dumb waiter (type 61).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46285"></span>46285</td>
-<td class="instruction">JR NZ,<a href="46144.html#46329">Berk_ReadControls_OfferOrPutDownTurnForwards</a></td>
+<td class="instruction">JR NZ,<a href="46144.html#46329">Berk_ReadControls_PutDownTurnRound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46287"></span>46287</td>
 <td class="instruction">LD A,(29363)</td>
-<td class="comment-1" rowspan="1">Fetch the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="46144.html#46329">Berk_ReadControls_PutDownTurnRound</a> if there's already something on the dumb waiter (bit 3 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46290"></span>46290</td>
 <td class="instruction">BIT 3,A</td>
-<td class="comment-1" rowspan="2">Has an object already been offered to the trap (bit 3)? If so, turn Berk round at <a href="46144.html#46329">Berk_ReadControls_OfferOrPutDownTurnForwards</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46292"></span>46292</td>
-<td class="instruction">JR NZ,<a href="46144.html#46329">Berk_ReadControls_OfferOrPutDownTurnForwards</a></td>
+<td class="instruction">JR NZ,<a href="46144.html#46329">Berk_ReadControls_PutDownTurnRound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46294"></span>46294</td>
 <td class="instruction">SET 3,A</td>
-<td class="comment-1" rowspan="1">Mark "object offered to the trap" (set bit 3).</td>
+<td class="comment-1" rowspan="2">Note that there is now.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46296"></span>46296</td>
 <td class="instruction">LD (29363),A</td>
-<td class="comment-1" rowspan="1">Write the updated game event flags back to <a href="29363.html">GameEventFlags</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46299"></span>46299</td>
 <td class="instruction">LD IY,(29356)</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the held entity (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="3">Mark the entity as being on the dumb waiter, and store its address at <a href="35689.html#36233">Pointer_LastEntityOnDumbWaiter</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46303"></span>46303</td>
 <td class="instruction">SET 6,(IY+1)</td>
-<td class="comment-1" rowspan="1">Set that entity's can-fall latch (bit 6).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46307"></span>46307</td>
 <td class="instruction">LD (36233),IY</td>
-<td class="comment-1" rowspan="1">Remember it as the trap door entity pointer slot (<a href="35689.html#36233">36233</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46311"></span>46311</td>
 <td class="instruction">LD A,(IY+0)</td>
-<td class="comment-1" rowspan="1">Load the held entity's type.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="46144.html#46323">Berk_ReadControls_PutDownBehindScript</a> if it isn't Boney (type 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46314"></span>46314</td>
 <td class="instruction">CP 1</td>
-<td class="comment-1" rowspan="2">Is it type 1? If not, put it down at <a href="46144.html#46323">Berk_ReadControls_OfferOrPutDownPutDown</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46316"></span>46316</td>
-<td class="instruction">JR NZ,<a href="46144.html#46323">Berk_ReadControls_OfferOrPutDownPutDown</a></td>
+<td class="instruction">JR NZ,<a href="46144.html#46323">Berk_ReadControls_PutDownBehindScript</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46318"></span>46318</td>
 <td class="instruction">LD A,8</td>
-<td class="comment-1" rowspan="1">Load the Bad Tempered Thing "object offered" state (8).</td>
+<td class="comment-1" rowspan="2">Set Boney's state (<a href="29383.html">BoneyState</a>) to 8.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46320"></span>46320</td>
 <td class="instruction">LD (29383),A</td>
-<td class="comment-1" rowspan="1">Store it at <a href="29383.html">BadTemperedThingState</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46323"></span>
 <div class="comments">
 <div class="paragraph">
-Run Berk's facing-away put-down script (<a href="47525.html">47679</a>).
+There is room for the entity.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_OfferOrPutDownPutDown</td>
+<td class="asm-label">Berk_ReadControls_PutDownBehindScript</td>
 <td class="address-2"><span id="46323"></span>46323</td>
 <td class="instruction">LD HL,47679</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's facing-away put-down script (<a href="47525.html">47679</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's facing-away put-down script (<a href="47525.html#47679">BerkScript_PutDownBehind</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46326"></span>46326</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Run that script via <a href="60462.html#60464">ScriptInstruction</a>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46329"></span>
 <div class="comments">
 <div class="paragraph">
-There is no space to put it down, so turn Berk to face forwards instead (<a href="47525.html">Data_BerkScripts</a>).
+There isn't any room, so Berk turns round instead.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_OfferOrPutDownTurnForwards</td>
+<td class="asm-label">Berk_ReadControls_PutDownTurnRound</td>
 <td class="address-2"><span id="46329"></span>46329</td>
 <td class="instruction">LD HL,47525</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's turn-to-face-forwards script (<a href="47525.html">Data_BerkScripts</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's turn-to-face-forwards script (<a href="47525.html">Data_BerkScripts</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46332"></span>46332</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Run that script via <a href="60462.html#60464">ScriptInstruction</a>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46335"></span>
 <div class="comments">
 <div class="paragraph">
-Forward-facing fire path: let go of the held entity if nothing is in the way.
+When he's facing forwards, the entity goes down in front of him. On the upper level that means dropping it over the edge.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_OfferOrPutDownFaceForwards</td>
+<td class="asm-label">Berk_ReadControls_PutDownInFront</td>
 <td class="address-2"><span id="46335"></span>46335</td>
 <td class="instruction">LD A,(IX+6)</td>
-<td class="comment-1" rowspan="1">Load Berk's y-extent.</td>
+<td class="comment-1" rowspan="1">Fetch Berk's y-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46338"></span>46338</td>
 <td class="instruction">PUSH IX</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">IX</span> on the stack.</td>
+<td class="comment-1" rowspan="2">Stash <span class="register">IX</span> on the stack, and point it at the entity he's holding (<a href="29356.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46340"></span>46340</td>
 <td class="instruction">LD IX,(29356)</td>
-<td class="comment-1" rowspan="1">Switch <span class="register">IX</span> to the held entity (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46344"></span>46344</td>
 <td class="instruction">CP 27</td>
-<td class="comment-1" rowspan="2">Is Berk on the trap door row (y-extent 27)? If so, handle that offer at <a href="46144.html#46366">Berk_ReadControls_OfferOrPutDownTrapRow</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46366">Berk_ReadControls_PutDownOverEdge</a> if Berk is on the upper level (27).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46346"></span>46346</td>
-<td class="instruction">JR Z,<a href="46144.html#46366">Berk_ReadControls_OfferOrPutDownTrapRow</a></td>
+<td class="instruction">JR Z,<a href="46144.html#46366">Berk_ReadControls_PutDownOverEdge</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46348"></span>46348</td>
-<td class="instruction">CALL <a href="62146.html">Test_EntityOverlap</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62146.html">Test_EntityOverlap</a> to test for anything overlapping the held entity.</td>
+<td class="instruction">CALL <a href="62146.html">Find_EntityInFront</a></td>
+<td class="comment-1" rowspan="2">Call <a href="62146.html">Find_EntityInFront</a> to see what is in the way of the entity.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46351"></span>46351</td>
 <td class="instruction">POP IX</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">IX</span> from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46353"></span>46353</td>
-<td class="instruction">JR C,<a href="46144.html#46360">Berk_ReadControls_OfferOrPutDownLetGo</a></td>
-<td class="comment-1" rowspan="1">If there is nothing in the way, let go of it at <a href="46144.html#46360">Berk_ReadControls_OfferOrPutDownLetGo</a>.</td>
+<td class="instruction">JR C,<a href="46144.html#46360">Berk_ReadControls_PutDownInFrontScript</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="46144.html#46360">Berk_ReadControls_PutDownInFrontScript</a> if there isn't anything there.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46355"></span>46355</td>
 <td class="instruction">CP 50</td>
-<td class="comment-1" rowspan="2">Is the type of the entity in the way less than 50? If so, idle at <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a> if it's something which can't be dropped onto (a type less than 50).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -655,50 +637,48 @@ Forward-facing fire path: let go of the held entity if nothing is in the way.
 <span id="46360"></span>
 <div class="comments">
 <div class="paragraph">
-Run Berk's letting-go script (<a href="47525.html">47665</a>).
+There is room for the entity.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_OfferOrPutDownLetGo</td>
+<td class="asm-label">Berk_ReadControls_PutDownInFrontScript</td>
 <td class="address-2"><span id="46360"></span>46360</td>
 <td class="instruction">LD HL,47665</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's letting-go script (<a href="47525.html">47665</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's letting-go script (<a href="47525.html#47665">BerkScript_LetGoInFront</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46363"></span>46363</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Run that script via <a href="60462.html#60464">ScriptInstruction</a>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46366"></span>
 <div class="comments">
 <div class="paragraph">
-On the trap door row facing forwards: check what is in the way, then drop the held entity into the next room.
+Berk is on the upper level. Only something like a pillar (type 53) stops the entity from being dropped to the level below.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_OfferOrPutDownTrapRow</td>
+<td class="asm-label">Berk_ReadControls_PutDownOverEdge</td>
 <td class="address-2"><span id="46366"></span>46366</td>
-<td class="instruction">CALL <a href="62146.html">Test_EntityOverlap</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62146.html">Test_EntityOverlap</a> to test for anything overlapping the held entity.</td>
+<td class="instruction">CALL <a href="62146.html">Find_EntityInFront</a></td>
+<td class="comment-1" rowspan="2">Call <a href="62146.html">Find_EntityInFront</a> to see what is in the way of the entity.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46369"></span>46369</td>
 <td class="instruction">POP IX</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">IX</span> from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46371"></span>46371</td>
 <td class="instruction">CP 53</td>
-<td class="comment-1" rowspan="2">Is the entity in the way type 53? If so, idle at <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a> if it's type 53.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -709,20 +689,19 @@ On the trap door row facing forwards: check what is in the way, then drop the he
 <td class="asm-label"></td>
 <td class="address-1"><span id="46376"></span>46376</td>
 <td class="instruction">LD HL,47719</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's drop-into-the-next-room script (<a href="47525.html">47719</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's script to drop the entity one step closer (<a href="47525.html#47719">BerkScript_DropOverEdge</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46379"></span>46379</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Run that script via <a href="60462.html#60464">ScriptInstruction</a>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46382"></span>
 <div class="comments">
 <div class="paragraph">
-Handle secondary fire: tip up the held entity when carrying, otherwise idle.
+The second fire key tips up the entity Berk is carrying, so that things fall out of it.
 </div>
 </div>
 </td>
@@ -731,7 +710,7 @@ Handle secondary fire: tip up the held entity when carrying, otherwise idle.
 <td class="asm-label">Berk_ReadControls_SecondaryFire</td>
 <td class="address-2"><span id="46382"></span>46382</td>
 <td class="instruction">BIT 4,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is bit 4 of flags byte 3 (<span class="register">IX</span>+3) set? If not, idle at <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a> if Berk isn't carrying anything.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -742,7 +721,7 @@ Handle secondary fire: tip up the held entity when carrying, otherwise idle.
 <td class="asm-label"></td>
 <td class="address-1"><span id="46389"></span>46389</td>
 <td class="instruction">BIT 1,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is Berk facing away? If not, try the forward-facing secondary path at <a href="46144.html#46401">Berk_ReadControls_SecondaryFireForwards</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46401">Berk_ReadControls_SecondaryFireForwards</a> if Berk isn't facing away.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -753,20 +732,19 @@ Handle secondary fire: tip up the held entity when carrying, otherwise idle.
 <td class="asm-label"></td>
 <td class="address-1"><span id="46395"></span>46395</td>
 <td class="instruction">LD HL,47525</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's turn-to-face-forwards script (<a href="47525.html">Data_BerkScripts</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's turn-to-face-forwards script (<a href="47525.html">Data_BerkScripts</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46398"></span>46398</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Run that script via <a href="60462.html#60464">ScriptInstruction</a>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46401"></span>
 <div class="comments">
 <div class="paragraph">
-Forward-facing secondary fire: check nothing is in the way using <a href="62146.html">Test_EntityOverlap</a>, then tip up the held entity.
+Berk is facing forwards, so see if the entity can be tipped up.
 </div>
 </div>
 </td>
@@ -775,43 +753,41 @@ Forward-facing secondary fire: check nothing is in the way using <a href="62146.
 <td class="asm-label">Berk_ReadControls_SecondaryFireForwards</td>
 <td class="address-2"><span id="46401"></span>46401</td>
 <td class="instruction">PUSH IX</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">IX</span> on the stack.</td>
+<td class="comment-1" rowspan="2">Stash <span class="register">IX</span> on the stack, and point it at the entity he's holding (<a href="29356.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46403"></span>46403</td>
 <td class="instruction">LD IX,(29356)</td>
-<td class="comment-1" rowspan="1">Switch <span class="register">IX</span> to the held entity (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46407"></span>46407</td>
 <td class="instruction">LD A,(IX+2)</td>
-<td class="comment-1" rowspan="1">Load the held entity's flags byte 2.</td>
+<td class="comment-1" rowspan="1">Fetch flags byte 2 of the entity.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46410"></span>46410</td>
 <td class="instruction">AND %01000010</td>
-<td class="comment-1" rowspan="1">Keep only bits 6 and 1 (can-fall / facing-left).</td>
+<td class="comment-1" rowspan="1">Keep only bits 1 (it's a container) and 6 (it's already being tipped).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46412"></span>46412</td>
 <td class="instruction">JR Z,<a href="46144.html#46427">Berk_ReadControls_SecondaryFireAbort</a></td>
-<td class="comment-1" rowspan="1">If neither bit is set, abandon the secondary action at <a href="46144.html#46427">Berk_ReadControls_SecondaryFireAbort</a>.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="46144.html#46427">Berk_ReadControls_SecondaryFireAbort</a> if they're both reset, as there is nothing to tip.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46414"></span>46414</td>
-<td class="instruction">CALL <a href="62146.html">Test_EntityOverlap</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62146.html">Test_EntityOverlap</a> to test for anything overlapping the held entity.</td>
+<td class="instruction">CALL <a href="62146.html">Find_EntityInFront</a></td>
+<td class="comment-1" rowspan="2">Call <a href="62146.html">Find_EntityInFront</a>, and jump to <a href="46144.html#46427">Berk_ReadControls_SecondaryFireAbort</a> if anything is in the way.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46417"></span>46417</td>
 <td class="instruction">JR NC,<a href="46144.html#46427">Berk_ReadControls_SecondaryFireAbort</a></td>
-<td class="comment-1" rowspan="1">If something is in the way, abandon at <a href="46144.html#46427">Berk_ReadControls_SecondaryFireAbort</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -823,20 +799,19 @@ Forward-facing secondary fire: check nothing is in the way using <a href="62146.
 <td class="asm-label"></td>
 <td class="address-1"><span id="46421"></span>46421</td>
 <td class="instruction">LD HL,48033</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's tipping script (<a href="47525.html">48033</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's tipping script (<a href="47525.html#48033">BerkScript_Tip</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46424"></span>46424</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Run that script via <a href="60462.html#60464">ScriptInstruction</a>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46427"></span>
 <div class="comments">
 <div class="paragraph">
-Abort secondary fire and return Berk to idle at <a href="46144.html#46206">Berk_ReadControls_Idle</a>.
+The entity can't be tipped up.
 </div>
 </div>
 </td>
@@ -851,14 +826,14 @@ Abort secondary fire and return Berk to idle at <a href="46144.html#46206">Berk_
 <td class="asm-label"></td>
 <td class="address-1"><span id="46429"></span>46429</td>
 <td class="instruction">JP <a href="46144.html#46206">Berk_ReadControls_Idle</a></td>
-<td class="comment-1" rowspan="1">Idle at <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46432"></span>
 <div class="comments">
 <div class="paragraph">
-Handle up / back: turn or walk Berk toward the back of the room.
+Up walks Berk away, into the screen. He has to turn round first.
 </div>
 </div>
 </td>
@@ -867,7 +842,7 @@ Handle up / back: turn or walk Berk toward the back of the room.
 <td class="asm-label">Berk_ReadControls_Up</td>
 <td class="address-2"><span id="46432"></span>46432</td>
 <td class="instruction">BIT 1,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is Berk already facing away? If so, continue the up-walk at <a href="46144.html#46445">Berk_ReadControls_UpWalk</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46445">Berk_ReadControls_UpWalk</a> if Berk is already facing away.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -878,20 +853,19 @@ Handle up / back: turn or walk Berk toward the back of the room.
 <td class="asm-label"></td>
 <td class="address-1"><span id="46439"></span>46439</td>
 <td class="instruction">LD HL,47557</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's turn-to-face-back script (<a href="47525.html">47557</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's turn-to-face-back script (<a href="47525.html#47557">BerkScript_TurnAway</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46442"></span>46442</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Run that script via <a href="60462.html#60464">ScriptInstruction</a>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46445"></span>
 <div class="comments">
 <div class="paragraph">
-Walk Berk back/up: probe the row above, look for an entity behind him, then branch on collision height.
+See what is behind Berk. Its type decides what happens next.
 </div>
 </div>
 </td>
@@ -900,53 +874,51 @@ Walk Berk back/up: probe the row above, look for an entity behind him, then bran
 <td class="asm-label">Berk_ReadControls_UpWalk</td>
 <td class="address-2"><span id="46445"></span>46445</td>
 <td class="instruction">DEC (IX+5)</td>
-<td class="comment-1" rowspan="1">Probe one character above Berk's current y.</td>
+<td class="comment-1" rowspan="3">Call <a href="62034.html">Find_EntityOrBerkBehind</a> to look for an entity behind Berk, starting one character higher than he is.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46448"></span>46448</td>
-<td class="instruction">CALL <a href="62034.html">Test_EntityBehind</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62034.html">Test_EntityBehind</a> to look for an entity behind Berk.</td>
+<td class="instruction">CALL <a href="62034.html">Find_EntityOrBerkBehind</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46451"></span>46451</td>
 <td class="instruction">INC (IX+5)</td>
-<td class="comment-1" rowspan="1">Restore Berk's y after the probe.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46454"></span>46454</td>
-<td class="instruction">JP C,<a href="46144.html#46615">Update_Berk_Movement_And_Script_PartA</a></td>
-<td class="comment-1" rowspan="1">If nothing was found, jump to <a href="46144.html#46615">Update_Berk_Movement_And_Script_PartA</a>.</td>
+<td class="instruction">JP C,<a href="46144.html#46615">Berk_ReadControls_UpWalkAway</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="46144.html#46615">Berk_ReadControls_UpWalkAway</a> if there isn't anything there.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46457"></span>46457</td>
 <td class="instruction">CP 100</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 100? If not, jump to <a href="46144.html#46628">Update_Berk_Movement_And_Script_PartB</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46628">Berk_ReadControls_UpLineUp</a> if it's a way out (type 100 or higher).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46459"></span>46459</td>
-<td class="instruction">JP NC,<a href="46144.html#46628">Update_Berk_Movement_And_Script_PartB</a></td>
+<td class="instruction">JP NC,<a href="46144.html#46628">Berk_ReadControls_UpLineUp</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46462"></span>46462</td>
 <td class="instruction">CP 65</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 65? If so, jump to <a href="46144.html#46826">Update_Berk_Movement_And_Script_PartL</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46826">Berk_ReadControls_UpWalkIntoTrapDoor</a> if it's the open trap door (type 65).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46464"></span>46464</td>
-<td class="instruction">JP Z,<a href="46144.html#46826">Update_Berk_Movement_And_Script_PartL</a></td>
+<td class="instruction">JP Z,<a href="46144.html#46826">Berk_ReadControls_UpWalkIntoTrapDoor</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46467"></span>46467</td>
 <td class="instruction">CP 50</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 50? If not, jump to <a href="46144.html#46476">Berk_ReadControls_UpInteract</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46476">Berk_ReadControls_UpInteract</a> if it's part of the scenery (type 50 or higher).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -957,7 +929,7 @@ Walk Berk back/up: probe the row above, look for an entity behind him, then bran
 <td class="asm-label"></td>
 <td class="address-1"><span id="46471"></span>46471</td>
 <td class="instruction">CP 30</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> less than 30? If not, jump to <a href="47404.html#47494">Berk_ReadControls_FlingBerk</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="47404.html#47494">Berk_ReadControls_FlingBerk</a> if it's a creature (type 30 or higher).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -969,7 +941,7 @@ Walk Berk back/up: probe the row above, look for an entity behind him, then bran
 <span id="46476"></span>
 <div class="comments">
 <div class="paragraph">
-Up-path interact: offer to the trap, grab scenery, or hand off to <a href="47091.html">Berk_Interact_With_Entity</a>.
+Berk has reached an entity. He puts things onto it if he's carrying something, and otherwise picks it up or pushes it.
 </div>
 </div>
 </td>
@@ -978,52 +950,50 @@ Up-path interact: offer to the trap, grab scenery, or hand off to <a href="47091
 <td class="asm-label">Berk_ReadControls_UpInteract</td>
 <td class="address-2"><span id="46476"></span>46476</td>
 <td class="instruction">BIT 4,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is bit 4 of flags byte 3 (<span class="register">IX</span>+3) set? If so, jump to <a href="46144.html#46764">Update_Berk_Movement_And_Script_PartI</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46764">Berk_ReadControls_UpCarrying</a> if Berk is carrying something.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46480"></span>46480</td>
-<td class="instruction">JP NZ,<a href="46144.html#46764">Update_Berk_Movement_And_Script_PartI</a></td>
+<td class="instruction">JP NZ,<a href="46144.html#46764">Berk_ReadControls_UpCarrying</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46483"></span>46483</td>
 <td class="instruction">LD IY,(29354)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the last-collided entity pointer (<a href="29354.html">Pointer_LastCollidedEntity</a>).</td>
+<td class="comment-1" rowspan="4">Jump to <a href="46144.html#46658">Berk_ReadControls_UpPickUp</a> if it's a plant pot (type 15).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46487"></span>46487</td>
 <td class="instruction">LD A,(IY+0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's entity type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46490"></span>46490</td>
 <td class="instruction">CP 15</td>
-<td class="comment-1" rowspan="2">Is referenced entity's entity type equal to 15? If so, jump to <a href="46144.html#46658">Update_Berk_Movement_And_Script_PartD</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46492"></span>46492</td>
-<td class="instruction">JP Z,<a href="46144.html#46658">Update_Berk_Movement_And_Script_PartD</a></td>
+<td class="instruction">JP Z,<a href="46144.html#46658">Berk_ReadControls_UpPickUp</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46495"></span>46495</td>
 <td class="instruction">BIT 4,(IY+1)</td>
-<td class="comment-1" rowspan="2">Is bit 4 of the referenced entity's flags byte 1 set? If so, jump to <a href="46144.html#46658">Update_Berk_Movement_And_Script_PartD</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46658">Berk_ReadControls_UpPickUp</a> if it can be picked up (bit 4 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46499"></span>46499</td>
-<td class="instruction">JP NZ,<a href="46144.html#46658">Update_Berk_Movement_And_Script_PartD</a></td>
+<td class="instruction">JP NZ,<a href="46144.html#46658">Berk_ReadControls_UpPickUp</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46502"></span>46502</td>
 <td class="instruction">BIT 3,(IY+1)</td>
-<td class="comment-1" rowspan="2">Is bit 3 of the referenced entity's flags byte 1 set? If not, jump to <a href="46144.html#46584">Berk_ReadControls_UpIdleFacingAway</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46584">Berk_ReadControls_UpIdleFacingAway</a> if it can't be pushed (bit 3 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1033,42 +1003,40 @@ Up-path interact: offer to the trap, grab scenery, or hand off to <a href="47091
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46508"></span>46508</td>
-<td class="instruction">CALL <a href="47091.html">Berk_Interact_With_Entity</a></td>
-<td class="comment-1" rowspan="3">Call <a href="47091.html">Berk_Interact_With_Entity</a> to let Berk interact with an entity? If so, jump to <a href="47009.html#47011">Berk_ReadControls_DownBitTest</a>? If not, jump to <a href="47009.html#47028">Berk_ReadControls_DownPartT</a>.</td>
+<td class="instruction">CALL <a href="47091.html">Test_BerkLinedUp</a></td>
+<td class="comment-1" rowspan="3">Call <a href="47091.html">Test_BerkLinedUp</a> to see if Berk is lined up. If he's too far right, jump to <a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a> to walk left. If he's too far left, jump to <a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a> to walk right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46511"></span>46511</td>
-<td class="instruction">JP C,<a href="47009.html#47011">Berk_ReadControls_DownBitTest</a></td>
+<td class="instruction">JP C,<a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46514"></span>46514</td>
-<td class="instruction">JP NZ,<a href="47009.html#47028">Berk_ReadControls_DownPartT</a></td>
+<td class="instruction">JP NZ,<a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46517"></span>46517</td>
 <td class="instruction">PUSH IX</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">IX</span> on the stack.</td>
+<td class="comment-1" rowspan="2">Stash <span class="register">IX</span> on the stack, and point it at the entity (<a href="29354.html">Pointer_LastEntityFound</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46519"></span>46519</td>
 <td class="instruction">LD IX,(29354)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IX</span> with the last-collided entity pointer (<a href="29354.html">Pointer_LastCollidedEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46523"></span>46523</td>
 <td class="instruction">LD A,(IX+4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="46144.html#46582">Berk_ReadControls_UpRestore</a> if it's already as far back as it can go (depth 0).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46526"></span>46526</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the current entity's room index zero? If so, jump to <a href="46144.html#46582">Berk_ReadControls_UpRestore</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1079,58 +1047,55 @@ Up-path interact: offer to the trap, grab scenery, or hand off to <a href="47091
 <td class="asm-label"></td>
 <td class="address-1"><span id="46529"></span>46529</td>
 <td class="instruction">CP 1</td>
-<td class="comment-1" rowspan="2">Is the current entity's room index equal to 1? If not, jump to <a href="46144.html#46548">Berk_ReadControls_UpRoomCheck</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46548">Berk_ReadControls_UpTestBehindEntity</a> if it isn't at depth 1, in front of the dumb waiter.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46531"></span>46531</td>
-<td class="instruction">JR NZ,<a href="46144.html#46548">Berk_ReadControls_UpRoomCheck</a></td>
+<td class="instruction">JR NZ,<a href="46144.html#46548">Berk_ReadControls_UpTestBehindEntity</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46533"></span>46533</td>
 <td class="instruction">LD (36233),IX</td>
-<td class="comment-1" rowspan="1">Store <span class="register">IX</span> in the trap door entity pointer (<a href="35689.html#36233">36233</a>).</td>
+<td class="comment-1" rowspan="4">Put it on the dumb waiter: store its address at <a href="35689.html#36233">Pointer_LastEntityOnDumbWaiter</a> and mark it as being there. Also set bit 3 of <a href="29363.html">GameEventFlags</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46537"></span>46537</td>
 <td class="instruction">SET 6,(IX+1)</td>
-<td class="comment-1" rowspan="1">Set bit 6 of the current entity's flags byte 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46541"></span>46541</td>
 <td class="instruction">LD HL,29363</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46544"></span>46544</td>
 <td class="instruction">SET 3,(HL)</td>
-<td class="comment-1" rowspan="1">Set "object has been offered to the trap" (bit 3 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46546"></span>46546</td>
 <td class="instruction">JR <a href="46144.html#46590">Berk_ReadControls_UpPushEntity</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="46144.html#46590">Berk_ReadControls_UpPushEntity</a> to store Berk's extra state.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="46144.html#46590">Berk_ReadControls_UpPushEntity</a> to push it.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46548"></span>
 <div class="comments">
 <div class="paragraph">
-Check what is behind the entity being pushed: nothing, the dumb waiter (type 61) or the mossy arch (type 104).
+The entity isn't at the back yet, so see what is behind it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_UpRoomCheck</td>
+<td class="asm-label">Berk_ReadControls_UpTestBehindEntity</td>
 <td class="address-2"><span id="46548"></span>46548</td>
-<td class="instruction">CALL <a href="62043.html">Test_EntityBehind_AtDepth</a></td>
-<td class="comment-1" rowspan="2">Call <a href="62043.html">Test_EntityBehind_AtDepth</a> to test for an entity further back. If there is none, jump to <a href="46144.html#46590">Berk_ReadControls_UpPushEntity</a>.</td>
+<td class="instruction">CALL <a href="62043.html">Find_EntityFurtherBack</a></td>
+<td class="comment-1" rowspan="2">Call <a href="62043.html">Find_EntityFurtherBack</a> to look one step further away. If there is nothing there, jump to <a href="46144.html#46590">Berk_ReadControls_UpPushEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1141,7 +1106,7 @@ Check what is behind the entity being pushed: nothing, the dumb waiter (type 61)
 <td class="asm-label"></td>
 <td class="address-1"><span id="46553"></span>46553</td>
 <td class="instruction">CP 61</td>
-<td class="comment-1" rowspan="2">Is the entity found type 61 (the dumb waiter)? If so, jump to <a href="46144.html#46590">Berk_ReadControls_UpPushEntity</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46590">Berk_ReadControls_UpPushEntity</a> if it's the dumb waiter (type 61).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1152,7 +1117,7 @@ Check what is behind the entity being pushed: nothing, the dumb waiter (type 61)
 <td class="asm-label"></td>
 <td class="address-1"><span id="46557"></span>46557</td>
 <td class="instruction">CP 104</td>
-<td class="comment-1" rowspan="2">Is the entity found type 104 (the mossy arch)? If not, jump to <a href="46144.html#46582">Berk_ReadControls_UpRestore</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46582">Berk_ReadControls_UpRestore</a> if it isn't the arch in front of the dumb waiter (type 104).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1163,13 +1128,12 @@ Check what is behind the entity being pushed: nothing, the dumb waiter (type 61)
 <td class="asm-label"></td>
 <td class="address-1"><span id="46561"></span>46561</td>
 <td class="instruction">LD A,(29363)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="46144.html#46582">Berk_ReadControls_UpRestore</a> if there's already something on the dumb waiter (bit 3 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46564"></span>46564</td>
 <td class="instruction">BIT 3,A</td>
-<td class="comment-1" rowspan="2">Is bit 3 of game event flags set? If so, jump to <a href="46144.html#46582">Berk_ReadControls_UpRestore</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1180,13 +1144,12 @@ Check what is behind the entity being pushed: nothing, the dumb waiter (type 61)
 <td class="asm-label"></td>
 <td class="address-1"><span id="46568"></span>46568</td>
 <td class="instruction">LD A,(IX+7)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's x-coordinate.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="46144.html#46582">Berk_ReadControls_UpRestore</a> if the entity's left edge is to the left of the dumb waiter (152).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46571"></span>46571</td>
 <td class="instruction">CP 152</td>
-<td class="comment-1" rowspan="2">Is the current entity's x-coordinate less than 152? If so, jump to <a href="46144.html#46582">Berk_ReadControls_UpRestore</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1197,13 +1160,12 @@ Check what is behind the entity being pushed: nothing, the dumb waiter (type 61)
 <td class="asm-label"></td>
 <td class="address-1"><span id="46575"></span>46575</td>
 <td class="instruction">LD A,157</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 157.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="46144.html#46590">Berk_ReadControls_UpPushEntity</a> if its right edge is no further than 157, as it fits.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46577"></span>46577</td>
 <td class="instruction">CP (IX+8)</td>
-<td class="comment-1" rowspan="2">Does <span class="register">A</span> match this entity's x-extent? If not, jump to <a href="46144.html#46590">Berk_ReadControls_UpPushEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1215,7 +1177,7 @@ Check what is behind the entity being pushed: nothing, the dumb waiter (type 61)
 <span id="46582"></span>
 <div class="comments">
 <div class="paragraph">
-The entity can't be pushed away: restore Berk's entity pointer and idle.
+The entity can't be pushed any further.
 </div>
 </div>
 </td>
@@ -1231,7 +1193,7 @@ The entity can't be pushed away: restore Berk's entity pointer and idle.
 <span id="46584"></span>
 <div class="comments">
 <div class="paragraph">
-Run Berk's facing-away idle script (<a href="47525.html">47565</a>) when his way is blocked.
+Berk's way is blocked, so he stands facing away.
 </div>
 </div>
 </td>
@@ -1240,20 +1202,19 @@ Run Berk's facing-away idle script (<a href="47525.html">47565</a>) when his way
 <td class="asm-label">Berk_ReadControls_UpIdleFacingAway</td>
 <td class="address-2"><span id="46584"></span>46584</td>
 <td class="instruction">LD HL,47565</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's facing-away idle script (<a href="47525.html">47565</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's facing-away idle script (<a href="47525.html#47565">BerkScript_IdleAway</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46587"></span>46587</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46590"></span>
 <div class="comments">
 <div class="paragraph">
-Link the entity to Berk so that they move together, then launch the push-away script <a href="47525.html#47803">BerkScript_PushAway</a>.
+There is room behind the entity, so Berk pushes it. His script moves them both.
 </div>
 </div>
 </td>
@@ -1262,13 +1223,12 @@ Link the entity to Berk so that they move together, then launch the push-away sc
 <td class="asm-label">Berk_ReadControls_UpPushEntity</td>
 <td class="address-2"><span id="46590"></span>46590</td>
 <td class="instruction">PUSH IX</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">IX</span> on the stack.</td>
+<td class="comment-1" rowspan="5">Store the address of the entity in Berk's extra state.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46592"></span>46592</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="2">Restore <span class="register">BC</span> and <span class="register">IX</span> from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1279,129 +1239,124 @@ Link the entity to Berk so that they move together, then launch the push-away sc
 <td class="asm-label"></td>
 <td class="address-1"><span id="46595"></span>46595</td>
 <td class="instruction">LD (IX+12),C</td>
-<td class="comment-1" rowspan="1">Store <span class="register">C</span> in the current entity's extra state.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46598"></span>46598</td>
 <td class="instruction">LD (IX+13),B</td>
-<td class="comment-1" rowspan="1">Store <span class="register">B</span> in the current entity's extra state.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46601"></span>46601</td>
 <td class="instruction">SET 3,(IX+3)</td>
-<td class="comment-1" rowspan="1">Set bit 3 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">Mark Berk as pushing (bit 3 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46605"></span>46605</td>
 <td class="instruction">RES 2,(IX+3)</td>
-<td class="comment-1" rowspan="1">Reset bit 2 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">He's no longer stepping sideways (bit 2 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46609"></span>46609</td>
 <td class="instruction">LD HL,47803</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's push-away script (<a href="47525.html#47803">BerkScript_PushAway</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's push-away script (<a href="47525.html#47803">BerkScript_PushAway</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46612"></span>46612</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46615"></span>
 <div class="comments">
 <div class="paragraph">
-Nothing behind on up: walk away using <a href="47525.html#47759">BerkScript_WalkAway</a>, or keep the current script.
+There is nothing in Berk's way.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_Movement_And_Script_PartA</td>
+<td class="asm-label">Berk_ReadControls_UpWalkAway</td>
 <td class="address-2"><span id="46615"></span>46615</td>
 <td class="instruction">BIT 3,(IX+9)</td>
-<td class="comment-1" rowspan="2">Is bit 3 of the current entity's direction / state set? If so, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to carry on with his script if Berk is already walking away.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46619"></span>46619</td>
-<td class="instruction">JP NZ,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46622"></span>46622</td>
 <td class="instruction">LD HL,47759</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's walk-away script (<a href="47525.html#47759">BerkScript_WalkAway</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's walk-away script (<a href="47525.html#47759">BerkScript_WalkAway</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46625"></span>46625</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46628"></span>
 <div class="comments">
 <div class="paragraph">
-Up-path collision: let <a href="47091.html">Berk_Interact_With_Entity</a> decide interact vs the shared down-branch at <a href="47009.html#47028">Berk_ReadControls_DownPartT</a>.
+Berk has reached a way out, but he has to be lined up with it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_Movement_And_Script_PartB</td>
+<td class="asm-label">Berk_ReadControls_UpLineUp</td>
 <td class="address-2"><span id="46628"></span>46628</td>
-<td class="instruction">CALL <a href="47091.html">Berk_Interact_With_Entity</a></td>
-<td class="comment-1" rowspan="3">Call <a href="47091.html">Berk_Interact_With_Entity</a> to let Berk interact with an entity? If so, jump to <a href="46144.html#46639">Update_Berk_Movement_And_Script_PartC</a>? If not, jump to <a href="47009.html#47028">Berk_ReadControls_DownPartT</a>.</td>
+<td class="instruction">CALL <a href="47091.html">Test_BerkLinedUp</a></td>
+<td class="comment-1" rowspan="3">Call <a href="47091.html">Test_BerkLinedUp</a> to see if he's lined up. If he is, jump to <a href="46144.html#46639">Berk_ReadControls_UpTestWayOut</a>. If he's too far left, jump to <a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46631"></span>46631</td>
-<td class="instruction">JR Z,<a href="46144.html#46639">Update_Berk_Movement_And_Script_PartC</a></td>
+<td class="instruction">JR Z,<a href="46144.html#46639">Berk_ReadControls_UpTestWayOut</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46633"></span>46633</td>
-<td class="instruction">JP NC,<a href="47009.html#47028">Berk_ReadControls_DownPartT</a></td>
+<td class="instruction">JP NC,<a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46636"></span>46636</td>
-<td class="instruction">JP <a href="47009.html#47011">Berk_ReadControls_DownBitTest</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="47009.html#47011">Berk_ReadControls_DownBitTest</a>.</td>
+<td class="instruction">JP <a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a></td>
+<td class="comment-1" rowspan="1">He's too far right, so jump to <a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46639"></span>
 <div class="comments">
 <div class="paragraph">
-Special room interact: refresh the camera origin from Berk movement data and resume.
+Type 102 leads out of the Swamp. The others are simply walked through.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_Movement_And_Script_PartC</td>
+<td class="asm-label">Berk_ReadControls_UpTestWayOut</td>
 <td class="address-2"><span id="46639"></span>46639</td>
 <td class="instruction">LD A,C</td>
-<td class="comment-1" rowspan="1">Copy the saved count/flag from <span class="register">C</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="46144.html#46615">Berk_ReadControls_UpWalkAway</a> if it isn't type 102.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46640"></span>46640</td>
 <td class="instruction">CP 102</td>
-<td class="comment-1" rowspan="2">Is 157 equal to 102? If not, jump to <a href="46144.html#46615">Update_Berk_Movement_And_Script_PartA</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46642"></span>46642</td>
-<td class="instruction">JR NZ,<a href="46144.html#46615">Update_Berk_Movement_And_Script_PartA</a></td>
+<td class="instruction">JR NZ,<a href="46144.html#46615">Berk_ReadControls_UpWalkAway</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1413,110 +1368,126 @@ Special room interact: refresh the camera origin from Berk movement data and res
 <td class="asm-label"></td>
 <td class="address-1"><span id="46645"></span>46645</td>
 <td class="instruction">LD HL,46653</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk movement script data (<a href="46144.html#46653">46653</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="46144.html#46977">Berk_ReadControls_MoveCamera</a> with Berk's new position (<a href="46144.html#46653">Data_ArrivalPositionFromSwamp</a>), and 160 as the camera's left edge.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46648"></span>46648</td>
 <td class="instruction">LD A,160</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 160.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46650"></span>46650</td>
-<td class="instruction">JP <a href="46144.html#46977">Berk_ReadControls_DownCameraCopy</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="46144.html#46977">Berk_ReadControls_DownCameraCopy</a> to refresh the camera room origin.</td>
+<td class="instruction">JP <a href="46144.html#46977">Berk_ReadControls_MoveCamera</a></td>
 </tr>
 <tr>
-<td class="asm-label"></td>
+<td class="routine-comment" colspan="5">
+<span id="46653"></span>
+<div class="comments">
+<div class="paragraph">
+Berk's position after he leaves the Swamp, copied by <a href="46144.html#46977">Berk_ReadControls_MoveCamera</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">Data_ArrivalPositionFromSwamp</td>
 <td class="address-1"><span id="46653"></span>46653</td>
-<td class="instruction">INC B</td>
-<td class="comment-1" rowspan="1">Advance the layout-table index in <span class="register">B</span>.</td>
+<td class="instruction">DEFB 4</td>
+<td class="comment-1" rowspan="1">Depth: 4.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46654"></span>46654</td>
-<td class="instruction">LD HL,41511</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at graphic layout/table <a href="41464.html">41511</a>.</td>
+<td class="instruction">DEFB 33</td>
+<td class="comment-1" rowspan="1">Y coordinate: 33.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46655"></span>46655</td>
+<td class="instruction">DEFB 39</td>
+<td class="comment-1" rowspan="1">Y extent: 39.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="46656"></span>46656</td>
+<td class="instruction">DEFB 162</td>
+<td class="comment-1" rowspan="1">X coordinate: 162.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46657"></span>46657</td>
-<td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1">Test whether 160 is zero (clear carry).</td>
+<td class="instruction">DEFB 167</td>
+<td class="comment-1" rowspan="1">X extent: 167.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46658"></span>
 <div class="comments">
 <div class="paragraph">
-Plant-pot / type-15 up interact: retarget layout <a href="41090.html#41141">GraphicLayout_EyeballPlantLevel4</a> and update plant pots.
+Berk has reached something he can pick up, or a plant pot.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_Movement_And_Script_PartD</td>
+<td class="asm-label">Berk_ReadControls_UpPickUp</td>
 <td class="address-2"><span id="46658"></span>46658</td>
-<td class="instruction">CALL <a href="47091.html">Berk_Interact_With_Entity</a></td>
-<td class="comment-1" rowspan="3">Call <a href="47091.html">Berk_Interact_With_Entity</a> to let Berk interact with an entity? If so, jump to <a href="47009.html#47011">Berk_ReadControls_DownBitTest</a>? If not, jump to <a href="47009.html#47028">Berk_ReadControls_DownPartT</a>.</td>
+<td class="instruction">CALL <a href="47091.html">Test_BerkLinedUp</a></td>
+<td class="comment-1" rowspan="3">Call <a href="47091.html">Test_BerkLinedUp</a> to see if Berk is lined up. If he's too far right, jump to <a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a> to walk left. If he's too far left, jump to <a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a> to walk right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46661"></span>46661</td>
-<td class="instruction">JP C,<a href="47009.html#47011">Berk_ReadControls_DownBitTest</a></td>
+<td class="instruction">JP C,<a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46664"></span>46664</td>
-<td class="instruction">JP NZ,<a href="47009.html#47028">Berk_ReadControls_DownPartT</a></td>
+<td class="instruction">JP NZ,<a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46667"></span>46667</td>
 <td class="instruction">LD B,(IX+6)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with the current entity's y-extent.</td>
+<td class="comment-1" rowspan="2">Keep the bottom row of Berk, less one, in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46670"></span>46670</td>
 <td class="instruction">DEC B</td>
-<td class="comment-1" rowspan="1">Step the loop counter in <span class="register">B</span> back by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46671"></span>46671</td>
 <td class="instruction">LD IY,(29354)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the last-collided entity pointer (<a href="29354.html">Pointer_LastCollidedEntity</a>).</td>
+<td class="comment-1" rowspan="4">Jump to <a href="46144.html#46716">Berk_ReadControls_UpHoldEntity</a> if it isn't a plant pot (type 15).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46675"></span>46675</td>
 <td class="instruction">LD A,(IY+0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's entity type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46678"></span>46678</td>
 <td class="instruction">CP 15</td>
-<td class="comment-1" rowspan="2">Is referenced entity's entity type equal to 15? If not, jump to <a href="46144.html#46716">Update_Berk_Movement_And_Script_PartE</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46680"></span>46680</td>
-<td class="instruction">JR NZ,<a href="46144.html#46716">Update_Berk_Movement_And_Script_PartE</a></td>
+<td class="instruction">JR NZ,<a href="46144.html#46716">Berk_ReadControls_UpHoldEntity</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46682"></span>46682</td>
 <td class="instruction">LD A,(IY+9)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's direction / state.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="46144.html#46584">Berk_ReadControls_UpIdleFacingAway</a> if the plant hasn't finished growing (stage 7).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46685"></span>46685</td>
 <td class="instruction">CP 7</td>
-<td class="comment-1" rowspan="2">Is referenced entity's direction / state equal to 7? If not, jump to <a href="46144.html#46584">Berk_ReadControls_UpIdleFacingAway</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1524,225 +1495,222 @@ Plant-pot / type-15 up interact: retarget layout <a href="41090.html#41141">Grap
 <td class="instruction">JP NZ,<a href="46144.html#46584">Berk_ReadControls_UpIdleFacingAway</a></td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="46690"></span>
+<div class="comments">
+<div class="paragraph">
+Berk picks the plant's eyeball, not the pot.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46690"></span>46690</td>
 <td class="instruction">LD (IY+9),11</td>
-<td class="comment-1" rowspan="1">Write 11 to the referenced entity's direction / state.</td>
+<td class="comment-1" rowspan="1">Move the plant on to stage 11.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46694"></span>46694</td>
 <td class="instruction">LD BC,41141</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with graphic layout address <a href="41090.html#41141">GraphicLayout_EyeballPlantLevel4</a>.</td>
+<td class="comment-1" rowspan="3">Change the pot's layout to the bare plant (<a href="41090.html#41141">GraphicLayout_EyeballPlant_FourthLevel</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46697"></span>46697</td>
 <td class="instruction">LD (IY+10),C</td>
-<td class="comment-1" rowspan="1">Set the low byte of the referenced entity's graphic layout address from <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46700"></span>46700</td>
 <td class="instruction">LD (IY+11),B</td>
-<td class="comment-1" rowspan="1">Set the high byte of the referenced entity's graphic layout address from <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46703"></span>46703</td>
 <td class="instruction">PUSH IX</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">IX</span> on the stack.</td>
+<td class="comment-1" rowspan="5">Call <a href="52961.html">Create_Eyeball</a> with <span class="register">IX</span> pointing at the pot, to make an eyeball 6 characters above it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46705"></span>46705</td>
 <td class="instruction">LD IX,(29354)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IX</span> with the last-collided entity pointer (<a href="29354.html">Pointer_LastCollidedEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46709"></span>46709</td>
 <td class="instruction">LD C,6</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with 6 as an entity/loop count.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46711"></span>46711</td>
-<td class="instruction">CALL <a href="52961.html">Update_Plant_Pots</a></td>
-<td class="comment-1" rowspan="1">Call <a href="52961.html">Update_Plant_Pots</a> to update Plant Pots.</td>
+<td class="instruction">CALL <a href="52961.html">Create_Eyeball</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46714"></span>46714</td>
 <td class="instruction">POP IX</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">IX</span> from the stack.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46716"></span>
 <div class="comments">
 <div class="paragraph">
-Adopt the collided entity as held and clear any pending trap-offer flag.
+This is what Berk will pick up.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_Movement_And_Script_PartE</td>
+<td class="asm-label">Berk_ReadControls_UpHoldEntity</td>
 <td class="address-2"><span id="46716"></span>46716</td>
 <td class="instruction">LD (29356),IY</td>
-<td class="comment-1" rowspan="1">Store <span class="register">IY</span> in the current-entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Store it as the entity he's holding (<a href="29356.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46720"></span>46720</td>
 <td class="instruction">BIT 6,(IY+1)</td>
-<td class="comment-1" rowspan="2">Is bit 6 of the referenced entity's flags byte 1 set? If not, jump to <a href="46144.html#46735">Update_Berk_Movement_And_Script_PartF</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46735">Berk_ReadControls_UpChoosePickUp</a> if it isn't on the dumb waiter.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46724"></span>46724</td>
-<td class="instruction">JR Z,<a href="46144.html#46735">Update_Berk_Movement_And_Script_PartF</a></td>
+<td class="instruction">JR Z,<a href="46144.html#46735">Berk_ReadControls_UpChoosePickUp</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46726"></span>46726</td>
 <td class="instruction">RES 6,(IY+1)</td>
-<td class="comment-1" rowspan="1">Reset bit 6 of the referenced entity's flags byte 1.</td>
+<td class="comment-1" rowspan="1">Mark it as being off the dumb waiter.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46730"></span>46730</td>
 <td class="instruction">LD HL,29363</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="2">Note that the dumb waiter is empty (bit 3 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46733"></span>46733</td>
 <td class="instruction">RES 3,(HL)</td>
-<td class="comment-1" rowspan="1">Clear "object has been offered to the trap" (bit 3 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46735"></span>
 <div class="comments">
 <div class="paragraph">
-Choose a pick-up script from the collided entity's y-extent vs Berk.
+Berk bends or stretches to reach it, so the script depends on its height.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_Movement_And_Script_PartF</td>
+<td class="asm-label">Berk_ReadControls_UpChoosePickUp</td>
 <td class="address-2"><span id="46735"></span>46735</td>
 <td class="instruction">LD A,(IY+6)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's y-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="46144.html#46758">Berk_ReadControls_UpPickUpHigh</a> if it's all above Berk's head.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46738"></span>46738</td>
 <td class="instruction">CP (IX+5)</td>
-<td class="comment-1" rowspan="2">Is this less than Berk's y-coordinate? If so, jump to <a href="46144.html#46758">Update_Berk_Movement_And_Script_PartH</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46741"></span>46741</td>
-<td class="instruction">JR C,<a href="46144.html#46758">Update_Berk_Movement_And_Script_PartH</a></td>
+<td class="instruction">JR C,<a href="46144.html#46758">Berk_ReadControls_UpPickUpHigh</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46743"></span>46743</td>
 <td class="instruction">CP B</td>
-<td class="comment-1" rowspan="2">Does the referenced entity's y-extent equal <span class="register">B</span>? If so, jump to <a href="46144.html#46752">Update_Berk_Movement_And_Script_PartG</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46752">Berk_ReadControls_UpPickUpLow</a> if it's on the floor.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46744"></span>46744</td>
-<td class="instruction">JR Z,<a href="46144.html#46752">Update_Berk_Movement_And_Script_PartG</a></td>
+<td class="instruction">JR Z,<a href="46144.html#46752">Berk_ReadControls_UpPickUpLow</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46746"></span>46746</td>
 <td class="instruction">LD HL,47623</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's middle-height pick-up script (<a href="47525.html#47623">47623</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's middle-height pick-up script (<a href="47525.html#47623">BerkScript_PickUpMiddle</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46749"></span>46749</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46752"></span>
 <div class="comments">
 <div class="paragraph">
-Run the low pick-up script <a href="47525.html">47595</a> when the entity sits at the bottom of Berk's height.
+The entity is on the floor.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_Movement_And_Script_PartG</td>
+<td class="asm-label">Berk_ReadControls_UpPickUpLow</td>
 <td class="address-2"><span id="46752"></span>46752</td>
 <td class="instruction">LD HL,47595</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's low pick-up script (<a href="47525.html">47595</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's low pick-up script (<a href="47525.html#47595">BerkScript_PickUpLow</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46755"></span>46755</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46758"></span>
 <div class="comments">
 <div class="paragraph">
-Run the high pick-up script <a href="47525.html">47609</a> when the entity is higher than Berk.
+The entity is above Berk's head.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_Movement_And_Script_PartH</td>
+<td class="asm-label">Berk_ReadControls_UpPickUpHigh</td>
 <td class="address-2"><span id="46758"></span>46758</td>
 <td class="instruction">LD HL,47609</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's high pick-up script (<a href="47525.html">47609</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's high pick-up script (<a href="47525.html#47609">BerkScript_PickUpHigh</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46761"></span>46761</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46764"></span>
 <div class="comments">
 <div class="paragraph">
-Carrying-flag up path: require a latch-set collidee, with a type-21 special case.
+Berk is carrying something, so see if he can put it on the entity behind him.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_Movement_And_Script_PartI</td>
+<td class="asm-label">Berk_ReadControls_UpCarrying</td>
 <td class="address-2"><span id="46764"></span>46764</td>
 <td class="instruction">LD IY,(29354)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the last-collided entity pointer (<a href="29354.html">Pointer_LastCollidedEntity</a>).</td>
+<td class="comment-1" rowspan="4">Jump to <a href="46144.html#46584">Berk_ReadControls_UpIdleFacingAway</a> if things can't be put on this entity (bit 2 of its flags byte 2).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46768"></span>46768</td>
 <td class="instruction">LD A,(IY+0)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's entity type.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46771"></span>46771</td>
 <td class="instruction">BIT 2,(IY+2)</td>
-<td class="comment-1" rowspan="2">Is bit 2 of the referenced entity's flags byte 2 set? If not, jump to <a href="46144.html#46584">Berk_ReadControls_UpIdleFacingAway</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1753,30 +1721,28 @@ Carrying-flag up path: require a latch-set collidee, with a type-21 special case
 <td class="asm-label"></td>
 <td class="address-1"><span id="46778"></span>46778</td>
 <td class="instruction">CP 21</td>
-<td class="comment-1" rowspan="2">Is referenced entity's entity type equal to 21? If not, jump to <a href="46144.html#46792">Update_Berk_Movement_And_Script_PartJ</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46792">Berk_ReadControls_UpPutDown</a> if it isn't the stove (type 21).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46780"></span>46780</td>
-<td class="instruction">JR NZ,<a href="46144.html#46792">Update_Berk_Movement_And_Script_PartJ</a></td>
+<td class="instruction">JR NZ,<a href="46144.html#46792">Berk_ReadControls_UpPutDown</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46782"></span>46782</td>
 <td class="instruction">LD BC,(29356)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with the current-entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="4">Jump to <a href="46144.html#46584">Berk_ReadControls_UpIdleFacingAway</a> if he isn't carrying the pan (type 4), as it can't go on the stove.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46786"></span>46786</td>
 <td class="instruction">LD A,(BC)</td>
-<td class="comment-1" rowspan="1">Fetch a byte through the pointer in <span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46787"></span>46787</td>
 <td class="instruction">CP 4</td>
-<td class="comment-1" rowspan="2">Is referenced entity's entity type equal to 4? If not, jump to <a href="46144.html#46584">Berk_ReadControls_UpIdleFacingAway</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1788,140 +1754,134 @@ Carrying-flag up path: require a latch-set collidee, with a type-21 special case
 <span id="46792"></span>
 <div class="comments">
 <div class="paragraph">
-Record the y-extent for the held entity (<a href="29417.html">HeldEntityYExtent</a>) and pick put-down script <a href="47525.html">47707</a> or <a href="47525.html">47693</a>.
+Berk puts the entity on top. The script depends on how high that is.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_Movement_And_Script_PartJ</td>
+<td class="asm-label">Berk_ReadControls_UpPutDown</td>
 <td class="address-2"><span id="46792"></span>46792</td>
-<td class="instruction">CALL <a href="47091.html">Berk_Interact_With_Entity</a></td>
-<td class="comment-1" rowspan="3">Call <a href="47091.html">Berk_Interact_With_Entity</a> to let Berk interact with an entity? If so, jump to <a href="47009.html#47011">Berk_ReadControls_DownBitTest</a>? If not, jump to <a href="47009.html#47028">Berk_ReadControls_DownPartT</a>.</td>
+<td class="instruction">CALL <a href="47091.html">Test_BerkLinedUp</a></td>
+<td class="comment-1" rowspan="3">Call <a href="47091.html">Test_BerkLinedUp</a> to see if Berk is lined up. If he's too far right, jump to <a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a> to walk left. If he's too far left, jump to <a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a> to walk right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46795"></span>46795</td>
-<td class="instruction">JP C,<a href="47009.html#47011">Berk_ReadControls_DownBitTest</a></td>
+<td class="instruction">JP C,<a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46798"></span>46798</td>
-<td class="instruction">JP NZ,<a href="47009.html#47028">Berk_ReadControls_DownPartT</a></td>
+<td class="instruction">JP NZ,<a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46801"></span>46801</td>
 <td class="instruction">LD C,(IX+5)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with the current entity's y-coordinate.</td>
+<td class="comment-1" rowspan="4">Set where the bottom of the entity will be (<a href="29417.html">HeldEntityYExtent</a>) to one character above the surface.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46804"></span>46804</td>
 <td class="instruction">LD A,(IY+5)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's y-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46807"></span>46807</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Step referenced entity's y-coordinate back by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46808"></span>46808</td>
 <td class="instruction">LD (29417),A</td>
-<td class="comment-1" rowspan="1">Set held-entity y-extent (<a href="29417.html">HeldEntityYExtent</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46811"></span>46811</td>
 <td class="instruction">CP C</td>
-<td class="comment-1" rowspan="2">Is this less than Berk's y-coordinate? If so, jump to <a href="46144.html#46820">Update_Berk_Movement_And_Script_PartK</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46820">Berk_ReadControls_UpPutDownHigh</a> if that is above Berk's head.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46812"></span>46812</td>
-<td class="instruction">JR C,<a href="46144.html#46820">Update_Berk_Movement_And_Script_PartK</a></td>
+<td class="instruction">JR C,<a href="46144.html#46820">Berk_ReadControls_UpPutDownHigh</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46814"></span>46814</td>
 <td class="instruction">LD HL,47707</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's middle-height put-down script (<a href="47525.html">47707</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's middle-height put-down script (<a href="47525.html#47707">BerkScript_PutDownMiddle</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46817"></span>46817</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46820"></span>
 <div class="comments">
 <div class="paragraph">
-Run the high put-down script <a href="47525.html">47693</a> when the surface is higher than the top of Berk.
+The surface is above Berk's head.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_Movement_And_Script_PartK</td>
+<td class="asm-label">Berk_ReadControls_UpPutDownHigh</td>
 <td class="address-2"><span id="46820"></span>46820</td>
 <td class="instruction">LD HL,47693</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's high put-down script (<a href="47525.html">47693</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's high put-down script (<a href="47525.html#47693">BerkScript_PutDownHigh</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46823"></span>46823</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46826"></span>
 <div class="comments">
 <div class="paragraph">
-Open trap door (type 65) behind Berk: hand off to <a href="47091.html">Berk_Interact_With_Entity</a>, then walk into it using <a href="47525.html">47951</a>.
+The open trap door is behind Berk, and he's about to walk into it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_Movement_And_Script_PartL</td>
+<td class="asm-label">Berk_ReadControls_UpWalkIntoTrapDoor</td>
 <td class="address-2"><span id="46826"></span>46826</td>
-<td class="instruction">CALL <a href="47091.html">Berk_Interact_With_Entity</a></td>
-<td class="comment-1" rowspan="3">Call <a href="47091.html">Berk_Interact_With_Entity</a> to let Berk interact with an entity? If so, jump to <a href="47009.html#47011">Berk_ReadControls_DownBitTest</a>? If not, jump to <a href="47009.html#47028">Berk_ReadControls_DownPartT</a>.</td>
+<td class="instruction">CALL <a href="47091.html">Test_BerkLinedUp</a></td>
+<td class="comment-1" rowspan="3">Call <a href="47091.html">Test_BerkLinedUp</a> to see if Berk is lined up. If he's too far right, jump to <a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a> to walk left. If he's too far left, jump to <a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a> to walk right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46829"></span>46829</td>
-<td class="instruction">JP C,<a href="47009.html#47011">Berk_ReadControls_DownBitTest</a></td>
+<td class="instruction">JP C,<a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46832"></span>46832</td>
-<td class="instruction">JP NZ,<a href="47009.html#47028">Berk_ReadControls_DownPartT</a></td>
+<td class="instruction">JP NZ,<a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46835"></span>46835</td>
 <td class="instruction">LD HL,47951</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's walk-away-into-trap-door script (<a href="47525.html">47951</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's walk-away-into-trap-door script (<a href="47525.html#47951">BerkScript_WalkAwayIntoTrapDoor</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46838"></span>46838</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46841"></span>
 <div class="comments">
 <div class="paragraph">
-Handle down / forward: turn or walk Berk toward the front of the room.
+Down walks Berk forwards, out of the screen. He has to turn round first.
 </div>
 </div>
 </td>
@@ -1930,7 +1890,7 @@ Handle down / forward: turn or walk Berk toward the front of the room.
 <td class="asm-label">Berk_ReadControls_Down</td>
 <td class="address-2"><span id="46841"></span>46841</td>
 <td class="instruction">BIT 1,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is the current entity facing away (bit 1 of <span class="register">IX</span>+3)? If not, jump to <a href="46144.html#46854">Berk_ReadControls_DownWalk</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46854">Berk_ReadControls_DownWalk</a> if Berk isn't facing away.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1941,20 +1901,19 @@ Handle down / forward: turn or walk Berk toward the front of the room.
 <td class="asm-label"></td>
 <td class="address-1"><span id="46848"></span>46848</td>
 <td class="instruction">LD HL,47525</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's turn-to-face-forwards script (<a href="47525.html">Data_BerkScripts</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's turn-to-face-forwards script (<a href="47525.html">Data_BerkScripts</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46851"></span>46851</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46854"></span>
 <div class="comments">
 <div class="paragraph">
-Walk Berk forward/down: depth-overlap test, then branch on the collided entity's type and flags.
+See what is in front of Berk. Its type decides what happens next.
 </div>
 </div>
 </td>
@@ -1962,8 +1921,8 @@ Walk Berk forward/down: depth-overlap test, then branch on the collided entity's
 <tr>
 <td class="asm-label">Berk_ReadControls_DownWalk</td>
 <td class="address-2"><span id="46854"></span>46854</td>
-<td class="instruction">CALL <a href="62151.html">Test_EntityOverlap_AtDepth</a></td>
-<td class="comment-1" rowspan="2">Call <a href="62151.html">Test_EntityOverlap_AtDepth</a> to test Entity Overlap At Depth? If so, jump to <a href="46144.html#46948">Berk_ReadControls_DownScript</a>.</td>
+<td class="instruction">CALL <a href="62151.html">Find_EntityCloser</a></td>
+<td class="comment-1" rowspan="2">Call <a href="62151.html">Find_EntityCloser</a> to look one step closer. If there is nothing there, jump to <a href="46144.html#46948">Berk_ReadControls_DownScript</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -1974,29 +1933,29 @@ Walk Berk forward/down: depth-overlap test, then branch on the collided entity's
 <td class="asm-label"></td>
 <td class="address-1"><span id="46859"></span>46859</td>
 <td class="instruction">CP 100</td>
-<td class="comment-1" rowspan="2">Is the collided entity's type less than 100? If not, jump to <a href="46144.html#46961">Berk_ReadControls_DownInteract</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46961">Berk_ReadControls_DownWayOut</a> if it's a way out (type 100 or higher).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46861"></span>46861</td>
-<td class="instruction">JP NC,<a href="46144.html#46961">Berk_ReadControls_DownInteract</a></td>
+<td class="instruction">JP NC,<a href="46144.html#46961">Berk_ReadControls_DownWayOut</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46864"></span>46864</td>
 <td class="instruction">CP 65</td>
-<td class="comment-1" rowspan="2">Is the collided entity's type equal to 65 (the open trap door)? If so, jump to <a href="47009.html#47078">Berk_ReadControls_DownPartW</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="47009.html#47078">Berk_ReadControls_DownWalkIntoTrapDoor</a> if it's the open trap door (type 65).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46866"></span>46866</td>
-<td class="instruction">JP Z,<a href="47009.html#47078">Berk_ReadControls_DownPartW</a></td>
+<td class="instruction">JP Z,<a href="47009.html#47078">Berk_ReadControls_DownWalkIntoTrapDoor</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46869"></span>46869</td>
 <td class="instruction">CP 50</td>
-<td class="comment-1" rowspan="2">Is the collided entity's type less than 50? If not, jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a> if it's part of the scenery (type 50 or higher).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -2007,7 +1966,7 @@ Walk Berk forward/down: depth-overlap test, then branch on the collided entity's
 <td class="asm-label"></td>
 <td class="address-1"><span id="46874"></span>46874</td>
 <td class="instruction">CP 30</td>
-<td class="comment-1" rowspan="2">Is the collided entity's type less than 30? If not, jump to <a href="47404.html#47494">Berk_ReadControls_FlingBerk</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="47404.html#47494">Berk_ReadControls_FlingBerk</a> if it's a creature (type 30 or higher).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -2018,7 +1977,7 @@ Walk Berk forward/down: depth-overlap test, then branch on the collided entity's
 <td class="asm-label"></td>
 <td class="address-1"><span id="46879"></span>46879</td>
 <td class="instruction">BIT 4,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is bit 4 of flags byte 3 (<span class="register">IX</span>+3) set? If so, jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a> if Berk is carrying something, as he can't go any further.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -2029,36 +1988,33 @@ Walk Berk forward/down: depth-overlap test, then branch on the collided entity's
 <td class="asm-label"></td>
 <td class="address-1"><span id="46886"></span>46886</td>
 <td class="instruction">LD BC,(29354)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with the last-collided entity pointer (<a href="29354.html">Pointer_LastCollidedEntity</a>).</td>
+<td class="comment-1" rowspan="5">Jump to <a href="47009.html#47045">Berk_ReadControls_DownTestHeight</a> if the entity can be picked up (bit 4 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46890"></span>46890</td>
 <td class="instruction">INC BC</td>
-<td class="comment-1" rowspan="1">Advance the counter/pointer in <span class="register">BC</span> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46891"></span>46891</td>
 <td class="instruction">LD A,(BC)</td>
-<td class="comment-1" rowspan="1">Fetch a byte through the pointer in <span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46892"></span>46892</td>
 <td class="instruction">BIT 4,A</td>
-<td class="comment-1" rowspan="2">Is bit 4 of the collided entity's flags byte 1 set? If so, jump to <a href="47009.html#47045">Berk_ReadControls_DownPartU</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46894"></span>46894</td>
-<td class="instruction">JP NZ,<a href="47009.html#47045">Berk_ReadControls_DownPartU</a></td>
+<td class="instruction">JP NZ,<a href="47009.html#47045">Berk_ReadControls_DownTestHeight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46897"></span>46897</td>
 <td class="instruction">BIT 3,A</td>
-<td class="comment-1" rowspan="2">Can the collided entity be pushed (bit 3 of its flags byte 1)? If not, jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a> if it can't be pushed (bit 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -2068,42 +2024,40 @@ Walk Berk forward/down: depth-overlap test, then branch on the collided entity's
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46902"></span>46902</td>
-<td class="instruction">CALL <a href="47091.html">Berk_Interact_With_Entity</a></td>
-<td class="comment-1" rowspan="3">Call <a href="47091.html">Berk_Interact_With_Entity</a> to let Berk interact with an entity? If so, jump to <a href="47009.html#47011">Berk_ReadControls_DownBitTest</a>? If not, jump to <a href="47009.html#47028">Berk_ReadControls_DownPartT</a>.</td>
+<td class="instruction">CALL <a href="47091.html">Test_BerkLinedUp</a></td>
+<td class="comment-1" rowspan="3">Call <a href="47091.html">Test_BerkLinedUp</a> to see if Berk is lined up. If he's too far right, jump to <a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a> to walk left. If he's too far left, jump to <a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a> to walk right.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46905"></span>46905</td>
-<td class="instruction">JR C,<a href="47009.html#47011">Berk_ReadControls_DownBitTest</a></td>
+<td class="instruction">JR C,<a href="47009.html#47011">Berk_ReadControls_DownWalkLeft</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46907"></span>46907</td>
-<td class="instruction">JP NZ,<a href="47009.html#47028">Berk_ReadControls_DownPartT</a></td>
+<td class="instruction">JP NZ,<a href="47009.html#47028">Berk_ReadControls_DownWalkRight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46910"></span>46910</td>
 <td class="instruction">PUSH IX</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">IX</span> on the stack.</td>
+<td class="comment-1" rowspan="2">Stash <span class="register">IX</span> on the stack, and point it at the entity (<a href="29354.html">Pointer_LastEntityFound</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46912"></span>46912</td>
 <td class="instruction">LD IX,(29354)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IX</span> with the last-collided entity pointer (<a href="29354.html">Pointer_LastCollidedEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46916"></span>46916</td>
 <td class="instruction">LD A,(IX+4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="46144.html#46928">Berk_ReadControls_DownAbort</a> if it's already as close as it can go (depth 4 or higher).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46919"></span>46919</td>
 <td class="instruction">CP 4</td>
-<td class="comment-1" rowspan="2">Is the current entity's room index less than 4? If not, jump to <a href="46144.html#46928">Berk_ReadControls_DownAbort</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -2113,8 +2067,8 @@ Walk Berk forward/down: depth-overlap test, then branch on the collided entity's
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46923"></span>46923</td>
-<td class="instruction">CALL <a href="62151.html">Test_EntityOverlap_AtDepth</a></td>
-<td class="comment-1" rowspan="2">Call <a href="62151.html">Test_EntityOverlap_AtDepth</a> to test Entity Overlap At Depth? If so, jump to <a href="46144.html#46933">Berk_ReadControls_DownPushEntity</a>.</td>
+<td class="instruction">CALL <a href="62151.html">Find_EntityCloser</a></td>
+<td class="comment-1" rowspan="2">Call <a href="62151.html">Find_EntityCloser</a> to look one step closer than the entity. If there is nothing there, jump to <a href="46144.html#46933">Berk_ReadControls_DownPushEntity</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -2126,7 +2080,7 @@ Walk Berk forward/down: depth-overlap test, then branch on the collided entity's
 <span id="46928"></span>
 <div class="comments">
 <div class="paragraph">
-The entity can't be pushed forwards: return Berk to idle at <a href="46144.html#46206">Berk_ReadControls_Idle</a>.
+The entity can't be pushed any closer.
 </div>
 </div>
 </td>
@@ -2141,14 +2095,14 @@ The entity can't be pushed forwards: return Berk to idle at <a href="46144.html#
 <td class="asm-label"></td>
 <td class="address-1"><span id="46930"></span>46930</td>
 <td class="instruction">JP <a href="46144.html#46206">Berk_ReadControls_Idle</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a> to resume Berk's controller.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46933"></span>
 <div class="comments">
 <div class="paragraph">
-Link the entity to Berk so that they move together, then walk forwards.
+There is room in front of the entity, so Berk pushes it. The script moves them both.
 </div>
 </div>
 </td>
@@ -2157,13 +2111,12 @@ Link the entity to Berk so that they move together, then walk forwards.
 <td class="asm-label">Berk_ReadControls_DownPushEntity</td>
 <td class="address-2"><span id="46933"></span>46933</td>
 <td class="instruction">PUSH IX</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">IX</span> on the stack.</td>
+<td class="comment-1" rowspan="5">Store the address of the entity in Berk's extra state.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46935"></span>46935</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="2">Restore <span class="register">BC</span> and <span class="register">IX</span> from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -2174,26 +2127,24 @@ Link the entity to Berk so that they move together, then walk forwards.
 <td class="asm-label"></td>
 <td class="address-1"><span id="46938"></span>46938</td>
 <td class="instruction">LD (IX+12),C</td>
-<td class="comment-1" rowspan="1">Store <span class="register">C</span> in the current entity's extra state.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46941"></span>46941</td>
 <td class="instruction">LD (IX+13),B</td>
-<td class="comment-1" rowspan="1">Store <span class="register">B</span> in the current entity's extra state.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46944"></span>46944</td>
 <td class="instruction">SET 3,(IX+3)</td>
-<td class="comment-1" rowspan="1">Set bit 3 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">Mark Berk as pushing (bit 3 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46948"></span>
 <div class="comments">
 <div class="paragraph">
-Walk forwards: continue the active script, or launch <a href="47525.html#47781">BerkScript_WalkForwards</a>.
+Berk walks forwards.
 </div>
 </div>
 </td>
@@ -2202,57 +2153,55 @@ Walk forwards: continue the active script, or launch <a href="47525.html#47781">
 <td class="asm-label">Berk_ReadControls_DownScript</td>
 <td class="address-2"><span id="46948"></span>46948</td>
 <td class="instruction">BIT 2,(IX+9)</td>
-<td class="comment-1" rowspan="2">Is bit 2 of the current entity's direction / state set? If so, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to carry on with his script if Berk is already walking forwards.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46952"></span>46952</td>
-<td class="instruction">JP NZ,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46955"></span>46955</td>
 <td class="instruction">LD HL,47781</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's walk-forwards script (<a href="47525.html#47781">BerkScript_WalkForwards</a>).</td>
+<td class="comment-1" rowspan="2">Run Berk's walk-forwards script (<a href="47525.html#47781">BerkScript_WalkForwards</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46958"></span>46958</td>
-<td class="instruction">JP <a href="60462.html#60464">ScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html#60464">ScriptInstruction</a> to execute the script instruction at <span class="register">HL</span>.</td>
+<td class="instruction">JP <a href="60462.html#60464">Run_Script_ProcessWord</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46961"></span>
 <div class="comments">
 <div class="paragraph">
-Deep down-interact: call <a href="47091.html">Berk_Interact_With_Entity</a>, then maybe retarget the camera room origin.
+Berk has reached a way out. The white arch (type 101) leads to the Swamp, and the others are simply walked through.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_DownInteract</td>
+<td class="asm-label">Berk_ReadControls_DownWayOut</td>
 <td class="address-2"><span id="46961"></span>46961</td>
-<td class="instruction">CALL <a href="47091.html">Berk_Interact_With_Entity</a></td>
-<td class="comment-1" rowspan="2">Call <a href="47091.html">Berk_Interact_With_Entity</a> to let Berk interact with an entity? If not, jump to <a href="47009.html">Berk_ReadControls_DownBranch</a>.</td>
+<td class="instruction">CALL <a href="47091.html">Test_BerkLinedUp</a></td>
+<td class="comment-1" rowspan="2">Call <a href="47091.html">Test_BerkLinedUp</a>, and jump to <a href="47009.html">Berk_ReadControls_DownLineUp</a> if Berk isn't lined up with it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46964"></span>46964</td>
-<td class="instruction">JR NZ,<a href="47009.html">Berk_ReadControls_DownBranch</a></td>
+<td class="instruction">JR NZ,<a href="47009.html">Berk_ReadControls_DownLineUp</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46966"></span>46966</td>
 <td class="instruction">LD A,C</td>
-<td class="comment-1" rowspan="1">Copy the saved count/flag from <span class="register">C</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="46144.html#46948">Berk_ReadControls_DownScript</a> if it isn't type 101.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46967"></span>46967</td>
 <td class="instruction">CP 101</td>
-<td class="comment-1" rowspan="2">Is the collided entity type 101? If not, jump to <a href="46144.html#46948">Berk_ReadControls_DownScript</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -2269,65 +2218,59 @@ Deep down-interact: call <a href="47091.html">Berk_Interact_With_Entity</a>, the
 <td class="asm-label"></td>
 <td class="address-1"><span id="46972"></span>46972</td>
 <td class="instruction">LD HL,47004</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk movement script data (<a href="47004.html">Data_BerkMovementScripts</a>).</td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at Berk's new position (<a href="47004.html">Data_SwampArrivalPosition</a>), with 224 as the camera's left edge.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46975"></span>46975</td>
 <td class="instruction">LD A,224</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 224.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="46977"></span>
 <div class="comments">
 <div class="paragraph">
-Publish a new camera room-origin and copy follow fields, then resume idle.
+Move the camera and Berk at the same time.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Berk_ReadControls_DownCameraCopy</td>
+<td class="asm-label">Berk_ReadControls_MoveCamera</td>
 <td class="address-2"><span id="46977"></span>46977</td>
 <td class="instruction">LD E,A</td>
-<td class="comment-1" rowspan="1">Keep 224 in <span class="register">E</span> for later.</td>
+<td class="comment-1" rowspan="4">Store the camera's left edge and right edge (31 further on) at <a href="29435.html">CameraEdges</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46978"></span>46978</td>
 <td class="instruction">ADD A,31</td>
-<td class="comment-1" rowspan="1">Add 31 to <span class="register">A</span> (step down one screen row in the attribute map).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46980"></span>46980</td>
 <td class="instruction">LD D,A</td>
-<td class="comment-1" rowspan="1">Keep 224 in <span class="register">D</span> for later.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46981"></span>46981</td>
 <td class="instruction">LD (29435),DE</td>
-<td class="comment-1" rowspan="1">Store <span class="register">DE</span> in the camera room-origin pointer (<a href="29435.html">Pointer_CameraRoomOrigin</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46985"></span>46985</td>
 <td class="instruction">LD DE,37023</td>
-<td class="comment-1" rowspan="1">Point <span class="register">DE</span> at camera-follow entity fields (<a href="36585.html#36595">37023</a>).</td>
+<td class="comment-1" rowspan="3">Copy the 5 bytes of the new position over Berk's depth and coordinates (<a href="36599.html#37019">37023</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46988"></span>46988</td>
 <td class="instruction">LD BC,5</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with 0005 as a short copy length.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46991"></span>46991</td>
 <td class="instruction">LDIR</td>
-<td class="comment-1" rowspan="1">Copy the block at <span class="register">HL</span> to <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -2339,25 +2282,25 @@ Publish a new camera room-origin and copy follow fields, then resume idle.
 <td class="asm-label"></td>
 <td class="address-1"><span id="46994"></span>46994</td>
 <td class="instruction">BIT 4,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is bit 4 of flags byte 3 (<span class="register">IX</span>+3) set? If so, call <a href="61667.html#61673">ScriptRoutine_PickUp_PlaceHeldFromBerk</a>.</td>
+<td class="comment-1" rowspan="2">Call <a href="61667.html#61673">Script_PickUpEntity_SetHeight</a> if Berk is carrying something, to bring it with him.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="46998"></span>46998</td>
-<td class="instruction">CALL NZ,<a href="61667.html#61673">ScriptRoutine_PickUp_PlaceHeldFromBerk</a></td>
+<td class="instruction">CALL NZ,<a href="61667.html#61673">Script_PickUpEntity_SetHeight</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="47001"></span>47001</td>
 <td class="instruction">JP <a href="46144.html#46206">Berk_ReadControls_Idle</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a> to resume Berk's controller.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="46144.html#46206">Berk_ReadControls_Idle</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/35911.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/35911.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -2376,7 +2319,7 @@ Next: <a href="47004.html">47004</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

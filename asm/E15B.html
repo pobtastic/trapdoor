@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-t">
 <table class="header">
@@ -100,7 +100,7 @@ Next: <a href="E172.html">E172</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Encoded progress line. Opens with &#91; phase/control bytes 0C, print-control &#96; ends with &#36; alternate end (plus linked phase byte).
+The slimies haven't been boiled.
 </div>
 </div>
 </td>
@@ -108,14 +108,38 @@ Encoded progress line. Opens with &#91; phase/control bytes 0C, print-control &#
 <tr>
 <td class="asm-label">Messaging_TheyreRawUgh</td>
 <td class="address-1"><span id="e15b"></span>E15B</td>
-<td class="instruction">DEFM "[",$0C,$10,$60,"THEY'RE RAW  UGH!"</td>
-<td class="comment-1" rowspan="1">"[??£THEY'RE RAW&#160;&#160;UGH!".</td>
+<td class="instruction">DEFB $5B</td>
+<td class="comment-1" rowspan="1">Start of the message (&#91;).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e15c"></span>E15C</td>
+<td class="instruction">DEFB $0C</td>
+<td class="comment-1" rowspan="1">Message number.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e15d"></span>E15D</td>
+<td class="instruction">DEFB %00010000</td>
+<td class="comment-1" rowspan="1">Skip this message if bit 04 of <a href="72B6.html">TaskThreeFlags</a> is set.</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e15e"></span>E15E</td>
+<td class="instruction">DEFB $60</td>
+<td class="comment-1" rowspan="1">Start of the text (&#96;).</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="e15f"></span>E15F</td>
+<td class="instruction">DEFM "THEY'RE RAW  UGH!"</td>
+<td class="comment-1" rowspan="1"><img alt="THEY'RE RAW UGH!" src="../images/message-e15f.png" /></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e170"></span>E170</td>
 <td class="instruction">DEFB $24,$11</td>
-<td class="comment-1" rowspan="1">Alternate end.</td>
+<td class="comment-1" rowspan="1">Carry on with "DO SOMETHING ABOUT IT !" (<a href="E1CB.html">Messaging_DoSomethingAboutIt</a>).</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -130,7 +154,7 @@ Next: <a href="E172.html">E172</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

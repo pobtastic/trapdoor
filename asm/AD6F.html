@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -100,10 +100,10 @@ Next: <a href="AD98.html">AD98</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="AD47.html">Reset_Text_Position</a>, <a href="AF01.html">Initialise_Room_Display</a>, <a href="F3EF.html">MainMenu</a> and <a href="F46B.html">Print_ControlsMenu</a>.
+Used by the routines at <a href="AD47.html">Reset_TaskTimer</a>, <a href="AF01.html">Print_ScoreAndBonus</a>, <a href="F3EF.html">MainMenu</a> and <a href="F46B.html">ControlsMenu</a>.
 </div>
 <div class="paragraph">
-Print a menu printer stream from <span class="register">BC</span>. Fragment headers are three bytes (address low/high, attribute); &#38; (26) starts a new fragment; &#93; (5D) ends the stream. Uses the character set at <a href="72F9.html">Pointer_CurrentCharacterSet</a>.
+Prints the text which follows the call to this routine. It starts with an attribute buffer address and an attribute, and &#38; is followed by another address and attribute. &#93; ends the text, and the code after it is then run. The text uses the character set at <a href="72F9.html">Pointer_CurrentCharacterSet</a>.
 </div>
 </div>
 </td>
@@ -113,7 +113,7 @@ Print a menu printer stream from <span class="register">BC</span>. Fragment head
 <span id="ad6f"></span>
 <div class="comments">
 <div class="paragraph">
-Entry: pop the CALL return address into <span class="register">BC</span> as the printer-stream pointer.
+The return address is the address of the text.
 </div>
 </div>
 </td>
@@ -122,84 +122,77 @@ Entry: pop the CALL return address into <span class="register">BC</span> as the 
 <td class="asm-label">Print_Menu_Strings</td>
 <td class="address-2"><span id="ad6f"></span>AD6F</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1">Pop the stream pointer into <span class="register">BC</span>.</td>
+<td class="comment-1" rowspan="1">Fetch the address of the text from the stack.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ad70"></span>
 <div class="comments">
 <div class="paragraph">
-Read the next menu-string fragment header: screen address and attribute into <a href="7307.html">CurrentTextAttribute</a>.
+Fetch where to print, and in which colour.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Print_Menu_Strings_FetchByte</td>
+<td class="asm-label">Print_Menu_Strings_Position</td>
 <td class="address-2"><span id="ad70"></span>AD70</td>
 <td class="instruction">LD A,(BC)</td>
-<td class="comment-1" rowspan="1">Fetch a byte through the pointer in <span class="register">BC</span>.</td>
+<td class="comment-1" rowspan="6">Fetch the attribute buffer address into <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad71"></span>AD71</td>
 <td class="instruction">LD L,A</td>
-<td class="comment-1" rowspan="1">Keep the screen-address low byte in <span class="register">L</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad72"></span>AD72</td>
 <td class="instruction">INC BC</td>
-<td class="comment-1" rowspan="1">Advance the stream pointer in <span class="register">BC</span> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad73"></span>AD73</td>
 <td class="instruction">LD A,(BC)</td>
-<td class="comment-1" rowspan="1">Fetch a byte through the pointer in <span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad74"></span>AD74</td>
 <td class="instruction">LD H,A</td>
-<td class="comment-1" rowspan="1">Keep the screen-address high byte in <span class="register">H</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad75"></span>AD75</td>
 <td class="instruction">INC BC</td>
-<td class="comment-1" rowspan="1">Advance the counter/pointer in <span class="register">BC</span> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad76"></span>AD76</td>
 <td class="instruction">LD A,(BC)</td>
-<td class="comment-1" rowspan="1">Fetch a byte through the pointer in <span class="register">BC</span>.</td>
+<td class="comment-1" rowspan="3">Set the text attribute (<a href="7307.html">CurrentTextAttribute</a>) from the next byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad77"></span>AD77</td>
 <td class="instruction">LD ($7307),A</td>
-<td class="comment-1" rowspan="1">Set the temporary room/state byte (<a href="7307.html">CurrentTextAttribute</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad7a"></span>AD7A</td>
 <td class="instruction">INC BC</td>
-<td class="comment-1" rowspan="1">Advance the counter/pointer in <span class="register">BC</span> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad7b"></span>AD7B</td>
 <td class="instruction">LD D,$00</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">D</span> (high byte of a pointer/offset).</td>
+<td class="comment-1" rowspan="1">Character codes are a single byte, so clear <span class="register">D</span>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="ad7d"></span>
 <div class="comments">
 <div class="paragraph">
-Fetch the next glyph: 26 starts a new fragment, 5D ends the stream, else print it.
+Print each character until one of the control characters is found.
 </div>
 </div>
 </td>
@@ -208,30 +201,29 @@ Fetch the next glyph: 26 starts a new fragment, 5D ends the stream, else print i
 <td class="asm-label">Print_Menu_Strings_FetchGlyph</td>
 <td class="address-2"><span id="ad7d"></span>AD7D</td>
 <td class="instruction">LD A,(BC)</td>
-<td class="comment-1" rowspan="1">Fetch a byte through the pointer in <span class="register">BC</span>.</td>
+<td class="comment-1" rowspan="2">Fetch the next character and move past it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad7e"></span>AD7E</td>
 <td class="instruction">INC BC</td>
-<td class="comment-1" rowspan="1">Advance the counter/pointer in <span class="register">BC</span> by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad7f"></span>AD7F</td>
 <td class="instruction">CP $26</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 26? If so, jump to <a href="AD6F.html#ad70">Print_Menu_Strings_FetchByte</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="AD6F.html#ad70">Print_Menu_Strings_Position</a> for a new position if it's &#38;.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad81"></span>AD81</td>
-<td class="instruction">JR Z,<a href="AD6F.html#ad70">Print_Menu_Strings_FetchByte</a></td>
+<td class="instruction">JR Z,<a href="AD6F.html#ad70">Print_Menu_Strings_Position</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad83"></span>AD83</td>
 <td class="instruction">CP $5D</td>
-<td class="comment-1" rowspan="2">Is <span class="register">A</span> equal to 5D? If not, jump to <a href="AD6F.html#ad89">Print_Menu_Strings_PrintGlyph</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="AD6F.html#ad89">Print_Menu_Strings_PrintGlyph</a> to print it if it isn't &#93;.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -242,7 +234,7 @@ Fetch the next glyph: 26 starts a new fragment, 5D ends the stream, else print i
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad87"></span>AD87</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">BC</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the address after the text on the stack, to use as the return address.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -255,7 +247,7 @@ Fetch the next glyph: 26 starts a new fragment, 5D ends the stream, else print i
 <span id="ad89"></span>
 <div class="comments">
 <div class="paragraph">
-Print one menu glyph and loop for the next, then clear the display buffers on the fall-through path.
+This is an ordinary character.
 </div>
 </div>
 </td>
@@ -264,43 +256,60 @@ Print one menu glyph and loop for the next, then clear the display buffers on th
 <td class="asm-label">Print_Menu_Strings_PrintGlyph</td>
 <td class="address-2"><span id="ad89"></span>AD89</td>
 <td class="instruction">LD E,A</td>
-<td class="comment-1" rowspan="1">Keep the glyph code in <span class="register">E</span> for <a href="EB67.html">Print_Character</a>.</td>
+<td class="comment-1" rowspan="2">Call <a href="EB67.html">Print_Character</a> to print it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad8a"></span>AD8A</td>
 <td class="instruction">CALL <a href="EB67.html">Print_Character</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EB67.html">Print_Character</a> to print Character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad8d"></span>AD8D</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the current pointer by one byte.</td>
+<td class="comment-1" rowspan="1">Move right one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad8e"></span>AD8E</td>
 <td class="instruction">JR <a href="AD6F.html#ad7d">Print_Menu_Strings_FetchGlyph</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="AD6F.html#ad7d">Print_Menu_Strings_FetchGlyph</a> to print the next menu glyph.</td>
+<td class="comment-1" rowspan="1">Jump to <a href="AD6F.html#ad7d">Print_Menu_Strings_FetchGlyph</a> for the next one.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="ad90"></span>
+<div class="comments">
+<div class="paragraph">
+Unused code, which would continue on to <a href="AD98.html">Pause</a>. Nothing jumps here, and the jump above always goes back.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad90"></span>AD90</td>
-<td class="instruction">CALL <a href="EA3C.html">Clear_BothDisplayBuffers</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EA3C.html">Clear_BothDisplayBuffers</a> to clear both display buffers.</td>
+<td class="instruction">CALL <a href="EA3C.html">Clear_DisplayBuffers</a></td>
+<td class="comment-1" rowspan="1">Call <a href="EA3C.html">Clear_DisplayBuffers</a> to clear both display buffers.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad93"></span>AD93</td>
 <td class="instruction">LD A,$12</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 12.</td>
+<td class="comment-1" rowspan="2">Call <a href="EA52.html">Flash_Screen</a> to fill the attribute buffer with INK:RED, PAPER:RED.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ad95"></span>AD95</td>
-<td class="instruction">CALL <a href="EA52.html">Clear_AttributeFile</a></td>
-<td class="comment-1" rowspan="1">Call <a href="EA52.html">Clear_AttributeFile</a> to clear Attribute File.</td>
+<td class="instruction">CALL <a href="EA52.html">Flash_Screen</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<div class="comments">
+<div class="paragraph">
+Continue on to <a href="AD98.html">Pause</a>.
+</div>
+</div>
+</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -315,7 +324,7 @@ Next: <a href="AD98.html">AD98</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

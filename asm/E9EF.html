@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,35 +94,46 @@ Next: <a href="EA3C.html">EA3C</a>
 </td>
 </tr>
 </table>
-<div class="description">E9EF: Blit Display Buffer Row</div>
+<div class="description">E9EF: Draw Tile</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="E991.html">Blit_DisplayBuffer</a>.
+Used by the routine at <a href="E991.html">Draw_DisplayBuffer</a>.
 </div>
 <div class="paragraph">
-Blit one display-buffer tile to the screen. The graphic-set index selects a base from <a href="730B.html">Table_GraphicSetAddresses</a>; the tile index × 08 is added to that base Attribute bit 07 selects the mirrored blit at <a href="E9EF.html#ea23">Blit_DisplayBufferRowLoop</a> (via <a href="7319.html">BitmapMirrorLookup</a>).
+Draws one tile on the screen. Bit 07 of the attribute is set if the tile has to be mirrored.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Attribute</td>
+</tr>
+<tr>
+<td class="register">B</td>
+<td class="register-desc">Tile</td>
+</tr>
+<tr>
+<td class="register">C</td>
+<td class="register-desc">Graphic set</td>
+</tr>
+<tr>
+<td class="register">IX</td>
+<td class="register-desc">Attribute buffer address of the cell</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="e9ef"></span>
-<div class="comments">
-<div class="paragraph">
-Write the attribute and resolve the graphic-set tile address.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Blit_DisplayBufferRow</td>
+<td class="asm-label">Draw_Tile</td>
 <td class="address-2"><span id="e9ef"></span>E9EF</td>
 <td class="instruction">SET 6,A</td>
-<td class="comment-1" rowspan="2">Force bright on the attribute in <span class="register">A</span> and write it through <span class="register">IX</span>.</td>
+<td class="comment-1" rowspan="2">Write the attribute to the attribute buffer, with BRIGHT on.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -133,7 +144,7 @@ Write the attribute and resolve the graphic-set tile address.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e9f4"></span>E9F4</td>
 <td class="instruction">LD L,B</td>
-<td class="comment-1" rowspan="4">Keep the tile index in <span class="register">HL</span> (high byte cleared).</td>
+<td class="comment-1" rowspan="4">Copy the tile to <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -154,7 +165,7 @@ Write the attribute and resolve the graphic-set tile address.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e9f8"></span>E9F8</td>
 <td class="instruction">ADD A,C</td>
-<td class="comment-1" rowspan="4">Double the graphic-set index into <span class="register">BC</span> as a word offset.</td>
+<td class="comment-1" rowspan="3">Double the graphic set, as each address uses two bytes.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -170,12 +181,13 @@ Write the attribute and resolve the graphic-set tile address.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e9fb"></span>E9FB</td>
 <td class="instruction">PUSH HL</td>
+<td class="comment-1" rowspan="1">Stash the tile on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e9fc"></span>E9FC</td>
 <td class="instruction">LD HL,$730B</td>
-<td class="comment-1" rowspan="5">Point <span class="register">HL</span> at <a href="730B.html">Table_GraphicSetAddresses</a>, add the set offset, and fetch the set base into <span class="register">BC</span>.</td>
+<td class="comment-1" rowspan="5">Fetch the address of the graphic set from the table at <a href="730B.html">Table_GraphicSets</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -201,12 +213,13 @@ Write the attribute and resolve the graphic-set tile address.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea03"></span>EA03</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="5">Restore the tile index, multiply it by 08, and add the set base to get the bitmap address.</td>
+<td class="comment-1" rowspan="1">Restore the tile from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea04"></span>EA04</td>
 <td class="instruction">ADD HL,HL</td>
+<td class="comment-1" rowspan="5">Point <span class="register">DE</span> at the tile in the graphic set. Each one is 08 bytes long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -227,35 +240,23 @@ Write the attribute and resolve the graphic-set tile address.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea08"></span>EA08</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="1">Keep the bitmap address in <span class="register">DE</span>.</td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="ea09"></span>
-<div class="comments">
-<div class="paragraph">
-Convert the attribute address into a screen-bitmap address and blit.
-</div>
-</div>
-</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea09"></span>EA09</td>
 <td class="instruction">PUSH IX</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">IX</span> to <span class="register">HL</span> (using the stack).</td>
+<td class="comment-1" rowspan="2">Copy the attribute buffer address to <span class="register">HL</span> (using the stack).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea0b"></span>EA0B</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea0c"></span>EA0C</td>
 <td class="instruction">LD A,H</td>
-<td class="comment-1" rowspan="4">Multiply the attribute high byte by 08.</td>
+<td class="comment-1" rowspan="6">Change its high byte into the one for the same place in the screen buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -276,29 +277,28 @@ Convert the attribute address into a screen-bitmap address and blit.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea10"></span>EA10</td>
 <td class="instruction">AND %01011011</td>
-<td class="comment-1" rowspan="1">Keep only the screen-bitmap high bits (mask 5B).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea12"></span>EA12</td>
 <td class="instruction">LD H,A</td>
-<td class="comment-1" rowspan="2">Write the result to <span class="register">H</span> and move the address into <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea13"></span>EA13</td>
 <td class="instruction">EX DE,HL</td>
+<td class="comment-1" rowspan="1">Swap the addresses, so that <span class="register">DE</span> is the screen and <span class="register">HL</span> is the tile.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea14"></span>EA14</td>
 <td class="instruction">BIT 7,(IX+$00)</td>
-<td class="comment-1" rowspan="2">Is the mirror bit (bit 07) set on the attribute? If so, blit the mirrored tile at <a href="E9EF.html#ea23">Blit_DisplayBufferRowLoop</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="E9EF.html#ea23">Draw_Tile_Mirrored</a> if the tile has to be mirrored.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea18"></span>EA18</td>
-<td class="instruction">JR NZ,<a href="E9EF.html#ea23">Blit_DisplayBufferRowLoop</a></td>
+<td class="instruction">JR NZ,<a href="E9EF.html#ea23">Draw_Tile_Mirrored</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -311,16 +311,16 @@ Convert the attribute address into a screen-bitmap address and blit.
 <span id="ea1c"></span>
 <div class="comments">
 <div class="paragraph">
-Copy 08 pixel rows of an unmirrored tile into the screen bitmap.
+Copy the tile as it is.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Blit_DisplayBufferRow_CopyRows</td>
+<td class="asm-label">Draw_Tile_Loop</td>
 <td class="address-2"><span id="ea1c"></span>EA1C</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="5">Copy one bitmap row to the screen and step to the next pixel row.</td>
+<td class="comment-1" rowspan="2">Copy a pixel row to the screen buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -331,6 +331,7 @@ Copy 08 pixel rows of an unmirrored tile into the screen bitmap.
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea1e"></span>EA1E</td>
 <td class="instruction">INC D</td>
+<td class="comment-1" rowspan="2">Move on to the next row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -340,7 +341,8 @@ Copy 08 pixel rows of an unmirrored tile into the screen bitmap.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea20"></span>EA20</td>
-<td class="instruction">DJNZ <a href="E9EF.html#ea1c">Blit_DisplayBufferRow_CopyRows</a></td>
+<td class="instruction">DJNZ <a href="E9EF.html#ea1c">Draw_Tile_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E9EF.html#ea1c">Draw_Tile_Loop</a> until all the rows are done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -353,16 +355,16 @@ Copy 08 pixel rows of an unmirrored tile into the screen bitmap.
 <span id="ea23"></span>
 <div class="comments">
 <div class="paragraph">
-Blit the tile with horizontal mirroring via <a href="7319.html">BitmapMirrorLookup</a>.
+Bit 07 would make the cell flash, so it has to be removed.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Blit_DisplayBufferRowLoop</td>
+<td class="asm-label">Draw_Tile_Mirrored</td>
 <td class="address-2"><span id="ea23"></span>EA23</td>
 <td class="instruction">RES 7,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Clear the mirror bit on the attribute at <span class="register">IX</span>.</td>
+<td class="comment-1" rowspan="1">Set FLASH off.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -375,31 +377,34 @@ Blit the tile with horizontal mirroring via <a href="7319.html">BitmapMirrorLook
 <span id="ea29"></span>
 <div class="comments">
 <div class="paragraph">
-Copy 08 pixel rows with horizontal mirroring via <a href="7319.html">BitmapMirrorLookup</a>.
+Mirror each row of the tile.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Blit_DisplayBufferRowLoopB</td>
+<td class="asm-label">Draw_Tile_Mirrored_Loop</td>
 <td class="address-2"><span id="ea29"></span>EA29</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="14">Fetch a bitmap byte, reverse it through <a href="7319.html">BitmapMirrorLookup</a>, write it to the screen, and step to the next pixel row.</td>
+<td class="comment-1" rowspan="1">Stash the row counter on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea2a"></span>EA2A</td>
 <td class="instruction">LD A,(HL)</td>
+<td class="comment-1" rowspan="1">Fetch a pixel row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea2b"></span>EA2B</td>
 <td class="instruction">PUSH HL</td>
+<td class="comment-1" rowspan="1">Stash the tile address on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea2c"></span>EA2C</td>
 <td class="instruction">LD HL,$7319</td>
+<td class="comment-1" rowspan="5">Fetch the mirror image of the row from the table at <a href="7319.html">BitmapMirrorLookup</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -425,16 +430,19 @@ Copy 08 pixel rows with horizontal mirroring via <a href="7319.html">BitmapMirro
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea34"></span>EA34</td>
 <td class="instruction">POP HL</td>
+<td class="comment-1" rowspan="1">Restore the tile address from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea35"></span>EA35</td>
 <td class="instruction">LD (DE),A</td>
+<td class="comment-1" rowspan="1">Write the row to the screen buffer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea36"></span>EA36</td>
 <td class="instruction">INC D</td>
+<td class="comment-1" rowspan="2">Move on to the next row.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -445,11 +453,13 @@ Copy 08 pixel rows with horizontal mirroring via <a href="7319.html">BitmapMirro
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea38"></span>EA38</td>
 <td class="instruction">POP BC</td>
+<td class="comment-1" rowspan="1">Restore the row counter from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="ea39"></span>EA39</td>
-<td class="instruction">DJNZ <a href="E9EF.html#ea29">Blit_DisplayBufferRowLoopB</a></td>
+<td class="instruction">DJNZ <a href="E9EF.html#ea29">Draw_Tile_Mirrored_Loop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="E9EF.html#ea29">Draw_Tile_Mirrored_Loop</a> until all the rows are done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -462,7 +472,7 @@ Copy 08 pixel rows with horizontal mirroring via <a href="7319.html">BitmapMirro
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/950C.html">Flunky</a></li>
+<li><a href="/flunky/asm/950C.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -481,7 +491,7 @@ Next: <a href="EA3C.html">EA3C</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

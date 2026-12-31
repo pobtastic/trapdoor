@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="CAC4.html">CAC4</a>
 </td>
 </tr>
 </table>
-<div class="description">CAA7: Update Task Four Entities</div>
+<div class="description">CAA7: Update Crusher</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,38 +103,27 @@ Next: <a href="CAC4.html">CAC4</a>
 Used by the routine at <a href="AAB3.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Update Task Four Entities for the current Thing Upstairs task.
+Updates the plants, and then moves the crusher if it's the active creature.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="caa7"></span>
-<div class="comments">
-<div class="paragraph">
-Runs task-four entity scripts while the task phase is 04.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Update_Task_Four_Entities</td>
+<td class="asm-label">Update_Crusher</td>
 <td class="address-2"><span id="caa7"></span>CAA7</td>
-<td class="instruction">CALL <a href="CE4B.html">Update_Ghosts</a></td>
-<td class="comment-1" rowspan="1">Call <a href="CE4B.html">Update_Ghosts</a> to update Ghosts.</td>
+<td class="instruction">CALL <a href="CE4B.html">Update_Plants</a></td>
+<td class="comment-1" rowspan="1">Call <a href="CE4B.html">Update_Plants</a> to grow the plants.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="caaa"></span>CAAA</td>
 <td class="instruction">LD A,($72AF)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current task phase (<a href="72AF.html">CurrentTaskPhase</a>).</td>
+<td class="comment-1" rowspan="3">Return unless the crusher is the active creature (<a href="72AF.html">ActiveCreature</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="caad"></span>CAAD</td>
 <td class="instruction">CP $04</td>
-<td class="comment-1" rowspan="2">Is current task phase equal to 04? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -145,37 +134,35 @@ Runs task-four entity scripts while the task phase is 04.
 <td class="asm-label"></td>
 <td class="address-1"><span id="cab0"></span>CAB0</td>
 <td class="instruction">LD HL,($72D7)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the task-four script-position pointer (<a href="72D7.html">Pointer_TaskFourScriptPosition</a>).</td>
+<td class="comment-1" rowspan="2">Fetch the crusher's place in its script (<a href="72D7.html">Pointer_CrusherScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cab3"></span>CAB3</td>
 <td class="instruction">LD ($72CF),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the active script cursor (<a href="72CF.html">Pointer_ActiveScriptCursor</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cab6"></span>CAB6</td>
 <td class="instruction">LD IX,$8FF3</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the task-three/four entity at <a href="8EF7.html#8ff3">StateData_Complex_19</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IX</span> at the crusher (<a href="8EF7.html#8ff3">StateData_Crusher</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="caba"></span>CABA</td>
-<td class="instruction">CALL <a href="CAC4.html">Update_TaskFourEntityState</a></td>
-<td class="comment-1" rowspan="1">Call <a href="CAC4.html">Update_TaskFourEntityState</a> to update Task Four Entity State.</td>
+<td class="instruction">CALL <a href="CAC4.html">Move_Crusher</a></td>
+<td class="comment-1" rowspan="1">Call <a href="CAC4.html">Move_Crusher</a> to move the crusher.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cabd"></span>CABD</td>
 <td class="instruction">LD HL,($72CF)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the active script cursor (<a href="72CF.html">Pointer_ActiveScriptCursor</a>).</td>
+<td class="comment-1" rowspan="2">Store the crusher's new place in its script (<a href="72D7.html">Pointer_CrusherScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="cac0"></span>CAC0</td>
 <td class="instruction">LD ($72D7),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the task-four script-position pointer (<a href="72D7.html">Pointer_TaskFourScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -196,7 +183,7 @@ Next: <a href="CAC4.html">CAC4</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

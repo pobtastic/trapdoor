@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="53060.html">53060</a>
 </td>
 </tr>
 </table>
-<div class="description">53047: Update Miscellaneous Entities</div>
+<div class="description">53047: Update Worms And Drutt</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,44 +103,33 @@ Next: <a href="53060.html">53060</a>
 Used by the routine at <a href="43699.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Per-frame hook for non-task entities: refresh collectibles and the vat, then snapshot the script cursor so the next vat pass can reload it.
+Moves the worms, and then Drutt.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Miscellaneous_Entities</td>
+<td class="asm-label">Update_WormsAndDrutt</td>
 <td class="address-2"><span id="53047"></span>53047</td>
-<td class="instruction">CALL <a href="54363.html">Update_Collectibles</a></td>
-<td class="comment-1" rowspan="1">Call <a href="54363.html">Update_Collectibles</a> to update Collectibles.</td>
+<td class="instruction">CALL <a href="54363.html">Update_Worms</a></td>
+<td class="comment-1" rowspan="1">Call <a href="54363.html">Update_Worms</a> to move the worms.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53050"></span>53050</td>
-<td class="instruction">CALL <a href="53266.html">Update_Vat</a></td>
-<td class="comment-1" rowspan="1">Call <a href="53266.html">Update_Vat</a> to update Vat.</td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="53053"></span>
-<div class="comments">
-<div class="paragraph">
-Copy the script position from <a href="29391.html">Pointer_ActiveScriptCursor</a> to <a href="29395.html">Pointer_DruttScriptPosition</a> so <a href="53266.html">Update_Vat</a> can reload that cursor into <a href="29391.html">Pointer_ActiveScriptCursor</a> on its next entry.
-</div>
-</div>
-</td>
+<td class="instruction">CALL <a href="53266.html">Update_Drutt</a></td>
+<td class="comment-1" rowspan="1">Call <a href="53266.html">Update_Drutt</a> to move Drutt.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53053"></span>53053</td>
 <td class="instruction">LD HL,(29391)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the active script cursor (<a href="29391.html">Pointer_ActiveScriptCursor</a>).</td>
+<td class="comment-1" rowspan="2">Store Drutt's new place in the script (<a href="29395.html">Pointer_DruttScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53056"></span>53056</td>
 <td class="instruction">LD (29395),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the Drutt script-position pointer (<a href="29395.html">Pointer_DruttScriptPosition</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -161,7 +150,7 @@ Next: <a href="53060.html">53060</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

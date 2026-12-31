@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="62151.html">62151</a>
 </td>
 </tr>
 </table>
-<div class="description">62146: Test Entity Overlap</div>
+<div class="description">62146: Find Entity In Front</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="45539.html">Advance_Falling_Entity</a>, <a href="46144.html">Update_Berk_ReadControls</a> and <a href="53587.html">ScriptRoutine_VatRoomTransition</a>.
+Used by the routines at <a href="45539.html">Raise_ThrownEntity</a>, <a href="46144.html">Update_Berk_ReadControls</a> and <a href="53587.html">Script_DruttChangesDepth</a>.
 </div>
 <div class="paragraph">
-Find a simple entity at <a href="35689.html">StateData_SimpleEntities</a> whose bounds overlap <span class="register">IX</span>, ignoring entities with bit 5 set. Used for trap offers, put-downs and falls. On a hit, clear carry and store the entity at <a href="29354.html">Pointer_LastCollidedEntity</a>; on a miss, set carry.
+Looks for an entity which overlaps the one at <span class="register">IX</span>, and would be hit by it.
 </div>
 </div>
 <table class="input">
@@ -112,29 +112,41 @@ Find a simple entity at <a href="35689.html">StateData_SimpleEntities</a> whose 
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for the subject entity</td>
+<td class="register-desc">Address of the entity's state data</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Type of the entity which was found</td>
+</tr>
+<tr>
+<td class="register">F</td>
+<td class="register-desc">Carry flag set if nothing was found</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityOverlap</td>
+<td class="asm-label">Find_EntityInFront</td>
 <td class="address-2"><span id="62146"></span>62146</td>
 <td class="instruction">LD BC,0</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with 0000 (reject bit 5, then same room).</td>
+<td class="comment-1" rowspan="2">Look at the same depth, and jump to <a href="62151.html#62154">Find_EntityCloser_Start</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62149"></span>62149</td>
-<td class="instruction">JR <a href="62151.html#62154">Test_EntityOverlap_Scan</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="62151.html#62154">Test_EntityOverlap_Scan</a> to scan with the standard mask.</td>
+<td class="instruction">JR <a href="62151.html#62154">Find_EntityCloser_Start</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/38538.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/38538.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -153,7 +165,7 @@ Next: <a href="62151.html">62151</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

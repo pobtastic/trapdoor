@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="61857.html">61857</a>
 </td>
 </tr>
 </table>
-<div class="description">61811: Script Routine: (17) Position held entity behind</div>
+<div class="description">61811: Script Routine: (17) Hold Entity Behind</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Place the held entity behind its carrier, for when the carrier faces away.
+Holds the entity at the same depth as the one carrying it, for when that is facing away. The one carrying it is drawn over the top.
 </div>
 </div>
 <table class="input">
@@ -108,154 +108,152 @@ Place the held entity behind its carrier, for when the carrier faces away.
 <th colspan="2">Input</th>
 </tr>
 <tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+<tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the state data for the entity which is holding it</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_HoldBehind</td>
+<td class="asm-label">Script_HoldEntityBehind</td>
 <td class="address-2"><span id="61811"></span>61811</td>
 <td class="instruction">BIT 4,(IX+3)</td>
-<td class="comment-1" rowspan="2">Is bit 4 of flags byte 3 (<span class="register">IX</span>+3) set? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if it isn't carrying anything (bit 4 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61815"></span>61815</td>
-<td class="instruction">JP Z,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61818"></span>61818</td>
-<td class="instruction">CALL <a href="61811.html#61827">ScriptRoutine_HoldBehind_CentreOnBerk</a></td>
-<td class="comment-1" rowspan="1">Call <a href="61811.html#61827">ScriptRoutine_HoldBehind_CentreOnBerk</a> to centre the held entity on Berk.</td>
+<td class="instruction">CALL <a href="61811.html#61827">Script_HoldEntityBehind_SetEdges</a></td>
+<td class="comment-1" rowspan="1">Call <a href="61811.html#61827">Script_HoldEntityBehind_SetEdges</a> to set the held entity's left and right edges.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61821"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="61798.html">ScriptRoutine_HoldInFront</a>.
+This entry point is used by the routine at <a href="61798.html">Script_HoldEntityInFront</a>.
 </div>
 <div class="paragraph">
-Write the held entity's room, then continue the script.
+<a href="61798.html">Script_HoldEntityInFront</a> also uses this, with a closer depth.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_HoldBehind_WriteRoom</td>
+<td class="asm-label">Script_HoldEntityBehind_SetDepth</td>
 <td class="address-2"><span id="61821"></span>61821</td>
 <td class="instruction">LD (IY+4),A</td>
-<td class="comment-1" rowspan="1">Set the referenced entity's room index.</td>
+<td class="comment-1" rowspan="1">Set the held entity's depth.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61824"></span>61824</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61827"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="61798.html">ScriptRoutine_HoldInFront</a>.
+This entry point is used by the routine at <a href="61798.html">Script_HoldEntityInFront</a>.
 </div>
 <div class="paragraph">
-Aim the held entity's X at Berk's <a href="29443.html">BerkXCoordinateCopy</a> using the saved width in <a href="29421.html">HeldEntityWidth</a>.
+Berk is wider than anything he carries, so it starts a little way in from his left edge. The narrowest things start one character further in.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_HoldBehind_CentreOnBerk</td>
+<td class="asm-label">Script_HoldEntityBehind_SetEdges</td>
 <td class="address-2"><span id="61827"></span>61827</td>
 <td class="instruction">LD IY,(29356)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the current-entity pointer (<a href="29356.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the held entity (<a href="29356.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61831"></span>61831</td>
 <td class="instruction">LD A,(29421)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the saved held-entity width from <a href="29421.html">HeldEntityWidth</a>.</td>
+<td class="comment-1" rowspan="3">Fetch its width (<a href="29421.html">HeldEntityWidth</a>), and start one character in from Berk's left edge.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61834"></span>61834</td>
 <td class="instruction">LD E,1</td>
-<td class="comment-1" rowspan="1">Load <span class="register">E</span> with 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61836"></span>61836</td>
 <td class="instruction">LD D,A</td>
-<td class="comment-1" rowspan="1">Copy <span class="register">A</span> into <span class="register">D</span> as a saved coordinate / value.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61837"></span>61837</td>
 <td class="instruction">SRL A</td>
-<td class="comment-1" rowspan="1">Shift <span class="register">A</span> right logical.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="61811.html#61842">Script_HoldEntityBehind_WriteEdges</a> if its width is 2 or more.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61839"></span>61839</td>
-<td class="instruction">JR NZ,<a href="61811.html#61842">ScriptRoutine_HoldBehind_WriteHeldX</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="61811.html#61842">ScriptRoutine_HoldBehind_WriteHeldX</a> to continue if the comparison did not match.</td>
+<td class="instruction">JR NZ,<a href="61811.html#61842">Script_HoldEntityBehind_WriteEdges</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61841"></span>61841</td>
 <td class="instruction">INC E</td>
-<td class="comment-1" rowspan="1">Advance the low byte of the pointer/offset in <span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="1">Start two characters in instead.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="61842"></span>
 <div class="comments">
 <div class="paragraph">
-Write the held entity's X and X-extent.
+The distance from Berk's left edge is now known.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_HoldBehind_WriteHeldX</td>
+<td class="asm-label">Script_HoldEntityBehind_WriteEdges</td>
 <td class="address-2"><span id="61842"></span>61842</td>
 <td class="instruction">LD A,(29443)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's X-coordinate copy (<a href="29443.html">BerkXCoordinateCopy</a>).</td>
+<td class="comment-1" rowspan="3">Set the held entity's left edge, using Berk's (<a href="29443.html">BerkXCoordinateCopy</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61845"></span>61845</td>
 <td class="instruction">ADD A,E</td>
-<td class="comment-1" rowspan="1">Add <span class="register">E</span> to <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61846"></span>61846</td>
 <td class="instruction">LD (IY+7),A</td>
-<td class="comment-1" rowspan="1">Set the referenced entity's x-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61849"></span>61849</td>
 <td class="instruction">ADD A,D</td>
-<td class="comment-1" rowspan="1">Add <span class="register">D</span> into <span class="register">A</span> while building a 16-bit entity/screen address.</td>
+<td class="comment-1" rowspan="2">Set its right edge, by adding its width.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61850"></span>61850</td>
 <td class="instruction">LD (IY+8),A</td>
-<td class="comment-1" rowspan="1">Set the referenced entity's x-extent.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="61853"></span>61853</td>
 <td class="instruction">LD A,(IX+4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="1">Fetch the depth of the one carrying it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -268,7 +266,7 @@ Write the held entity's X and X-extent.
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/dec/asm/41035.html">Flunky</a></li>
+<li><a href="/flunky/dec/asm/41035.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -287,7 +285,7 @@ Next: <a href="61857.html">61857</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

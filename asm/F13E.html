@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="F166.html">F166</a>
 </td>
 </tr>
 </table>
-<div class="description">F13E: Script Routine: (14) Have entity put down held entity</div>
+<div class="description">F13E: Script Routine: (14) Put Down Held Entity</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Make the entity put down whatever it is holding.
+Puts down the held entity, either on the floor or on top of something.
 </div>
 </div>
 <table class="input">
@@ -108,123 +108,123 @@ Make the entity put down whatever it is holding.
 <th colspan="2">Input</th>
 </tr>
 <tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
+</tr>
+<tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of the state data for the entity which is holding it</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PutDown</td>
+<td class="asm-label">Script_PutDownHeldEntity</td>
 <td class="address-2"><span id="f13e"></span>F13E</td>
 <td class="instruction">RES 4,(IX+$03)</td>
-<td class="comment-1" rowspan="1">Reset bit 04 of the current entity's flags byte 3.</td>
+<td class="comment-1" rowspan="1">Reset the carrying flag (bit 04 of flags byte 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f142"></span>F142</td>
 <td class="instruction">LD A,($72EE)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the saved held-entity height from <a href="72EE.html">HeldEntityHeight</a>.</td>
+<td class="comment-1" rowspan="2">Fetch the height of the held entity (<a href="72EE.html">HeldEntityHeight</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f145"></span>F145</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the held height in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f146"></span>F146</td>
 <td class="instruction">LD A,($72E9)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the held-entity y-extent (<a href="72E9.html">HeldEntityYExtent</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="F13E.html#f150">Script_PutDownHeldEntity_SetPosition</a> if it's going on top of something (<a href="72E9.html">HeldEntityYExtent</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f149"></span>F149</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the held-entity y-extent (<a href="72E9.html">HeldEntityYExtent</a>) zero? If not, jump to <a href="F13E.html#f150">ScriptRoutine_PutDown_ApplyHeldY</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f14a"></span>F14A</td>
-<td class="instruction">JR NZ,<a href="F13E.html#f150">ScriptRoutine_PutDown_ApplyHeldY</a></td>
+<td class="instruction">JR NZ,<a href="F13E.html#f150">Script_PutDownHeldEntity_SetPosition</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f14c"></span>F14C</td>
 <td class="instruction">LD A,(IX+$06)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's y-extent.</td>
+<td class="comment-1" rowspan="2">It's going on the floor, one character above the feet of whoever is holding it.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f14f"></span>F14F</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">A</span> by one.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f150"></span>
 <div class="comments">
 <div class="paragraph">
-Rest the held entity on the floor using height <a href="72EE.html">HeldEntityHeight</a> and clear bit 05.
+The bottom edge is now known.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_PutDown_ApplyHeldY</td>
+<td class="asm-label">Script_PutDownHeldEntity_SetPosition</td>
 <td class="address-2"><span id="f150"></span>F150</td>
 <td class="instruction">LD IY,($72AC)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">IY</span> with the current-entity pointer (<a href="72AC.html">Pointer_CurrentEntity</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at the held entity (<a href="72AC.html">Pointer_HeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f154"></span>F154</td>
 <td class="instruction">RES 5,(IY+$01)</td>
-<td class="comment-1" rowspan="1">Reset bit 05 of the referenced entity's flags byte 1.</td>
+<td class="comment-1" rowspan="1">Stop ignoring it (bit 05 of flags byte 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f158"></span>F158</td>
 <td class="instruction">LD (IY+$06),A</td>
-<td class="comment-1" rowspan="1">Set the referenced entity's y-extent.</td>
+<td class="comment-1" rowspan="1">Set its bottom edge.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f15b"></span>F15B</td>
 <td class="instruction">SUB C</td>
-<td class="comment-1" rowspan="1">Subtract <span class="register">C</span> from <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="2">Set its top edge, by taking away its height.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f15c"></span>F15C</td>
 <td class="instruction">LD (IY+$05),A</td>
-<td class="comment-1" rowspan="1">Set the referenced entity's y-coordinate.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f15f"></span>F15F</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span> to 00.</td>
+<td class="comment-1" rowspan="2">Clear <a href="72E9.html">HeldEntityYExtent</a> for next time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f160"></span>F160</td>
 <td class="instruction">LD ($72E9),A</td>
-<td class="comment-1" rowspan="1">Set the held-entity y-extent (<a href="72E9.html">HeldEntityYExtent</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f163"></span>F163</td>
-<td class="instruction">JP <a href="EC2E.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="EC2E.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="EC2E.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/9DB2.html">Flunky</a></li>
+<li><a href="/flunky/asm/9DB2.html">Flunky</a></li>
+<li><a href="/flunky/asm/9DBA.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -243,7 +243,7 @@ Next: <a href="F166.html">F166</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

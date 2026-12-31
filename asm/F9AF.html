@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,47 +94,37 @@ Next: <a href="FA0E.html">FA0E</a>
 </td>
 </tr>
 </table>
-<div class="description">F9AF: Play Queued Sound</div>
+<div class="description">F9AF: Play Pending Sound</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="AAB3.html">GameStart</a>, <a href="AB95.html">Update_Berk_State</a>, <a href="AECC.html">Handle_Berk_Action</a>, <a href="E286.html">Print_EncodedMessage</a> and <a href="EA52.html">Clear_AttributeFile</a>.
+Used by the routines at <a href="AAB3.html">GameStart</a>, <a href="AB95.html">Update_Task</a>, <a href="AECC.html">Pay_Bonus</a>, <a href="E286.html">Print_Message</a> and <a href="EA52.html">Flash_Screen</a>.
 </div>
 <div class="paragraph">
-Play the sound queued at <a href="7309.html">PendingSoundIndex</a> using the parameter block selected from base <a href="F8F9.html">F907</a> (sound 01 starts at <a href="F90F.html">Table_SoundParameters</a>), then clear the queue. The base <a href="F8F9.html">F907</a> is the operand byte of <a href="F8F9.html#f906">JR NZ</a> in <a href="F8F9.html">Queue_Sound</a>; it is never read as a parameter because indexes start at 01.
+Plays the pending sound, if there is one. Everything else stops until it has finished.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="f9af"></span>
-<div class="comments">
-<div class="paragraph">
-Fetch the pending sound and return if the queue is empty.
-</div>
-</div>
-</td>
-</tr>
-<tr>
-<td class="asm-label">Play_QueuedSound</td>
+<td class="asm-label">Play_PendingSound</td>
 <td class="address-2"><span id="f9af"></span>F9AF</td>
 <td class="instruction">LD A,($7309)</td>
-<td class="comment-1" rowspan="1">Fetch the pending sound index from <a href="7309.html">PendingSoundIndex</a>.</td>
+<td class="comment-1" rowspan="1">Fetch the pending sound (<a href="7309.html">PendingSoundIndex</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9b2"></span>F9B2</td>
 <td class="instruction">AND %01111111</td>
-<td class="comment-1" rowspan="1">Keep only bits 00–06 (mask 7F).</td>
+<td class="comment-1" rowspan="1">Remove bit 7, which only matters to <a href="F8F9.html">Set_PendingSound</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9b4"></span>F9B4</td>
 <td class="instruction">RET Z</td>
-<td class="comment-1" rowspan="1">Return if the queue was empty.</td>
+<td class="comment-1" rowspan="1">Return if there isn't a sound to play.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -143,20 +133,10 @@ Fetch the pending sound and return if the queue is empty.
 <td class="comment-1" rowspan="1">Stash <span class="register">IX</span> on the stack.</td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="f9b7"></span>
-<div class="comments">
-<div class="paragraph">
-Point <span class="register">IX</span> at this sound's parameter block and clear the queue.
-</div>
-</div>
-</td>
-</tr>
-<tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9b7"></span>F9B7</td>
 <td class="instruction">ADD A,A</td>
-<td class="comment-1" rowspan="3">Multiply the index by 08.</td>
+<td class="comment-1" rowspan="4">Each sound uses 08 bytes.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -172,13 +152,12 @@ Point <span class="register">IX</span> at this sound's parameter block and clear
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9ba"></span>F9BA</td>
 <td class="instruction">LD C,A</td>
-<td class="comment-1" rowspan="1">Keep the table offset in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9bb"></span>F9BB</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="2">Clear <a href="7309.html">PendingSoundIndex</a>.</td>
+<td class="comment-1" rowspan="2">There is no sound waiting now (<a href="7309.html">PendingSoundIndex</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -189,13 +168,12 @@ Point <span class="register">IX</span> at this sound's parameter block and clear
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9bf"></span>F9BF</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">B</span> (high byte of the offset).</td>
+<td class="comment-1" rowspan="3">Point <span class="register">IX</span> at the data for this sound. Sounds are numbered from 01, so this counts from 08 bytes before <a href="F90F.html">SoundData</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9c0"></span>F9C0</td>
 <td class="instruction">LD IX,$F907</td>
-<td class="comment-1" rowspan="2">Point <span class="register">IX</span> at <a href="F8F9.html">F907</a> (operand of <a href="F8F9.html#f906">F906</a>) plus the offset.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -203,154 +181,141 @@ Point <span class="register">IX</span> at this sound's parameter block and clear
 <td class="instruction">ADD IX,BC</td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="f9c6"></span>
-<div class="comments">
-<div class="paragraph">
-Load the tone parameters and play.
-</div>
-</div>
-</td>
-</tr>
-<tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9c6"></span>F9C6</td>
 <td class="instruction">LD C,(IX+$00)</td>
-<td class="comment-1" rowspan="1">Load the outer repeat count from <span class="register">IX</span>+00 into <span class="register">C</span>.</td>
+<td class="comment-1" rowspan="1">Fetch the number of passes.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f9c9"></span>
 <div class="comments">
 <div class="paragraph">
-Outer repeat: reload pulse count and on/off delays from the parameter block.
+Every pass starts with the same length of pulse.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_QueuedSound_RepeatLoop</td>
+<td class="asm-label">Play_PendingSound_Pass</td>
 <td class="address-2"><span id="f9c9"></span>F9C9</td>
 <td class="instruction">LD B,(IX+$01)</td>
-<td class="comment-1" rowspan="1">Load the pulse count from <span class="register">IX</span>+01 into <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="1">Fetch the number of pulses.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9cc"></span>F9CC</td>
 <td class="instruction">LD E,(IX+$02)</td>
-<td class="comment-1" rowspan="1">Load the speaker-off delay from <span class="register">IX</span>+02 into <span class="register">E</span>.</td>
+<td class="comment-1" rowspan="2">Fetch how long the speaker is off and on for.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9cf"></span>F9CF</td>
 <td class="instruction">LD D,(IX+$03)</td>
-<td class="comment-1" rowspan="1">Load the speaker-on delay from <span class="register">IX</span>+03 into <span class="register">D</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9d2"></span>F9D2</td>
 <td class="instruction">LD H,(IX+$06)</td>
-<td class="comment-1" rowspan="1">Load the flags / waveform high byte from <span class="register">IX</span>+06 into <span class="register">H</span>.</td>
+<td class="comment-1" rowspan="1">Fetch the high byte of the noise address. The low byte isn't set, so it's whatever <span class="register">L</span> already was.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f9d5"></span>
 <div class="comments">
 <div class="paragraph">
-One speaker pulse: turn EAR on, delay, optional waveform, then EAR off.
+Each pulse turns the speaker on for a while, and then off again.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_QueuedSound_PulseLoop</td>
+<td class="asm-label">Play_PendingSound_Pulse</td>
 <td class="address-2"><span id="f9d5"></span>F9D5</td>
 <td class="instruction">PUSH BC</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">BC</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the pulse and pass counters on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9d6"></span>F9D6</td>
 <td class="instruction">LD A,($EA6C)</td>
-<td class="comment-1" rowspan="1">Fetch the border / speaker state from <a href="EA6C.html">BorderSpeakerState</a>.</td>
+<td class="comment-1" rowspan="1">Keep the border the same colour (<a href="EA6C.html">BorderColour</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9d9"></span>F9D9</td>
 <td class="instruction">SET 4,A</td>
-<td class="comment-1" rowspan="1">Set bit 04 (speaker on).</td>
+<td class="comment-1" rowspan="2">Turn the speaker on.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9db"></span>F9DB</td>
 <td class="instruction">OUT ($FE),A</td>
-<td class="comment-1" rowspan="1">Send it to the speaker (port FE).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9dd"></span>F9DD</td>
 <td class="instruction">LD B,D</td>
-<td class="comment-1" rowspan="1">Keep the on-delay in <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="1">Fetch how long it stays on.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f9de"></span>
 <div class="comments">
 <div class="paragraph">
-Hold the speaker on for the on-delay in <span class="register">D</span>.
+Leave the speaker on.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_QueuedSound_OnDelay</td>
+<td class="asm-label">Play_PendingSound_On</td>
 <td class="address-2"><span id="f9de"></span>F9DE</td>
 <td class="instruction">NOP</td>
-<td class="comment-1" rowspan="2">Hold for the on-delay. jump to <a href="F9AF.html#f9de">Play_QueuedSound_OnDelay</a> while it remains.</td>
+<td class="comment-1" rowspan="2">Wait for that long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9df"></span>F9DF</td>
-<td class="instruction">DJNZ <a href="F9AF.html#f9de">Play_QueuedSound_OnDelay</a></td>
+<td class="instruction">DJNZ <a href="F9AF.html#f9de">Play_PendingSound_On</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9e1"></span>F9E1</td>
 <td class="instruction">BIT 7,H</td>
-<td class="comment-1" rowspan="2">Is the square-wave-only flag set? If so, jump to <a href="F9AF.html#f9f3">Play_QueuedSound_SpeakerOff</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="F9AF.html#f9f3">Play_PendingSound_TurnOff</a> if this sound doesn't have any noise.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9e3"></span>F9E3</td>
-<td class="instruction">JR NZ,<a href="F9AF.html#f9f3">Play_QueuedSound_SpeakerOff</a></td>
+<td class="instruction">JR NZ,<a href="F9AF.html#f9f3">Play_PendingSound_TurnOff</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9e5"></span>F9E5</td>
 <td class="instruction">LD B,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the next waveform delay into <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="2">Fetch the next byte of noise, which is part of the ROM.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9e6"></span>F9E6</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the waveform pointer in <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f9e7"></span>
 <div class="comments">
 <div class="paragraph">
-Pad the non-square waveform delay from the stream at <span class="register">HL</span>.
+Leave the speaker on for longer. This is different for every pulse, which makes the sound rough.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_QueuedSound_WaveDelay</td>
+<td class="asm-label">Play_PendingSound_Noise</td>
 <td class="address-2"><span id="f9e7"></span>F9E7</td>
 <td class="instruction">BIT 0,(IX+$00)</td>
-<td class="comment-1" rowspan="7">Timing pad for the waveform delay.</td>
+<td class="comment-1" rowspan="8">Wait for as long as the byte says.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -385,63 +350,61 @@ Pad the non-square waveform delay from the stream at <span class="register">HL</
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9f1"></span>F9F1</td>
-<td class="instruction">DJNZ <a href="F9AF.html#f9e7">Play_QueuedSound_WaveDelay</a></td>
-<td class="comment-1" rowspan="1">Decrease the waveform delay and jump to <a href="F9AF.html#f9e7">Play_QueuedSound_WaveDelay</a> while it remains.</td>
+<td class="instruction">DJNZ <a href="F9AF.html#f9e7">Play_PendingSound_Noise</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f9f3"></span>
 <div class="comments">
 <div class="paragraph">
-Turn the speaker off and hold for the off-delay in <span class="register">E</span>.
+This is the second part of the pulse.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_QueuedSound_SpeakerOff</td>
+<td class="asm-label">Play_PendingSound_TurnOff</td>
 <td class="address-2"><span id="f9f3"></span>F9F3</td>
 <td class="instruction">RES 4,A</td>
-<td class="comment-1" rowspan="1">Clear bit 04 (speaker off).</td>
+<td class="comment-1" rowspan="2">Turn the speaker off.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9f5"></span>F9F5</td>
 <td class="instruction">OUT ($FE),A</td>
-<td class="comment-1" rowspan="1">Send it to the speaker (port FE).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9f7"></span>F9F7</td>
 <td class="instruction">LD B,E</td>
-<td class="comment-1" rowspan="1">Keep the off-delay in <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="1">Fetch how long it stays off.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="f9f8"></span>
 <div class="comments">
 <div class="paragraph">
-Hold the speaker off for the off-delay, then apply the per-pulse deltas.
+Leave the speaker off.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Play_QueuedSound_OffDelay</td>
+<td class="asm-label">Play_PendingSound_Off</td>
 <td class="address-2"><span id="f9f8"></span>F9F8</td>
 <td class="instruction">NOP</td>
-<td class="comment-1" rowspan="2">Hold for the off-delay. jump to <a href="F9AF.html#f9f8">Play_QueuedSound_OffDelay</a> while it remains.</td>
+<td class="comment-1" rowspan="2">Wait for that long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9f9"></span>F9F9</td>
-<td class="instruction">DJNZ <a href="F9AF.html#f9f8">Play_QueuedSound_OffDelay</a></td>
+<td class="instruction">DJNZ <a href="F9AF.html#f9f8">Play_PendingSound_Off</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="f9fb"></span>F9FB</td>
 <td class="instruction">LD A,(IX+$04)</td>
-<td class="comment-1" rowspan="3">Add the on-delay delta from <span class="register">IX</span>+04 to <span class="register">D</span>.</td>
+<td class="comment-1" rowspan="3">Change how long the speaker is on for next time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -457,7 +420,7 @@ Hold the speaker off for the off-delay, then apply the per-pulse deltas.
 <td class="asm-label"></td>
 <td class="address-1"><span id="fa00"></span>FA00</td>
 <td class="instruction">LD A,(IX+$05)</td>
-<td class="comment-1" rowspan="3">Add the off-delay delta from <span class="register">IX</span>+05 to <span class="register">E</span>.</td>
+<td class="comment-1" rowspan="3">Change how long the speaker is off for next time.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -473,35 +436,24 @@ Hold the speaker off for the off-delay, then apply the per-pulse deltas.
 <td class="asm-label"></td>
 <td class="address-1"><span id="fa05"></span>FA05</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">BC</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the pulse and pass counters from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fa06"></span>FA06</td>
-<td class="instruction">DJNZ <a href="F9AF.html#f9d5">Play_QueuedSound_PulseLoop</a></td>
-<td class="comment-1" rowspan="1">Decrease the pulse counter and jump to <a href="F9AF.html#f9d5">Play_QueuedSound_PulseLoop</a> while pulses remain.</td>
+<td class="instruction">DJNZ <a href="F9AF.html#f9d5">Play_PendingSound_Pulse</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="F9AF.html#f9d5">Play_PendingSound_Pulse</a> until all of the pulses are done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fa08"></span>FA08</td>
 <td class="instruction">DEC C</td>
-<td class="comment-1" rowspan="1">Decrease the repeat counter.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="F9AF.html#f9c9">Play_PendingSound_Pass</a> until all of the passes are done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fa09"></span>FA09</td>
-<td class="instruction">JR NZ,<a href="F9AF.html#f9c9">Play_QueuedSound_RepeatLoop</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="F9AF.html#f9c9">Play_QueuedSound_RepeatLoop</a> while repeats remain.</td>
-</tr>
-<tr>
-<td class="routine-comment" colspan="5">
-<span id="fa0b"></span>
-<div class="comments">
-<div class="paragraph">
-Housekeeping; restore the registers stashed at the start of the routine.
-</div>
-</div>
-</td>
+<td class="instruction">JR NZ,<a href="F9AF.html#f9c9">Play_PendingSound_Pass</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -520,7 +472,7 @@ Housekeeping; restore the registers stashed at the start of the routine.
 <div class="comments">
 <div class="paragraph">
 View the equivalent code in; <ul class="">
-<li><a href="https://skoolkit.arcadegeek.co.uk/flunky/asm/D956.html">Flunky</a></li>
+<li><a href="/flunky/asm/D956.html">Flunky</a></li>
 </ul>
 </div>
 </div>
@@ -539,7 +491,7 @@ Next: <a href="FA0E.html">FA0E</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

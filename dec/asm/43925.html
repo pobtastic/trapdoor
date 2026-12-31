@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,7 +94,7 @@ Next: <a href="44258.html">44258</a>
 </td>
 </tr>
 </table>
-<div class="description">43925: Update Berk State</div>
+<div class="description">43925: Update Task</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
@@ -103,7 +103,7 @@ Next: <a href="44258.html">44258</a>
 Used by the routine at <a href="43699.html">GameStart</a>.
 </div>
 <div class="paragraph">
-Update Berk State for the player character using complex state at <a href="36585.html">StateData_Boney</a>.
+Chooses which creature comes out next, starts the next task, and runs the task timer.
 </div>
 </div>
 </td>
@@ -113,16 +113,16 @@ Update Berk State for the player character using complex state at <a href="36585
 <span id="43925"></span>
 <div class="comments">
 <div class="paragraph">
-Checks the current task phase/index, Berk action lock and timed events before driving Berk scripts.
+Only choose a creature when there isn't one already, and the trap door is closed.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State</td>
+<td class="asm-label">Update_Task</td>
 <td class="address-2"><span id="43925"></span>43925</td>
 <td class="instruction">LD A,(29359)</td>
-<td class="comment-1" rowspan="3">Load <span class="register">A</span> with the current task phase (<a href="29359.html">CurrentTaskPhase</a>). Is the current task phase inactive (zero)? If not, skip to the timed-event checks at <a href="43925.html#43968">Update_Berk_State_TickCounter</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#43968">Update_Task_Wait</a> if there's already a creature (<a href="29359.html">ActiveCreature</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -132,164 +132,167 @@ Checks the current task phase/index, Berk action lock and timed events before dr
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43929"></span>43929</td>
-<td class="instruction">JR NZ,<a href="43925.html#43968">Update_Berk_State_TickCounter</a></td>
+<td class="instruction">JR NZ,<a href="43925.html#43968">Update_Task_Wait</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43931"></span>43931</td>
 <td class="instruction">LD A,(29363)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the game event flags (<a href="29363.html">GameEventFlags</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#43968">Update_Task_Wait</a> if the trap door is open (bit 1 of <a href="29363.html">GameEventFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43934"></span>43934</td>
 <td class="instruction">BIT 1,A</td>
-<td class="comment-1" rowspan="2">Is bit 1 of the game event flags set? If so, jump to <a href="43925.html#43968">Update_Berk_State_TickCounter</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43936"></span>43936</td>
-<td class="instruction">JR NZ,<a href="43925.html#43968">Update_Berk_State_TickCounter</a></td>
+<td class="instruction">JR NZ,<a href="43925.html#43968">Update_Task_Wait</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43938"></span>43938</td>
 <td class="instruction">LD A,(29384)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's action lock (<a href="29384.html">BerkActionLock</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#43947">Update_Task_ChooseCreature</a> if the first task has started (<a href="29384.html">Flag_FirstTaskStarted</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43941"></span>43941</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is Berk's action lock zero? If not, jump to <a href="43925.html#43947">Update_Berk_State_ByTaskIndex</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43942"></span>43942</td>
-<td class="instruction">JR NZ,<a href="43925.html#43947">Update_Berk_State_ByTaskIndex</a></td>
+<td class="instruction">JR NZ,<a href="43925.html#43947">Update_Task_ChooseCreature</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43944"></span>43944</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="1">Set <span class="register">A</span> to 1 ready to store as the task phase.</td>
+<td class="comment-1" rowspan="2">The first task always uses creature 1, so jump to <a href="43925.html#43965">Update_Task_SetCreature</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43945"></span>43945</td>
-<td class="instruction">JR <a href="43925.html#43965">Update_Berk_State_SetTaskPhase</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="43925.html#43965">Update_Berk_State_SetTaskPhase</a> to store the task phase.</td>
+<td class="instruction">JR <a href="43925.html#43965">Update_Task_SetCreature</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="43947"></span>
 <div class="comments">
 <div class="paragraph">
-Branch on the current task index: finish phase 5, tick when idle, or start an idle Berk script.
+The final task has no creature of its own, and there is nothing to choose between tasks. Otherwise pick one of the creatures which hasn't been used.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_ByTaskIndex</td>
+<td class="asm-label">Update_Task_ChooseCreature</td>
 <td class="address-2"><span id="43947"></span>43947</td>
 <td class="instruction">LD A,(29358)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current task index (<a href="29358.html">CurrentTaskIndex</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#43965">Update_Task_SetCreature</a> if this is the final task (5).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43950"></span>43950</td>
 <td class="instruction">CP 5</td>
-<td class="comment-1" rowspan="2">Is the current task index equal to 5? If so, jump to <a href="43925.html#43965">Update_Berk_State_SetTaskPhase</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43952"></span>43952</td>
-<td class="instruction">JR Z,<a href="43925.html#43965">Update_Berk_State_SetTaskPhase</a></td>
+<td class="instruction">JR Z,<a href="43925.html#43965">Update_Task_SetCreature</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43954"></span>43954</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the current task index zero? If so, jump to <a href="43925.html#43968">Update_Berk_State_TickCounter</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="43925.html#43968">Update_Task_Wait</a> if there is no task at the moment.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43955"></span>43955</td>
-<td class="instruction">JR Z,<a href="43925.html#43968">Update_Berk_State_TickCounter</a></td>
+<td class="instruction">JR Z,<a href="43925.html#43968">Update_Task_Wait</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43957"></span>43957</td>
 <td class="instruction">LD HL,43889</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at Berk's idle script selectors (<a href="43889.html">Data_BerkIdleScriptSelectors</a>).</td>
+<td class="comment-1" rowspan="3">Call <a href="44260.html">Pick_RandomTableEntry</a> to pick one of the 4 choices at <a href="43889.html">Data_CreatureChoices</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43960"></span>43960</td>
 <td class="instruction">LD A,4</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 4 as the candidate-row count.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43962"></span>43962</td>
-<td class="instruction">CALL <a href="44260.html">Start_Berk_Script</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44260.html">Start_Berk_Script</a> to start Berk's script.</td>
+<td class="instruction">CALL <a href="44260.html">Pick_RandomTableEntry</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="43965"></span>
 <div class="comments">
 <div class="paragraph">
-Store the chosen task phase into <a href="29359.html">CurrentTaskPhase</a>.
+Remember the choice.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_SetTaskPhase</td>
+<td class="asm-label">Update_Task_SetCreature</td>
 <td class="address-2"><span id="43965"></span>43965</td>
 <td class="instruction">LD (29359),A</td>
-<td class="comment-1" rowspan="1">Set the current task phase (<a href="29359.html">CurrentTaskPhase</a>).</td>
+<td class="comment-1" rowspan="1">Set the active creature (<a href="29359.html">ActiveCreature</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="43968"></span>
 <div class="comments">
 <div class="paragraph">
-Count down the game tick; when it hits zero, continue into the idle/task branch.
+There is a short wait between tasks. Nothing below happens until it is over.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_TickCounter</td>
+<td class="asm-label">Update_Task_Wait</td>
 <td class="address-2"><span id="43968"></span>43968</td>
 <td class="instruction">LD HL,29426</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the game tick counter (<a href="29426.html">GameTickCounter</a>).</td>
+<td class="comment-1" rowspan="2">Fetch what is left of the wait from <a href="29426.html">GameTickCounter</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43971"></span>43971</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the game tick counter into <span class="register">A</span>.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="43972"></span>
+<div class="comments">
+<div class="paragraph">
+See <a href="../reference/pokes.html#no_game_tick_delay">No Game Tick Delay</a>.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43972"></span>43972</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the game tick counter zero? If so, jump to <a href="43925.html#43977">Update_Berk_State_Branch</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="43925.html#43977">Update_Task_TestForTask</a> if the wait is over.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43973"></span>43973</td>
-<td class="instruction">JR Z,<a href="43925.html#43977">Update_Berk_State_Branch</a></td>
+<td class="instruction">JR Z,<a href="43925.html#43977">Update_Task_TestForTask</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43975"></span>43975</td>
 <td class="instruction">DEC (HL)</td>
-<td class="comment-1" rowspan="1">Decrease the game tick counter.</td>
+<td class="comment-1" rowspan="1">Take one off the wait.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -302,73 +305,70 @@ Count down the game tick; when it hits zero, continue into the idle/task branch.
 <span id="43977"></span>
 <div class="comments">
 <div class="paragraph">
-With no active task, either run Berk's action path or pick a random idle-script selector.
+The wait is over. If there is no task, start one or finish the game.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_Branch</td>
+<td class="asm-label">Update_Task_TestForTask</td>
 <td class="address-2"><span id="43977"></span>43977</td>
 <td class="instruction">LD A,(29358)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current task index (<a href="29358.html">CurrentTaskIndex</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#44104">Update_Task_Timer</a> to run the timer if there's a task (<a href="29358.html">CurrentTaskIndex</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43980"></span>43980</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the current task index zero? If not, jump to <a href="43925.html#44104">Update_Berk_State_ActiveTaskFrameTick</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43981"></span>43981</td>
-<td class="instruction">JR NZ,<a href="43925.html#44104">Update_Berk_State_ActiveTaskFrameTick</a></td>
+<td class="instruction">JR NZ,<a href="43925.html#44104">Update_Task_Timer</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43983"></span>43983</td>
 <td class="instruction">LD A,(29364)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task status flags (<a href="29364.html">TaskStatusFlags</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#44073">Update_Task_GameOver</a> if the safe has been broken open (bit 0 of <a href="29364.html">TaskStatusFlags</a>), as the game is over.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43986"></span>43986</td>
 <td class="instruction">BIT 0,A</td>
-<td class="comment-1" rowspan="2">Is bit 0 of the task status flags set? If so, jump to <a href="43925.html#44073">Update_Berk_State_ActionAndMaybeRestart</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43988"></span>43988</td>
-<td class="instruction">JR NZ,<a href="43925.html#44073">Update_Berk_State_ActionAndMaybeRestart</a></td>
+<td class="instruction">JR NZ,<a href="43925.html#44073">Update_Task_GameOver</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43990"></span>43990</td>
 <td class="instruction">LD HL,29385</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="29385.html">TaskSelectionTable</a>.</td>
+<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the task selection table (<a href="29385.html">TaskSelectionTable</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43993"></span>43993</td>
 <td class="instruction">LD A,(29384)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Berk's action lock (<a href="29384.html">BerkActionLock</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#44005">Update_Task_RandomTask</a> if the first task has started (<a href="29384.html">Flag_FirstTaskStarted</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43996"></span>43996</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is Berk's action lock zero? If not, jump to <a href="43925.html#44005">Update_Berk_State_RandomActionPick</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43997"></span>43997</td>
-<td class="instruction">JR NZ,<a href="43925.html#44005">Update_Berk_State_RandomActionPick</a></td>
+<td class="instruction">JR NZ,<a href="43925.html#44005">Update_Task_RandomTask</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="43999"></span>43999</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="2">Advance Berk's action lock by one.</td>
+<td class="comment-1" rowspan="3">Note that it has now. The first task is always 1, so jump to <a href="43925.html#44053">Update_Task_MarkTaskUsed</a> with that in <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -378,30 +378,28 @@ With no active task, either run Berk's action path or pick a random idle-script 
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44003"></span>44003</td>
-<td class="instruction">JR <a href="43925.html#44053">Update_Berk_State_MarkTaskSlotUsed</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="43925.html#44053">Update_Berk_State_MarkTaskSlotUsed</a> with task 1 in <span class="register">A</span>.</td>
+<td class="instruction">JR <a href="43925.html#44053">Update_Task_MarkTaskUsed</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44005"></span>
 <div class="comments">
 <div class="paragraph">
-Pick a random task-selection slot and prepare to try up to 4 candidates.
+After the first task, start from a random entry in the table.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_RandomActionPick</td>
+<td class="asm-label">Update_Task_RandomTask</td>
 <td class="address-2"><span id="44005"></span>44005</td>
 <td class="instruction">LD A,4</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 4.</td>
+<td class="comment-1" rowspan="5">Call <a href="60133.html">Get_RandomNumber</a> to pick a random number from 0 to 3, and move that far through the table.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44007"></span>44007</td>
-<td class="instruction">CALL <a href="60133.html">PseudoRandom</a></td>
-<td class="comment-1" rowspan="2">Call <a href="60133.html">PseudoRandom</a> to pick a pseudo-random offset and keep it in <span class="register">C</span>.</td>
+<td class="instruction">CALL <a href="60133.html">Get_RandomNumber</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -412,182 +410,176 @@ Pick a random task-selection slot and prepare to try up to 4 candidates.
 <td class="asm-label"></td>
 <td class="address-1"><span id="44011"></span>44011</td>
 <td class="instruction">LD B,0</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">B</span> so <span class="register">BC</span> is the random offset alone.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44013"></span>44013</td>
 <td class="instruction">ADD HL,BC</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">HL</span> by the random offset in <span class="register">BC</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44014"></span>44014</td>
 <td class="instruction">LD A,4</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 4 as the try counter.</td>
+<td class="comment-1" rowspan="1">There are 4 tasks to try.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44016"></span>
 <div class="comments">
 <div class="paragraph">
-Skip used task slots; free slots fall through, used ones try the next candidate.
+Look for a task which hasn't been used, going back to the start of the table after the last one.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_TrySelectorRow</td>
+<td class="asm-label">Update_Task_FindTask</td>
 <td class="address-2"><span id="44016"></span>44016</td>
 <td class="instruction">BIT 7,(HL)</td>
-<td class="comment-1" rowspan="2">Is this task slot already used (bit 7)? If not, jump to <a href="43925.html#44052">Update_Berk_State_TakeSelectorByte</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="43925.html#44052">Update_Task_TakeTask</a> to take it if this task is unused (bit 7 reset).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44018"></span>44018</td>
-<td class="instruction">JR Z,<a href="43925.html#44052">Update_Berk_State_TakeSelectorByte</a></td>
+<td class="instruction">JR Z,<a href="43925.html#44052">Update_Task_TakeTask</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44020"></span>44020</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance the pointer in <span class="register">HL</span> by one byte.</td>
+<td class="comment-1" rowspan="1">Move on to the next task.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44021"></span>44021</td>
 <td class="instruction">BIT 6,(HL)</td>
-<td class="comment-1" rowspan="2">Is the wrap marker (bit 6) clear? If so, jump to <a href="43925.html#44028">Update_Berk_State_DecTryCounter</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="43925.html#44028">Update_Task_NextTask</a> if this isn't the end of the table (bit 6).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44023"></span>44023</td>
-<td class="instruction">JR Z,<a href="43925.html#44028">Update_Berk_State_DecTryCounter</a></td>
+<td class="instruction">JR Z,<a href="43925.html#44028">Update_Task_NextTask</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44025"></span>44025</td>
 <td class="instruction">LD HL,29385</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at <a href="29385.html">TaskSelectionTable</a>.</td>
+<td class="comment-1" rowspan="1">Go back to the first task (<a href="29385.html">TaskSelectionTable</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44028"></span>
 <div class="comments">
 <div class="paragraph">
-Exhaust selector tries, then either run Berk's action or force task index 5 after resetting defaults.
+All four tasks have to be completed as Super Berk to reach the final task. Anything less ends the game.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_DecTryCounter</td>
+<td class="asm-label">Update_Task_NextTask</td>
 <td class="address-2"><span id="44028"></span>44028</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="1">Decrease the try counter in <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="43925.html#44016">Update_Task_FindTask</a> until all four tasks have been tried.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44029"></span>44029</td>
-<td class="instruction">JR NZ,<a href="43925.html#44016">Update_Berk_State_TrySelectorRow</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="43925.html#44016">Update_Berk_State_TrySelectorRow</a> while tries remain.</td>
+<td class="instruction">JR NZ,<a href="43925.html#44016">Update_Task_FindTask</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44031"></span>44031</td>
 <td class="instruction">LD A,(29360)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the dialogue line index (<a href="29360.html">DialogueLineIndex</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#44073">Update_Task_GameOver</a> if fewer than 4 tasks have been completed (<a href="29360.html">CompletedTaskCount</a>), as the game is over.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44034"></span>44034</td>
 <td class="instruction">CP 4</td>
-<td class="comment-1" rowspan="2">Is the dialogue line index less than 4? If so, jump to <a href="43925.html#44073">Update_Berk_State_ActionAndMaybeRestart</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44036"></span>44036</td>
-<td class="instruction">JP C,<a href="43925.html#44073">Update_Berk_State_ActionAndMaybeRestart</a></td>
+<td class="instruction">JP C,<a href="43925.html#44073">Update_Task_GameOver</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44039"></span>44039</td>
 <td class="instruction">LD A,(29353)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the Learner Berk mode flag (<a href="29353.html">Flag_LearnerBerkMode</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#44073">Update_Task_GameOver</a> if this is Learner Berk (<a href="29353.html">Flag_LearnerBerkMode</a>), as the game is over.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44042"></span>44042</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the Learner Berk mode flag zero? If not, jump to <a href="43925.html#44073">Update_Berk_State_ActionAndMaybeRestart</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44043"></span>44043</td>
-<td class="instruction">JR NZ,<a href="43925.html#44073">Update_Berk_State_ActionAndMaybeRestart</a></td>
+<td class="instruction">JR NZ,<a href="43925.html#44073">Update_Task_GameOver</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44045"></span>44045</td>
-<td class="instruction">CALL <a href="43894.html">Initialise_Entity_Defaults</a></td>
-<td class="comment-1" rowspan="1">Call <a href="43894.html">Initialise_Entity_Defaults</a> to initialise entity defaults.</td>
+<td class="instruction">CALL <a href="43894.html">Make_PlantPotsMovable</a></td>
+<td class="comment-1" rowspan="1">Call <a href="43894.html">Make_PlantPotsMovable</a> to let Berk move the plant pots.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44048"></span>44048</td>
 <td class="instruction">LD A,5</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 5.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="43925.html#44055">Update_Task_StartTask</a> to start the final task (5).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44050"></span>44050</td>
-<td class="instruction">JR <a href="43925.html#44055">Update_Berk_State_SetTaskIndexAndAnnounce</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="43925.html#44055">Update_Berk_State_SetTaskIndexAndAnnounce</a> to store task index 5.</td>
+<td class="instruction">JR <a href="43925.html#44055">Update_Task_StartTask</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44052"></span>
 <div class="comments">
 <div class="paragraph">
-Take the free selector byte as the new task index.
+This task hasn't been used, so take it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_TakeSelectorByte</td>
+<td class="asm-label">Update_Task_TakeTask</td>
 <td class="address-2"><span id="44052"></span>44052</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the selected byte through <span class="register">HL</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Fetch the task number.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44053"></span>
 <div class="comments">
 <div class="paragraph">
-Mark the selected task slot as used with bit 7.
+Make sure that the task isn't chosen again.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_MarkTaskSlotUsed</td>
+<td class="asm-label">Update_Task_MarkTaskUsed</td>
 <td class="address-2"><span id="44053"></span>44053</td>
 <td class="instruction">SET 7,(HL)</td>
-<td class="comment-1" rowspan="1">Mark the selected task slot as used (bit 7).</td>
+<td class="comment-1" rowspan="1">Mark the task as used (bit 7).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44055"></span>
 <div class="comments">
 <div class="paragraph">
-Announce the new task, reset the text cursor, seed the held-entity countdown and refresh the room display.
+Start the task: tell the player what is wanted, and reset the timer and the bonus.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_SetTaskIndexAndAnnounce</td>
+<td class="asm-label">Update_Task_StartTask</td>
 <td class="address-2"><span id="44055"></span>44055</td>
 <td class="instruction">LD (29358),A</td>
 <td class="comment-1" rowspan="1">Set the current task index (<a href="29358.html">CurrentTaskIndex</a>).</td>
@@ -595,32 +587,31 @@ Announce the new task, reset the text cursor, seed the held-entity countdown and
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44058"></span>44058</td>
-<td class="instruction">CALL <a href="56913.html">Print_MessageByIndex</a></td>
-<td class="comment-1" rowspan="1">Call <a href="56913.html">Print_MessageByIndex</a> to print a message by index.</td>
+<td class="instruction">CALL <a href="56913.html">Print_Task</a></td>
+<td class="comment-1" rowspan="1">Call <a href="56913.html">Print_Task</a> to print what the Thing Upstairs wants.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44061"></span>44061</td>
-<td class="instruction">CALL <a href="44359.html">Reset_Text_Position</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44359.html">Reset_Text_Position</a> to reset the text position.</td>
+<td class="instruction">CALL <a href="44359.html">Reset_TaskTimer</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44359.html">Reset_TaskTimer</a> to reset the task timer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44064"></span>44064</td>
 <td class="instruction">LD A,160</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 160.</td>
+<td class="comment-1" rowspan="2">Set the bonus (<a href="29403.html">Bonus</a>) to 160.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44066"></span>44066</td>
 <td class="instruction">LD (29403),A</td>
-<td class="comment-1" rowspan="1">Set the held-entity pointer (<a href="29403.html">Pointer_BerkHeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44069"></span>44069</td>
-<td class="instruction">CALL <a href="44801.html">Initialise_Room_Display</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44801.html">Initialise_Room_Display</a> to initialise the room display.</td>
+<td class="instruction">CALL <a href="44801.html">Print_ScoreAndBonus</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44801.html">Print_ScoreAndBonus</a> to print the score and the bonus.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -633,85 +624,83 @@ Announce the new task, reset the text cursor, seed the held-entity countdown and
 <span id="44073"></span>
 <div class="comments">
 <div class="paragraph">
-Run Berk's action handler; if task status bit 5 is set, refresh the room display and act again before restart.
+The game is over. Pay what is left of the bonus, with an extra 200 if the safe was opened without being smashed.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_ActionAndMaybeRestart</td>
+<td class="asm-label">Update_Task_GameOver</td>
 <td class="address-2"><span id="44073"></span>44073</td>
-<td class="instruction">CALL <a href="44748.html">Handle_Berk_Action</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44748.html">Handle_Berk_Action</a> to handle Berk's action.</td>
+<td class="instruction">CALL <a href="44748.html">Pay_Bonus</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44748.html">Pay_Bonus</a> to pay the bonus.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44076"></span>44076</td>
-<td class="instruction">CALL <a href="44440.html">Clear_Messaging_Attributes</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44440.html">Clear_Messaging_Attributes</a> to clear messaging attributes.</td>
+<td class="instruction">CALL <a href="44440.html">Pause</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44440.html">Pause</a> to pause.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44079"></span>44079</td>
 <td class="instruction">LD A,(29364)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task status flags (<a href="29364.html">TaskStatusFlags</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#44097">Update_Task_PrintRating</a> unless the safe was opened without being smashed (bit 5 of <a href="29364.html">TaskStatusFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44082"></span>44082</td>
 <td class="instruction">BIT 5,A</td>
-<td class="comment-1" rowspan="2">Is bit 5 of the task status flags set? If not, jump to <a href="43925.html#44097">Update_Berk_State_PrintStatusAndRestart</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44084"></span>44084</td>
-<td class="instruction">JR Z,<a href="43925.html#44097">Update_Berk_State_PrintStatusAndRestart</a></td>
+<td class="instruction">JR Z,<a href="43925.html#44097">Update_Task_PrintRating</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44086"></span>44086</td>
 <td class="instruction">LD A,200</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 200.</td>
+<td class="comment-1" rowspan="2">Set the bonus (<a href="29403.html">Bonus</a>) to 200.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44088"></span>44088</td>
 <td class="instruction">LD (29403),A</td>
-<td class="comment-1" rowspan="1">Set the held-entity pointer (<a href="29403.html">Pointer_BerkHeldEntity</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44091"></span>44091</td>
-<td class="instruction">CALL <a href="44801.html">Initialise_Room_Display</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44801.html">Initialise_Room_Display</a> to initialise the room display.</td>
+<td class="instruction">CALL <a href="44801.html">Print_ScoreAndBonus</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44801.html">Print_ScoreAndBonus</a> to print the score and the bonus.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44094"></span>44094</td>
-<td class="instruction">CALL <a href="44748.html">Handle_Berk_Action</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44748.html">Handle_Berk_Action</a> to handle Berk's action.</td>
+<td class="instruction">CALL <a href="44748.html">Pay_Bonus</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44748.html">Pay_Bonus</a> to pay the bonus.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44097"></span>
 <div class="comments">
 <div class="paragraph">
-Print status/rating messages and restart the game at <a href="43691.html">GameRestart</a>.
+Show the player's rating, then go back to the start.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_PrintStatusAndRestart</td>
+<td class="asm-label">Update_Task_PrintRating</td>
 <td class="address-2"><span id="44097"></span>44097</td>
-<td class="instruction">CALL <a href="56857.html">Print_StatusMessages</a></td>
-<td class="comment-1" rowspan="1">Call <a href="56857.html">Print_StatusMessages</a> to print status messages.</td>
+<td class="instruction">CALL <a href="56857.html">Print_PlayerRating</a></td>
+<td class="comment-1" rowspan="1">Call <a href="56857.html">Print_PlayerRating</a> to print the rating.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44100"></span>44100</td>
 <td class="instruction">POP BC</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">BC</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Discard the return address, as the main loop is being left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -724,22 +713,21 @@ Print status/rating messages and restart the game at <a href="43691.html">GameRe
 <span id="44104"></span>
 <div class="comments">
 <div class="paragraph">
-While a timed event is quiet, tick the frame counter and fall through when it expires.
+A task is being played. Its timer stops while the dumb waiter is moving, and otherwise takes a step every 15 frames (20 for Learner Berk).
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_ActiveTaskFrameTick</td>
+<td class="asm-label">Update_Task_Timer</td>
 <td class="address-2"><span id="44104"></span>44104</td>
 <td class="instruction">LD A,(29390)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the timed event latch (<a href="29390.html">TimedEventLatch</a>).</td>
+<td class="comment-1" rowspan="3">Return if the dumb waiter is moving (<a href="29390.html">DumbWaiterStep</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44107"></span>44107</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the timed event latch zero? If not, return.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -750,13 +738,12 @@ While a timed event is quiet, tick the frame counter and fall through when it ex
 <td class="asm-label"></td>
 <td class="address-1"><span id="44109"></span>44109</td>
 <td class="instruction">LD A,(29382)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the frame counter (<a href="29382.html">FrameCounter</a>).</td>
+<td class="comment-1" rowspan="4">Take one off the frames left before the timer's next step (<a href="29382.html">TaskTimerFrameCounter</a>), and return if there are any left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44112"></span>44112</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="2">Step the frame counter back by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -767,64 +754,60 @@ While a timed event is quiet, tick the frame counter and fall through when it ex
 <td class="asm-label"></td>
 <td class="address-1"><span id="44116"></span>44116</td>
 <td class="instruction">RET NZ</td>
-<td class="comment-1" rowspan="1">Return unless the frame counter is now zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44117"></span>44117</td>
 <td class="instruction">LD A,(29353)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the Learner Berk mode flag (<a href="29353.html">Flag_LearnerBerkMode</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#44125">Update_Task_TimerStep</a> with 0 in <span class="register">A</span> if this is Super Berk (<a href="29353.html">Flag_LearnerBerkMode</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44120"></span>44120</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the Learner Berk mode flag zero? If so, jump to <a href="43925.html#44125">Update_Berk_State_ReloadFrameCounter</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44121"></span>44121</td>
-<td class="instruction">JR Z,<a href="43925.html#44125">Update_Berk_State_ReloadFrameCounter</a></td>
+<td class="instruction">JR Z,<a href="43925.html#44125">Update_Task_TimerStep</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44123"></span>44123</td>
 <td class="instruction">LD A,5</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 5.</td>
+<td class="comment-1" rowspan="1">Give Learner Berk another 5 frames.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44125"></span>
 <div class="comments">
 <div class="paragraph">
-Reload the frame counter, advance the task timer, and either paint the attr strip or play the task-fanfare path.
+Set the frames until the next step, then move the timer on.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_ReloadFrameCounter</td>
+<td class="asm-label">Update_Task_TimerStep</td>
 <td class="address-2"><span id="44125"></span>44125</td>
 <td class="instruction">ADD A,15</td>
-<td class="comment-1" rowspan="1">Add 15 to <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="2">Set the frames until the next step (<a href="29382.html">TaskTimerFrameCounter</a>) to 15, plus any extra.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44127"></span>44127</td>
 <td class="instruction">LD (29382),A</td>
-<td class="comment-1" rowspan="1">Set the frame counter (<a href="29382.html">FrameCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44130"></span>44130</td>
 <td class="instruction">LD A,(29424)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task timer (<a href="29424.html">TaskTimer</a>).</td>
+<td class="comment-1" rowspan="3">Add one to the task timer (<a href="29424.html">TaskTimer</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44133"></span>44133</td>
 <td class="instruction">INC A</td>
-<td class="comment-1" rowspan="2">Advance the task timer by one.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -832,15 +815,25 @@ Reload the frame counter, advance the task timer, and either paint the attr stri
 <td class="instruction">LD (29424),A</td>
 </tr>
 <tr>
+<td class="routine-comment" colspan="5">
+<span id="44137"></span>
+<div class="comments">
+<div class="paragraph">
+See <a href="../reference/pokes.html#infinite_time">Infinite Time</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44137"></span>44137</td>
 <td class="instruction">CP 160</td>
-<td class="comment-1" rowspan="2">Is the task timer less than 160? If so, jump to <a href="43925.html#44194">Update_Berk_State_AttrStripFromSeed</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="43925.html#44194">Update_Task_BarColour</a> if there's any time left (the timer is less than 160).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44139"></span>44139</td>
-<td class="instruction">JR C,<a href="43925.html#44194">Update_Berk_State_AttrStripFromSeed</a></td>
+<td class="instruction">JR C,<a href="43925.html#44194">Update_Task_BarColour</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -858,88 +851,93 @@ Reload the frame counter, advance the task timer, and either paint the attr stri
 <td class="asm-label"></td>
 <td class="address-1"><span id="44141"></span>44141</td>
 <td class="instruction">LD A,11</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with sound index 11.</td>
+<td class="comment-1" rowspan="3">Play sound 11 (using <a href="63737.html">Set_PendingSound</a> and <a href="63919.html">Play_PendingSound</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44143"></span>44143</td>
-<td class="instruction">CALL <a href="63737.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63737.html">Queue_Sound</a> to queue a sound.</td>
+<td class="instruction">CALL <a href="63737.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44146"></span>44146</td>
-<td class="instruction">CALL <a href="63919.html">Play_QueuedSound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63919.html">Play_QueuedSound</a> to play the queued sound.</td>
+<td class="instruction">CALL <a href="63919.html">Play_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44149"></span>44149</td>
 <td class="instruction">LD A,(29358)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current task index (<a href="29358.html">CurrentTaskIndex</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#44097">Update_Task_PrintRating</a> if this was the final task (5), as the game is over.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44152"></span>44152</td>
 <td class="instruction">CP 5</td>
-<td class="comment-1" rowspan="2">Is the current task index equal to 5? If so, jump to <a href="43925.html#44097">Update_Berk_State_PrintStatusAndRestart</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44154"></span>44154</td>
-<td class="instruction">JP Z,<a href="43925.html#44097">Update_Berk_State_PrintStatusAndRestart</a></td>
+<td class="instruction">JP Z,<a href="43925.html#44097">Update_Task_PrintRating</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44157"></span>44157</td>
 <td class="instruction">LD A,(29353)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the Learner Berk mode flag (<a href="29353.html">Flag_LearnerBerkMode</a>).</td>
+<td class="comment-1" rowspan="1">Fetch the Learner Berk mode flag (<a href="29353.html">Flag_LearnerBerkMode</a>).</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44160"></span>
+<div class="comments">
+<div class="paragraph">
+See <a href="../reference/pokes.html#never_fired_on_task_timeout">Never Fired On Task Timeout</a>.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44160"></span>44160</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is the Learner Berk mode flag zero? If so, jump to <a href="43925.html#44097">Update_Berk_State_PrintStatusAndRestart</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="43925.html#44097">Update_Task_PrintRating</a> if this is Super Berk, as he doesn't get another chance.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44161"></span>44161</td>
-<td class="instruction">JP Z,<a href="43925.html#44097">Update_Berk_State_PrintStatusAndRestart</a></td>
+<td class="instruction">JP Z,<a href="43925.html#44097">Update_Task_PrintRating</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44164"></span>44164</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="2">End the task by clearing <a href="29358.html">CurrentTaskIndex</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44165"></span>44165</td>
 <td class="instruction">LD (29358),A</td>
-<td class="comment-1" rowspan="1">Set the current task index (<a href="29358.html">CurrentTaskIndex</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44168"></span>44168</td>
 <td class="instruction">LD A,(29359)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current task phase (<a href="29359.html">CurrentTaskPhase</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#44179">Update_Task_TooLate</a> if creature 1 isn't active (<a href="29359.html">ActiveCreature</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44171"></span>44171</td>
 <td class="instruction">CP 1</td>
-<td class="comment-1" rowspan="2">Is the current task phase equal to 1? If not, jump to <a href="43925.html#44179">Update_Berk_State_TooLateFeedback</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44173"></span>44173</td>
-<td class="instruction">JR NZ,<a href="43925.html#44179">Update_Berk_State_TooLateFeedback</a></td>
+<td class="instruction">JR NZ,<a href="43925.html#44179">Update_Task_TooLate</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44175"></span>44175</td>
 <td class="instruction">DEC A</td>
-<td class="comment-1" rowspan="2">Step the current task phase back by one.</td>
+<td class="comment-1" rowspan="2">Clear the active creature.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -951,40 +949,39 @@ Reload the frame counter, advance the task timer, and either paint the attr stri
 <span id="44179"></span>
 <div class="comments">
 <div class="paragraph">
-Print too-late feedback, handle Berk's action, and reload the game tick counter.
+Learner Berk only loses the task, so tell him that he was too late and wait before starting the next one.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_TooLateFeedback</td>
+<td class="asm-label">Update_Task_TooLate</td>
 <td class="address-2"><span id="44179"></span>44179</td>
-<td class="instruction">CALL <a href="56739.html">Print_TooLateTaskFeedback</a></td>
-<td class="comment-1" rowspan="1">Call <a href="56739.html">Print_TooLateTaskFeedback</a> to print too-late task feedback.</td>
+<td class="instruction">CALL <a href="56739.html">Print_TooLateMessage</a></td>
+<td class="comment-1" rowspan="1">Call <a href="56739.html">Print_TooLateMessage</a> to print the "too late" message.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44182"></span>44182</td>
-<td class="instruction">CALL <a href="44359.html">Reset_Text_Position</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44359.html">Reset_Text_Position</a> to reset the text position.</td>
+<td class="instruction">CALL <a href="44359.html">Reset_TaskTimer</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44359.html">Reset_TaskTimer</a> to reset the task timer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44185"></span>44185</td>
-<td class="instruction">CALL <a href="44748.html">Handle_Berk_Action</a></td>
-<td class="comment-1" rowspan="1">Call <a href="44748.html">Handle_Berk_Action</a> to handle Berk's action.</td>
+<td class="instruction">CALL <a href="44748.html">Pay_Bonus</a></td>
+<td class="comment-1" rowspan="1">Call <a href="44748.html">Pay_Bonus</a> to pay what is left of the bonus.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44188"></span>44188</td>
 <td class="instruction">LD A,70</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 70 as the game tick reload value.</td>
+<td class="comment-1" rowspan="2">Wait for 70 frames before the next task (<a href="29426.html">GameTickCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44190"></span>44190</td>
 <td class="instruction">LD (29426),A</td>
-<td class="comment-1" rowspan="1">Set the game tick counter (<a href="29426.html">GameTickCounter</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -997,288 +994,283 @@ Print too-late feedback, handle Berk's action, and reload the game tick counter.
 <span id="44194"></span>
 <div class="comments">
 <div class="paragraph">
-Choose an attribute value from the task timer (bright white, or divide to map into the ink range).
+The timer is a bar across the bottom of the screen. Its colour changes as the time runs out, and it flashes at the end.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_AttrStripFromSeed</td>
+<td class="asm-label">Update_Task_BarColour</td>
 <td class="address-2"><span id="44194"></span>44194</td>
 <td class="instruction">LD A,(29424)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the task timer (<a href="29424.html">TaskTimer</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#44205">Update_Task_BarInk</a> if the timer is less than 156.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44197"></span>44197</td>
 <td class="instruction">CP 156</td>
-<td class="comment-1" rowspan="2">Is the task timer less than 156? If so, jump to <a href="43925.html#44205">Update_Berk_State_DivModSetup</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44199"></span>44199</td>
-<td class="instruction">JR C,<a href="43925.html#44205">Update_Berk_State_DivModSetup</a></td>
+<td class="instruction">JR C,<a href="43925.html#44205">Update_Task_BarInk</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44201"></span>44201</td>
 <td class="instruction">LD A,199</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with 199.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="43925.html#44215">Update_Task_ColourBar</a> to use INK:WHITE, PAPER:BLACK (BRIGHT) (FLASH: ON).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44203"></span>44203</td>
-<td class="instruction">JR <a href="43925.html#44215">Update_Berk_State_Hit</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="43925.html#44215">Update_Berk_State_Hit</a> to paint the attribute strip.</td>
+<td class="instruction">JR <a href="43925.html#44215">Update_Task_ColourBar</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44205"></span>
 <div class="comments">
 <div class="paragraph">
-Set up divisor 23 to map the task timer into an attribute ink.
+Use a different INK for every 23 steps of the timer.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_DivModSetup</td>
+<td class="asm-label">Update_Task_BarInk</td>
 <td class="address-2"><span id="44205"></span>44205</td>
 <td class="instruction">LD BC,23</td>
-<td class="comment-1" rowspan="1">Load <span class="register">BC</span> with 0023.</td>
+<td class="comment-1" rowspan="1">Start counting in <span class="register">B</span> from 0, with 23 in <span class="register">C</span>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44208"></span>
 <div class="comments">
 <div class="paragraph">
-Divide the task timer by 23 and bias the quotient into the attribute ink range.
+Divide the timer by 23, which gives an INK from BLUE to WHITE.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_DivModLoop</td>
+<td class="asm-label">Update_Task_DivideLoop</td>
 <td class="address-2"><span id="44208"></span>44208</td>
 <td class="instruction">INC B</td>
-<td class="comment-1" rowspan="1">Increment the quotient counter in <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="3">Count how many times 23 can be taken from the timer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44209"></span>44209</td>
 <td class="instruction">SUB C</td>
-<td class="comment-1" rowspan="1">Subtract <span class="register">C</span> from <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44210"></span>44210</td>
-<td class="instruction">JR NC,<a href="43925.html#44208">Update_Berk_State_DivModLoop</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="43925.html#44208">Update_Berk_State_DivModLoop</a> while <span class="register">A</span> remains at least <span class="register">C</span>.</td>
+<td class="instruction">JR NC,<a href="43925.html#44208">Update_Task_DivideLoop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44212"></span>44212</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="1">Copy the quotient from <span class="register">B</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="2">Add BRIGHT to the INK, with a BLACK PAPER.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44213"></span>44213</td>
 <td class="instruction">ADD A,64</td>
-<td class="comment-1" rowspan="1">Add 64 to <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44215"></span>
 <div class="comments">
 <div class="paragraph">
-Point at the status attribute strip (23204 (attribute buffer)) ready to paint.
+Colour the whole bar.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_Hit</td>
+<td class="asm-label">Update_Task_ColourBar</td>
 <td class="address-2"><span id="44215"></span>44215</td>
 <td class="instruction">LD HL,23204</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at attribute-file address 23204 (attribute buffer).</td>
+<td class="comment-1" rowspan="2">The bar starts at 23204 (attribute buffer), and is 20 characters wide.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44218"></span>44218</td>
 <td class="instruction">LD B,20</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 20 as a loop counter.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44220"></span>
 <div class="comments">
 <div class="paragraph">
-Fill the status attribute strip, then prepare to scan the matching screen row.
+Colour each character of the bar.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_Exit</td>
+<td class="asm-label">Update_Task_ColourBarLoop</td>
 <td class="address-2"><span id="44220"></span>44220</td>
 <td class="instruction">LD (HL),A</td>
-<td class="comment-1" rowspan="1">Store <span class="register">A</span> at the address in <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="3">Write the colour, and jump to <a href="43925.html#44220">Update_Task_ColourBarLoop</a> until the bar is done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44221"></span>44221</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">HL</span> by one byte.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44222"></span>44222</td>
-<td class="instruction">DJNZ <a href="43925.html#44220">Update_Berk_State_Exit</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="43925.html#44220">Update_Berk_State_Exit</a> while bytes remain.</td>
+<td class="instruction">DJNZ <a href="43925.html#44220">Update_Task_ColourBarLoop</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44224"></span>44224</td>
 <td class="instruction">LD HL,20900</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at screen address 20900 (screen buffer).</td>
+<td class="comment-1" rowspan="2">Point <span class="register">HL</span> at the bar's pixels, at 20900 (screen buffer). Only the first 19 characters need to be searched.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44227"></span>44227</td>
 <td class="instruction">LD B,19</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 19 as a loop counter.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44229"></span>
 <div class="comments">
 <div class="paragraph">
-Scan the status screen row for a non-255 cell to rotate.
+Find the first character which isn't full.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_PartA</td>
+<td class="asm-label">Update_Task_FindBarEnd</td>
 <td class="address-2"><span id="44229"></span>44229</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the next byte through <span class="register">HL</span> into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="43925.html#44237">Update_Task_ExtendBar</a> if this character isn't full (255).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44230"></span>44230</td>
 <td class="instruction">CP 255</td>
-<td class="comment-1" rowspan="2">Is the fetched byte equal to 255? If not, jump to <a href="43925.html#44237">Update_Berk_State_PartB</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44232"></span>44232</td>
-<td class="instruction">JR NZ,<a href="43925.html#44237">Update_Berk_State_PartB</a></td>
+<td class="instruction">JR NZ,<a href="43925.html#44237">Update_Task_ExtendBar</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44234"></span>44234</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">HL</span> by one byte.</td>
+<td class="comment-1" rowspan="2">Move right and jump to <a href="43925.html#44229">Update_Task_FindBarEnd</a> until the last character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44235"></span>44235</td>
-<td class="instruction">DJNZ <a href="43925.html#44229">Update_Berk_State_PartA</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="43925.html#44229">Update_Berk_State_PartA</a> while bytes remain.</td>
+<td class="instruction">DJNZ <a href="43925.html#44229">Update_Task_FindBarEnd</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44237"></span>
 <div class="comments">
 <div class="paragraph">
-Prepare to rotate six pixel rows of the found status glyph.
+This is the end of the bar, so make it one pixel longer.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_PartB</td>
+<td class="asm-label">Update_Task_ExtendBar</td>
 <td class="address-2"><span id="44237"></span>44237</td>
 <td class="instruction">LD B,6</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 6 as a loop counter.</td>
+<td class="comment-1" rowspan="1">The bar is 6 pixels high.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="44239"></span>
 <div class="comments">
 <div class="paragraph">
-Rotate the status glyph down the screen rows, then count down the held-entity pointer if set.
+Add the pixel to each row, then take one off the bonus if there is any left.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Update_Berk_State_PartC</td>
+<td class="asm-label">Update_Task_ExtendBarLoop</td>
 <td class="address-2"><span id="44239"></span>44239</td>
 <td class="instruction">SCF</td>
-<td class="comment-1" rowspan="1">Signal success.</td>
+<td class="comment-1" rowspan="2">Rotate another set pixel into this row of the bar.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44240"></span>44240</td>
 <td class="instruction">RR (HL)</td>
-<td class="comment-1" rowspan="1">Rotate right the byte at <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44242"></span>44242</td>
 <td class="instruction">INC H</td>
-<td class="comment-1" rowspan="1">Advance the high byte of the pointer in <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="1">Move down one row of pixels.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44243"></span>44243</td>
-<td class="instruction">DJNZ <a href="43925.html#44239">Update_Berk_State_PartC</a></td>
-<td class="comment-1" rowspan="1">Decrease the loop counter in <span class="register">B</span> and jump to <a href="43925.html#44239">Update_Berk_State_PartC</a> while rows remain.</td>
+<td class="instruction">DJNZ <a href="43925.html#44239">Update_Task_ExtendBarLoop</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="43925.html#44239">Update_Task_ExtendBarLoop</a> until all of the rows are done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44245"></span>44245</td>
 <td class="instruction">LD HL,(29403)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">HL</span> with the held-entity pointer (<a href="29403.html">Pointer_BerkHeldEntity</a>).</td>
+<td class="comment-1" rowspan="4">Return if there is no bonus left (<a href="29403.html">Bonus</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44248"></span>44248</td>
 <td class="instruction">LD A,H</td>
-<td class="comment-1" rowspan="1">Copy the high byte of the pointer into <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44249"></span>44249</td>
 <td class="instruction">OR L</td>
-<td class="comment-1" rowspan="1">Merge the low byte of the pointer into <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44250"></span>44250</td>
 <td class="instruction">RET Z</td>
-<td class="comment-1" rowspan="1">Return if the held-entity pointer is zero.</td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="44251"></span>
+<div class="comments">
+<div class="paragraph">
+See <a href="../reference/pokes.html#maximum_bonus">Maximum Bonus</a>.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44251"></span>44251</td>
 <td class="instruction">DEC HL</td>
-<td class="comment-1" rowspan="1">Step the held-entity pointer back by one.</td>
+<td class="comment-1" rowspan="1">Take one off the bonus.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44252"></span>44252</td>
 <td class="instruction">LD (29403),HL</td>
-<td class="comment-1" rowspan="1">Store <span class="register">HL</span> in the held-entity pointer (<a href="29403.html">Pointer_BerkHeldEntity</a>).</td>
+<td class="comment-1" rowspan="1">Write the new bonus back to *<a href="29403.html">Bonus</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="44255"></span>44255</td>
-<td class="instruction">JP <a href="44801.html#44830">Initialise_Room_Display_HeldEntity</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="44801.html#44830">Initialise_Room_Display_HeldEntity</a> to reprint the bonus.</td>
+<td class="instruction">JP <a href="44801.html#44830">Print_Bonus</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="44801.html#44830">Print_Bonus</a> to reprint the bonus.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -1293,7 +1285,7 @@ Next: <a href="44258.html">44258</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

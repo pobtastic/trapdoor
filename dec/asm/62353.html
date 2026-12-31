@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,16 +94,16 @@ Next: <a href="62447.html">62447</a>
 </td>
 </tr>
 </table>
-<div class="description">62353: Test Entity On Right At Depth</div>
+<div class="description">62353: Find Obstacle On Right Closer</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routines at <a href="47228.html">Berk_Push_Entity_Left</a> and <a href="50243.html">ScriptRoutine_TaskThreeClearUpstairs</a>.
+Used by the routines at <a href="47228.html">Berk_Push_Entity_Left</a> and <a href="50243.html">Script_MobileFlamerLeavesTrapDoor</a>.
 </div>
 <div class="paragraph">
-As <a href="62349.html">Test_EntityOnRight</a>, but match entities whose room is one more than that of <span class="register">IX</span> (one step closer).
+Looks for an obstacle like <a href="62349.html">Find_ObstacleOnRight</a> does, but one step closer.
 </div>
 </div>
 <table class="input">
@@ -112,32 +112,45 @@ As <a href="62349.html">Test_EntityOnRight</a>, but match entities whose room is
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for the subject entity</td>
+<td class="register-desc">Address of the entity's state data</td>
+</tr>
+</table>
+<table class="output">
+<tr class="asm-output-header">
+<th colspan="2">Output</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Type of the entity which was found</td>
+</tr>
+<tr>
+<td class="register">F</td>
+<td class="register-desc">Carry flag set if nothing was found</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityOnRight_AtDepth</td>
+<td class="asm-label">Find_ObstacleOnRightCloser</td>
 <td class="address-2"><span id="62353"></span>62353</td>
 <td class="instruction">LD C,1</td>
-<td class="comment-1" rowspan="1">Load <span class="register">C</span> with 1 (room−1).</td>
+<td class="comment-1" rowspan="1">Look one step closer.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="62355"></span>
 <div class="comments">
 <div class="paragraph">
-This entry point is used by the routine at <a href="62349.html">Test_EntityOnRight</a>.
+This entry point is used by the routine at <a href="62349.html">Find_ObstacleOnRight</a>.
 </div>
 <div class="paragraph">
-Walk <a href="35689.html">StateData_SimpleEntities</a> for a solid entity abutting the right of <span class="register">IX</span>.
+<a href="62349.html">Find_ObstacleOnRight</a> also uses this, to look at the same depth.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityOnRight_Scan</td>
+<td class="asm-label">Find_ObstacleOnRightCloser_Start</td>
 <td class="address-2"><span id="62355"></span>62355</td>
 <td class="instruction">PUSH HL</td>
 <td class="comment-1" rowspan="2">Stash <span class="register">HL</span> and <span class="register">DE</span> on the stack.</td>
@@ -151,29 +164,28 @@ Walk <a href="35689.html">StateData_SimpleEntities</a> for a solid entity abutti
 <td class="asm-label"></td>
 <td class="address-1"><span id="62357"></span>62357</td>
 <td class="instruction">LD DE,14</td>
-<td class="comment-1" rowspan="1">Each entity record is 0014 bytes, then load that into <span class="register">DE</span>.</td>
+<td class="comment-1" rowspan="2">Start from the first entity (<a href="35689.html">StateData_SimpleEntities</a>). Each record is 0014 bytes long.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62360"></span>62360</td>
 <td class="instruction">LD HL,35689</td>
-<td class="comment-1" rowspan="1">Point <span class="register">HL</span> at the simple entity table (<a href="35689.html">StateData_SimpleEntities</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="62363"></span>
 <div class="comments">
 <div class="paragraph">
-Next simple-entity slot for the right abut test (or miss on 255).
+Check each entity in turn.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityOnRight_ScanSlot</td>
+<td class="asm-label">Find_ObstacleOnRightCloser_Loop</td>
 <td class="address-2"><span id="62363"></span>62363</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="3">Fetch this entity's type. Is it the table terminator (255)? If not, test the slot at <a href="62353.html#62372">Test_EntityOnRight_CheckSlot</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="62353.html#62372">Find_ObstacleOnRightCloser_TestType</a> if this isn't the end of the entities (255).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -183,7 +195,7 @@ Next simple-entity slot for the right abut test (or miss on 255).
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62366"></span>62366</td>
-<td class="instruction">JR NZ,<a href="62353.html#62372">Test_EntityOnRight_CheckSlot</a></td>
+<td class="instruction">JR NZ,<a href="62353.html#62372">Find_ObstacleOnRightCloser_TestType</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -200,7 +212,7 @@ Next simple-entity slot for the right abut test (or miss on 255).
 <td class="asm-label"></td>
 <td class="address-1"><span id="62370"></span>62370</td>
 <td class="instruction">SCF</td>
-<td class="comment-1" rowspan="1">Signal a miss.</td>
+<td class="comment-1" rowspan="1">Set the carry flag, as nothing is in the way.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -213,16 +225,16 @@ Next simple-entity slot for the right abut test (or miss on 255).
 <span id="62372"></span>
 <div class="comments">
 <div class="paragraph">
-Require a solid (bit 2) neighbour; skip room check for type 51.
+Rule out anything which can't be in the way.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityOnRight_CheckSlot</td>
+<td class="asm-label">Find_ObstacleOnRightCloser_TestType</td>
 <td class="address-2"><span id="62372"></span>62372</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="3">Re-fetch the type. Is the slot empty? If so, skip to <a href="62353.html#62444">Test_EntityOnRight_AdvanceSlot</a>.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="62353.html#62444">Find_ObstacleOnRightCloser_Next</a> if this record is unused.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -232,82 +244,91 @@ Require a solid (bit 2) neighbour; skip room check for type 51.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62374"></span>62374</td>
-<td class="instruction">JR Z,<a href="62353.html#62444">Test_EntityOnRight_AdvanceSlot</a></td>
+<td class="instruction">JR Z,<a href="62353.html#62444">Find_ObstacleOnRightCloser_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62376"></span>62376</td>
 <td class="instruction">BIT 7,A</td>
-<td class="comment-1" rowspan="2">Is the high bit set (inactive)? If so, skip to <a href="62353.html#62444">Test_EntityOnRight_AdvanceSlot</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="62353.html#62444">Find_ObstacleOnRightCloser_Next</a> if it's hidden, or in a container (bit 7 of its type).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62378"></span>62378</td>
-<td class="instruction">JR NZ,<a href="62353.html#62444">Test_EntityOnRight_AdvanceSlot</a></td>
+<td class="instruction">JR NZ,<a href="62353.html#62444">Find_ObstacleOnRightCloser_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62380"></span>62380</td>
 <td class="instruction">CP (IX+0)</td>
-<td class="comment-1" rowspan="2">Is it the same type as the subject? If so, skip to <a href="62353.html#62444">Test_EntityOnRight_AdvanceSlot</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="62353.html#62444">Find_ObstacleOnRightCloser_Next</a> if it's the same type as the entity which is looking.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62383"></span>62383</td>
-<td class="instruction">JR Z,<a href="62353.html#62444">Test_EntityOnRight_AdvanceSlot</a></td>
+<td class="instruction">JR Z,<a href="62353.html#62444">Find_ObstacleOnRightCloser_Next</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62385"></span>62385</td>
 <td class="instruction">LD B,A</td>
-<td class="comment-1" rowspan="1">Keep the type in <span class="register">B</span>.</td>
+<td class="comment-1" rowspan="1">Keep its type in <span class="register">B</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62386"></span>62386</td>
 <td class="instruction">PUSH HL</td>
-<td class="comment-1" rowspan="1">Stash <span class="register">HL</span> on the stack.</td>
+<td class="comment-1" rowspan="1">Stash the address of its record on the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62387"></span>62387</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance onto flags byte 1.</td>
+<td class="comment-1" rowspan="2">Fetch flags byte 1.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62388"></span>62388</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the flags.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62389"></span>62389</td>
 <td class="instruction">AND %00000100</td>
-<td class="comment-1" rowspan="1">Keep only the solid/platform bit (bit 2).</td>
+<td class="comment-1" rowspan="1">Keep only bit 2 (it blocks the way).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62391"></span>62391</td>
-<td class="instruction">JR Z,<a href="62353.html#62443">Test_EntityOnRight_Reject</a></td>
-<td class="comment-1" rowspan="1">If it was clear, reject at <a href="62353.html#62443">Test_EntityOnRight_Reject</a>.</td>
+<td class="instruction">JR Z,<a href="62353.html#62443">Find_ObstacleOnRightCloser_Restore</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="62353.html#62443">Find_ObstacleOnRightCloser_Restore</a> if that is reset.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62393"></span>62393</td>
 <td class="instruction">BIT 5,(HL)</td>
-<td class="comment-1" rowspan="2">Is bit 5 set? If so, reject at <a href="62353.html#62443">Test_EntityOnRight_Reject</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="62353.html#62443">Find_ObstacleOnRightCloser_Restore</a> if it's being ignored (bit 5).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62395"></span>62395</td>
-<td class="instruction">JR NZ,<a href="62353.html#62443">Test_EntityOnRight_Reject</a></td>
+<td class="instruction">JR NZ,<a href="62353.html#62443">Find_ObstacleOnRightCloser_Restore</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="62397"></span>
+<div class="comments">
+<div class="paragraph">
+Most of the white pillars, and the edges of the Swamp, block the way at any depth.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62397"></span>62397</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="3">Advance past the room/y/y-extent fields onto the room-check byte.</td>
+<td class="comment-1" rowspan="6">Jump to <a href="62353.html#62412">Find_ObstacleOnRightCloser_TestEdges</a> if it's type 51.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -323,7 +344,6 @@ Require a solid (bit 2) neighbour; skip room check for type 51.
 <td class="asm-label"></td>
 <td class="address-1"><span id="62400"></span>62400</td>
 <td class="instruction">LD A,B</td>
-<td class="comment-1" rowspan="2">Keep the candidate type in <span class="register">A</span>. Is it type 51 (skip room check)?.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -333,14 +353,13 @@ Require a solid (bit 2) neighbour; skip room check for type 51.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62403"></span>62403</td>
-<td class="instruction">JR Z,<a href="62353.html#62412">Test_EntityOnRight_CheckBounds</a></td>
-<td class="comment-1" rowspan="1">If so, take the bounds check at <a href="62353.html#62412">Test_EntityOnRight_CheckBounds</a>.</td>
+<td class="instruction">JR Z,<a href="62353.html#62412">Find_ObstacleOnRightCloser_TestEdges</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62405"></span>62405</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="4">Fetch the entity's room. Subtract the caller's room bias in <span class="register">C</span>. Does it match the subject's room? If not, reject at <a href="62353.html#62443">Test_EntityOnRight_Reject</a>.</td>
+<td class="comment-1" rowspan="4">Jump to <a href="62353.html#62443">Find_ObstacleOnRightCloser_Restore</a> if it isn't at the right depth.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -355,29 +374,28 @@ Require a solid (bit 2) neighbour; skip room check for type 51.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62410"></span>62410</td>
-<td class="instruction">JR NZ,<a href="62353.html#62443">Test_EntityOnRight_Reject</a></td>
+<td class="instruction">JR NZ,<a href="62353.html#62443">Find_ObstacleOnRightCloser_Restore</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="62412"></span>
 <div class="comments">
 <div class="paragraph">
-Confirm vertical overlap and X abutment with the subject.
+See if the two entities are side by side.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityOnRight_CheckBounds</td>
+<td class="asm-label">Find_ObstacleOnRightCloser_TestEdges</td>
 <td class="address-2"><span id="62412"></span>62412</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance onto the entity's y-coordinate.</td>
+<td class="comment-1" rowspan="4">Jump to <a href="62353.html#62443">Find_ObstacleOnRightCloser_Restore</a> if its top edge is below the bottom of the one which is looking.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62413"></span>62413</td>
 <td class="instruction">LD A,(IX+6)</td>
-<td class="comment-1" rowspan="3">Does the subject's y-extent (<span class="register">IX</span>+6) reach this candidate y? If not, reject at <a href="62353.html#62443">Test_EntityOnRight_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -387,19 +405,18 @@ Confirm vertical overlap and X abutment with the subject.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62417"></span>62417</td>
-<td class="instruction">JR C,<a href="62353.html#62443">Test_EntityOnRight_Reject</a></td>
+<td class="instruction">JR C,<a href="62353.html#62443">Find_ObstacleOnRightCloser_Restore</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62419"></span>62419</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance onto the entity's y-extent.</td>
+<td class="comment-1" rowspan="4">Jump to <a href="62353.html#62443">Find_ObstacleOnRightCloser_Restore</a> if its bottom edge is above the top of the one which is looking.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62420"></span>62420</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="3">Does this candidate y-extent reach the subject's y (<span class="register">IX</span>+5)? If not, reject at <a href="62353.html#62443">Test_EntityOnRight_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -409,19 +426,18 @@ Confirm vertical overlap and X abutment with the subject.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62424"></span>62424</td>
-<td class="instruction">JR C,<a href="62353.html#62443">Test_EntityOnRight_Reject</a></td>
+<td class="instruction">JR C,<a href="62353.html#62443">Find_ObstacleOnRightCloser_Restore</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62426"></span>62426</td>
 <td class="instruction">INC HL</td>
-<td class="comment-1" rowspan="1">Advance onto the entity's x-coordinate.</td>
+<td class="comment-1" rowspan="5">Jump to <a href="62353.html#62443">Find_ObstacleOnRightCloser_Restore</a> if its left edge isn't directly to the right of the one which is looking.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62427"></span>62427</td>
 <td class="instruction">LD A,(IX+8)</td>
-<td class="comment-1" rowspan="4">Fetch the subject's x-extent (<span class="register">IX</span>+8). Step it right by one. Does it equal this entity's x (abutting on the right)? If not, reject at <a href="62353.html#62443">Test_EntityOnRight_Reject</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -436,14 +452,14 @@ Confirm vertical overlap and X abutment with the subject.
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62432"></span>62432</td>
-<td class="instruction">JR NZ,<a href="62353.html#62443">Test_EntityOnRight_Reject</a></td>
+<td class="instruction">JR NZ,<a href="62353.html#62443">Find_ObstacleOnRightCloser_Restore</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="62434"></span>
 <div class="comments">
 <div class="paragraph">
-Right neighbour hits: store the entity at <a href="29354.html">Pointer_LastCollidedEntity</a> and return its type.
+This is the one.
 </div>
 </div>
 </td>
@@ -452,25 +468,25 @@ Right neighbour hits: store the entity at <a href="29354.html">Pointer_LastColli
 <td class="asm-label"></td>
 <td class="address-1"><span id="62434"></span>62434</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the address of its record from the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62435"></span>62435</td>
 <td class="instruction">LD (29354),HL</td>
-<td class="comment-1" rowspan="1">Store it at <a href="29354.html">Pointer_LastCollidedEntity</a>.</td>
+<td class="comment-1" rowspan="1">Store the address at <a href="29354.html">Pointer_LastEntityFound</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62438"></span>62438</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear carry.</td>
+<td class="comment-1" rowspan="1">Reset the carry flag, as something is in the way.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62439"></span>62439</td>
 <td class="instruction">LD A,(HL)</td>
-<td class="comment-1" rowspan="1">Fetch the entity's type into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Fetch its type for the return value.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -494,38 +510,37 @@ Right neighbour hits: store the entity at <a href="29354.html">Pointer_LastColli
 <span id="62443"></span>
 <div class="comments">
 <div class="paragraph">
-Reject this right neighbour and continue the simple-entity walk.
+It isn't this one.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityOnRight_Reject</td>
+<td class="asm-label">Find_ObstacleOnRightCloser_Restore</td>
 <td class="address-2"><span id="62443"></span>62443</td>
 <td class="instruction">POP HL</td>
-<td class="comment-1" rowspan="1">Restore <span class="register">HL</span> from the stack.</td>
+<td class="comment-1" rowspan="1">Restore the address of its record from the stack.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="62444"></span>
 <div class="comments">
 <div class="paragraph">
-Advance to the next simple-entity record in the right scan.
+Try the one after it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Test_EntityOnRight_AdvanceSlot</td>
+<td class="asm-label">Find_ObstacleOnRightCloser_Next</td>
 <td class="address-2"><span id="62444"></span>62444</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1">Advance <span class="register">HL</span> by one entity record.</td>
+<td class="comment-1" rowspan="2">Move on to the next entity and jump to <a href="62353.html#62363">Find_ObstacleOnRightCloser_Loop</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="62445"></span>62445</td>
-<td class="instruction">JR <a href="62353.html#62363">Test_EntityOnRight_ScanSlot</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="62353.html#62363">Test_EntityOnRight_ScanSlot</a> to test the next right neighbour.</td>
+<td class="instruction">JR <a href="62353.html#62363">Find_ObstacleOnRightCloser_Loop</a></td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -540,7 +555,7 @@ Next: <a href="62447.html">62447</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

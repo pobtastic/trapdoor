@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,13 +94,13 @@ Next: <a href="53676.html">53676</a>
 </td>
 </tr>
 </table>
-<div class="description">53587: Script Routine: (67) Vat action</div>
+<div class="description">53587: Script Routine: (67) Drutt Changes Depth</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Run the vat's room-transition sequence when its direction bit asks for it.
+Moves Drutt closer or further away in the middle of a leap. The floor at each depth is one character lower than the one behind it, so part of the script is skipped to make him land at the right height.
 </div>
 </div>
 <table class="input">
@@ -109,226 +109,222 @@ Run the vat's room-transition sequence when its direction bit asks for it.
 </tr>
 <tr>
 <td class="register">IX</td>
-<td class="register-desc">Address of complex state data for an entity</td>
+<td class="register-desc">Address of Drutt's state data</td>
+</tr>
+<tr>
+<td class="register">HL</td>
+<td class="register-desc">Address of this script instruction</td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_VatRoomTransition</td>
+<td class="asm-label">Script_DruttChangesDepth</td>
 <td class="address-2"><span id="53587"></span>53587</td>
 <td class="instruction">BIT 2,(IX+9)</td>
-<td class="comment-1" rowspan="2">Is bit 2 of the current entity's direction / state set? If so, jump to <a href="53587.html#53638">ScriptRoutine_VatRoomTransition_ClearDirBit2</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="53587.html#53638">DruttChangesDepth_TestCloser</a> if Drutt wants to come closer (bit 2 of his direction).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53591"></span>53591</td>
-<td class="instruction">JR NZ,<a href="53587.html#53638">ScriptRoutine_VatRoomTransition_ClearDirBit2</a></td>
+<td class="instruction">JR NZ,<a href="53587.html#53638">DruttChangesDepth_TestCloser</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53593"></span>53593</td>
 <td class="instruction">BIT 3,(IX+9)</td>
-<td class="comment-1" rowspan="2">Is bit 3 of the current entity's direction / state set? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if he doesn't want to go further away (bit 3).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53597"></span>53597</td>
-<td class="instruction">JP Z,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53600"></span>53600</td>
 <td class="instruction">RES 3,(IX+9)</td>
-<td class="comment-1" rowspan="1">Reset bit 3 of the current entity's direction / state.</td>
+<td class="comment-1" rowspan="1">Note that this has been dealt with.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53604"></span>53604</td>
 <td class="instruction">LD A,(IX+4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if he's already as far away as he can go (depth 1).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53607"></span>53607</td>
 <td class="instruction">CP 1</td>
-<td class="comment-1" rowspan="2">Is the current entity's room index equal to 1? If so, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53609"></span>53609</td>
-<td class="instruction">JP Z,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53612"></span>53612</td>
-<td class="instruction">CALL <a href="62047.html">Test_EntityBehind_SkipBerk</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62047.html">Test_EntityBehind_SkipBerk</a> to look for an entity behind.</td>
+<td class="instruction">CALL <a href="62047.html">Find_EntityBehind</a></td>
+<td class="comment-1" rowspan="2">Call <a href="62047.html">Find_EntityBehind</a>, and jump to <a href="60462.html">Run_Script</a> to run the next script instruction if he's inside something.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53615"></span>53615</td>
-<td class="instruction">JP NC,<a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">If <a href="62047.html">Test_EntityBehind_SkipBerk</a> cleared carry, jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP NC,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53618"></span>53618</td>
-<td class="instruction">CALL <a href="62043.html">Test_EntityBehind_AtDepth</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62043.html">Test_EntityBehind_AtDepth</a> to look for an entity further back.</td>
+<td class="instruction">CALL <a href="62043.html">Find_EntityFurtherBack</a></td>
+<td class="comment-1" rowspan="2">Call <a href="62043.html">Find_EntityFurtherBack</a> to look one step further away. If there is nothing there, jump to <a href="53587.html#53628">DruttChangesDepth_Away</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53621"></span>53621</td>
-<td class="instruction">JR C,<a href="53587.html#53628">ScriptRoutine_VatRoomTransition_DecRoom</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="53587.html#53628">ScriptRoutine_VatRoomTransition_DecRoom</a> if the result underflowed.</td>
+<td class="instruction">JR C,<a href="53587.html#53628">DruttChangesDepth_Away</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53623"></span>53623</td>
 <td class="instruction">CP 31</td>
-<td class="comment-1" rowspan="2">Is the current entity's room index equal to 31? If so, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if it's Berk (type 31).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53625"></span>53625</td>
-<td class="instruction">JP Z,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="53628"></span>
 <div class="comments">
 <div class="paragraph">
-Complete a downward room transition: move the vat back one room.
+There is nothing in the way, so move Drutt back.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_VatRoomTransition_DecRoom</td>
+<td class="asm-label">DruttChangesDepth_Away</td>
 <td class="address-2"><span id="53628"></span>53628</td>
 <td class="instruction">LD DE,4</td>
-<td class="comment-1" rowspan="1">Load <span class="register">DE</span> with entity-field offset 0004.</td>
+<td class="comment-1" rowspan="2">Skip two words of the script.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53631"></span>53631</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1">Add the offset in <span class="register">DE</span> to the pointer in <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53632"></span>53632</td>
 <td class="instruction">DEC (IX+4)</td>
-<td class="comment-1" rowspan="1">Move this entity back one room.</td>
+<td class="comment-1" rowspan="1">Move Drutt one step further away.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53635"></span>53635</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="53638"></span>
 <div class="comments">
 <div class="paragraph">
-Clear direction bit 2 and try an upward room transition when not already in room 5.
+Drutt wants to come closer.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_VatRoomTransition_ClearDirBit2</td>
+<td class="asm-label">DruttChangesDepth_TestCloser</td>
 <td class="address-2"><span id="53638"></span>53638</td>
 <td class="instruction">RES 2,(IX+9)</td>
-<td class="comment-1" rowspan="1">Reset bit 2 of the current entity's direction / state.</td>
+<td class="comment-1" rowspan="1">Note that this has been dealt with.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53642"></span>53642</td>
 <td class="instruction">LD A,(IX+4)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the current entity's room index.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if he's already as close as he can go (depth 5).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53645"></span>53645</td>
 <td class="instruction">CP 5</td>
-<td class="comment-1" rowspan="2">Is the current entity's room index equal to 5? If so, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53647"></span>53647</td>
-<td class="instruction">JP Z,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53650"></span>53650</td>
-<td class="instruction">CALL <a href="62151.html">Test_EntityOverlap_AtDepth</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62151.html">Test_EntityOverlap_AtDepth</a> to test collectible / room collision.</td>
+<td class="instruction">CALL <a href="62151.html">Find_EntityCloser</a></td>
+<td class="comment-1" rowspan="2">Call <a href="62151.html">Find_EntityCloser</a> to look one step closer. If there is something there, jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53653"></span>53653</td>
-<td class="instruction">JP NC,<a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">If <a href="62151.html">Test_EntityOverlap_AtDepth</a> cleared carry, jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP NC,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53656"></span>53656</td>
-<td class="instruction">CALL <a href="62146.html">Test_EntityOverlap</a></td>
-<td class="comment-1" rowspan="1">Call <a href="62146.html">Test_EntityOverlap</a> to set Entity Attribute Byte.</td>
+<td class="instruction">CALL <a href="62146.html">Find_EntityInFront</a></td>
+<td class="comment-1" rowspan="2">Call <a href="62146.html">Find_EntityInFront</a>, and jump to <a href="53587.html#53666">DruttChangesDepth_Closer</a> if he isn't inside anything.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53659"></span>53659</td>
-<td class="instruction">JR C,<a href="53587.html#53666">ScriptRoutine_VatRoomTransition_IncRoom</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="53587.html#53666">ScriptRoutine_VatRoomTransition_IncRoom</a> if the result underflowed.</td>
+<td class="instruction">JR C,<a href="53587.html#53666">DruttChangesDepth_Closer</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53661"></span>53661</td>
 <td class="instruction">CP 31</td>
-<td class="comment-1" rowspan="2">Is the current entity's room index equal to 31? If so, jump to <a href="60462.html">AdvanceScriptInstruction</a>.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction if it's Berk (type 31).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53663"></span>53663</td>
-<td class="instruction">JP Z,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP Z,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="53666"></span>
 <div class="comments">
 <div class="paragraph">
-Complete an upward room transition: advance the vat into the next room.
+There is nothing in the way, so bring Drutt forward.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_VatRoomTransition_IncRoom</td>
+<td class="asm-label">DruttChangesDepth_Closer</td>
 <td class="address-2"><span id="53666"></span>53666</td>
 <td class="instruction">LD DE,8</td>
-<td class="comment-1" rowspan="1">Load <span class="register">DE</span> with 0008 as a field offset within an entity.</td>
+<td class="comment-1" rowspan="2">Skip four words of the script.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53669"></span>53669</td>
 <td class="instruction">ADD HL,DE</td>
-<td class="comment-1" rowspan="1">Add the offset in <span class="register">DE</span> to the pointer in <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53670"></span>53670</td>
 <td class="instruction">INC (IX+4)</td>
-<td class="comment-1" rowspan="1">Advance this entity into the next room.</td>
+<td class="comment-1" rowspan="1">Move Drutt one step closer.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="53673"></span>53673</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -343,7 +339,7 @@ Next: <a href="53676.html">53676</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

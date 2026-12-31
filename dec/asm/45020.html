@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,33 +94,32 @@ Next: <a href="45085.html">45085</a>
 </td>
 </tr>
 </table>
-<div class="description">45020: Script Routine: (27) Animate trap door / update Berk interaction</div>
+<div class="description">45020: Script Routine: (27) Raise Weight</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Animate the trap door for Drutt's current action and refresh Berk's interaction with it.
+Raises the weight by one character while Berk holds its lever, moving the lever each time. The weight is dropped when it reaches the top.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">ScriptRoutine_AnimateTrapDoorBerk</td>
+<td class="asm-label">Script_RaiseWeight</td>
 <td class="address-2"><span id="45020"></span>45020</td>
 <td class="instruction">LD A,(29371)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with Drutt's animation counter (<a href="29371.html">DruttAnimationCounter</a>).</td>
+<td class="comment-1" rowspan="3">Jump to <a href="60462.html">Run_Script</a> if the weight is falling (<a href="29371.html">WeightFallSpeed</a>), as it can't be raised.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45023"></span>45023</td>
 <td class="instruction">OR A</td>
-<td class="comment-1" rowspan="2">Is Drutt's animation counter (<a href="29371.html">DruttAnimationCounter</a>) zero? If not, jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45024"></span>45024</td>
-<td class="instruction">JP NZ,<a href="60462.html">AdvanceScriptInstruction</a></td>
+<td class="instruction">JP NZ,<a href="60462.html">Run_Script</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
@@ -138,25 +137,23 @@ Animate the trap door for Drutt's current action and refresh Berk's interaction 
 <td class="asm-label"></td>
 <td class="address-1"><span id="45027"></span>45027</td>
 <td class="instruction">LD A,12</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with sound index 12.</td>
+<td class="comment-1" rowspan="2">Call <a href="63737.html">Set_PendingSound</a> to choose sound 12.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45029"></span>45029</td>
-<td class="instruction">CALL <a href="63737.html">Queue_Sound</a></td>
-<td class="comment-1" rowspan="1">Call <a href="63737.html">Queue_Sound</a> to queue a sound effect.</td>
+<td class="instruction">CALL <a href="63737.html">Set_PendingSound</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45032"></span>45032</td>
 <td class="instruction">LD IY,37005</td>
-<td class="comment-1" rowspan="1">Point <span class="register">IY</span> at complex entity state <a href="36599.html#37005">StateData_Complex_30</a>.</td>
+<td class="comment-1" rowspan="3">Move the weight (<a href="36599.html#37005">StateData_WeightChain</a>) up one character.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45036"></span>45036</td>
 <td class="instruction">DEC (IY+5)</td>
-<td class="comment-1" rowspan="2">Move the referenced entity one character up.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -167,132 +164,138 @@ Animate the trap door for Drutt's current action and refresh Berk's interaction 
 <td class="asm-label"></td>
 <td class="address-1"><span id="45042"></span>45042</td>
 <td class="instruction">LD A,(IY+6)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the referenced entity's y-extent.</td>
+<td class="comment-1" rowspan="3">Jump to <a href="45020.html#45058">RaiseWeight_MoveLever</a> if it isn't at the top (y-extent 22).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45045"></span>45045</td>
 <td class="instruction">CP 22</td>
-<td class="comment-1" rowspan="2">Is the y-extent still below the trap door open threshold 22? If not, jump to <a href="45020.html#45058">AnimateTrapDoor_ToggleFrame</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45047"></span>45047</td>
-<td class="instruction">JR NZ,<a href="45020.html#45058">AnimateTrapDoor_ToggleFrame</a></td>
+<td class="instruction">JR NZ,<a href="45020.html#45058">RaiseWeight_MoveLever</a></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="45049"></span>
+<div class="comments">
+<div class="paragraph">
+The weight can't go any higher. <span class="register">IX</span> points at Berk here, so <a href="45086.html">Drop_Weight</a> stores his y-extent as the height it fell from, and not the weight's.
+</div>
+</div>
+</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45049"></span>45049</td>
-<td class="instruction">CALL <a href="45086.html">Reset_Trap_Door_Animation_State</a></td>
-<td class="comment-1" rowspan="1">Call <a href="45086.html">Reset_Trap_Door_Animation_State</a> to reset trap door animation state.</td>
+<td class="instruction">CALL <a href="45086.html">Drop_Weight</a></td>
+<td class="comment-1" rowspan="1">Call <a href="45086.html">Drop_Weight</a> to drop the weight.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45052"></span>45052</td>
 <td class="instruction">XOR A</td>
-<td class="comment-1" rowspan="1">Clear the trap door flags.</td>
+<td class="comment-1" rowspan="2">Write 0 to the weight flags (<a href="29370.html">WeightFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45053"></span>45053</td>
 <td class="instruction">LD (29370),A</td>
-<td class="comment-1" rowspan="1">Set the trap door flags (<a href="29370.html">TrapDoorFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45056"></span>45056</td>
-<td class="instruction">JR <a href="45020.html#45075">AnimateTrapDoor_SetLayoutB</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="45020.html#45075">AnimateTrapDoor_SetLayoutB</a> to handle the trap door.</td>
+<td class="instruction">JR <a href="45020.html#45075">RaiseWeight_CloseLever</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="45020.html#45075">RaiseWeight_CloseLever</a> to close the lever.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45058"></span>
 <div class="comments">
 <div class="paragraph">
-Toggle the lever animation phase and choose open facing left (<a href="43032.html">GraphicLayout_LeverOpenLeft</a>) or closed facing left (<a href="43047.html">GraphicLayout_LeverClosedLeft</a>).
+Switch the lever between its two positions each time.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">AnimateTrapDoor_ToggleFrame</td>
+<td class="asm-label">RaiseWeight_MoveLever</td>
 <td class="address-2"><span id="45058"></span>45058</td>
 <td class="instruction">LD A,(29370)</td>
-<td class="comment-1" rowspan="1">Load <span class="register">A</span> with the trap door flags (<a href="29370.html">TrapDoorFlags</a>).</td>
+<td class="comment-1" rowspan="1">Fetch the weight flags (<a href="29370.html">WeightFlags</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45061"></span>45061</td>
 <td class="instruction">XOR %00000001</td>
-<td class="comment-1" rowspan="1">Toggle the trap door animation phase bit in <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Flip the lever position (bit 0).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45063"></span>45063</td>
 <td class="instruction">LD (29370),A</td>
-<td class="comment-1" rowspan="1">Set the trap door flags (<a href="29370.html">TrapDoorFlags</a>).</td>
+<td class="comment-1" rowspan="1">Write them back to *<a href="29370.html">WeightFlags</a>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45066"></span>45066</td>
 <td class="instruction">SRL A</td>
-<td class="comment-1" rowspan="1">Shift the trap door animation phase bit into the success marker.</td>
+<td class="comment-1" rowspan="2">Jump to <a href="45020.html#45075">RaiseWeight_CloseLever</a> if the lever position is now zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45068"></span>45068</td>
-<td class="instruction">JR NC,<a href="45020.html#45075">AnimateTrapDoor_SetLayoutB</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="45020.html#45075">AnimateTrapDoor_SetLayoutB</a> to handle the trap door if the result did not underflow.</td>
+<td class="instruction">JR NC,<a href="45020.html#45075">RaiseWeight_CloseLever</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45070"></span>45070</td>
 <td class="instruction">LD BC,43032</td>
-<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at the lever open, facing left (<a href="43032.html">GraphicLayout_LeverOpenLeft</a>).</td>
+<td class="comment-1" rowspan="2">Jump to <a href="45020.html#45078">RaiseWeight_SetLever</a> to use the open lever (<a href="43032.html">GraphicLayout_LeverOpenLeft</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45073"></span>45073</td>
-<td class="instruction">JR <a href="45020.html#45078">AnimateTrapDoor_WriteLayout</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="45020.html#45078">AnimateTrapDoor_WriteLayout</a> to handle the trap door.</td>
+<td class="instruction">JR <a href="45020.html#45078">RaiseWeight_SetLever</a></td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45075"></span>
 <div class="comments">
 <div class="paragraph">
-Use the lever closed, facing left at <a href="43047.html">GraphicLayout_LeverClosedLeft</a>.
+Use the closed lever.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">AnimateTrapDoor_SetLayoutB</td>
+<td class="asm-label">RaiseWeight_CloseLever</td>
 <td class="address-2"><span id="45075"></span>45075</td>
 <td class="instruction">LD BC,43047</td>
-<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at the lever closed, facing left (<a href="43047.html">GraphicLayout_LeverClosedLeft</a>).</td>
+<td class="comment-1" rowspan="1">Point <span class="register">BC</span> at the closed lever (<a href="43047.html">GraphicLayout_LeverClosedLeft</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="45078"></span>
 <div class="comments">
 <div class="paragraph">
-Install the chosen lever layout into <a href="37047.html#37295">Pointer_AnimatingSceneryLayout</a> and continue the script.
+Show the lever, then carry on with Berk's script.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">AnimateTrapDoor_WriteLayout</td>
+<td class="asm-label">RaiseWeight_SetLever</td>
 <td class="address-2"><span id="45078"></span>45078</td>
 <td class="instruction">LD (37295),BC</td>
-<td class="comment-1" rowspan="1">Store <span class="register">BC</span> in the animating scenery layout pointer (<a href="37047.html#37295">Pointer_AnimatingSceneryLayout</a>).</td>
+<td class="comment-1" rowspan="1">Store it as the lever's layout (<a href="37047.html#37295">Pointer_WeightLeverLayout</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="45082"></span>45082</td>
-<td class="instruction">JP <a href="60462.html">AdvanceScriptInstruction</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="60462.html">AdvanceScriptInstruction</a> to run the next script instruction.</td>
+<td class="instruction">JP <a href="60462.html">Run_Script</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="60462.html">Run_Script</a> to run the next script instruction.</td>
 </tr>
 </table>
 <table class="asm-navigation">
@@ -307,7 +310,7 @@ Next: <a href="45085.html">45085</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>

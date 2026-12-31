@@ -74,7 +74,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <link rel="stylesheet" type="text/css" href="../trapdoor.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -94,25 +94,34 @@ Next: <a href="FD99.html">FD99</a>
 </td>
 </tr>
 </table>
-<div class="description">FD76: Continue Menu Music Tick</div>
+<div class="description">FD76: Play Drum</div>
 <table class="disassembly">
 <tr>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Used by the routine at <a href="FCB3.html">Play_MenuMusicTick</a>.
+Used by the routine at <a href="FCB3.html">Play_NextNote</a>.
 </div>
 <div class="paragraph">
-Continue a music tick when <a href="FCB3.html">Play_MenuMusicTick</a> takes the carry path: build a delay via <a href="FD99.html">Build_MusicDelayCount</a>, then either pulse the speaker, play the table-driven coda, or return.
+Plays a drum instead of a pair of notes. Most of the drums are made of four parts, and each part is either noise or silence.
 </div>
 </div>
+<table class="input">
+<tr class="asm-input-header">
+<th colspan="2">Input</th>
+</tr>
+<tr>
+<td class="register">A</td>
+<td class="register-desc">Type of drum: FF for noise all the way through, C0 for a falling sound, or anything else for four parts</td>
+</tr>
+</table>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Continue_MenuMusicTick</td>
+<td class="asm-label">Play_Drum</td>
 <td class="address-2"><span id="fd76"></span>FD76</td>
 <td class="instruction">PUSH AF</td>
-<td class="comment-1" rowspan="3">Stash <span class="register">AF</span>, load stream-two's byte from <a href="FC84.html#fc85">FC85</a> into <span class="register">D</span>, then restore <span class="register">AF</span>.</td>
+<td class="comment-1" rowspan="4">Fetch how the noise sounds from channel two (<a href="FC84.html#fc85">MenuMusic_CurrentNote_ChannelTwo</a>).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -128,53 +137,52 @@ Continue a music tick when <a href="FCB3.html">Play_MenuMusicTick</a> takes the 
 <td class="asm-label"></td>
 <td class="address-1"><span id="fd7b"></span>FD7B</td>
 <td class="instruction">POP AF</td>
-<td class="comment-1" rowspan="1"></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fd7c"></span>FD7C</td>
-<td class="instruction">CALL <a href="FD99.html">Build_MusicDelayCount</a></td>
-<td class="comment-1" rowspan="1">Call <a href="FD99.html">Build_MusicDelayCount</a> to build the delay count.</td>
+<td class="instruction">CALL <a href="FD99.html">Calculate_DrumLength</a></td>
+<td class="comment-1" rowspan="1">Call <a href="FD99.html">Calculate_DrumLength</a> to work out the length of the drum.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fd7f"></span>FD7F</td>
 <td class="instruction">CP $FF</td>
-<td class="comment-1" rowspan="2">Jump to <a href="FDAE.html">Pulse_MenuMusicSpeaker</a> if <span class="register">A</span> is FF (pulse the speaker).</td>
+<td class="comment-1" rowspan="2">Jump to <a href="FDAE.html">Play_Noise</a> if this drum is all noise (FF).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fd81"></span>FD81</td>
-<td class="instruction">JR Z,<a href="FDAE.html">Pulse_MenuMusicSpeaker</a></td>
+<td class="instruction">JR Z,<a href="FDAE.html">Play_Noise</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fd83"></span>FD83</td>
 <td class="instruction">CP $C0</td>
-<td class="comment-1" rowspan="2">Jump to <a href="FDEB.html">Play_MenuMusicCoda</a> if <span class="register">A</span> is C0 (play the coda).</td>
+<td class="comment-1" rowspan="2">Jump to <a href="FDEB.html">Play_FallingDrum</a> if this is the falling drum (C0).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fd85"></span>FD85</td>
-<td class="instruction">JP Z,<a href="FDEB.html">Play_MenuMusicCoda</a></td>
+<td class="instruction">JP Z,<a href="FDEB.html">Play_FallingDrum</a></td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fd88"></span>FD88</td>
 <td class="instruction">LD B,$04</td>
-<td class="comment-1" rowspan="1">Load <span class="register">B</span> with 04 step bits.</td>
+<td class="comment-1" rowspan="1">There are 04 parts.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fd8a"></span>FD8A</td>
 <td class="instruction">LD C,E</td>
-<td class="comment-1" rowspan="1">Copy the delay into <span class="register">C</span>.</td>
+<td class="comment-1" rowspan="1">Each part is a quarter of the length.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fd8b"></span>FD8B</td>
 <td class="instruction">RLA</td>
-<td class="comment-1" rowspan="4">Rotate <span class="register">A</span> left through carry four times to walk the step mask.</td>
+<td class="comment-1" rowspan="4">Skip the first four bits, as the parts are in bits 03 to 00.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -196,34 +204,34 @@ Continue a music tick when <a href="FCB3.html">Play_MenuMusicTick</a> takes the 
 <span id="fd8f"></span>
 <div class="comments">
 <div class="paragraph">
-Apply the current step bit: pulse, hold, then loop.
+Play each part in turn.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Continue_MenuMusicTick_StepBit</td>
+<td class="asm-label">Play_Drum_Part</td>
 <td class="address-2"><span id="fd8f"></span>FD8F</td>
 <td class="instruction">RLA</td>
-<td class="comment-1" rowspan="1">Rotate <span class="register">A</span> left through carry once more for this step.</td>
+<td class="comment-1" rowspan="1">Fetch the bit for this part.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fd90"></span>FD90</td>
-<td class="instruction">CALL C,<a href="FDAE.html">Pulse_MenuMusicSpeaker</a></td>
-<td class="comment-1" rowspan="1">If carry is set, call <a href="FDAE.html">Pulse_MenuMusicSpeaker</a> to pulse the speaker.</td>
+<td class="instruction">CALL C,<a href="FDAE.html">Play_Noise</a></td>
+<td class="comment-1" rowspan="1">If it's set, call <a href="FDAE.html">Play_Noise</a> to play some noise.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fd93"></span>FD93</td>
-<td class="instruction">CALL NC,<a href="FD22.html#fd27">Hold_MenuMusicSilence_Loop</a></td>
-<td class="comment-1" rowspan="1">If carry is clear, call <a href="FD22.html#fd27">Hold_MenuMusicSilence_Loop</a> for a silent hold.</td>
+<td class="instruction">CALL NC,<a href="FD22.html#fd27">Play_Rest_Start</a></td>
+<td class="comment-1" rowspan="1">If it's reset, call <a href="FD22.html#fd27">Play_Rest_Start</a> to wait.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="fd96"></span>FD96</td>
-<td class="instruction">DJNZ <a href="FD76.html#fd8f">Continue_MenuMusicTick_StepBit</a></td>
-<td class="comment-1" rowspan="1">Decrease <span class="register">B</span> and loop to <a href="FD76.html#fd8f">Continue_MenuMusicTick_StepBit</a> while steps remain.</td>
+<td class="instruction">DJNZ <a href="FD76.html#fd8f">Play_Drum_Part</a></td>
+<td class="comment-1" rowspan="1">Jump to <a href="FD76.html#fd8f">Play_Drum_Part</a> until all of the parts are done.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -244,7 +252,7 @@ Next: <a href="FD99.html">FD99</a>
 </tr>
 </table>
 <footer>
-<div class="release">The complete Trap Door RAM disassembly 20261111</div>
+<div class="release">The complete Trap Door RAM disassembly 20261230</div>
 <div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>
