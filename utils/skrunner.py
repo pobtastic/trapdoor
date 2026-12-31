@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 TRAPDOOR_HOME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TRAPDOOR_SKOOL = '{}/sources/trapdoor.skool'.format(TRAPDOOR_HOME)
+TD_SKOOL = '{}/sources/td.skool'.format(TRAPDOOR_HOME)
 COMPRESS_PNGS = '{}/utils/compress_pngs.py'.format(TRAPDOOR_HOME)
 
 SKOOLKIT_HOME = os.environ.get('SKOOLKIT_HOME')
@@ -26,15 +26,15 @@ else:
 sys.stderr.write("Found SkoolKit in {}\n".format(skool2html.PACKAGE_DIR))
 
 def run_skool2asm():
-    skool2asm.main(sys.argv[1:] + [TRAPDOOR_SKOOL])
+    skool2asm.main(['-H'] + sys.argv[1:] + [TD_SKOOL])
 
 def run_skool2html():
     options = "-c Config/InitModule={}:publish -d {}/build/html".format(SKOOLKIT_TOOLS, TRAPDOOR_HOME)
     art.tprint("The Trap Door")
     hex = '-H --ini ListRefs=2 -c Config/GameDir=trapdoor --var pub=2'
     dec = '-D --ini ListRefs=2 -c Config/GameDir=trapdoor/dec --var pub=4'
-    skool2html.main(options.split() + hex.split() + sys.argv[1:] + [TRAPDOOR_SKOOL])
-    skool2html.main(options.split() + dec.split() + sys.argv[1:] + [TRAPDOOR_SKOOL])
-    # After hex/dec HTML: compress PNGs (skips castle-map_files Deep Zoom tiles).
+    skool2html.main(options.split() + hex.split() + sys.argv[1:] + [TD_SKOOL])
+    skool2html.main(options.split() + dec.split() + sys.argv[1:] + [TD_SKOOL])
+    # After hex/dec HTML: compress PNGs.
     subprocess.check_call([sys.executable, COMPRESS_PNGS,
                            '{}/build/html/trapdoor'.format(TRAPDOOR_HOME)])

@@ -1,20 +1,20 @@
 ; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
 
-[Fact:musicEn:Leftover "@Music.en"]
-The nine bytes at #R$728E to #N$7296 are the leftover filename
-<code>@Music.en</code> at the end of the menu-music source block
-(#R$6F04). #R$AAB3 copies those bytes to #N$FFF6 with the rest of the block.
-Nothing in the game prints or otherwise uses the string.
+[Fact:musicEn:Leftover "Music.en"]
+The menu music (#R$6F04) ends with <code>Music.en</code>, at
+#R$728E(#N$728F). It comes straight after the byte which marks the end of
+channel two. #R$AAB3 copies it to #R$FFF6(#N$FFF7) with the rest of the music,
+but nothing in the game uses it.
 
-[Fact:trapdoorHeader:Tape header remnant]
-#R$5F65 to #N$5F6E hold the ten-character tape header name
-<code>TRAPDOOR</code> (padded with spaces) left by the loader. The bytes sit
+[Fact:trapdoorHeader:Tape Header Remnant]
+#R$5F65 to #N$5F6E hold <code>TRAPDOOR</code> followed by two spaces, which
+makes it ten characters long, the same as a name in a tape header. The bytes sit
 in otherwise unused memory between the system variables and the display
 buffers.
 
 [Fact:yourre:YOUR'RE]
-The Bad Tempered Thing aside at #R$DD09 stores
-<code>YOUR'RE ON YOUR OWN</code>. That is presumably meant to read
+Boney's hint at #R$DD07 is stored as
+<code>YOUR'RE ON YOUR OWN</code>. It should read
 <code>YOU'RE ON YOUR OWN</code>. The typo is in the original game, so the
 bytes are left exactly as they are.
 
@@ -23,3 +23,33 @@ bytes are left exactly as they are.
 writes #N$00 for Super Berk (#CHR$53) or #N$01 for Learner Berk (#CHR$4C).
 Readers include #R$AC07, #R$AC55, #R$AC7D, #R$AEB2, #R$AF5E, #R$BC12 and
 #R$DE19.
+
+[Fact:unusedHints:Hints Boney Never Gives]
+Boney has three hints for the slimies task which he never gives:
+#LIST
+{ "BOIL'EM UP !" (#R$DC2C) }
+{ "FLAME ?" (#R$DC3B) }
+{ "HE LIKES THEM HOT" (#R$DC43) }
+LIST#
+
+#R$D91A only moves on to them if bit #N$00 of #R$72B6 is set, and nothing in the
+game ever sets it. Once all of the slimies are in the cauldron, he never gets
+past "MOBILE HEATER" and "THE STOVE'S NO HELP", even after they have been
+boiled.
+
+[Fact:carryingBug:Berk's Arm]
+Berk's arm moves up and down as he walks to the left. It was meant to keep still
+while he's carrying something, but #R$E959 checks the wrong byte. The flag it
+needs is in the next one, so his arm always moves.
+
+[Fact:unusedSound:Unused Sound]
+There are #N$14 sound effects in the table at #R$F90F, but the game never plays
+sound #N$03. You can hear it on the #LINK(Sound#sound-03)(Sounds) page.
+
+[Fact:unusedCode:Unused Code]
+Two pieces of code can't be reached, as the instruction before each one always
+jumps past it or goes back:
+#LIST
+{ #R$AD90 turns the play area red, and then waits for about half a second }
+{ #R$EB23 would make the numbers start with zeros instead of spaces }
+LIST#

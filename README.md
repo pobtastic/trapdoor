@@ -1,21 +1,23 @@
 The Trap Door disassembly
 =========================
 
-A disassembly of the [Spectrum](https://en.wikipedia.org/wiki/ZX_Spectrum) game
-[The Trap Door](https://en.wikipedia.org/wiki/The_Trap_Door_(video_game)).
+A disassembly of the [Spectrum](https://en.wikipedia.org/wiki/ZX_Spectrum)
+version of
+[The Trap Door](https://en.wikipedia.org/wiki/The_Trap_Door_(video_game)),
+created using [SkoolKit](https://skoolkit.ca).
 
-Created using [SkoolKit](https://skoolkit.ca).
+Decide which number base you prefer and then click the corresponding link below
+to browse the latest release:
 
-Browse the latest release:
+* [The Trap Door disassembly](https://pobtastic.github.io/trapdoor/) (hexadecimal; mirror [here](https://skoolkit.arcadegeek.co.uk/trapdoor/))
+* [The Trap Door disassembly](https://pobtastic.github.io/trapdoor/dec/) (decimal; mirror [here](https://skoolkit.arcadegeek.co.uk/trapdoor/dec/))
 
-* [The Trap Door disassembly](https://pobtastic.github.io/trapdoor/) (hexadecimal; mirror [here](http://skoolkit.arcadegeek.co.uk/trapdoor/))
-* [The Trap Door disassembly](https://pobtastic.github.io/trapdoor/dec/) (decimal; mirror [here](http://skoolkit.arcadegeek.co.uk/trapdoor/dec/))
+To build the current development version of the disassembly, first obtain
+[SkoolKit](https://github.com/skoolkid/skoolkit). Then:
 
-To build the current development version, first either install SkoolKit, or
-make a clone of the [SkoolKit repository](https://github.com/skoolkid/skoolkit)
-and point the environment variable SKOOLKIT_HOME at it. Then:
+    $ skool2html.py -H sources/td.skool
 
-    $ utils/mkhtml.py
+This builds the hexadecimal version. For decimal, use `-D` instead of `-H`.
 
 Disclaimer
 ----------
