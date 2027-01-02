@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>The Trap Door: Graphic Glitches</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="The Trap Door: Graphic Glitches. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:title" content="The Trap Door: Graphic Glitches" />
+<meta property="og:description" content="The Trap Door: Graphic Glitches. Complete ZX Spectrum RAM disassembly." />
+<meta property="og:site_name" content="ArcadeGeek" />
+<meta property="og:type" content="article" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/trapdoor/graphics/glitches.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/trapdoor/graphics/glitches.html" />
+<meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/trapdoor/images/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://skoolkit.arcadegeek.co.uk/#website",
+"name": "ArcadeGeek",
+"url": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "TechArticle",
+"headline": "The Trap Door: Graphic Glitches",
+"name": "The Trap Door: Graphic Glitches",
+"description": "The Trap Door: Graphic Glitches. Complete ZX Spectrum RAM disassembly.",
+"inLanguage": "en",
+"isPartOf": {"@id": "https://skoolkit.arcadegeek.co.uk/#website"},
+"author": {
+"@type": "Organization",
+"name": "ArcadeGeek",
+"url": "https://www.arcadegeek.co.uk/"
+},
+"about": {
+"@type": "VideoGame",
+"name": "The Trap Door",
+"gamePlatform": "ZX Spectrum"
+}
+,"url": "https://skoolkit.arcadegeek.co.uk/trapdoor/graphics/glitches.html"
+,"image": "https://skoolkit.arcadegeek.co.uk/trapdoor/images/logo.png"
+},
+{
+"@type": "BreadcrumbList",
+"itemListElement": [
+{
+"@type": "ListItem",
+"position": 1,
+"name": "ArcadeGeek",
+"item": "https://skoolkit.arcadegeek.co.uk/"
+},
+{
+"@type": "ListItem",
+"position": 2,
+"name": "The Trap Door"
+,"item": "https://skoolkit.arcadegeek.co.uk/trapdoor/"
+}
+,{
+"@type": "ListItem",
+"position": 3,
+"name": "Graphic Glitches"
+,"item": "https://skoolkit.arcadegeek.co.uk/trapdoor/graphics/glitches.html"
+}
+]
+}
+]
+}
+</script>
+<link rel="stylesheet" type="text/css" href="../skoolkit.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
+<link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
+<link rel="stylesheet" type="text/css" href="../trapdoor.css" />
+<!-- Google Analytics, loaded only after cookie consent -->
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+</head>
+<body class="GraphicGlitches">
+<table class="header">
+<tr>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="page-header">Graphic Glitches</td>
+</tr>
+</table>
+<ul class="contents">
+<li><a href="#berks_arm">Berk's Arm</a></li>
+</ul>
+<div><span id="berks_arm"></span></div>
+<div class="box box-1">
+<div class="box-title">Berk's Arm</div>
+<div class="paragraph">
+Berk's arm moves up and down as he walks to the left. It was meant to keep still
+while he's carrying something, but it never does.
+</div>
+<div class="paragraph">
+The layout for his lowered arm, at <a href="../asm/9458.html#94c1">GraphicLayout_BerkWalkingLeft_Arms_SecondFrame</a>, starts with a command to use the
+raised one at <a href="../asm/9458.html#949f">GraphicLayout_BerkWalkingLeft_Arms_FirstFrame</a> instead if he's carrying something. <a href="../asm/E959.html">Layout_JumpIfBerkCarrying</a> handles this,
+but it tests bit 04 of the wrong byte. The flag it needs is in the next one.
+</div>
+<div class="paragraph">
+This is how Berk walks while he's carrying something, and how he was meant to.
+What he's holding isn't shown:
+</div>
+<div class="paragraph">
+<table class="default">
+<tr>
+<th colspan="1" rowspan="1">In The Game</th>
+<th colspan="1" rowspan="1">As Intended</th>
+</tr>
+<tr>
+<td class="centre" colspan="1" rowspan="1"><img alt="berk-arm" src="../images/udgs/berk-arm.png" /></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="berk-arm-fixed" src="../images/udgs/berk-arm-fixed.png" /></td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+This change makes it test the right byte:
+</div>
+<div class="paragraph">
+<code>
+<div>POKE <a href="../asm/E959.html">E95A</a>,9C</div>
+</code>
+</div>
+</div>
+<footer>
+<div class="release">The complete Trap Door RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1986 Piranha, CMTB Animation<br />&#169; 2027 ArcadeGeek LTD.</div>
+<div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
+<div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/trapdoor/">Source code</a>.</div>
+<div><a href="../dec/graphics/glitches.html">Switch to decimal</a>.</div>
+</footer>
+</body>
+</html>
