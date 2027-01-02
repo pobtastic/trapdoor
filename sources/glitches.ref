@@ -1,0 +1,26 @@
+; Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
+
+[GraphicGlitch:berks_arm:Berk's Arm]
+Berk's arm moves up and down as he walks to the left. It was meant to keep still
+while he's carrying something, but it never does.
+
+The layout for his lowered arm, at #R$94C1, starts with a command to use the
+raised one at #R$949F instead if he's carrying something. #R$E959 handles this,
+but it tests bit #N$04 of the wrong byte. The flag it needs is in the next one.
+
+This is how Berk walks while he's carrying something, and how he was meant to.
+What he's holding isn't shown:
+
+#UDGTABLE(default,centre,centre)
+{ =h In The Game | =h As Intended }
+{ #FOR$00,$06||$n|#BERKARM($n,$9B)(*berk-arm-$n)||
+#FRAMES(berk-arm-0,$10;berk-arm-1;berk-arm-2;berk-arm-3;berk-arm-4;berk-arm-5;berk-arm-6)(berk-arm)
+| #FOR$00,$06||$n|#BERKARM($n,$9C)(*berk-arm-fixed-$n)||
+#FRAMES(berk-arm-fixed-0,$10;berk-arm-fixed-1;berk-arm-fixed-2;berk-arm-fixed-3;berk-arm-fixed-4;berk-arm-fixed-5;berk-arm-fixed-6)(berk-arm-fixed) }
+UDGTABLE#
+
+This change makes it test the right byte:
+
+<code>
+  <div>POKE #R$E959(#N$E95A),#N$9C</div>
+</code>

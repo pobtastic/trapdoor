@@ -1,4 +1,4 @@
-; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+; Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 
 ;
 ; SkoolKit ref file for The Trap Door
@@ -10,15 +10,15 @@
 
 [Config]
 Expand=#INCLUDE(Expand)
-RefFiles=bases.ref;analytics.ref;changelog.ref;credits.ref;data.ref;facts.ref;pokes.ref;rooms.ref;sounds.ref
+RefFiles=bases.ref;analytics.ref;changelog.ref;credits.ref;data.ref;facts.ref;glitches.ref;pokes.ref;rooms.ref;sounds.ref
 GameDir=trapdoor
 HtmlWriterClass=:td.TrapDoorHtmlWriter
 
 [Game]
 Game=The Trap Door
 Logo=#LOGO0,0(logo)
-Copyright=&#169; 1986 Piranha, CMTB Animation<br />&#169; 2026 ArcadeGeek LTD.
-Release=The complete Trap Door RAM disassembly 20261230
+Copyright=&#169; 1986 Piranha, CMTB Animation<br />&#169; 2027 ArcadeGeek LTD.
+Release=The complete Trap Door RAM disassembly 20270102
 Repository=https://github.com/pobtastic/trapdoor/
 Canonical=https://skoolkit.arcadegeek.co.uk/trapdoor/
 GameIndexUrl=https://skoolkit.arcadegeek.co.uk/trapdoor/
@@ -28,10 +28,14 @@ AddressAnchor={address#IF({base}==16)(:04x)}
 StyleSheet=skoolkit.css;trapdoor.css
 
 [Titles+]
+Asm-g=Game Status Buffer entry at {entry[address]}
 GameStatusBuffer=Game Status Buffer
+GraphicGlitches=Graphic Glitches
+MemoryMap=Memory Map
 UnusedMap=Unused Addresses
 
 [PageHeaders+]
+Asm-g=Game Status Buffer
 GameIndex=The complete<>RAM disassembly
 
 [Links+]
@@ -60,6 +64,7 @@ GameStatusBuffer
 [Index:Graphics:Graphics And Sounds]
 Rooms
 Map
+GraphicGlitches
 Sound
 
 [Index:MemoryMaps:Memory Maps]
@@ -142,4 +147,18 @@ LIST#
   #SIM(start=$E71D,stop=$00,sp=$5BFC,ix=$8B69)
   #SIM(start=$E991,stop=$00,sp=$5BFC)
   #SCR$02($name)
+  #POPS)
+
+; #BERKARM renders one of the seven steps of Berk walking left (#R$9470) while
+; he's carrying something, with the legs (#R$9479) and arms (#R$948C) both on the
+; same step. The low byte picks the address which #R$E959 tests: #N$9B as in the
+; game, or #N$9C for the byte with the carrying flag in it.
+#DEF(#BERKARM(step,lo)(name)
+  #PUSHS
+  #POKES$947A,$step;$948D,$step;$E95A,$lo;$909E,$10
+  #POKES$4000,$00,$1B00;$72F5,$A0;$72F6,$63;$72EA,$00;$72FB,$00;$72FC,$20;$5BFC,$00;$5BFD,$00;$8B69,$01;$8B6A,$00;$8B6B,$00;$8B6C,$00;$8B6D,$04;$8B6E,$1C;$8B6F,$08;$8B70,$08;$8B71,$10;$8B72,$00;$8B73,$70;$8B74,$94;$7306,$03;$7308,$00
+  #SIM(start=$EA3C,stop=$00,sp=$5BFC)
+  #SIM(start=$E71D,stop=$00,sp=$5BFC,ix=$8B69)
+  #SIM(start=$E991,stop=$00,sp=$5BFC)
+  #SCR$02,$06,$07,$09,$09($name)
   #POPS)

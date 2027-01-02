@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+# Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 """Compress PNG files under the given directories.
 
 Uses optipng, and does nothing when it is not on PATH: SkoolKit already

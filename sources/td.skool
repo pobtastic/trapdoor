@@ -4,8 +4,8 @@
 @writer=:linking.PiranhaAsmWriter
 @expand=#DEF1(#SKOOLKID(addr,anchor=0)(name)#HTML(<a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/#IF({{mode[base]}}==16)(hex/)asm/#IF({{mode[base]}}==16)(#EVAL({addr},16,4),#EVAL({addr})).html#IF({anchor})(#CHR(35)#IF({{mode[base]}}==16)(#EVAL({anchor},16,4),#EVAL({anchor})))">){name}#HTML(</a>))
 @expand=#DEF(#POKE()(anchor,text) #LINK(Pokes#$anchor)($text))
-@expand=#DEF(#COLOUR(id)#LET(ink=$id&$07)#IF({ink}>=$00)(INK:#MAP({ink})(UNKNOWN,0:BLACK,1:BLUE,2:RED,3:MAGENTA,4:GREEN,5:CYAN,6:YELLOW,7:WHITE)), #LET(paper=$id>>$03&$07)#IF({paper}>=$00)(PAPER:#MAP({paper})(UNKNOWN,0:BLACK,1:BLUE,2:RED,3:MAGENTA,4:GREEN,5:CYAN,6:YELLOW,7:WHITE))#LET(bright=$id&$40)#IF({bright}>$00)( (BRIGHT))#LET(flash=$id&$80)#IF({flash}>$00)( (FLASH: ON)))
-@expand=#DEF(#INK(id)#LET(bright=$id&$40)#LET(flash=$id&$80)#LET(ink=$id&$07)#IF({ink}>=$00)(#MAP({ink})(UNKNOWN,0:BLACK,1:BLUE,2:RED,3:MAGENTA,4:GREEN,5:CYAN,6:YELLOW,7:WHITE))#IF({bright}>$00)( (BRIGHT))#IF({flash}>$00)( (FLASH: ON)))
+@expand=#DEF(#COLOUR(id)#LET(ink=$id&$07)#IF({ink}>=$00)(INK:#MAP({ink})(UNKNOWN,$00:BLACK,$01:BLUE,$02:RED,$03:MAGENTA,$04:GREEN,$05:CYAN,$06:YELLOW,$07:WHITE)), #LET(paper=$id>>$03&$07)#IF({paper}>=$00)(PAPER:#MAP({paper})(UNKNOWN,$00:BLACK,$01:BLUE,$02:RED,$03:MAGENTA,$04:GREEN,$05:CYAN,$06:YELLOW,$07:WHITE))#LET(bright=$id&$40)#IF({bright}>$00)( (BRIGHT))#LET(flash=$id&$80)#IF({flash}>$00)( (FLASH: ON)))
+@expand=#DEF(#INK(id)#LET(bright=$id&$40)#LET(flash=$id&$80)#LET(ink=$id&$07)#IF({ink}>=$00)(#MAP({ink})(UNKNOWN,$00:BLACK,$01:BLUE,$02:RED,$03:MAGENTA,$04:GREEN,$05:CYAN,$06:YELLOW,$07:WHITE))#IF({bright}>$00)( (BRIGHT))#IF({flash}>$00)( (FLASH: ON)))
 @expand=#DEF(#GRAPHICSET(n)#R(#PEEK($730B+$n*$02)+#PEEK($730B+$n*$02+$01)*$0100)(#N($n)))
 @expand=#DEF2(#TILESTEP(d,a)#LET(s=$d&$7F)#LET(paper=$a>>$03&$07)#LET(keep$=#IF({paper}==$00)(#IF($d&$80)(#CHR$2C keeping black paper,#CHR$2C keeping the background paper)))#IF({s}<$20)(left by #N($20-{s}) and down by #N$01#FORMAT0({keep$}))#IF({s}==$20)(down by #N$01#FORMAT0({keep$}))#IF({s}>$20)(right by #N({s}-$20)#FORMAT0({keep$})))
 
@@ -1169,9 +1169,12 @@ g$72DD DEFW $0000
 ; Three bytes for each of the three worms (#R$D45B). The first two are its
 ; place in the worm scripts at #R$D3C8, and the third is its timer.
 @label=WormScriptPositionsAndTimers
-g$72DF DEFB $00,$00,$00
- $72E2 DEFB $00,$00,$00
- $72E5 DEFB $00,$00,$00
+g$72DF DEFW $0000    ; Place in the script.
+ $72E1 DEFB $00      ; Timer.
+ $72E2 DEFW $0000    ; Place in the script.
+ $72E4 DEFB $00      ; Timer.
+ $72E5 DEFW $0000    ; Place in the script.
+ $72E7 DEFB $00      ; Timer.
 
 ; Saved Depth
 ;
@@ -6479,8 +6482,8 @@ b$963B DEFB $FB,$93,$96                                                         
 ; #LAYOUT$47,$96(*berk-mouth-$n)
 ; ||
 ; #POPS
-; #FRAMES(berk-eyes-0,32;berk-eyes-1,16;berk-eyes-0,32;berk-eyes-2,16;
-; berk-eyes-0,32;berk-eyes-3,16;berk-eyes-0,32;berk-mouth-1,16;
+; #FRAMES(berk-eyes-0,$20;berk-eyes-1,$10;berk-eyes-0,$20;berk-eyes-2,$10;
+; berk-eyes-0,$20;berk-eyes-3,$10;berk-eyes-0,$20;berk-mouth-1,$10;
 ; berk-mouth-2)({ScreenshotImagePath}/berk-idling)
 ; } UDGTABLE#
 @label=GraphicLayout_BerkFacingOut_Idle
@@ -8516,7 +8519,7 @@ b$9B67 DEFB $F4,$01     ; Set the graphic set to #GRAPHICSET(#PEEK(#PC+$01)).
 ; #UDGTABLE {
 ; #LAYOUT$91,$9C(*boney-9c91)
 ; #LAYOUT$9E,$9C(*boney-9c9e)
-; #FRAMES(boney-9c91,16;boney-9c9e)({ScreenshotImagePath}/boney-talking)
+; #FRAMES(boney-9c91,$10;boney-9c9e)({ScreenshotImagePath}/boney-talking)
 ; } UDGTABLE#
 @label=GraphicLayout_BoneyTalking
 b$9C8A DEFB $F3,$00,$02,$91,$9C,$9E,$9C                 ; Increment the index
@@ -8982,7 +8985,7 @@ b$9DC0 DEFB $F4,$03     ; Set the graphic set to #GRAPHICSET(#PEEK(#PC+$01)).
 ; #LAYOUT$D8,$9D(*hot-pan-$n)
 ; ||
 ; #POPS
-; #FRAMES(hot-pan-0,16;hot-pan-1)({ScreenshotImagePath}/hot-pan)
+; #FRAMES(hot-pan-0,$10;hot-pan-1)({ScreenshotImagePath}/hot-pan)
 ; } UDGTABLE#
 @label=GraphicLayout_PanHot
 b$9DD8 DEFB $F3,$00,$04,$07,$9E,$1F,$9E,$07,$9E,$1F,$9E ; Increment the index and jump to one of #R$9E07, #R$9E1F,
@@ -9001,7 +9004,7 @@ b$9DD8 DEFB $F3,$00,$04,$07,$9E,$1F,$9E,$07,$9E,$1F,$9E ; Increment the index an
 ; #LAYOUT$E3,$9D(*pan-$n)
 ; ||
 ; #POPS
-; #FRAMES(pan-0,16;pan-36;pan-72;pan-108;pan-144;pan-180;pan-216;
+; #FRAMES(pan-0,$10;pan-36;pan-72;pan-108;pan-144;pan-180;pan-216;
 ; pan-252)({ScreenshotImagePath}/pan-cooking)
 ; } UDGTABLE#
 @label=GraphicLayout_PanCooking
@@ -9503,7 +9506,7 @@ b$9EE2 DEFB $F4,$03     ; Set the graphic set to #GRAPHICSET(#PEEK(#PC+$01)).
 ; #LAYOUT$75,$9F(*cauldron-$n)
 ; ||
 ; #POPS
-; #FRAMES(cauldron-0,16;cauldron-32;cauldron-64;cauldron-96;cauldron-128;
+; #FRAMES(cauldron-0,$10;cauldron-32;cauldron-64;cauldron-96;cauldron-128;
 ; cauldron-160;cauldron-192;
 ; cauldron-224)({ScreenshotImagePath}/cauldron-boiling)
 ; } UDGTABLE#
@@ -9622,7 +9625,7 @@ b$9F9D DEFB $F4,$03     ; Set the graphic set to #GRAPHICSET(#PEEK(#PC+$01)).
 ; #LAYOUT$DC,$9F(*stove-$n)
 ; ||
 ; #POPS
-; #FRAMES(stove-0,16;stove-32;stove-64;stove-96;stove-128;stove-160;stove-192;
+; #FRAMES(stove-0,$10;stove-32;stove-64;stove-96;stove-128;stove-160;stove-192;
 ; stove-224)({ScreenshotImagePath}/stove-lit)
 ; } UDGTABLE#
 @label=GraphicLayout_StoveLit
@@ -9720,7 +9723,7 @@ b$9FDC DEFB $F4,$03                 ; Set the graphic set to
 ; #LAYOUT$33,$A0(*seed-$n)
 ; ||
 ; #POPS
-; #FRAMES(seed-0,16;seed-44;seed-88;seed-132)({ScreenshotImagePath}/seed)
+; #FRAMES(seed-0,$10;seed-44;seed-88;seed-132)({ScreenshotImagePath}/seed)
 ; } UDGTABLE#
 @label=GraphicLayout_Seed
 b$A033 DEFB $F4,$03                 ; Set the graphic set to
@@ -9845,7 +9848,7 @@ b$A051 DEFB $F4,$03     ; Set the graphic set to #GRAPHICSET(#PEEK(#PC+$01)).
 ; #LAYOUT$E3,$A0,$00,$03,$24(*plant-a0e3)
 ; #LAYOUT$F2,$A0,$00,$03,$24(*plant-a0f2)
 ; #LAYOUT$F8,$A0,$00,$03,$24(*plant-a0f8)
-; #FRAMES(plant-a082,32;plant-a0a0;plant-a0a9;plant-a0af;plant-a0b5;plant-a0bb;
+; #FRAMES(plant-a082,$20;plant-a0a0;plant-a0a9;plant-a0af;plant-a0b5;plant-a0bb;
 ; plant-a0ce;plant-a0da;plant-a0e3;plant-a0f2;
 ; plant-a0f8)({ScreenshotImagePath}/plant-growing)
 ; } UDGTABLE#
@@ -10153,7 +10156,7 @@ b$A13F DEFB $F4,$03     ; Set the graphic set to #GRAPHICSET(#PEEK(#PC+$01)).
 ; #LAYOUT$66,$A1(*vat-$n)
 ; ||
 ; #POPS
-; #FRAMES(vat-0,16;vat-1)({ScreenshotImagePath}/vat-pouring)
+; #FRAMES(vat-0,$10;vat-1)({ScreenshotImagePath}/vat-pouring)
 ; } UDGTABLE#
 @label=GraphicLayout_Vat_Pouring
 b$A166 DEFB $FB,$8B,$A1                 ; Process the nested layout at
@@ -10343,7 +10346,7 @@ b$A18B DEFB $F4,$03  ; Set the graphic set to #GRAPHICSET(#PEEK(#PC+$01)).
 ; #LAYOUT$1E,$A2(*slimies-a21e-$n)
 ; ||
 ; #POPS
-; #FRAMES(slimies-a205-0,16;slimies-a205-64;slimies-a205-128;slimies-a205-192;
+; #FRAMES(slimies-a205-0,$10;slimies-a205-64;slimies-a205-128;slimies-a205-192;
 ; slimies-a21e-0;slimies-a21e-64;slimies-a21e-128;
 ; slimies-a21e-192)({ScreenshotImagePath}/slimies)
 ; } UDGTABLE#
@@ -12900,7 +12903,7 @@ b$A929 DEFB $F4,$05     ; Set the graphic set to #GRAPHICSET(#PEEK(#PC+$01)).
 ; #LAYOUT$28,$AA(*swamp-$n)
 ; ||
 ; #POPS
-; #FRAMES(swamp-0,16;swamp-32;swamp-64;swamp-96;swamp-128;swamp-160;swamp-192;
+; #FRAMES(swamp-0,$10;swamp-32;swamp-64;swamp-96;swamp-128;swamp-160;swamp-192;
 ; swamp-224)({ScreenshotImagePath}/swamp-surface)
 ; } UDGTABLE#
 @label=GraphicLayout_SwampSurface
@@ -13520,8 +13523,7 @@ c$AD47 XOR A            ; {Write #N$00 to the task timer (#R$72F0).
  $AD51 CALL $AD6F       ; Call #R$AD6F to print the picture beside the bar.
 ; The text stream printed by the call above. #R$AD6F pops its return
 ; address to find it.
- $AD54 DEFB $A1         ; Attribute-file address low byte (#N$A1).
- $AD55 DEFB $5A         ; Attribute-file address high byte (#N$5A).
+ $AD54 DEFW $5AA1       ; Print at #N$5AA1 (attribute buffer).
  $AD56 DEFB $70         ; Text attribute (#COLOUR(#PEEK(#PC))).
  $AD57 DEFB $01,$02,$03 ; Glyphs #N$01 to #N$03 from #R$AD17:
                         ; #UDGARRAY$03,$70($AD1F-$AD2F-$08)(status-glyphs).
@@ -13818,8 +13820,7 @@ c$AF01 LD HL,($72DD) ; {Call #R$EB20 to write the score (#R$72DD) into its text
  $AF11 CALL $AD6F    ; Call #R$AD6F to print the score.
 ; The score text stream printed by the call above. #R$EB20 writes four
 ; characters at #R$AF17, and the last two zeros never change.
- $AF14 DEFB $D9      ; Attribute-file address low byte (#N$D9).
- $AF15 DEFB $5A      ; Attribute-file address high byte (#N$5A).
+ $AF14 DEFW $5AD9    ; Print at #N$5AD9 (attribute buffer).
  $AF16 DEFB $47      ; Text attribute (#COLOUR(#PEEK(#PC))).
 @label=Print_ScoreAndBonus_ScoreText
  $AF17 DEFM "   000" ; "#STR(#PC,$04,$06)".
@@ -13836,8 +13837,7 @@ c$AF01 LD HL,($72DD) ; {Call #R$EB20 to write the score (#R$72DD) into its text
  $AF2E CALL $AD6F    ; Call #R$AD6F to print the bonus.
 ; The bonus text stream printed by the call above. #R$EB20 writes four
 ; characters at #R$AF34, and the last two zeros never change.
- $AF31 DEFB $B9      ; Attribute-file address low byte (#N$B9).
- $AF32 DEFB $5A      ; Attribute-file address high byte (#N$5A).
+ $AF31 DEFW $5AB9    ; Print at #N$5AB9 (attribute buffer).
  $AF33 DEFB $46      ; Text attribute (#COLOUR(#PEEK(#PC))).
 @label=Print_Bonus_Text
  $AF34 DEFM "   000" ; "#STR(#PC,$04,$06)".
@@ -15637,7 +15637,7 @@ b$B9A5 DEFW $0008    ; Script opcode #N$08 (set script lock).
 ; #LAYOUT$26,$92(*berk-right-$n)
 ; ||
 ; #POPS
-; #FRAMES(berk-right-0,16;berk-right-1;berk-right-2;berk-right-3;berk-right-4;
+; #FRAMES(berk-right-0,$10;berk-right-1;berk-right-2;berk-right-3;berk-right-4;
 ; berk-right-5;berk-right-6)({ScreenshotImagePath}/berk-right)
 ; } UDGTABLE#
 @label=BerkScript_WalkRight
@@ -15658,7 +15658,7 @@ b$B9A5 DEFW $0008    ; Script opcode #N$08 (set script lock).
 ; #LAYOUT$70,$94(*berk-left-$n)
 ; ||
 ; #POPS
-; #FRAMES(berk-left-0,16;berk-left-1;berk-left-2;berk-left-3;berk-left-4;
+; #FRAMES(berk-left-0,$10;berk-left-1;berk-left-2;berk-left-3;berk-left-4;
 ; berk-left-5;berk-left-6)({ScreenshotImagePath}/berk-left)
 ; } UDGTABLE#
 @label=BerkScript_WalkLeft
@@ -15679,7 +15679,7 @@ b$B9A5 DEFW $0008    ; Script opcode #N$08 (set script lock).
 ; #LAYOUT$87,$98(*berk-away-9887)
 ; #LAYOUT$96,$98(*berk-away-9896)
 ; #LAYOUT$A5,$98(*berk-away-98a5)
-; #FRAMES(berk-away-9878,16;berk-away-9887;berk-away-9896;
+; #FRAMES(berk-away-9878,$10;berk-away-9887;berk-away-9896;
 ; berk-away-98a5)({ScreenshotImagePath}/berk-away)
 ; } UDGTABLE#
 @label=BerkScript_WalkAway
@@ -15703,7 +15703,7 @@ b$B9A5 DEFW $0008    ; Script opcode #N$08 (set script lock).
 ; #LAYOUT$15,$97(*berk-closer-9715)
 ; #LAYOUT$24,$97(*berk-closer-9724)
 ; #LAYOUT$33,$97(*berk-closer-9733)
-; #FRAMES(berk-closer-9706,16;berk-closer-9715;berk-closer-9724;
+; #FRAMES(berk-closer-9706,$10;berk-closer-9715;berk-closer-9724;
 ; berk-closer-9733)({ScreenshotImagePath}/berk-closer)
 ; } UDGTABLE#
 @label=BerkScript_WalkForwards
@@ -16287,7 +16287,7 @@ c$BD72 LD A,($7304)  ; {Return if the ghost is to the right of Berk (#R$7304), o
 ; #UDGTABLE {
 ; #LAYOUT$E8,$BD,$00,$04(*ghost-bde8)
 ; #LAYOUT$03,$BE,$00,$04(*ghost-be03)
-; #FRAMES(ghost-bde8,16;ghost-be03)({ScreenshotImagePath}/layout-bdc3)
+; #FRAMES(ghost-bde8,$10;ghost-be03)({ScreenshotImagePath}/layout-bdc3)
 ; } UDGTABLE#
 @label=GraphicLayout_Ghost
 b$BDC3 DEFB $F4,$04                                     ; Set the graphic set
@@ -16520,7 +16520,7 @@ b$BDC3 DEFB $F4,$04                                     ; Set the graphic set
 ; #LAYOUT$02,$C1(*bird-flying-$n)
 ; ||
 ; #POPS
-; #FRAMES(bird-flying-0,16;bird-flying-1;bird-flying-2;
+; #FRAMES(bird-flying-0,$10;bird-flying-1;bird-flying-2;
 ; bird-flying-3)({ScreenshotImagePath}/bird-flying)
 ; } UDGTABLE#
 @label=Data_BirdScripts
@@ -16566,7 +16566,7 @@ b$BE6D DEFB $02,$C1  ; Graphic-layout pointer #R$C102.
 ; #LAYOUT$24,$C1(*bird-c124-$n)
 ; ||
 ; #POPS
-; #FRAMES(bird-c12f-0,16;bird-c12f-1;bird-c12f-2;bird-c12f-3;bird-c119-0;
+; #FRAMES(bird-c12f-0,$10;bird-c12f-1;bird-c12f-2;bird-c12f-3;bird-c119-0;
 ; bird-c119-1;bird-c119-2;bird-c119-3;bird-c124-0;bird-c124-1;bird-c124-2;
 ; bird-c124-3)({ScreenshotImagePath}/bird-laying-egg)
 ; } UDGTABLE#
@@ -17677,7 +17677,7 @@ b$C2E8 DEFW $C70E    ; Graphic-layout pointer #R$C70E.
 ; #LAYOUT$5E,$C7(*flame-left-$n)
 ; ||
 ; #POPS
-; #FRAMES(flame-left-ready,96;flame-left-0,16;flame-left-1;flame-left-2;
+; #FRAMES(flame-left-ready,$60;flame-left-0,$10;flame-left-1;flame-left-2;
 ; flame-left-3;flame-left-0;flame-left-1;flame-left-2;
 ; flame-left-3)({ScreenshotImagePath}/flamer-flame-left)
 ; } UDGTABLE#
@@ -17705,7 +17705,7 @@ b$C2E8 DEFW $C70E    ; Graphic-layout pointer #R$C70E.
 ; #LAYOUT$7A,$C7(*flame-right-$n)
 ; ||
 ; #POPS
-; #FRAMES(flame-right-ready,96;flame-right-0,16;flame-right-1;flame-right-2;
+; #FRAMES(flame-right-ready,$60;flame-right-0,$10;flame-right-1;flame-right-2;
 ; flame-right-3;flame-right-0;flame-right-1;flame-right-2;
 ; flame-right-3)({ScreenshotImagePath}/flamer-flame-right)
 ; } UDGTABLE#
@@ -18364,7 +18364,7 @@ b$C70E DEFB $F4,$05                                                             
 ; #LAYOUT$1E,$C7(*flamer-looking-$n)
 ; ||
 ; #POPS
-; #FRAMES(flamer-looking-0,16;flamer-looking-1;flamer-looking-2;
+; #FRAMES(flamer-looking-0,$10;flamer-looking-1;flamer-looking-2;
 ; flamer-looking-3;flamer-looking-4)({ScreenshotImagePath}/flamer-looking)
 ; } UDGTABLE#
 @label=GraphicLayout_MobileFlamer_LookingAround
@@ -19790,7 +19790,7 @@ c$CC8B LD A,$8E      ; {Call #R$F8F9 to choose sound #N($0E), whatever else is
 ; #LAYOUT$DA,$CC,$00,$04,$23(*crusher-ccda)
 ; #LAYOUT$E6,$CC,$00,$04,$23(*crusher-cce6)
 ; #LAYOUT$E0,$CC,$00,$04,$23(*crusher-cce0)
-; #FRAMES(crusher-ccc8,16;crusher-ccce;crusher-ccd4;crusher-ccda;crusher-cce6;
+; #FRAMES(crusher-ccc8,$10;crusher-ccce;crusher-ccd4;crusher-ccda;crusher-cce6;
 ; crusher-cce0;crusher-ccd4;crusher-ccce)({ScreenshotImagePath}/crusher-jumping)
 ; } UDGTABLE#
 @label=GraphicLayouts_Crusher
@@ -20529,8 +20529,8 @@ c$CF37 CALL $D45B    ; Call #R$D45B to move the worms.
 ; #LAYOUT$5C,$D2(*drutt-d25c)
 ; #LAYOUT$34,$D2(*drutt-d234)
 ; #LAYOUT$43,$D2(*drutt-d243)
-; #FRAMES(drutt-d25c,16;drutt-d234;drutt-d243,32;drutt-d234,16;
-; drutt-d243,32)({ScreenshotImagePath}/drutt-sitting)
+; #FRAMES(drutt-d25c,$10;drutt-d234;drutt-d243,$20;drutt-d234,$10;
+; drutt-d243,$20)({ScreenshotImagePath}/drutt-sitting)
 ; } UDGTABLE#
 @label=Data_DruttScripts
 b$CF44 DEFB $5C,$D2  ; Graphic-layout pointer #R$D25C.
@@ -20550,7 +20550,7 @@ b$CF44 DEFB $5C,$D2  ; Graphic-layout pointer #R$D25C.
 ; #LAYOUT$C5,$D2(*drutt-d2c5)
 ; #LAYOUT$D2,$D2(*drutt-d2d2)
 ; #LAYOUT$DC,$D2(*drutt-d2dc)
-; #FRAMES(drutt-d2b1,16;drutt-d2c5;drutt-d2d2;
+; #FRAMES(drutt-d2b1,$10;drutt-d2c5;drutt-d2d2;
 ; drutt-d2dc)({ScreenshotImagePath}/drutt-right)
 ; } UDGTABLE#
 @label=DruttScript_LeapRight
@@ -20589,7 +20589,7 @@ b$CF44 DEFB $5C,$D2  ; Graphic-layout pointer #R$D25C.
 ; #LAYOUT$0F,$D3(*drutt-d30f)
 ; #LAYOUT$1C,$D3(*drutt-d31c)
 ; #LAYOUT$26,$D3(*drutt-d326)
-; #FRAMES(drutt-d2fb,16;drutt-d30f;drutt-d31c;
+; #FRAMES(drutt-d2fb,$10;drutt-d30f;drutt-d31c;
 ; drutt-d326)({ScreenshotImagePath}/drutt-left)
 ; } UDGTABLE#
 @label=DruttScript_LeapLeft
@@ -20626,7 +20626,7 @@ b$CF44 DEFB $5C,$D2  ; Graphic-layout pointer #R$D25C.
 ; #UDGTABLE {
 ; #LAYOUT$75,$D2(*drutt-d275)
 ; #LAYOUT$8D,$D2(*drutt-d28d)
-; #FRAMES(drutt-d275,16;drutt-d28d,64)({ScreenshotImagePath}/drutt-jumping)
+; #FRAMES(drutt-d275,$10;drutt-d28d,$40)({ScreenshotImagePath}/drutt-jumping)
 ; } UDGTABLE#
 @label=DruttScript_JumpForWorm
  $CFBC DEFB $75,$D2  ; Graphic-layout pointer #R$D275.
@@ -20679,7 +20679,7 @@ b$CF44 DEFB $5C,$D2  ; Graphic-layout pointer #R$D25C.
 ; #LAYOUT$71,$D3(*drutt-d371-$n)
 ; ||
 ; #POPS
-; #FRAMES(drutt-d389-0,16;drutt-d389-1;drutt-d389-2;drutt-d389-0;drutt-d371-0;
+; #FRAMES(drutt-d389-0,$10;drutt-d389-1;drutt-d389-2;drutt-d389-0;drutt-d371-0;
 ; drutt-d371-1;drutt-d371-0;drutt-d371-1)({ScreenshotImagePath}/drutt-eating)
 ; } UDGTABLE#
 @label=DruttScript_EatWorm
@@ -21717,7 +21717,7 @@ b$D234 DEFB $F0,$0D                                     ; Choose sound
 ; #UDGTABLE {
 ; #LAYOUT$B5,$D6(*worm-d6b5)
 ; #LAYOUT$C4,$D6(*worm-d6c4)
-; #FRAMES(worm-d6b5,16;worm-d6c4)({ScreenshotImagePath}/worm-right)
+; #FRAMES(worm-d6b5,$10;worm-d6c4)({ScreenshotImagePath}/worm-right)
 ; } UDGTABLE#
 @label=WormScript_Right
  $D3DE DEFB $B5,$D6                                     ; Graphic-layout
@@ -21736,7 +21736,7 @@ b$D234 DEFB $F0,$0D                                     ; Choose sound
 ; #UDGTABLE {
 ; #LAYOUT$D6,$D6(*worm-d6d6)
 ; #LAYOUT$E5,$D6(*worm-d6e5)
-; #FRAMES(worm-d6d6,16;worm-d6e5)({ScreenshotImagePath}/worm-left)
+; #FRAMES(worm-d6d6,$10;worm-d6e5)({ScreenshotImagePath}/worm-left)
 ; } UDGTABLE#
 @label=WormScript_Left
  $D3E8 DEFB $D6,$D6                                     ; Graphic-layout
@@ -21754,7 +21754,7 @@ b$D234 DEFB $F0,$0D                                     ; Choose sound
 ; #UDGTABLE {
 ; #LAYOUT$F7,$D6(*worm-d6f7)
 ; #LAYOUT$03,$D7(*worm-d703)
-; #FRAMES(worm-d6f7,16;worm-d703)({ScreenshotImagePath}/worm-away)
+; #FRAMES(worm-d6f7,$10;worm-d703)({ScreenshotImagePath}/worm-away)
 ; } UDGTABLE#
 @label=WormScript_Away
  $D3F2 DEFB $F7,$D6                                     ; Graphic-layout
@@ -21772,7 +21772,7 @@ b$D234 DEFB $F0,$0D                                     ; Choose sound
 ; #UDGTABLE {
 ; #LAYOUT$12,$D7(*worm-d712)
 ; #LAYOUT$1B,$D7(*worm-d71b)
-; #FRAMES(worm-d712,16;worm-d71b)({ScreenshotImagePath}/worm-closer)
+; #FRAMES(worm-d712,$10;worm-d71b)({ScreenshotImagePath}/worm-closer)
 ; } UDGTABLE#
 @label=WormScript_Closer
  $D3FC DEFB $12,$D7                                     ; Graphic-layout
@@ -21815,7 +21815,7 @@ b$D234 DEFB $F0,$0D                                     ; Choose sound
 ; #LAYOUT$48,$D7(*worm-dangling-$n)
 ; ||
 ; #POPS
-; #FRAMES(worm-dangling-0,16;worm-dangling-1;worm-dangling-2;
+; #FRAMES(worm-dangling-0,$10;worm-dangling-1;worm-dangling-2;
 ; worm-dangling-3)({ScreenshotImagePath}/worm-dangling)
 ; } UDGTABLE#
 @label=WormScript_Dangle
@@ -22285,8 +22285,8 @@ c$D65B LD A,(IX+$04)  ; {Jump to #R$D667 if it's already as close as it can go
 ; #LAYOUT$8E,$D6,$00,$06(*worm-d68e)
 ; #LAYOUT$9B,$D6,$00,$06(*worm-d69b)
 ; #LAYOUT$A8,$D6,$00,$06(*worm-d6a8)
-; #FRAMES(worm-d68e,16;worm-d69b,32;worm-d68e,16;
-; worm-d6a8,32)({ScreenshotImagePath}/worm-looking)
+; #FRAMES(worm-d68e,$10;worm-d69b,$20;worm-d68e,$10;
+; worm-d6a8,$20)({ScreenshotImagePath}/worm-looking)
 ; } UDGTABLE#
 @label=GraphicLayouts_Worm
 b$D67D DEFB $F4,$06                                                     ; Set the
@@ -25754,6 +25754,7 @@ c$E954 LD A,($72ED)  ; {Fetch the width (#R$72ED), and jump to #R$E94B.
 ; This tests bit #N$04 of the wrong byte (#R$909B(#N$909D)), as the one
 ; for carrying is in the byte after it. Only #R$B952 sets bit #N$04 here, and
 ; that is for an entity which Berk is pushing, so this never makes the jump.
+; See #LINK(GraphicGlitches#berks_arm)(Berk's Arm).
 @label=Layout_JumpIfBerkCarrying
 c$E959 LD BC,$909B   ; {Jump to #R$E89E if Berk is carrying something.
  $E95C INC BC        ;
@@ -26841,7 +26842,7 @@ c$ECDB LD IY,($72AC)   ; {Fetch the type of the held entity (#R$72AC).
 ; #SIM(start=$E6DB,stop=$00,sp=$5BFC)
 ; #SIM(start=$E991,stop=$00,sp=$5BFC)
 ; #SCR$02,$00,$00,$20,$14(*trap-door-open) #POPS
-; #FRAMES(trap-door-closed,64;trap-door-open)({ScreenshotImagePath}/trap-door)
+; #FRAMES(trap-door-closed,$40;trap-door-open)({ScreenshotImagePath}/trap-door)
 ; } UDGTABLE#
 ; .
 ; When the trap door is open.
@@ -28309,28 +28310,23 @@ c$F3EF CALL $F454    ; Call #R$F454 to clear the middle of the screen.
 ; The choice of Berk, which is printed by #R$AD6F. Each piece of text
 ; starts with its position and colour.
 @label=Messaging_MainMenu
-t$F407 DEFB $AA            ; Attribute-file address low byte (#N$AA).
- $F408 DEFB $58            ; Attribute-file address high byte (#N$58).
+t$F407 DEFW $58AA          ; Print at #N$58AA (attribute buffer).
  $F409 DEFB $47            ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F40A DEFM "CHOOSE to be" ; "#STR(#PC,$04,$0C)".
  $F416 DEFB $26            ; Join marker (#CHR$26).
- $F417 DEFB $4A            ; Attribute-file address low byte (#N$4A).
- $F418 DEFB $59            ; Attribute-file address high byte (#N$59).
+ $F417 DEFW $594A          ; Print at #N$594A (attribute buffer).
  $F419 DEFB $7A            ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F41A DEFM "L"            ; "#STR(#PC,$04,$01)".
  $F41B DEFB $26            ; Join marker (#CHR$26).
- $F41C DEFB $4B            ; Attribute-file address low byte (#N$4B).
- $F41D DEFB $59            ; Attribute-file address high byte (#N$59).
+ $F41C DEFW $594B          ; Print at #N$594B (attribute buffer).
  $F41E DEFB $47            ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F41F DEFM "EARNER BERK"  ; "#STR(#PC,$04,$0B)".
  $F42A DEFB $26            ; Join marker (#CHR$26).
- $F42B DEFB $AB            ; Attribute-file address low byte (#N$AB).
- $F42C DEFB $59            ; Attribute-file address high byte (#N$59).
+ $F42B DEFW $59AB          ; Print at #N$59AB (attribute buffer).
  $F42D DEFB $78            ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F42E DEFM "S"            ; "#STR(#PC,$04,$01)".
  $F42F DEFB $26            ; Join marker (#CHR$26).
- $F430 DEFB $AC            ; Attribute-file address low byte (#N$AC).
- $F431 DEFB $59            ; Attribute-file address high byte (#N$59).
+ $F430 DEFW $59AC          ; Print at #N$59AC (attribute buffer).
  $F432 DEFB $47            ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F433 DEFM "UPER BERK"    ; "#STR(#PC,$04,$09)".
  $F43C DEFB $5D            ; Terminator.
@@ -28400,58 +28396,47 @@ c$F46B LD HL,$3C00   ; {Use #SKOOLKID$3D00(CHARSET)-#N$0100 as the character
 ; piece of text starts with its position and colour. There is a space for each
 ; key before its description, which is filled in by #R$F5CA.
 @label=Messaging_ControlsMenu
-t$F474 DEFB $0B          ; Attribute-file address low byte (#N$0B).
- $F475 DEFB $58          ; Attribute-file address high byte (#N$58).
+t$F474 DEFW $580B        ; Print at #N$580B (attribute buffer).
  $F476 DEFB $70          ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F477 DEFM "K KEYS    " ; "#STR(#PC,$04,$0A)".
  $F481 DEFB $26          ; Join marker (#CHR$26).
- $F482 DEFB $4B          ; Attribute-file address low byte (#N$4B).
- $F483 DEFB $58          ; Attribute-file address high byte (#N$58).
+ $F482 DEFW $584B        ; Print at #N$584B (attribute buffer).
  $F484 DEFB $70          ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F485 DEFM "J JOYSTICK" ; "#STR(#PC,$04,$0A)".
  $F48F DEFB $26          ; Join marker (#CHR$26).
- $F490 DEFB $8B          ; Attribute-file address low byte (#N$8B).
- $F491 DEFB $58          ; Attribute-file address high byte (#N$58).
+ $F490 DEFW $588B        ; Print at #N$588B (attribute buffer).
  $F492 DEFB $70          ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F493 DEFM "R REDEFINE" ; "#STR(#PC,$04,$0A)".
  $F49D DEFB $26          ; Join marker (#CHR$26).
- $F49E DEFB $CB          ; Attribute-file address low byte (#N$CB).
- $F49F DEFB $58          ; Attribute-file address high byte (#N$58).
+ $F49E DEFW $58CB        ; Print at #N$58CB (attribute buffer).
  $F4A0 DEFB $70          ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F4A1 DEFM "C CONTINUE" ; "#STR(#PC,$04,$0A)".
  $F4AB DEFB $26          ; Join marker (#CHR$26).
- $F4AC DEFB $0D          ; Attribute-file address low byte (#N$0D).
- $F4AD DEFB $59          ; Attribute-file address high byte (#N$59).
+ $F4AC DEFW $590D        ; Print at #N$590D (attribute buffer).
  $F4AE DEFB $70          ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F4AF DEFM " RIGHT "    ; "#STR(#PC,$04,$07)".
  $F4B6 DEFB $26          ; Join marker (#CHR$26).
- $F4B7 DEFB $4D          ; Attribute-file address low byte (#N$4D).
- $F4B8 DEFB $59          ; Attribute-file address high byte (#N$59).
+ $F4B7 DEFW $594D        ; Print at #N$594D (attribute buffer).
  $F4B9 DEFB $70          ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F4BA DEFM " LEFT  "    ; "#STR(#PC,$04,$07)".
  $F4C1 DEFB $26          ; Join marker (#CHR$26).
- $F4C2 DEFB $8D          ; Attribute-file address low byte (#N$8D).
- $F4C3 DEFB $59          ; Attribute-file address high byte (#N$59).
+ $F4C2 DEFW $598D        ; Print at #N$598D (attribute buffer).
  $F4C4 DEFB $70          ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F4C5 DEFM " DOWN  "    ; "#STR(#PC,$04,$07)".
  $F4CC DEFB $26          ; Join marker (#CHR$26).
- $F4CD DEFB $CD          ; Attribute-file address low byte (#N$CD).
- $F4CE DEFB $59          ; Attribute-file address high byte (#N$59).
+ $F4CD DEFW $59CD        ; Print at #N$59CD (attribute buffer).
  $F4CF DEFB $70          ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F4D0 DEFM "  UP   "    ; "#STR(#PC,$04,$07)".
  $F4D7 DEFB $26          ; Join marker (#CHR$26).
- $F4D8 DEFB $0D          ; Attribute-file address low byte (#N$0D).
- $F4D9 DEFB $5A          ; Attribute-file address high byte (#N$5A).
+ $F4D8 DEFW $5A0D        ; Print at #N$5A0D (attribute buffer).
  $F4DA DEFB $70          ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F4DB DEFM " DROP  "    ; "#STR(#PC,$04,$07)".
  $F4E2 DEFB $26          ; Join marker (#CHR$26).
- $F4E3 DEFB $4D          ; Attribute-file address low byte (#N$4D).
- $F4E4 DEFB $5A          ; Attribute-file address high byte (#N$5A).
+ $F4E3 DEFW $5A4D        ; Print at #N$5A4D (attribute buffer).
  $F4E5 DEFB $70          ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F4E6 DEFM "  TIP  "    ; "#STR(#PC,$04,$07)".
  $F4ED DEFB $26          ; Join marker (#CHR$26).
- $F4EE DEFB $8D          ; Attribute-file address low byte (#N$8D).
- $F4EF DEFB $5A          ; Attribute-file address high byte (#N$5A).
+ $F4EE DEFW $5A8D        ; Print at #N$5A8D (attribute buffer).
  $F4F0 DEFB $70          ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F4F1 DEFM " HOLD  "    ; "#STR(#PC,$04,$07)".
 
@@ -28462,13 +28447,11 @@ t$F474 DEFB $0B          ; Attribute-file address low byte (#N$0B).
 ; zeros never change.
 @label=Messaging_ScoreHiScore
 t$F4F8 DEFB $26              ; Join marker (#CHR$26).
- $F4F9 DEFB $C9              ; Attribute-file address low byte (#N$C9).
- $F4FA DEFB $5A              ; Attribute-file address high byte (#N$5A).
+ $F4F9 DEFW $5AC9            ; Print at #N$5AC9 (attribute buffer).
  $F4FB DEFB $47              ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F4FC DEFM "SCORE      000" ; "#STR(#PC,$04,$0E)".
  $F50A DEFB $26              ; Join marker (#CHR$26).
- $F50B DEFB $E9              ; Attribute-file address low byte (#N$E9).
- $F50C DEFB $5A              ; Attribute-file address high byte (#N$5A).
+ $F50B DEFW $5AE9            ; Print at #N$5AE9 (attribute buffer).
  $F50D DEFB $47              ; Text attribute (#COLOUR(#PEEK(#PC))).
  $F50E DEFM "HiSCORE    000" ; "#STR(#PC,$04,$0E)".
  $F51C DEFB $5D              ; Terminator.
@@ -28927,7 +28910,8 @@ c$F6D6 LD HL,$F741   ; {Use the logo's tiles (#R$F741) as the character set
 ; #SCR$02,$00,$00,$20,$18(*lcc4) #POKES$EAE2,$5F
 ; #POKES$EAE3,$D7 #POKES$F740,$FF #SIM(start=$F70A,stop=$F73F)
 ; #SCR$02,$00,$00,$20,$18(*lcc5)
-; #UDGTABLE { #FRAMES(lcc1,12;lcc2;lcc3;lcc4;lcc5)(logo-cycle) } UDGTABLE# #POPS
+; #UDGTABLE { #FRAMES(lcc1,$0C;lcc2;lcc3;lcc4;lcc5)(logo-cycle) }
+; UDGTABLE# #POPS
 @label=Colour_Logos
 c$F70A LD IX,$F6C6   ; Point #REGix at the logo positions (#R$F6C6).
  $F70E LD D,$00      ; Clear #REGd, for moving down the screen later.
@@ -28982,7 +28966,7 @@ g$F740 DEFB $00
 ;
 ; .
 ;
-; #UDGARRAY9,$47,$04($F749-$F8F1-$08)(trap-door-logo)
+; #UDGARRAY$09,$47,$04($F749-$F8F1-$08)(trap-door-logo)
 @label=Graphics_Logo
 b$F741 DEFB $00,$00,$00,$00,$00,$00,$00,$00 ; #N((#PC-$F741)/$08): #UDG(#PC)
  $F749 DEFB $80,$7F,$40,$5F,$58,$58,$58,$58 ; #N((#PC-$F741)/$08): #UDG(#PC)
